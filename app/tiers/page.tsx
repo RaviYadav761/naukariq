@@ -30,12 +30,12 @@ export default function TiersPage() {
         {groups.filter((g) => g.items.length).map((g) => (
           <div key={g.t} className="rounded-xl border border-line bg-surf p-4">
             <div className="mb-3 flex items-baseline gap-2">
-              <span className="text-[15px] font-bold text-lime">{g.t}</span>
+              <span className="text-[15px] font-bold text-accent">{g.t}</span>
               <span className="text-[11px] text-dim">{g.items.length} launches</span>
             </div>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {g.items.slice(0, 40).map((x) => (
-                <Link key={x.slug} href={`/site/${x.slug}/`} className="rounded-lg border border-line bg-surf2 p-2.5 hover:border-lime/50">
+                <Link key={x.slug} href={`/site/${x.slug}/`} className="rounded-lg border border-line bg-surf2 p-2.5 hover:border-[#CFC9BC]">
                   <b className="block truncate text-[12.5px] text-txt">{x.name}</b>
                   <span className="mt-0.5 block truncate text-[11px] text-dim">#{x.trank} · {metricLabel(x)}</span>
                 </Link>
@@ -48,7 +48,7 @@ export default function TiersPage() {
       <div className="mt-5 grid grid-cols-5 items-end gap-2">
         {counts.map(([t, n]) => (
           <div key={t} className="text-center">
-            <div className="mx-auto w-full rounded-t bg-lime/70" style={{ height: `${Math.round((n / max) * 120)}px` }} />
+            <div className="mx-auto w-full rounded-t bg-[#B9E64A]" style={{ height: `${Math.round((n / max) * 120)}px` }} />
             <div className="mt-1.5 text-[11px] text-mut">{t}</div>
             <div className="text-[10px] text-dim">{n}</div>
           </div>

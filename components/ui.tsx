@@ -21,7 +21,7 @@ export const NAV_LINKS: [string, string][] = [
 
 export function Mark() {
   return (
-    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-lime text-sm font-extrabold text-[#0A0C10]">
+    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-ink text-sm font-extrabold text-white">
       {BRAND_NAME[0].toUpperCase()}
     </span>
   );
@@ -29,7 +29,7 @@ export function Mark() {
 
 export function Nav({ active = '' }: { active?: string }) {
   return (
-    <header className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line pb-4 sm:flex-nowrap">
+    <header className="sticky top-0 z-20 mb-6 flex flex-nowrap items-center gap-x-4 border-b border-line bg-bg/95 pb-3 pt-3 backdrop-blur">
       <Link href="/" className="flex shrink-0 items-center gap-2 text-[17px] font-bold tracking-tight">
         <Mark />
         <span>{BRAND_NAME}</span>
@@ -43,7 +43,7 @@ export function Nav({ active = '' }: { active?: string }) {
               key={href}
               href={href}
               className={`shrink-0 whitespace-nowrap py-1.5 text-[12px] transition-colors sm:text-[12.5px] ${
-                on ? 'border-b-2 border-lime font-semibold text-txt' : 'text-mut hover:text-txt'
+                on ? 'border-b-2 border-ink font-semibold text-txt' : 'text-mut hover:text-txt'
               }`}
             >
               {label}
@@ -57,7 +57,7 @@ export function Nav({ active = '' }: { active?: string }) {
           name="q"
           placeholder="Search launches"
           aria-label="Search launches"
-          className="w-[170px] rounded-[10px] border border-line bg-surf px-2.5 py-[7px] text-[12px] text-txt placeholder:text-dim focus:border-lime focus:outline-none"
+          className="w-[170px] rounded-[10px] border border-line bg-surf px-2.5 py-[7px] text-[12px] text-txt placeholder:text-dim focus:border-ink focus:outline-none"
         />
       </form>
     </header>
@@ -127,7 +127,7 @@ export function BottomNav() {
     ['/search/', 'Search'],
   ];
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-line bg-bg/95 py-2.5 text-[11px] backdrop-blur md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-line bg-white/95 py-2.5 text-[11px] backdrop-blur md:hidden">
       {items.map(([href, label]) => (
         <Link key={href} href={href} className="px-3 py-1 text-mut hover:text-txt">
           {label}
@@ -146,17 +146,17 @@ export function LaunchCard({ r }: { r: Row }) {
   return (
     <Link
       href={`/site/${r.slug}/`}
-      className="group flex items-center gap-3 rounded-xl border border-line bg-surf p-3 transition-colors hover:border-lime/50 hover:bg-surf2"
+      className="group flex min-w-0 items-center gap-3 rounded-xl border border-line bg-surf p-3 shadow-[0_1px_2px_rgba(20,20,20,0.04)] transition-colors hover:border-[#CFC9BC] hover:bg-surf2"
     >
       <Avatar r={r} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-semibold text-txt group-hover:text-lime">{r.name}</span>
+        <span className="block truncate text-[13px] font-semibold text-txt group-hover:text-accent">{r.name}</span>
         <span className="mt-0.5 block truncate text-[11px] text-dim">
           {CATNAME[r.category] || 'Other'}
           {price ? ` · ${price}` : ''}
         </span>
       </span>
-      <span className="shrink-0 text-[13px] font-bold tabular-nums text-lime">#{r.trank}</span>
+      <span className="shrink-0 rounded-lg bg-[#F1EFE8] px-2 py-0.5 text-[12px] font-semibold tabular-nums text-ink">#{r.trank}</span>
     </Link>
   );
 }
@@ -165,7 +165,7 @@ export function LaunchRow({ r }: { r: Row }) {
   return (
     <div className="grid grid-cols-[44px_1fr_auto] items-baseline gap-3 border-b border-line py-2.5">
       <span className="text-[11px] tabular-nums text-dim">{String(r.trank).padStart(2, '0')}</span>
-      <Link href={`/site/${r.slug}/`} className="truncate text-[13.5px] font-semibold text-txt hover:text-lime">
+      <Link href={`/site/${r.slug}/`} className="truncate text-[13.5px] font-semibold text-txt hover:text-accent">
         {r.name}
       </Link>
       <span className="whitespace-nowrap text-[11px] text-dim">
@@ -237,7 +237,7 @@ export function RowList({ items, showCat = true }: { items: Row[]; showCat?: boo
         return (
           <div key={r.slug} className="grid grid-cols-[36px_1fr_auto] items-baseline gap-3 border-b border-line py-2.5">
             <span className="text-[11px] tabular-nums text-dim">{String(r.trank).padStart(2, '0')}</span>
-            <Link href={`/site/${r.slug}/`} className="min-w-0 truncate text-[13.5px] font-semibold text-txt hover:text-lime">
+            <Link href={`/site/${r.slug}/`} className="min-w-0 truncate text-[13.5px] font-semibold text-txt hover:text-accent">
               {r.name}
               {NAME_COUNT[r.name] > 1 ? <span className="ml-1.5 text-[11px] font-normal text-dim">{r.domain}</span> : null}
             </Link>
@@ -257,7 +257,7 @@ export function CatNav({ active = '' }: { active?: string }) {
           key={c}
           href={`/category/${c}/`}
           className={`rounded-xl border px-2.5 py-1.5 text-[11.5px] ${
-            active === c ? 'border-lime text-txt' : 'border-line bg-surf text-mut hover:text-txt'
+            active === c ? 'border-ink text-txt' : 'border-line bg-surf text-mut hover:text-txt'
           }`}
         >
           {n} <span className="ml-1 text-dim">{ROWS.filter((r) => r.category === c).length}</span>
@@ -280,7 +280,7 @@ export function MonthLinks({ active, scope }: { active?: string; scope?: string 
           key={m}
           href={scope ? `/category/${scope}/${m}/` : `/month/${m}/`}
           className={`rounded-xl border px-2.5 py-1.5 text-[11.5px] ${
-            active === m ? 'border-lime text-txt' : 'border-line bg-surf text-mut hover:text-txt'
+            active === m ? 'border-ink text-txt' : 'border-line bg-surf text-mut hover:text-txt'
           }`}
         >
           {monthName(m)} <span className="ml-1 text-dim">{n}</span>
@@ -292,7 +292,7 @@ export function MonthLinks({ active, scope }: { active?: string; scope?: string 
 
 export function RelCard({ href, title, sub }: { href: string; title: string; sub: string }) {
   return (
-    <Link href={href} className="rounded-xl border border-line bg-surf p-3 transition-colors hover:border-lime/50 hover:bg-surf2">
+    <Link href={href} className="rounded-xl border border-line bg-surf p-3 shadow-[0_1px_2px_rgba(20,20,20,0.04)] transition-colors hover:border-[#CFC9BC] hover:bg-surf2">
       <b className="block truncate text-[12.5px] text-txt">{title}</b>
       <span className="mt-1 block truncate text-[11px] text-dim">{sub}</span>
     </Link>
@@ -303,7 +303,7 @@ export function ApiRow({ a }: { a: Api }) {
   return (
     <div className="border-t border-line py-3.5">
       <div className="flex flex-wrap items-baseline gap-2.5">
-        <Link href={`/apis/${a.slug}/`} className="text-[14.5px] font-semibold text-txt hover:text-lime">{a.name}</Link>
+        <Link href={`/apis/${a.slug}/`} className="text-[14.5px] font-semibold text-txt hover:text-accent">{a.name}</Link>
         <span className="ml-auto flex flex-wrap gap-1.5">
           <span className="rounded-lg border border-line bg-surf2 px-2 py-0.5 text-[10.5px] text-mut">
             {API_CATNAME[a.category] || 'Other'}
@@ -316,9 +316,9 @@ export function ApiRow({ a }: { a: Api }) {
       <p className="mt-1.5 text-[12.5px] text-mut">{a.what}</p>
       <p className="mt-1 text-[12px] text-dim"><b className="font-semibold text-mut">Free tier:</b> {a.free}</p>
       <p className="mt-1 text-[11.5px] text-dim">
-        <a href={a.docs} rel="nofollow noopener" target="_blank" className="text-mut hover:text-lime">API docs ↗</a>
+        <a href={a.docs} rel="nofollow noopener" target="_blank" className="text-mut hover:text-accent">API docs ↗</a>
         {' · '}
-        <Link href={`/apis/${a.slug}/`} className="text-mut hover:text-lime">Details</Link>
+        <Link href={`/apis/${a.slug}/`} className="text-mut hover:text-accent">Details</Link>
       </p>
     </div>
   );
@@ -352,7 +352,7 @@ export function ApiCatNav({ active = '' }: { active?: string }) {
           key={c}
           href={`/apis/${c}/`}
           className={`rounded-xl border px-2.5 py-1.5 text-[11.5px] ${
-            active === c ? 'border-lime text-txt' : 'border-line bg-surf text-mut hover:text-txt'
+            active === c ? 'border-ink text-txt' : 'border-line bg-surf text-mut hover:text-txt'
           }`}
         >
           {n} <span className="ml-1 text-dim">{API_BY_CAT[c].length}</span>
@@ -386,7 +386,7 @@ export function H1({ children }: { children: React.ReactNode }) {
 }
 
 export function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <p className="mb-2 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-lime">{children}</p>;
+  return <p className="mb-2 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-accent">{children}</p>;
 }
 
 export function Tagline({ children }: { children: React.ReactNode }) {
@@ -395,7 +395,7 @@ export function Tagline({ children }: { children: React.ReactNode }) {
 
 export function Note({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mt-5 rounded-r-xl border-l-2 border-lime bg-surf p-4">
+    <div className="mt-5 rounded-r-xl border-l-2 border-[#B9E64A] bg-surf p-4">
       <p className="text-[12px] leading-relaxed text-mut">{children}</p>
     </div>
   );
@@ -403,7 +403,7 @@ export function Note({ children }: { children: React.ReactNode }) {
 
 export function Btn({ href, children, primary = false, external = false }: { href: string; children: React.ReactNode; primary?: boolean; external?: boolean }) {
   const cls = primary
-    ? 'rounded-xl bg-lime px-4 py-2 text-[12px] font-bold text-[#0A0C10] hover:opacity-90'
+    ? 'rounded-xl bg-ink px-4 py-2 text-[12px] font-semibold text-white hover:bg-black hover:opacity-90'
     : 'rounded-xl border border-line bg-surf px-4 py-2 text-[12px] text-mut hover:text-txt';
   if (external) {
     return <a href={href} rel="nofollow noopener" target="_blank" className={cls}>{children}</a>;

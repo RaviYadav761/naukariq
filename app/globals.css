@@ -1,14 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #0A0C10;
-  --color-surf: #12141A;
-  --color-surf2: #171A22;
-  --color-line: #232833;
-  --color-txt: #EEF1F7;
-  --color-mut: #8A92A6;
-  --color-dim: #5F6779;
-  --color-lime: #D8FF4F;
+  /* Taskly-style light palette: cream page, white cards, dark text, lime only as a small accent. */
+  --color-bg: #F5F3ED;
+  --color-surf: #FFFFFF;
+  --color-surf2: #FBFAF7;
+  --color-line: #EAE5DC;
+  --color-txt: #141414;
+  --color-mut: #3D3A34;
+  --color-dim: #6B665C;
+  --color-lime: #B9E64A;
+  --color-accent: #46610F;
+  --color-ink: #171717;
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
@@ -19,5 +22,6 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
-a { color: inherit; text-decoration: none; }
-::selection { background: var(--color-lime); color: #0A0C10; }
+/* No color here: a plain `a { color: inherit }` overrides Tailwind text-* utilities on links. */
+a { text-decoration: none; }
+::selection { background: var(--color-lime); color: #141414; }

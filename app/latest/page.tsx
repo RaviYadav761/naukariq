@@ -37,7 +37,7 @@ export default function LatestPage() {
             {b.rows.map((r) => (
               <div key={r.slug} className="grid grid-cols-[36px_1fr_auto] items-baseline gap-3 border-b border-line py-2.5">
                 <span className="text-[11px] tabular-nums text-dim">{String(r.trank).padStart(2, '0')}</span>
-                <Link href={`/site/${r.slug}/`} className="min-w-0 truncate text-[13.5px] font-semibold text-txt hover:text-lime">{r.name}</Link>
+                <Link href={`/site/${r.slug}/`} className="min-w-0 truncate text-[13.5px] font-semibold text-txt hover:text-accent">{r.name}</Link>
                 <span className="whitespace-nowrap text-[11px] text-dim">{metaLine(r, true).split(' · ').slice(0, 2).join(' · ')}</span>
               </div>
             ))}

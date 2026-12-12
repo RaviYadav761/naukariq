@@ -77,7 +77,7 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
           {' / '}
           {r.name}
         </p>
-        <p className="mb-2 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-lime">
+        <p className="mb-2 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-accent">
           {cname} launch · {prettyDate(r.date)}
         </p>
         <h1 className="mb-2.5 text-[30px] font-bold leading-[1.12] tracking-[-0.02em] sm:text-[36px]">{r.name}</h1>
@@ -96,7 +96,7 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
             href={r.url}
             rel="nofollow noopener"
             target="_blank"
-            className="rounded-xl bg-lime px-4 py-2 text-[12px] font-bold text-[#0A0C10] hover:opacity-90"
+            className="rounded-xl bg-ink px-4 py-2 text-[12px] font-semibold text-white hover:bg-black hover:opacity-90"
           >
             Visit {r.domain} ↗
           </a>
@@ -110,18 +110,18 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
 
         <Facts
           items={[
-            ['Category', <Link key="c" href={`/category/${r.category}/`} className="text-txt underline decoration-line underline-offset-2 hover:text-lime">{cname} launches</Link>],
+            ['Category', <Link key="c" href={`/category/${r.category}/`} className="text-txt underline decoration-line underline-offset-2 hover:text-accent">{cname} launches</Link>],
             ['Launched', prettyDate(r.date)],
             ['Pricing', PRICING[r.pricing] || 'Not stated'],
             ['Platform score', <>{metricLabel(r)} <em className="not-italic text-dim">from {r.source}</em></>],
             ['Traction rank', <>#{r.trank} of {ROWS.length} <em className="not-italic text-dim">by launch traction</em></>],
             ['Tranco popularity rank', rankLine(r)],
-            ['Announced on', <a key="s" href={r.source_url} rel="nofollow noopener" target="_blank" className="hover:text-lime">{r.source} ↗</a>],
-            ['Website', <a key="w" href={r.url} rel="nofollow noopener" target="_blank" className="hover:text-lime">{r.domain} ↗</a>],
+            ['Announced on', <a key="s" href={r.source_url} rel="nofollow noopener" target="_blank" className="hover:text-accent">{r.source} ↗</a>],
+            ['Website', <a key="w" href={r.url} rel="nofollow noopener" target="_blank" className="hover:text-accent">{r.domain} ↗</a>],
           ]}
         />
 
-        <div className="rounded-r-xl border-l-2 border-lime bg-surf p-4">
+        <div className="rounded-r-xl border-l-2 border-[#B9E64A] bg-surf p-4">
           <p className="text-[12px] leading-relaxed text-mut">
             How this rank works: the position is this launch&apos;s place in our traction order, built from the score its
             own platform reports ({metricLabel(r)}), never from an estimate. The Tranco figure, where there is one, is a
@@ -149,7 +149,7 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
         </SectionTitle>
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {rel.map((x) => (
-            <Link key={x.slug} href={`/site/${x.slug}/`} className="rounded-xl border border-line bg-surf p-3 transition-colors hover:border-lime/50 hover:bg-surf2">
+            <Link key={x.slug} href={`/site/${x.slug}/`} className="rounded-xl border border-line bg-surf p-3 shadow-[0_1px_2px_rgba(20,20,20,0.04)] transition-colors hover:border-[#CFC9BC] hover:bg-surf2">
               <b className="block truncate text-[12.5px] text-txt">{x.name}</b>
               <span className="mt-1 block truncate text-[11px] text-dim">{metricLabel(x)} · {x.date}</span>
             </Link>

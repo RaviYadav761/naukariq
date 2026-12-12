@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   openGraph: { type: 'website', siteName: 'NaukriQ', url: '/' },
   twitter: { card: 'summary_large_image' },
-  other: { 'theme-color': '#0A0C10' },
+  other: { 'theme-color': '#F5F3ED' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

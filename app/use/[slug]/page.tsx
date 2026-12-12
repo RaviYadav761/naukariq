@@ -43,7 +43,7 @@ export default async function UsePage({ params }: { params: Promise<{ slug: stri
         {u.hits.map(({ row: x, matched }) => (
           <div key={x.slug} className="grid grid-cols-[36px_1fr_auto] items-baseline gap-3 border-b border-line py-2.5">
             <span className="text-[11px] tabular-nums text-dim">{String(x.trank).padStart(2, '0')}</span>
-            <Link href={`/site/${x.slug}/`} className="min-w-0 truncate text-[13.5px] font-semibold text-txt hover:text-lime">{x.name}</Link>
+            <Link href={`/site/${x.slug}/`} className="min-w-0 truncate text-[13.5px] font-semibold text-txt hover:text-accent">{x.name}</Link>
             <span className="whitespace-nowrap text-[11px] text-dim">
               {CATNAME[x.category] || 'Other'} · {metricLabel(x)} · matched: {matched.slice(0, 3).join(', ')}
             </span>

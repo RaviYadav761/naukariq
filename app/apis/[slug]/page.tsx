@@ -104,8 +104,8 @@ export default async function ApiRoute({ params }: { params: Promise<{ slug: str
           items={[
             ['Free tier', a.free],
             ['Signup', a.signup ? 'Needs an account or API key' : 'No account needed'],
-            ['Category', <Link key="c" href={`/apis/${c}/`} className="text-txt underline decoration-line underline-offset-2 hover:text-lime">{n} APIs</Link>],
-            ['Docs', <a key="d" href={a.docs} rel="nofollow noopener" target="_blank" className="hover:text-lime">{a.docs.split('//').pop()?.slice(0, 46)} ↗</a>],
+            ['Category', <Link key="c" href={`/apis/${c}/`} className="text-txt underline decoration-line underline-offset-2 hover:text-accent">{n} APIs</Link>],
+            ['Docs', <a key="d" href={a.docs} rel="nofollow noopener" target="_blank" className="hover:text-accent">{a.docs.split('//').pop()?.slice(0, 46)} ↗</a>],
           ]}
         />
         <div className="mt-4 flex flex-wrap gap-2">
