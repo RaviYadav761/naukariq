@@ -1,8 +1,7 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "buildCommand": null,
+  "buildCommand": "python3 gen_static.py",
   "outputDirectory": "naukriq",
+  "installCommand": "echo no dependencies",
   "redirects": [
     {
       "source": "/aistudio",
@@ -73,6 +72,26 @@
       "source": "/apps/",
       "destination": "/",
       "statusCode": 301
+    }
+  ],
+  "headers": [
+    {
+      "source": "/admin/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }
