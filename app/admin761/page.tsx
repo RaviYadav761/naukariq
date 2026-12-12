@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import TrafficDashboard, { type Traffic } from '@/components/TrafficDashboard';
 import {
   GH_DEFAULTS, commitEntries, newId, readFile, readJson, removeEntry, slugFor, upsertEntry, verifyToken, writeFile,
   type GhError, type ManualEntry,
@@ -11,15 +12,6 @@ type SiteConfig = {
   tagline?: string;
   meta_description?: string;
   social?: { x?: string; github?: string; linkedin?: string; producthunt?: string };
-};
-
-type Traffic = {
-  generated_at?: string;
-  last7?: { views?: number; clicks?: number; impressions?: number };
-  last28?: { views?: number; clicks?: number; impressions?: number };
-  top_pages?: { path: string; views: number }[];
-  top_queries?: { query: string; clicks: number; impressions: number }[];
-  sources?: { name: string; views: number }[];
 };
 
 const LS = { token: 'nq_token', repo: 'nq_repo', branch: 'nq_branch', path: 'nq_path', recent: 'nq_recent' };
@@ -81,6 +73,7 @@ export default function AdminPage() {
   const [note, setNote] = useState<{ text: string; kind: 'err' | 'ok' | 'info' } | null>(null);
   const [drawer, setDrawer] = useState(false);
   const [traffic, setTraffic] = useState<Traffic | null | undefined>(undefined);
+  const [trafficError, setTrafficError] = useState<string | null>(null);
   const [config, setConfig] = useState<SiteConfig | null>(null);
   const [configMsg, setConfigMsg] = useState<{ text: string; kind: 'err' | 'ok' | 'info' } | null>(null);
 
@@ -169,8 +162,10 @@ export default function AdminPage() {
     try {
       const { json } = await readJson<Traffic>({ ...opts, path: 'site/traffic.json' });
       setTraffic(json);
-    } catch {
+      setTrafficError(null);
+    } catch (err) {
       setTraffic(null);
+      setTrafficError((err as Error).message);
     }
   };
 
@@ -503,7 +498,7 @@ export default function AdminPage() {
         </div>
       ) : null}
 
-      <main className="min-w-0 flex-1 pb-24 md:pb-0">
+      <main className="min-w-0 flex-1 pb-28 md:pb-0">
         <div className="flex items-center gap-3 md:hidden">
           <button onClick={() => setDrawer(true)} className="grid h-10 w-10 place-items-center rounded-full border border-[#EAE5DC] bg-white"><Icon name="menu" /></button>
           <div className="text-[15px] font-semibold">NaukriQ admin</div>
@@ -514,12 +509,12 @@ export default function AdminPage() {
           <span className="rounded-full border border-[#EAE5DC] bg-white px-3 py-1 text-[11px] text-[#6B6B66]">{repo} · {branch}</span>
         </div>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
           {stats.map((s) => (
-            <div key={s.label} className="rounded-[24px] border border-[#EAE5DC] bg-white p-4">
-              <div className="text-[11px] uppercase tracking-wide text-[#8A867E]">{s.label}</div>
-              <div className="mt-1 text-[26px] font-semibold leading-none">{s.value}</div>
-              <div className="mt-1.5 text-[11px] text-[#8A867E]">{s.hint}</div>
+            <div key={s.label} className="min-w-0 rounded-[20px] border border-[#EAE5DC] bg-white p-2.5 sm:rounded-[24px] sm:p-4">
+              <div className="truncate text-[10px] uppercase tracking-wide text-[#8A867E] sm:text-[11px]">{s.label}</div>
+              <div className="mt-1 text-[20px] font-semibold leading-none sm:text-[26px]">{s.value}</div>
+              <div className="mt-1.5 hidden text-[11px] text-[#8A867E] sm:block">{s.hint}</div>
             </div>
           ))}
         </div>
@@ -563,73 +558,7 @@ export default function AdminPage() {
           </div>
         ) : null}
 
-        {view === 'traffic' ? (
-          <div className="mt-4 space-y-3">
-            {traffic === undefined ? (
-              <div className="rounded-[24px] border border-[#EAE5DC] bg-white p-5 text-[12.5px] text-[#8A867E]">Loading site/traffic.json…</div>
-            ) : traffic === null ? (
-              <div className="rounded-[24px] border border-[#EAE5DC] bg-white p-5">
-                <h2 className="text-[14px] font-semibold">No traffic data yet</h2>
-                <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8A867E]">
-                  This page reads <span className="font-medium text-[#4B4B47]">site/traffic.json</span> from the repo. The file is not there yet, so there is nothing to show. It is written daily by the data pipeline, and this page picks it up on the next load.
-                </p>
-              </div>
-            ) : (
-              <>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {([['Views', traffic.last7?.views ?? 0, traffic.last28?.views ?? 0], ['Clicks', traffic.last7?.clicks ?? 0, traffic.last28?.clicks ?? 0], ['Impressions', traffic.last7?.impressions ?? 0, traffic.last28?.impressions ?? 0]] as [string, number, number][]).map(([k, v, m]) => (
-                    <div key={k} className="rounded-[24px] border border-[#EAE5DC] bg-white p-4">
-                      <div className="text-[11px] uppercase tracking-wide text-[#8A867E]">{k} · last 7 days</div>
-                      <div className="mt-1 text-[26px] font-semibold leading-none">{v.toLocaleString('en-US')}</div>
-                      <div className="mt-1.5 text-[11px] text-[#8A867E]">last 28 days: {m.toLocaleString('en-US')}</div>
-                    </div>
-                  ))}
-                </div>
-                <div className="grid gap-3 lg:grid-cols-2">
-                  <div className="rounded-[24px] border border-[#EAE5DC] bg-white p-4">
-                    <h2 className="text-[14px] font-semibold">Top pages</h2>
-                    <div className="mt-2 divide-y divide-[#F1EFE8]">
-                      {(traffic.top_pages || []).slice(0, 8).map((pg) => (
-                        <div key={pg.path} className="flex items-center gap-3 py-2 text-[12.5px]">
-                          <a href={`https://naukriq.me${pg.path}`} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate text-[#171717] hover:underline">{pg.path}</a>
-                          <span className="shrink-0 tabular-nums text-[#8A867E]">{pg.views.toLocaleString('en-US')}</span>
-                        </div>
-                      ))}
-                      {!(traffic.top_pages || []).length ? <p className="py-3 text-[12px] text-[#8A867E]">No page data yet.</p> : null}
-                    </div>
-                  </div>
-                  <div className="rounded-[24px] border border-[#EAE5DC] bg-white p-4">
-                    <h2 className="text-[14px] font-semibold">Search queries</h2>
-                    <div className="mt-2 divide-y divide-[#F1EFE8]">
-                      {(traffic.top_queries || []).slice(0, 8).map((q) => (
-                        <div key={q.query} className="flex items-center gap-3 py-2 text-[12.5px]">
-                          <span className="min-w-0 flex-1 truncate">{q.query}</span>
-                          <span className="shrink-0 tabular-nums text-[#8A867E]">{q.clicks} clicks · {q.impressions} imp.</span>
-                        </div>
-                      ))}
-                      {!(traffic.top_queries || []).length ? <p className="py-3 text-[12px] text-[#8A867E]">No query data yet.</p> : null}
-                    </div>
-                  </div>
-                </div>
-                <div className="rounded-[24px] border border-[#EAE5DC] bg-white p-4">
-                  <h2 className="text-[14px] font-semibold">Where visits come from</h2>
-                  <div className="mt-2 divide-y divide-[#F1EFE8]">
-                    {(traffic.sources || []).slice(0, 8).map((src) => (
-                      <div key={src.name} className="flex items-center gap-3 py-2 text-[12.5px]">
-                        <span className="min-w-0 flex-1 truncate">{src.name}</span>
-                        <span className="shrink-0 tabular-nums text-[#8A867E]">{src.views.toLocaleString('en-US')}</span>
-                      </div>
-                    ))}
-                    {!(traffic.sources || []).length ? <p className="py-3 text-[12px] text-[#8A867E]">No source data yet.</p> : null}
-                  </div>
-                </div>
-                <p className="px-1 text-[11px] text-[#8A867E]">
-                  From site/traffic.json{traffic.generated_at ? `, generated ${traffic.generated_at}` : ''}. Views are page views; clicks and impressions come from Search Console.
-                </p>
-              </>
-            )}
-          </div>
-        ) : null}
+        {view === 'traffic' ? <TrafficDashboard traffic={traffic === undefined ? null : traffic} loading={traffic === undefined} error={trafficError} /> : null}
 
         <div className={`mt-4 rounded-[28px] border border-[#EAE5DC] bg-white p-4 ${view === 'traffic' || view === 'settings' ? 'hidden' : ''}`}>
           <div className="flex items-center justify-between px-1">
@@ -674,7 +603,7 @@ export default function AdminPage() {
 
         <form
           onSubmit={(ev) => { ev.preventDefault(); if (form.name.trim() && form.url.trim()) { setEditing(false); publish(); } else { startNew(); } }}
-          className="fixed bottom-4 left-4 right-4 z-20 mx-auto flex max-w-[560px] items-center gap-2 rounded-full border border-[#EAE5DC] bg-white px-2 py-2 shadow-[0_8px_30px_rgba(23,23,23,0.08)] md:static md:mt-4 md:max-w-none"
+          className={`${view === 'traffic' || view === 'settings' ? 'hidden' : 'fixed'} bottom-4 left-4 right-4 z-20 mx-auto flex max-w-[560px] items-center gap-2 rounded-full border border-[#EAE5DC] bg-white px-2 py-2 shadow-[0_8px_30px_rgba(23,23,23,0.08)] md:static md:mt-4 md:max-w-none md:flex`}
         >
           <button type="button" onClick={startNew} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#171717] text-white">
             <Icon name="add" />
@@ -691,8 +620,8 @@ export default function AdminPage() {
         </form>
       </main>
 
-      <div className="hidden w-[360px] shrink-0 lg:block">{DetailPanel}</div>
-      <div className="mt-4 lg:hidden">{DetailPanel}</div>
+      {view === 'traffic' ? null : <div className="hidden w-[360px] shrink-0 lg:block">{DetailPanel}</div>}
+      {view === 'traffic' ? null : <div className="mt-4 lg:hidden">{DetailPanel}</div>}
     </div>
   );
 }
