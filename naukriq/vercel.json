@@ -1,0 +1,74 @@
+{
+  "redirects": [
+    {
+      "source": "/aistudio",
+      "destination": "/category/ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/aistudio/",
+      "destination": "/category/ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/aioverview",
+      "destination": "/category/ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/aioverview/",
+      "destination": "/category/ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/aitools",
+      "destination": "/category/ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/aitools/",
+      "destination": "/category/ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/historyofai",
+      "destination": "/category/ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/historyofai/",
+      "destination": "/category/ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/coding-articles",
+      "destination": "/category/dev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/coding-articles/",
+      "destination": "/category/dev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/codingday2",
+      "destination": "/category/dev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/codingday2/",
+      "destination": "/category/dev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/apps",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/apps/",
+      "destination": "/",
+      "statusCode": 301
+    }
+  ]
+}

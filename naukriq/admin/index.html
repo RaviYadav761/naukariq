@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>NaukriQ admin</title>
+<style>
+:root{--bg:#0A0C10;--surf:#12141A;--surf2:#171A22;--line:#232833;--txt:#EEF1F7;--mut:#8A92A6;--dim:#5F6779;--lime:#D8FF4F;--red:#FF6B6B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.4px}
+h2{font-size:14px;margin:26px 0 10px;color:var(--mut);font-weight:600}
+p.sub{color:var(--dim);font-size:12.5px;margin:0 0 18px}
+label{display:block;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);margin:14px 0 5px}
+input,select,textarea{width:100%;background:var(--surf);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px 12px;font-size:15px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--lime)}
+textarea{min-height:84px;resize:vertical}
+button{background:var(--lime);color:#0A0C10;border:0;border-radius:10px;padding:12px 16px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
+button.ghost{background:var(--surf);color:var(--mut);border:1px solid var(--line);font-weight:500}
+button.danger{background:transparent;color:var(--red);border:1px solid #3a2226;font-weight:500}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.row button{flex:1 1 auto}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.card b{display:block;font-size:14px;margin-bottom:3px}
+.card span{font-size:11.5px;color:var(--dim)}
+.card .acts{display:flex;gap:8px;margin-top:10px}
+.card .acts button{padding:8px 12px;font-size:12px;flex:0 0 auto}
+.msg{font-size:12.5px;margin:12px 0;padding:10px 12px;border-radius:10px;background:var(--surf2);border:1px solid var(--line);color:var(--mut)}
+.msg.err{border-color:#3a2226;color:var(--red)}
+.hide{display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+</style>
+</head><body>
+<div class="wrap">
+<h1>NaukriQ admin</h1>
+<p class="sub">Post a launch. It goes live on naukriq.me when the site rebuilds (about a minute).</p>
+
+<div id="login">
+  <label for="pw">Password</label>
+  <input id="pw" type="password" autocomplete="current-password" inputmode="text">
+  <div class="row"><button id="loginBtn">Sign in</button></div>
+  <div id="loginMsg" class="msg hide"></div>
+</div>
+
+<div id="app" class="hide">
+  <div class="row" style="margin-top:0"><button class="ghost" id="logoutBtn">Sign out</button></div>
+
+  <h2 id="formTitle">New launch</h2>
+  <form id="form">
+    <input type="hidden" id="id">
+    <label for="name">Title</label>
+    <input id="name" required maxlength="120" placeholder="Name of the website or tool">
+    <label for="url">URL</label>
+    <input id="url" required type="url" inputmode="url" placeholder="https://example.com">
+    <div class="grid2">
+      <div>
+        <label for="category">Category</label>
+        <select id="category">
+          <option value="ai">AI</option>
+          <option value="design">Design</option>
+          <option value="dev">Dev tools</option>
+          <option value="video">Video</option>
+          <option value="productivity">Productivity</option>
+          <option value="security">Security</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div>
+        <label for="date">Launch date</label>
+        <input id="date" type="date">
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <label for="pricing">Pricing</label>
+        <select id="pricing">
+          <option value="free">Free</option>
+          <option value="paid">Paid</option>
+          <option value="freemium">Freemium</option>
+          <option value="unknown">Not stated</option>
+        </select>
+      </div>
+      <div>
+        <label for="source">Announced on</label>
+        <input id="source" maxlength="40" placeholder="e.g. Show HN, X, Product Hunt">
+      </div>
+    </div>
+    <label for="desc">Short description</label>
+    <textarea id="desc" maxlength="400" placeholder="One or two lines on what it does."></textarea>
+    <div class="grid2">
+      <div>
+        <label for="score">Score (optional)</label>
+        <input id="score" type="number" step="0.1" min="0" inputmode="decimal" placeholder="Leave blank if none">
+      </div>
+      <div>
+        <label for="metric">Score type</label>
+        <input id="metric" maxlength="30" placeholder="e.g. HN points">
+      </div>
+    </div>
+    <div class="row">
+      <button id="saveBtn" type="submit">Publish</button>
+      <button id="resetBtn" class="ghost" type="button">Clear</button>
+    </div>
+    <div id="formMsg" class="msg hide"></div>
+  </form>
+
+  <h2>Posted from here</h2>
+  <div id="list"></div>
+  <div id="listMsg" class="msg hide"></div>
+</div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function msg(el, text, isErr){
+    el.textContent = text || '';
+    el.className = 'msg' + (text ? '' : ' hide') + (isErr ? ' err' : '');
+  }
+  function api(path, opts){
+    opts = opts || {};
+    opts.credentials = 'same-origin';
+    opts.headers = Object.assign({'Content-Type':'application/json','x-admin':'1'}, opts.headers || {});
+    return fetch('/api/admin/' + path, opts).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(body){
+        if (!r.ok) { throw new Error(body.error || ('Request failed (' + r.status + ')')); }
+        return body;
+      });
+    });
+  }
+
+  function showApp(){ $('login').classList.add('hide'); $('app').classList.remove('hide'); load(); }
+
+  $('loginBtn').addEventListener('click', function(){
+    var pw = $('pw').value;
+    if (!pw) { msg($('loginMsg'), 'Enter the password.', true); return; }
+    msg($('loginMsg'), 'Checking...');
+    api('login', {method:'POST', body: JSON.stringify({password: pw})})
+      .then(function(){ $('pw').value = ''; showApp(); })
+      .catch(function(e){ msg($('loginMsg'), e.message, true); });
+  });
+  $('pw').addEventListener('keydown', function(e){ if (e.key === 'Enter') { $('loginBtn').click(); } });
+
+  $('logoutBtn').addEventListener('click', function(){
+    api('logout', {method:'POST'}).catch(function(){}).then(function(){
+      $('app').classList.add('hide'); $('login').classList.remove('hide');
+    });
+  });
+
+  function reset(){
+    ['id','name','url','source','desc','score','metric'].forEach(function(k){ $(k).value = ''; });
+    $('category').value = 'ai';
+    $('pricing').value = 'free';
+    $('date').value = new Date().toISOString().slice(0,10);
+    $('formTitle').textContent = 'New launch';
+    msg($('formMsg'), '');
+  }
+  $('resetBtn').addEventListener('click', reset);
+
+  function load(){
+    api('list').then(function(d){
+      var list = $('list');
+      list.innerHTML = '';
+      if (!d.entries || !d.entries.length) { msg($('listMsg'), 'Nothing posted from here yet.'); return; }
+      msg($('listMsg'), '');
+      d.entries.slice().reverse().forEach(function(e){
+        var c = document.createElement('div');
+        c.className = 'card';
+        c.innerHTML = '<b></b><span></span><div class="acts"><button class="ghost" data-edit>Edit</button><button class="danger" data-del>Delete</button></div>';
+        c.querySelector('b').textContent = e.name;
+        c.querySelector('span').textContent = (e.category || '') + ' · ' + (e.date || '') + ' · ' + (e.url || '');
+        c.querySelector('[data-edit]').addEventListener('click', function(){ fill(e); });
+        c.querySelector('[data-del]').addEventListener('click', function(){
+          if (!confirm('Delete "' + e.name + '"?')) { return; }
+          api('delete', {method:'POST', body: JSON.stringify({id: e.id})})
+            .then(function(){ load(); })
+            .catch(function(err){ msg($('listMsg'), err.message, true); });
+        });
+        list.appendChild(c);
+      });
+    }).catch(function(e){
+      if (/session|sign in/i.test(e.message)) { $('app').classList.add('hide'); $('login').classList.remove('hide'); return; }
+      msg($('listMsg'), e.message, true);
+    });
+  }
+
+  function fill(e){
+    $('id').value = e.id || '';
+    $('name').value = e.name || '';
+    $('url').value = e.url || '';
+    $('category').value = e.category || 'other';
+    $('date').value = e.date || '';
+    $('pricing').value = e.pricing || 'unknown';
+    $('source').value = e.source || '';
+    $('desc').value = e.desc || '';
+    $('score').value = (e.score === 0 || e.score) ? e.score : '';
+    $('metric').value = e.metric || '';
+    $('formTitle').textContent = 'Edit launch';
+    window.scrollTo(0, 0);
+  }
+
+  $('form').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var entry = {
+      id: $('id').value || undefined,
+      name: $('name').value.trim(),
+      url: $('url').value.trim(),
+      category: $('category').value,
+      date: $('date').value,
+      pricing: $('pricing').value,
+      source: $('source').value.trim() || 'NaukriQ',
+      desc: $('desc').value.trim(),
+      score: $('score').value === '' ? 0 : parseFloat($('score').value),
+      metric: $('metric').value.trim() || 'Editor entry'
+    };
+    if (!entry.name || !entry.url || !entry.date) { msg($('formMsg'), 'Title, URL and date are required.', true); return; }
+    msg($('formMsg'), 'Publishing...');
+    api('save', {method:'POST', body: JSON.stringify({entry: entry})})
+      .then(function(d){
+        msg($('formMsg'), d.message || 'Saved. The site rebuilds on the next build.');
+        reset(); load();
+      })
+      .catch(function(e){ msg($('formMsg'), e.message, true); });
+  });
+
+  api('list').then(showApp).catch(function(){
+    $('login').classList.remove('hide');
+  });
+})();
+</script>
+</body></html>
