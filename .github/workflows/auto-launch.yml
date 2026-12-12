@@ -1,0 +1,40 @@
+name: auto-launch
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-launch
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Find new launches
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/auto-launch.mjs --write
+      - name: Commit when something new arrived
+        run: |
+          if git diff --quiet -- site/manual.json; then
+            echo "Nothing new this run."
+            exit 0
+          fi
+          COUNT=$(git diff --numstat -- site/manual.json | awk '{print $1}')
+          git config user.name "naukriq-bot"
+          git config user.email "bot@naukriq.me"
+          git add site/manual.json
+          git commit -m "auto: new launches from public sources"
+          git push
+          echo "Committed changes to site/manual.json ($COUNT lines added)."

@@ -199,7 +199,7 @@ export function tierOf(r: Row): string {
 
 export function metricLabel(r: Row): string {
   const m = r.metric || '';
-  if (r.manual || m === 'Editor entry') return 'listed by the editors, no platform score';
+  if (m === 'Editor entry' || !r.metric_value) return 'listed by the editors, no platform score';
   const v = r.metric_value || 0;
   if (m === 'HN points') return `${v.toLocaleString('en-US')} Hacker News points`;
   if (m === 'GitHub stars') return `${v.toLocaleString('en-US')} GitHub stars`;
