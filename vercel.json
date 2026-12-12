@@ -2,32 +2,114 @@
   "buildCommand": "npm run build",
   "outputDirectory": "out",
   "redirects": [
-    { "source": "/aistudio", "destination": "/category/ai/", "statusCode": 301 },
-    { "source": "/aistudio/", "destination": "/category/ai/", "statusCode": 301 },
-    { "source": "/aioverview", "destination": "/category/ai/", "statusCode": 301 },
-    { "source": "/aioverview/", "destination": "/category/ai/", "statusCode": 301 },
-    { "source": "/aitools", "destination": "/category/ai/", "statusCode": 301 },
-    { "source": "/aitools/", "destination": "/category/ai/", "statusCode": 301 },
-    { "source": "/historyofai", "destination": "/category/ai/", "statusCode": 301 },
-    { "source": "/historyofai/", "destination": "/category/ai/", "statusCode": 301 },
-    { "source": "/coding-articles", "destination": "/category/dev/", "statusCode": 301 },
-    { "source": "/coding-articles/", "destination": "/category/dev/", "statusCode": 301 },
-    { "source": "/codingday2", "destination": "/category/dev/", "statusCode": 301 },
-    { "source": "/codingday2/", "destination": "/category/dev/", "statusCode": 301 },
-    { "source": "/apps", "destination": "/", "statusCode": 301 },
-    { "source": "/apps/", "destination": "/", "statusCode": 301 }
+    {
+      "source": "/aistudio",
+      "destination": "/category/ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/aistudio/",
+      "destination": "/category/ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/aioverview",
+      "destination": "/category/ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/aioverview/",
+      "destination": "/category/ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/aitools",
+      "destination": "/category/ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/aitools/",
+      "destination": "/category/ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/historyofai",
+      "destination": "/category/ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/historyofai/",
+      "destination": "/category/ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/coding-articles",
+      "destination": "/category/dev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/coding-articles/",
+      "destination": "/category/dev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/codingday2",
+      "destination": "/category/dev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/codingday2/",
+      "destination": "/category/dev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/apps",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/apps/",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/admin",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/admin/",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/",
+      "statusCode": 301
+    }
   ],
   "headers": [
     {
-      "source": "/admin/(.*)",
+      "source": "/(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-        { "key": "Cache-Control", "value": "no-store" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
       ]
     },
     {
-      "source": "/(.*)",
-      "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }]
+      "source": "/admin761/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ]
 }

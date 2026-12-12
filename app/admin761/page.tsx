@@ -307,8 +307,11 @@ export default function AdminPage() {
               <div className="text-[12px] text-[#6B6B66]">Connect your GitHub token once</div>
             </div>
           </div>
-          <p className="mt-4 text-[13px] leading-relaxed text-[#6B6B66]">
-            Posting commits <span className="font-medium text-[#171717]">{path}</span> straight from this browser. No password, no server. The token stays in this browser and is sent only to GitHub.
+          <p className="mt-4 rounded-2xl bg-[#F2F0EA] px-4 py-3 text-[12.5px] leading-relaxed text-[#4B4B47]">
+            Ye sirf ek baar karna hai. Ek baar GitHub connect ho gaya, phir ye page seedha khulega - koi password nahi.
+          </p>
+          <p className="mt-3 text-[12.5px] leading-relaxed text-[#8A867E]">
+            Publish karte waqt changes <span className="font-medium text-[#4B4B47]">{path}</span> me commit hote hain, seedha is browser se. Token sirf is browser me rehta hai aur sirf GitHub ko bhejta hai.
           </p>
           <label className="mt-5 block text-[11px] font-medium uppercase tracking-wide text-[#8A867E]">GitHub token</label>
           <input
@@ -319,7 +322,7 @@ export default function AdminPage() {
             spellCheck={false}
             className="mt-1.5 w-full rounded-2xl border border-[#EAE5DC] bg-[#FBFAF7] px-4 py-3 text-[14px] outline-none focus:border-[#171717]"
           />
-          <div className="mt-3 grid grid-cols-2 gap-3">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-[11px] font-medium uppercase tracking-wide text-[#8A867E]">Repository</label>
               <input value={repo} onChange={(e) => setRepo(e.target.value)} spellCheck={false} className="mt-1.5 w-full rounded-2xl border border-[#EAE5DC] bg-[#FBFAF7] px-4 py-3 text-[14px] outline-none focus:border-[#171717]" />
@@ -334,20 +337,26 @@ export default function AdminPage() {
           <button onClick={connect} className="mt-5 w-full rounded-full bg-[#171717] px-5 py-3.5 text-[14px] font-semibold text-white hover:bg-black">
             Save and check
           </button>
+          <p className="mt-2 text-center text-[11.5px] text-[#8A867E]">Ek baar ho gaya to phir kabhi nahi poochhega.</p>
           {setupMsg ? (
             <p className={`mt-3 rounded-2xl px-4 py-3 text-[12.5px] leading-relaxed ${setupMsg.kind === 'err' ? 'bg-[#FDECEC] text-[#B42318]' : setupMsg.kind === 'ok' ? 'bg-[#E9F3EA] text-[#2F6B3F]' : 'bg-[#F2F0EA] text-[#6B6B66]'}`}>
               {setupMsg.text}
             </p>
           ) : null}
-          <details className="mt-4 rounded-2xl bg-[#FBFAF7] px-4 py-3">
-            <summary className="cursor-pointer text-[12.5px] font-medium text-[#6B6B66]">Token kaise banega</summary>
-            <div className="mt-2 space-y-1.5 text-[12.5px] leading-relaxed text-[#6B6B66]">
-              <p>GitHub → Settings → Developer settings → Personal access tokens.</p>
-              <p><span className="font-medium text-[#171717]">Fine-grained</span> (sirf tab jab token banane wala account repo ka owner ho): Only select repositories → RaviYadav761/naukariq, Permissions → Contents: Read and write.</p>
-              <p><span className="font-medium text-[#171717]">Classic</span> (collaborator ho to yahi): scope me sirf <span className="font-mono text-[11.5px]">repo</span> tick karo.</p>
-              <p>403 aaye to matlab token banane wala account repo ka owner nahi hai: ya to owner account se fine-grained token banao, ya classic token (repo scope) use karo.</p>
-            </div>
-          </details>
+          <div className="mt-4 rounded-2xl bg-[#FBFAF7] px-4 py-3">
+            <div className="text-[12.5px] font-semibold text-[#171717]">Token kahan se milega</div>
+            <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[12.5px] leading-relaxed text-[#6B6B66]">
+              <li>GitHub kholo, apne account me login karo (jo account repo RaviYadav761/naukariq ka owner hai).</li>
+              <li>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.</li>
+              <li>Token name: NaukriQ admin. Expiration: 90 days.</li>
+              <li>Repository access: Only select repositories → RaviYadav761/naukariq.</li>
+              <li>Permissions → Repository permissions → Contents: Read and write. Baaki kuch na do.</li>
+              <li>Generate token dabao, token copy karo (ek hi baar dikhta hai), aur upar wale box me paste kar do.</li>
+            </ol>
+            <p className="mt-2 text-[11.5px] leading-relaxed text-[#8A867E]">
+              Owner account nahi hai to classic token use karo: Personal access tokens → Tokens (classic) → Generate new token → scope me sirf <span className="font-mono">repo</span> tick karo. 403 aaye to matlab token wale account ke paas repo ka write access nahi hai.
+            </p>
+          </div>
         </div>
       </div>
     );

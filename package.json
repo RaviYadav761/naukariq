@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "tsc --noEmit",
     "postbuild": "node scripts/postbuild.mjs",
     "prebuild": "node scripts/transpile-data.mjs",
     "test-admin": "node scripts/transpile-test-helper.mjs && node scripts/test-admin.mjs"
