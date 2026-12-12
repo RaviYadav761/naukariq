@@ -19,7 +19,7 @@ Nothing in the generator uses an absolute path. It resolves everything relative
 to its own folder, and can be overridden with `NQ_SRC`, `NQ_OUT`, `NQ_DATA`,
 `NQ_MANUAL` if you ever need to.
 
-The build writes `naukriq/`: 435 HTML pages, sitemap.xml (436 URLs), robots.txt,
+The build writes `naukriq/`: 505 HTML pages, sitemap.xml (506 URLs), robots.txt,
 ads.txt (with `google.com, pub-7254854401305630, DIRECT, f08c47fec0942fa0`),
 feed.xml, the IndexNow key file, `vercel.json` with the 301 redirects, and copies
 `admin/` and `api/` in. Verified from a clean copy of this folder: the build ran

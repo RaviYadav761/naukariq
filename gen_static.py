@@ -90,6 +90,11 @@ NAME_COUNT = {}
 for _r in ROWS:
     NAME_COUNT[_r['name']] = NAME_COUNT.get(_r['name'], 0) + 1
 
+_DAY_COUNT = {}
+for _r in ROWS:
+    _DAY_COUNT[_r['date']] = _DAY_COUNT.get(_r['date'], 0) + 1
+DAY_SET = {d for d, n in _DAY_COUNT.items() if n >= 3}
+
 def tier_of(r):
     pct = (r['trank'] - 1) / max(1, len(ROWS))
     if pct < 0.03: return 'S'
@@ -153,7 +158,7 @@ SRC_SLUG = {'Show HN': 'show-hn', 'Launch HN': 'launch-hn', 'Lobsters': 'lobster
 def nav(active=''):
     cats = ''.join(f'<a href="/category/{c}/">{esc(n)}</a>' for c, n in CATS)
     return f'''<header class="site-nav"><a class="brand" href="/"><span class="mark">{BRAND_NAME[0].upper()}</span><span>{BRAND_NAME}</span><span class="tld">{BRAND_TLD}</span></a>
-<nav class="links"><a href="/"{" class=on" if active=="home" else ""}>Directory</a><a href="/this-week/"{" class=on" if active=="week" else ""}>This week</a><a href="/latest/"{" class=on" if active=="latest" else ""}>Latest</a><a href="/tiers/"{" class=on" if active=="tiers" else ""}>Tiers</a><a href="/top/"{" class=on" if active=="top" else ""}>Top</a><a href="/search/"{" class=on" if active=="search" else ""}>Search</a><a href="/about/"{" class=on" if active=="about" else ""}>About</a></nav></header>'''
+<nav class="links"><a href="/"{" class=on" if active=="home" else ""}>Directory</a><a href="/new/"{" class=on" if active=="new" else ""}>New</a><a href="/this-week/"{" class=on" if active=="week" else ""}>This week</a><a href="/latest/"{" class=on" if active=="latest" else ""}>Latest</a><a href="/tiers/"{" class=on" if active=="tiers" else ""}>Tiers</a><a href="/top/"{" class=on" if active=="top" else ""}>Top</a><a href="/search/"{" class=on" if active=="search" else ""}>Search</a><a href="/about/"{" class=on" if active=="about" else ""}>About</a></nav><form class="navsearch" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Search launches" aria-label="Search launches"></form></header>'''
 
 def cat_nav(active=''):
     items = ''.join(
@@ -165,7 +170,7 @@ def foot():
     cats = ' · '.join(f'<a href="/category/{c}/">{esc(n)}</a>' for c, n in CATS)
     return f'''<footer class="site-foot">
 <p class="frow">{cats}</p>
-<p class="frow"><a href="/">Directory</a> · <a href="/this-week/">New this week</a> · <a href="/this-month/">New this month</a> · <a href="/latest/">Latest launches</a> · <a href="/top/">Top by traction</a> · <a href="/free/">Free tools</a> · <a href="/tiers/">Tiers</a> · <a href="/use/">Use cases</a> · <a href="/compare/">Compare</a> · <a href="/search/">Search</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/feed.xml">Feed</a></p>
+<p class="frow"><a href="/">Directory</a> · <a href="/new/">What is new</a> · <a href="/this-week/">New this week</a> · <a href="/this-month/">New this month</a> · <a href="/latest/">Latest launches</a> · <a href="/top/">Top by traction</a> · <a href="/free/">Free tools</a> · <a href="/tiers/">Tiers</a> · <a href="/use/">Use cases</a> · <a href="/day/">By day</a> · <a href="/compare/">Compare</a> · <a href="/search/">Search</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/feed.xml">Feed</a></p>
 <p class="fine">LaunchRank tracks {len(ROWS)} launches announced on Show HN, Launch HN, Lobsters, toolhype.dev and GitHub, ordered by launch traction. Ranks are Tranco domain popularity ranks where a launch owns its own domain: a popularity ranking aggregated over about 30 days, not a visit count. Data last refreshed {esc(UPDATED)}.</p>
 </footer>'''
 
@@ -220,6 +225,10 @@ a{color:inherit;text-decoration:none}
 .links{display:flex;gap:18px;margin-left:6px;flex-wrap:wrap}
 .links a{font-size:12.5px;color:var(--mut);padding:6px 0}
 .links a.on{color:var(--txt);font-weight:600;border-bottom:2px solid var(--lime)}
+.navsearch{margin-left:auto}
+.navsearch input{width:170px;background:var(--surf);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:7px 10px;font-size:12px;font-family:inherit}
+.navsearch input:focus{outline:none;border-color:var(--lime)}
+@media(max-width:640px){.navsearch{margin-left:0;width:100%}.navsearch input{width:100%}}
 .crumbs{font-size:11.5px;color:var(--dim);margin:0 0 14px}
 .crumbs a{color:var(--mut)}
 h1{font-size:30px;line-height:1.15;letter-spacing:-.7px;margin:0 0 10px}
@@ -346,7 +355,7 @@ def rowlist(items, show_cat=True):
     out = []
     for x in items:
         label = esc(x['name']) if NAME_COUNT.get(x['name'], 0) == 1 else esc(x['name']) + ' <span class="dim">' + esc(x['domain']) + '</span>'
-        meta = (esc(CATNAME.get(x['category'], 'Other')) + ' · ' if show_cat else '') + esc(metric_label(x))
+        meta = (esc(CATNAME.get(x['category'], 'Other')) + ' · ' if show_cat else '') + esc(metric_label(x)) + ' · ' + esc({'free': 'Free', 'paid': 'Paid', 'freemium': 'Freemium'}.get(x['pricing'], 'Pricing not stated'))
         extra = ' · Tranco #' + format(x['traffic'], ',') if (x.get('traffic') and not x.get('hosted_on')) else ''
         out.append('<div class="row"><span class="n">%02d</span><a class="nm" href="/site/%s/">%s</a><span class="meta">%s%s</span></div>'
                    % (x['trank'], x['slug'], label, meta, extra))
@@ -575,7 +584,7 @@ def launch_page(r):
 {facts}
 <div class="note"><p>How this rank works: the position is this launch's place in our traction order, built from the score its own platform reports ({esc(metric_label(r))}), never from an estimate. The Tranco figure, where there is one, is a domain popularity rank aggregated over about 30 days of public browsing data. It is a popularity ranking, not a visit count, and a launch on a shared platform keeps no rank of its own.</p></div>
 {ad_slot}
-<p class="tagline"><a href="/month/{r["date"][:7]}/">Everything launched in {esc(MONTH_NAME(r["date"][:7]))}</a> · <a href="/from/{SRC_SLUG.get(r["source"], "other")}/">More from {esc(r["source"])}</a></p>
+<p class="tagline">{f'<a href="/day/{r["date"]}/">Everything launched on {esc(pretty_date(r["date"]))}</a>' if r["date"] in DAY_SET else '<a href="/latest/">Everything launched that week</a>'} · <a href="/month/{r["date"][:7]}/">{esc(MONTH_NAME(r["date"][:7]))}</a> · <a href="/from/{SRC_SLUG.get(r["source"], "other")}/">More from {esc(r["source"])}</a> · <a href="/category/{r["category"]}/">All {esc(cname)} launches</a></p>
 <h2>More {esc(cname)} launches</h2>
 <div class="rel">{relhtml}</div>
 {cmp_links}
@@ -620,7 +629,8 @@ bydate = sorted(ROWS, key=lambda r: r['date'], reverse=True)
 blocks, last = [], None
 for r in bydate:
     if r['date'] != last:
-        blocks.append(f'<p class="day">{esc(pretty_date(r["date"]))}</p>')
+        _lbl = esc(pretty_date(r['date']))
+        blocks.append(f'<p class="day"><a href="/day/{r["date"]}/">{_lbl}</a></p>' if r['date'] in DAY_SET else f'<p class="day">{_lbl}</p>')
         last = r['date']
     blocks.append(f'<div class="row"><span class="n">{r["trank"]:02d}</span><a class="nm" href="/site/{r["slug"]}/">{esc(r["name"])}</a>'
                   f'<span class="meta">{esc(CATNAME.get(r["category"],"Other"))} · {esc(metric_label(r))}</span></div>')
@@ -1069,6 +1079,86 @@ use_body = f'''{head(f'Browse launches by use case | {BRAND_DISPLAY}', 'Coding, 
 put(os.path.join('use', 'index.html'), use_body)
 extra_urls.append(('/use/', '0.6'))
 
+# ---------- per-day pages: what launched on a given date ----------
+days = sorted({r['date'] for r in ROWS}, reverse=True)
+by_day = collections.defaultdict(list)
+for r in ROWS:
+    by_day[r['date']].append(r)
+days = [d for d in days if len(by_day[d]) >= 3]
+for i, d in enumerate(days):
+    items = sorted(by_day[d], key=lambda r: r['trank'])
+    path = f'/day/{d}/'
+    human = pretty_date(d)
+    title = f'Every website and tool launched on {human} | {BRAND_DISPLAY}'
+    desc = (f'{len(items)} launches announced on {human}, ordered by the traction each one got. '
+            'Each name opens its page with the platform score, the pricing and the thread it was announced on.')[:158]
+    newer = days[i - 1] if i > 0 else None
+    older = days[i + 1] if i + 1 < len(days) else None
+    pn = ''
+    if newer or older:
+        bits = []
+        if newer:
+            bits.append(f'<a class="btn" href="/day/{newer}/">← {esc(pretty_date(newer))}</a>')
+        if older:
+            bits.append(f'<a class="btn" href="/day/{older}/">{esc(pretty_date(older))} →</a>')
+        pn = '<div class="btns">' + ''.join(bits) + '</div>'
+    body = f'''{head(title, desc, path, extra=ld_crumbs([(BRAND_DISPLAY, '/'), ('Days', '/day/'), (human, path)]))}
+<div class="wrap">
+{nav('latest')}
+<p class="crumbs"><a href="/">NaukriQ</a> / <a href="/day/">Days</a> / {esc(human)}</p>
+<p class="eyebrow">DAY</p>
+<h1>Launched on {esc(human)}</h1>
+<p class="lede">{len(items)} launch{'es' if len(items) != 1 else ''} were announced on this day, ordered by the traction each one got. <a href="/latest/">Everything, newest first</a> · <a href="/this-week/">This week</a></p>
+<div class="list">{rowlist(items)}</div>
+{ad_slot_html()}
+{pn}
+{foot()}
+</div></body></html>'''
+    put(os.path.join('day', d, 'index.html'), body)
+    extra_urls.append((path, '0.6'))
+
+day_cards = ''.join(
+    f'<a href="/day/{d}/"><b>{esc(pretty_date(d))}</b><span>{len(by_day[d])} launches</span></a>'
+    for d in days[:30])
+day_body = f'''{head(f'Launches by day | {BRAND_DISPLAY}', 'Every day we track, with the launches announced that day in traction order. Newest first.', '/day/', extra=ld_crumbs([(BRAND_DISPLAY, '/'), ('Days', '/day/')]))}
+<div class="wrap">
+{nav('latest')}
+<p class="crumbs"><a href="/">NaukriQ</a> / Days</p>
+<p class="eyebrow">BY DAY</p>
+<h1>What launched, day by day.</h1>
+<p class="lede">Every day back to {esc(pretty_date(days[-1]))}, newest first. Each day lists the launches announced then, in traction order.</p>
+<div class="rel">{day_cards}</div>
+{foot()}
+</div></body></html>'''
+put(os.path.join('day', 'index.html'), day_body)
+extra_urls.append(('/day/', '0.6'))
+
+# ---------- /new/: what is new right now ----------
+_yday = (today_d - datetime.timedelta(days=1)).isoformat()
+_today_rows = sorted([r for r in ROWS if r['date'] == TODAY], key=lambda r: r['trank'])
+_yday_rows = sorted([r for r in ROWS if r['date'] == _yday], key=lambda r: r['trank'])
+_new_blocks = []
+if _today_rows:
+    _new_blocks.append('<h2>Launched today</h2><div class="list">' + rowlist(_today_rows) + '</div>')
+if _yday_rows:
+    _new_blocks.append(f'<h2>Launched yesterday</h2><div class="list">' + rowlist(_yday_rows) + '</div>')
+_new_blocks.append(f'<h2>Last seven days</h2><div class="list">' + rowlist(week_rows) + '</div>')
+_new_blocks.append(f'<h2>{esc(MONTH_NAME(TODAY[:7]))} so far</h2><div class="list">' + rowlist(month_rows) + '</div>')
+new_body = f'''{head(f'New launches: what shipped today, this week and this month | {BRAND_DISPLAY}', f'The newest additions to the directory, refreshed on every build: {len(week_rows)} launches in the last seven days and {len(month_rows)} this month, each with its platform score and pricing.', '/new/', extra=ld_crumbs([(BRAND_DISPLAY, '/'), ('New', '/new/')]))}
+<div class="wrap">
+{nav('week')}
+<p class="crumbs"><a href="/">NaukriQ</a> / New</p>
+<p class="eyebrow">NEW</p>
+<h1>What is new.</h1>
+<p class="lede">The newest launches in the directory, rebuilt on every update. Today, yesterday, the last seven days and the current month, each in launch traction order. There is also an <a href="/feed.xml">Atom feed</a> if you would rather follow it that way.</p>
+{''.join(_new_blocks)}
+{ad_slot_html()}
+<p class="tagline"><a href="/this-week/">This week page</a> · <a href="/this-month/">This month page</a> · <a href="/latest/">Everything, newest first</a> · <a href="/day/">By day</a></p>
+{foot()}
+</div></body></html>'''
+put(os.path.join('new', 'index.html'), new_body)
+extra_urls.append(('/new/', '0.9'))
+
 # ---------- 301 redirects for the old site's URLs (Vercel) ----------
 OLD_URL_MAP = [('/aistudio', '/category/ai/'), ('/aioverview', '/category/ai/'),
                ('/aitools', '/category/ai/'), ('/historyofai', '/category/ai/'),
@@ -1106,5 +1196,5 @@ for root, dirs, files in os.walk(OUT):
             pages.append(os.path.relpath(os.path.join(root, f), OUT))
 total = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(OUT) for f in fs)
 print(json.dumps({'html_pages': len(pages), 'files': sum(len(fs) for _, _, fs in os.walk(OUT)),
-                  'bytes': total, 'sitemap_urls': len(urls), 'rows': len(ROWS), 'itemlist_pages': injected, 'compare_pages': len(cmp_pairs), 'use_pages': len(use_built), 'redirects': len(_red), 'week_rows': len(week_rows), 'month_rows': len(month_rows),
+                  'bytes': total, 'sitemap_urls': len(urls), 'rows': len(ROWS), 'itemlist_pages': injected, 'compare_pages': len(cmp_pairs), 'use_pages': len(use_built), 'day_pages': len(days), 'redirects': len(_red), 'week_rows': len(week_rows), 'month_rows': len(month_rows),
                   'slugs_sample': [r['slug'] for r in ROWS[:5]]}, indent=1))
