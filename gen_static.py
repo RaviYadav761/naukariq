@@ -90,6 +90,14 @@ NAME_COUNT = {}
 for _r in ROWS:
     NAME_COUNT[_r['name']] = NAME_COUNT.get(_r['name'], 0) + 1
 
+def tier_of(r):
+    pct = (r['trank'] - 1) / max(1, len(ROWS))
+    if pct < 0.03: return 'S'
+    if pct < 0.10: return 'A'
+    if pct < 0.25: return 'B'
+    if pct < 0.50: return 'C'
+    return 'D'
+
 # domain -> og image asset (from the built bundle's shot map)
 shot = {}
 try:
@@ -145,7 +153,7 @@ SRC_SLUG = {'Show HN': 'show-hn', 'Launch HN': 'launch-hn', 'Lobsters': 'lobster
 def nav(active=''):
     cats = ''.join(f'<a href="/category/{c}/">{esc(n)}</a>' for c, n in CATS)
     return f'''<header class="site-nav"><a class="brand" href="/"><span class="mark">{BRAND_NAME[0].upper()}</span><span>{BRAND_NAME}</span><span class="tld">{BRAND_TLD}</span></a>
-<nav class="links"><a href="/"{" class=on" if active=="home" else ""}>Directory</a><a href="/this-week/"{" class=on" if active=="week" else ""}>This week</a><a href="/latest/"{" class=on" if active=="latest" else ""}>Latest</a><a href="/top/"{" class=on" if active=="top" else ""}>Top</a><a href="/search/"{" class=on" if active=="search" else ""}>Search</a><a href="/about/"{" class=on" if active=="about" else ""}>About</a></nav></header>'''
+<nav class="links"><a href="/"{" class=on" if active=="home" else ""}>Directory</a><a href="/this-week/"{" class=on" if active=="week" else ""}>This week</a><a href="/latest/"{" class=on" if active=="latest" else ""}>Latest</a><a href="/tiers/"{" class=on" if active=="tiers" else ""}>Tiers</a><a href="/top/"{" class=on" if active=="top" else ""}>Top</a><a href="/search/"{" class=on" if active=="search" else ""}>Search</a><a href="/about/"{" class=on" if active=="about" else ""}>About</a></nav></header>'''
 
 def cat_nav(active=''):
     items = ''.join(
@@ -157,7 +165,7 @@ def foot():
     cats = ' · '.join(f'<a href="/category/{c}/">{esc(n)}</a>' for c, n in CATS)
     return f'''<footer class="site-foot">
 <p class="frow">{cats}</p>
-<p class="frow"><a href="/">Directory</a> · <a href="/this-week/">New this week</a> · <a href="/this-month/">New this month</a> · <a href="/latest/">Latest launches</a> · <a href="/top/">Top by traction</a> · <a href="/free/">Free tools</a> · <a href="/compare/">Compare</a> · <a href="/search/">Search</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/feed.xml">Feed</a></p>
+<p class="frow"><a href="/">Directory</a> · <a href="/this-week/">New this week</a> · <a href="/this-month/">New this month</a> · <a href="/latest/">Latest launches</a> · <a href="/top/">Top by traction</a> · <a href="/free/">Free tools</a> · <a href="/tiers/">Tiers</a> · <a href="/use/">Use cases</a> · <a href="/compare/">Compare</a> · <a href="/search/">Search</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/feed.xml">Feed</a></p>
 <p class="fine">LaunchRank tracks {len(ROWS)} launches announced on Show HN, Launch HN, Lobsters, toolhype.dev and GitHub, ordered by launch traction. Ranks are Tranco domain popularity ranks where a launch owns its own domain: a popularity ranking aggregated over about 30 days, not a visit count. Data last refreshed {esc(UPDATED)}.</p>
 </footer>'''
 
@@ -248,6 +256,13 @@ p.lede{color:var(--txt);font-size:15px;line-height:1.55}
 .rel a span{font-size:11px;color:var(--dim)}
 .note{background:var(--surf);border:1px solid var(--line);border-left:2px solid var(--lime);border-radius:10px;padding:14px 16px;margin:18px 0}
 .note p{margin:0;font-size:12.5px}
+.tier{display:grid;grid-template-columns:54px 1fr;gap:12px;border-top:1px solid var(--line);padding:14px 0}
+.tlabel{font-size:20px;font-weight:800;letter-spacing:-.5px;color:var(--lime);text-align:center;line-height:1.2}
+.tlist{display:flex;flex-wrap:wrap;gap:8px}
+.tlist a{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:150px}
+.tlist a b{display:block;font-size:12.5px;color:var(--txt)}
+.tlist a span{font-size:10.5px;color:var(--dim)}
+.tmore{font-size:10.5px;color:var(--dim);align-self:center}
 .cmp{width:100%;border-collapse:collapse;margin:18px 0;font-size:12.5px}
 .cmp th,.cmp td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .cmp thead th{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
@@ -524,7 +539,12 @@ def launch_page(r):
 <div><dt>Announced on</dt><dd><a href="{esc(r["source_url"])}" rel="nofollow noopener" target="_blank">{esc(r["source"])} ↗</a></dd></div>
 <div><dt>Website</dt><dd><a href="{esc(r["url"])}" rel="nofollow noopener" target="_blank">{esc(r["domain"])} ↗</a></dd></div>
 </dl>'''
-    rel = [x for x in order if x['category'] == r['category'] and x['slug'] != r['slug']][:6]
+    _pool = [x for x in order if x['category'] == r['category'] and x['slug'] != r['slug']]
+    _pool.sort(key=lambda x: (abs(x['trank'] - r['trank']), x['trank']))
+    rel = _pool[:6]
+    if len(rel) < 6:
+        _extra = [x for x in order if x['slug'] != r['slug'] and x not in rel and x['source'] == r['source']]
+        rel = (rel + _extra)[:6]
     relhtml = ''.join(f'<a href="/site/{x["slug"]}/"><b>{esc(x["name"])}</b><span>{esc(metric_label(x))} · {esc(x["date"])}</span></a>' for x in rel)
     ld = json.dumps({
         '@context': 'https://schema.org', '@type': 'SoftwareApplication',
@@ -550,7 +570,7 @@ def launch_page(r):
 <p class="eyebrow">{esc(cname.upper())} LAUNCH · {esc(pretty_date(r["date"])).upper()}</p>
 <h1>{esc(r["name"])}</h1>
 <p class="lede">{esc(short_desc(r))}</p>
-<div>{f'<span class="tag"><b>{esc(r["source"])}</b> {esc(metric_label(r))}</span>'}{f'<span class="tag">{esc(CATNAME.get(r["category"],"Other"))}</span>'}<span class="tag">{esc({'free':'Free','paid':'Paid','freemium':'Freemium'}.get(r['pricing'],'Pricing not stated'))}</span>{f'<span class="tag">Tranco #{r["traffic"]:,}</span>' if r.get('traffic') and not r.get('hosted_on') else ''}</div>
+<div><span class="tag"><b>Tier {tier_of(r)}</b> by launch traction</span>{f'<span class="tag"><b>{esc(r["source"])}</b> {esc(metric_label(r))}</span>'}{f'<span class="tag">{esc(CATNAME.get(r["category"],"Other"))}</span>'}<span class="tag">{esc({'free':'Free','paid':'Paid','freemium':'Freemium'}.get(r['pricing'],'Pricing not stated'))}</span>{f'<span class="tag">Tranco #{r["traffic"]:,}</span>' if r.get('traffic') and not r.get('hosted_on') else ''}</div>
 <div class="btns"><a class="btn primary" href="{esc(r["url"])}" rel="nofollow noopener" target="_blank">Visit {esc(r["domain"])} ↗</a><a class="btn" href="/category/{r["category"]}/">All {esc(cname)} launches</a><a class="btn" href="/">Open the directory</a></div>
 {facts}
 <div class="note"><p>How this rank works: the position is this launch's place in our traction order, built from the score its own platform reports ({esc(metric_label(r))}), never from an estimate. The Tranco figure, where there is one, is a domain popularity rank aggregated over about 30 days of public browsing data. It is a popularity ranking, not a visit count, and a launch on a shared platform keeps no rank of its own.</p></div>
@@ -951,6 +971,104 @@ hub_body = f'''{head(f'Compare launches side by side | {BRAND_DISPLAY}', f'{len(
 put(os.path.join('compare', 'index.html'), hub_body)
 extra_urls.append(('/compare/', '0.5'))
 
+# ---------- tier board (S/A/B/C/D by launch traction, no invented scores) ----------
+TIER_NOTE = ('Tiers come from the same launch traction order used everywhere else on this site: '
+             'Hacker News points, GitHub stars, Lobsters scores and toolhype buzz scores, as each platform reports them. '
+             'They are not a judgement of quality and they are not a vote.')
+tier_rows = []
+for t in ['S', 'A', 'B', 'C', 'D']:
+    items = sorted([r for r in ROWS if tier_of(r) == t], key=lambda r: r['trank'])
+    if not items:
+        continue
+    tier_rows.append(
+        f'<div class="tier"><div class="tlabel">{t}</div><div class="tlist">' + ''.join(
+            f'<a href="/site/{x["slug"]}/"><b>{esc(x["name"])}</b><span>#{x["trank"]} · {esc(metric_label(x))}</span></a>'
+            for x in items[:40]) + (f'<span class="tmore">and {len(items) - 40} more</span>' if len(items) > 40 else '') + '</div></div>')
+tiers_body = f'''{head(f'Launch tiers: S to D by launch traction | {BRAND_DISPLAY}', f'All {len(ROWS)} launches sorted into S, A, B, C and D tiers by the traction each one got at launch, with the platform score behind every place.', '/tiers/', extra=ld_crumbs([(BRAND_DISPLAY, '/'), ('Tiers', '/tiers/')]))}
+<div class="wrap">
+{nav('tiers')}
+<p class="crumbs"><a href="/">NaukriQ</a> / Tiers</p>
+<p class="eyebrow">TIERS</p>
+<h1>Every launch, in a tier.</h1>
+<p class="lede">The same traction order, grouped into tiers so it is readable at a glance: the top 3% are S, then A, B, C, and D for the rest. Every name opens its own page with the score that put it there.</p>
+{''.join(tier_rows)}
+<div class="note"><p>{esc(TIER_NOTE)}</p></div>
+{ad_slot_html()}
+<p class="tagline"><a href="/top/">Full ranking</a> · <a href="/this-week/">New this week</a> · <a href="/compare/">Compare two launches</a></p>
+{foot()}
+</div></body></html>'''
+put(os.path.join('tiers', 'index.html'), tiers_body)
+extra_urls.append(('/tiers/', '0.8'))
+
+# ---------- use-case pages (keyword match on the launch's own description) ----------
+USECASES = [
+    ('coding', 'Coding and developer tools',
+     ['coding', 'code', 'developer', 'programming', 'compiler', 'debug', 'repository', 'sdk', 'cli']),
+    ('video-editing', 'Video editing and video tools',
+     ['video edit', 'video', 'editing', 'editor', 'timeline', 'render', 'footage', 'subtitle']),
+    ('presentations', 'Presentations and slides',
+     ['ppt', 'pptx', 'slide', 'presentation', 'deck', 'keynote']),
+    ('design', 'Design and UI',
+     ['design', 'figma', 'ui', 'ux', 'mockup', 'font', 'typography', 'icon', 'layout']),
+    ('writing', 'Writing and notes',
+     ['writing', 'write', 'writer', 'copywriting', 'grammar', 'markdown', 'notes', 'transcript']),
+]
+
+def usecase_hits(r, words):
+    hay = ((r.get('name') or '') + ' ' + (r.get('desc') or '')).lower()
+    return [w for w in words if w in hay]
+
+use_built = []
+for slug, label, words in USECASES:
+    hits = []
+    for r in order:
+        m = usecase_hits(r, words)
+        if m:
+            hits.append((r, m))
+    if len(hits) < 3:
+        continue
+    path = f'/use/{slug}/'
+    title = f'{label}: newly launched, ranked by traction | {BRAND_DISPLAY}'
+    desc = (f'{len(hits)} launches whose own description mentions {label.lower().split(" and ")[0]}, '
+            'ordered by launch traction. Selection is by keyword match on the description, not by our judgement.')[:158]
+    rows_html = ''.join(
+        f'<div class="row"><span class="n">{x["trank"]:02d}</span>'
+        f'<a class="nm" href="/site/{x["slug"]}/">{esc(x["name"])}</a>'
+        f'<span class="meta">{esc(CATNAME.get(x["category"], "Other"))} · {esc(metric_label(x))} · matched: {esc(", ".join(m[:3]))}</span></div>'
+        for x, m in hits)
+    body = f'''{head(title, desc, path, extra=ld_crumbs([(BRAND_DISPLAY, '/'), ('Use cases', '/use/'), (label, path)]))}
+<div class="wrap">
+{nav()}
+<p class="crumbs"><a href="/">NaukriQ</a> / <a href="/use/">Use cases</a> / {esc(label)}</p>
+<p class="eyebrow">USE CASE</p>
+<h1>{esc(label)}</h1>
+<p class="lede">{len(hits)} launches in this directory describe themselves with words from this list: {esc(", ".join(words))}. That is the whole selection rule, and each row shows the words that matched. Order is launch traction, same as everywhere else on the site.</p>
+<div class="list">{rows_html}</div>
+{ad_slot_html()}
+<div class="note"><p>This is a keyword match on what each launch wrote about itself, not a claim that the launch is good at this job. Open a launch page to see its score, its date and the thread it was announced on.</p></div>
+<p class="tagline"><a href="/use/">All use cases</a> · <a href="/top/">Full ranking</a> · <a href="/this-week/">New this week</a></p>
+{foot()}
+</div></body></html>'''
+    put(os.path.join('use', slug, 'index.html'), body)
+    extra_urls.append((path, '0.7'))
+    use_built.append((slug, label, len(hits)))
+
+use_cards = ''.join(
+    f'<a href="/use/{slug}/"><b>{esc(label)}</b><span>{n} launches, ranked by traction</span></a>'
+    for slug, label, n in use_built)
+use_body = f'''{head(f'Browse launches by use case | {BRAND_DISPLAY}', 'Coding, video editing, presentations, design and writing: launches grouped by the words their own descriptions use, ranked by launch traction.', '/use/', extra=ld_crumbs([(BRAND_DISPLAY, '/'), ('Use cases', '/use/')]))}
+<div class="wrap">
+{nav()}
+<p class="crumbs"><a href="/">NaukriQ</a> / Use cases</p>
+<p class="eyebrow">USE CASES</p>
+<h1>What do you want to do?</h1>
+<p class="lede">Each page below collects the launches whose own description mentions that kind of work. No opinions, no scoring of our own: a keyword match on what the launch wrote, ordered by launch traction.</p>
+<div class="rel">{use_cards}</div>
+{foot()}
+</div></body></html>'''
+put(os.path.join('use', 'index.html'), use_body)
+extra_urls.append(('/use/', '0.6'))
+
 # ---------- 301 redirects for the old site's URLs (Vercel) ----------
 OLD_URL_MAP = [('/aistudio', '/category/ai/'), ('/aioverview', '/category/ai/'),
                ('/aitools', '/category/ai/'), ('/historyofai', '/category/ai/'),
@@ -988,5 +1106,5 @@ for root, dirs, files in os.walk(OUT):
             pages.append(os.path.relpath(os.path.join(root, f), OUT))
 total = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(OUT) for f in fs)
 print(json.dumps({'html_pages': len(pages), 'files': sum(len(fs) for _, _, fs in os.walk(OUT)),
-                  'bytes': total, 'sitemap_urls': len(urls), 'rows': len(ROWS), 'itemlist_pages': injected, 'compare_pages': len(cmp_pairs), 'redirects': len(_red), 'week_rows': len(week_rows), 'month_rows': len(month_rows),
+                  'bytes': total, 'sitemap_urls': len(urls), 'rows': len(ROWS), 'itemlist_pages': injected, 'compare_pages': len(cmp_pairs), 'use_pages': len(use_built), 'redirects': len(_red), 'week_rows': len(week_rows), 'month_rows': len(month_rows),
                   'slugs_sample': [r['slug'] for r in ROWS[:5]]}, indent=1))

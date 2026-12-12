@@ -64,7 +64,7 @@ Environment variables to add in Vercel (Project → Settings → Environment Var
 | `SESSION_SECRET` | 64 random hex characters |
 | `GH_TOKEN` | fine-grained GitHub token, Contents read and write on this repo only |
 | `GH_REPO` | `RaviYadav761/naukariq` |
-| `GH_PATH` | `content/manual.json` |
+| `GH_PATH` | `site/manual.json` |
 | `GH_BRANCH` | `main` |
 
 Make the password hash (run it on your own machine, never paste the password into a chat):

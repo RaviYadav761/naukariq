@@ -111,7 +111,7 @@ const GH_API = 'https://api.github.com';
 
 async function ghGetFile() {
   const repo = env('GH_REPO', '');
-  const path = env('GH_PATH', 'content/manual.json');
+  const path = env('GH_PATH', 'site/manual.json');
   const branch = env('GH_BRANCH', 'main');
   const token = env('GH_TOKEN', '');
   if (!repo || !token) throw new Error('Server is not configured for saving (missing GH_REPO or GH_TOKEN).');
@@ -129,7 +129,7 @@ async function ghGetFile() {
 
 async function ghPutFile(data, sha, message) {
   const repo = env('GH_REPO', '');
-  const path = env('GH_PATH', 'content/manual.json');
+  const path = env('GH_PATH', 'site/manual.json');
   const branch = env('GH_BRANCH', 'main');
   const token = env('GH_TOKEN', '');
   const url = GH_API + '/repos/' + repo + '/contents/' + encodeURIComponent(path);
