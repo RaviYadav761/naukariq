@@ -7,72 +7,72 @@
     {
       "source": "/aistudio",
       "destination": "/category/ai/",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/aistudio/",
       "destination": "/category/ai/",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/aioverview",
       "destination": "/category/ai/",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/aioverview/",
       "destination": "/category/ai/",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/aitools",
       "destination": "/category/ai/",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/aitools/",
       "destination": "/category/ai/",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/historyofai",
       "destination": "/category/ai/",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/historyofai/",
       "destination": "/category/ai/",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/coding-articles",
       "destination": "/category/dev/",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/coding-articles/",
       "destination": "/category/dev/",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/codingday2",
       "destination": "/category/dev/",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/codingday2/",
       "destination": "/category/dev/",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/apps",
       "destination": "/",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/apps/",
       "destination": "/",
-      "permanent": true
+      "statusCode": 301
     }
   ]
 }
