@@ -1,4 +1,5 @@
 // Node 20 compatible - Vercel pe Node 20 chalta hai.
+// Node 20 compatible - Vercel pe Node 20 chalta hai.
 // Runs after `next build`: writes sitemap.xml, robots.txt, ads.txt and feed.xml into out/,
 // and copies vercel.json so a zip deploy of out/ carries the redirects and headers.
 import fs from 'node:fs';

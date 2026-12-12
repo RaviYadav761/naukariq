@@ -8,8 +8,6 @@ import {
 } from '@/lib/data';
 
 export const NAV_LINKS: [string, string][] = [
-  ['/', 'Directory'],
-  ['/new/', 'New'],
   ['/this-week/', 'This week'],
   ['/latest/', 'Latest'],
   ['/apis/', 'Free APIs'],
@@ -17,6 +15,7 @@ export const NAV_LINKS: [string, string][] = [
   ['/top/', 'Top'],
   ['/search/', 'Search'],
   ['/about/', 'About'],
+  ['/tools/', 'Tools'],
 ];
 
 export function Mark() {
@@ -79,8 +78,9 @@ export function Foot() {
       </p>
       <p className="mb-2">
         {[
-          ['/', 'Directory'],
-          ['/new/', 'What is new'],
+          ['/this-week/', 'This week'],
+          ['/latest/', 'Latest'],
+          ['/tools/', 'Tools'],
           ['/apis/', 'Free APIs'],
           ['/tiers/', 'Tiers'],
           ['/top/', 'Top by traction'],
@@ -121,10 +121,10 @@ export function Foot() {
 
 export function BottomNav() {
   const items: [string, string][] = [
-    ['/', 'Directory'],
-    ['/new/', 'New'],
+    ['/', 'Home'],
+    ['/this-week/', 'This week'],
     ['/apis/', 'APIs'],
-    ['/search/', 'Search'],
+    ['/tools/', 'Tools'],
   ];
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-line bg-white/95 py-2.5 text-[11px] backdrop-blur md:hidden">
@@ -232,19 +232,10 @@ export function metricText(r: Row) {
 
 export function RowList({ items, showCat = true }: { items: Row[]; showCat?: boolean }) {
   return (
-    <div>
-      {items.map((r) => {
-        return (
-          <div key={r.slug} className="grid grid-cols-[36px_1fr_auto] items-baseline gap-3 border-b border-line py-2.5">
-            <span className="text-[11px] tabular-nums text-dim">{String(r.trank).padStart(2, '0')}</span>
-            <Link href={`/site/${r.slug}/`} className="min-w-0 truncate text-[13.5px] font-semibold text-txt hover:text-accent">
-              {r.name}
-              {NAME_COUNT[r.name] > 1 ? <span className="ml-1.5 text-[11px] font-normal text-dim">{r.domain}</span> : null}
-            </Link>
-            <span className="whitespace-nowrap text-[11px] text-dim">{metaLine(r, showCat)}</span>
-          </div>
-        );
-      })}
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      {items.map((r) => (
+        <LaunchCard key={r.slug} r={r} />
+      ))}
     </div>
   );
 }

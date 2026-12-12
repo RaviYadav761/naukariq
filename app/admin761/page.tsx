@@ -76,6 +76,7 @@ export default function AdminPage() {
   const [trafficError, setTrafficError] = useState<string | null>(null);
   const [config, setConfig] = useState<SiteConfig | null>(null);
   const [configMsg, setConfigMsg] = useState<{ text: string; kind: 'err' | 'ok' | 'info' } | null>(null);
+  const [confirmEntry, setConfirmEntry] = useState<ManualEntry | null>(null);
 
   const cfg = { token, repo, branch, path };
 
@@ -257,8 +258,10 @@ export default function AdminPage() {
     }
   };
 
-  const remove = async (entry: ManualEntry) => {
-    if (!window.confirm(`Delete "${entry.name}"? It leaves the site on the next build.`)) return;
+  const remove = (entry: ManualEntry) => setConfirmEntry(entry);
+
+  const doRemove = async (entry: ManualEntry) => {
+    setConfirmEntry(null);
     setBusy(true);
     setNote({ text: 'Deleting…', kind: 'info' });
     try {
@@ -601,16 +604,30 @@ export default function AdminPage() {
           </div>
         </div>
 
+        {confirmEntry ? (
+          <div className="fixed inset-0 z-40 grid place-items-center bg-black/30 p-5">
+            <div className="w-full max-w-[420px] rounded-[24px] border border-[#EAE5DC] bg-white p-5 shadow-[0_20px_60px_rgba(23,23,23,0.18)]">
+              <h2 className="text-[15px] font-semibold text-[#141414]">Delete {confirmEntry.name}?</h2>
+              <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#6B665C]">Ye entry site/manual.json se hat jayegi. Agli build ke baad uska page bhi hat jayega.</p>
+              <div className="mt-4 flex gap-2">
+                <button onClick={() => setConfirmEntry(null)} className="flex-1 rounded-full border border-[#EAE5DC] px-4 py-2.5 text-[13px] font-medium text-[#3D3A34] hover:bg-[#FBFAF7]">Cancel</button>
+                <button onClick={() => doRemove(confirmEntry)} className="flex-1 rounded-full bg-[#B42318] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#981b12]">Delete</button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        {view === 'traffic' || view === 'settings' || view === 'add' ? null : (
         <form
           onSubmit={(ev) => { ev.preventDefault(); if (form.name.trim() && form.url.trim()) { setEditing(false); publish(); } else { startNew(); } }}
-          className={`${view === 'traffic' || view === 'settings' ? 'hidden' : 'fixed'} bottom-4 left-4 right-4 z-20 mx-auto flex max-w-[560px] items-center gap-2 rounded-full border border-[#EAE5DC] bg-white px-2 py-2 shadow-[0_8px_30px_rgba(23,23,23,0.08)] md:static md:mt-4 md:max-w-none md:flex`}
+          className="fixed bottom-4 left-4 right-4 z-20 mx-auto flex max-w-[560px] items-center gap-2 rounded-full border border-[#EAE5DC] bg-white px-2 py-2 shadow-[0_8px_30px_rgba(23,23,23,0.08)] md:static md:mt-4 md:max-w-none"
         >
           <button type="button" onClick={startNew} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#171717] text-white">
             <Icon name="add" />
           </button>
           <input
-            value={view === 'add' ? form.name : ''}
-            onChange={(e) => { if (view !== 'add') startNew(); setForm({ ...form, name: e.target.value }); }}
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
             placeholder="Naya launch add karo…"
             className="min-w-0 flex-1 bg-transparent px-2 text-[13.5px] outline-none placeholder:text-[#A8A49B]"
           />
@@ -618,6 +635,7 @@ export default function AdminPage() {
             <Icon name="arrow" />
           </button>
         </form>
+        )}
       </main>
 
       {view === 'traffic' ? null : <div className="hidden w-[360px] shrink-0 lg:block">{DetailPanel}</div>}

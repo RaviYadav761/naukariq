@@ -151,6 +151,24 @@ for (const e of (MANUAL.entries || []) as Record<string, unknown>[]) {
   seenUrls.add(u);
 }
 
+// Hand-written description overrides live in data/overrides.json and win over the scraped
+// desc for the same slug, so a re-scrape never wipes curated copy.
+function loadDescOverrides(): Record<string, string> {
+  for (const dir of ['data', 'site', '.']) {
+    const file = path.join(process.cwd(), dir, 'overrides.json');
+    if (!fs.existsSync(file)) continue;
+    try {
+      const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const d = raw && raw.descriptions;
+      if (d && typeof d === 'object') return d as Record<string, string>;
+    } catch {
+      // fall through to the next location
+    }
+  }
+  return {};
+}
+const DESC_OVERRIDES = loadDescOverrides();
+
 // Slugs and traction order must match the previous build exactly, or URLs break.
 const used = new Map<string, string>();
 export const ROWS: Row[] = [...(DATA.rows as Row[]), ...MANUAL_ROWS].map((r) => {
@@ -163,7 +181,8 @@ export const ROWS: Row[] = [...(DATA.rows as Row[]), ...MANUAL_ROWS].map((r) => 
     n += 1;
   }
   used.set(s, r.domain);
-  return { ...r, slug: s, trank: 0 };
+  const curated = DESC_OVERRIDES[s];
+  return { ...r, slug: s, trank: 0, desc: curated ? curated : r.desc };
 });
 
 // Traction order: score desc, then the earlier launch date first on ties (matches the previous build exactly).
