@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { SITE_CONFIG } from '@/lib/site-config';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://naukriq.me'),
-  title: { default: 'NaukriQ: new launches, ranked by launch traction', template: '%s' },
-  description:
-    'Newly launched websites and tools, ordered by the traction each one got at launch, plus a directory of APIs with a free tier.',
+  title: { default: SITE_CONFIG.title, template: '%s' },
+  description: SITE_CONFIG.meta_description,
   alternates: { canonical: '/' },
   openGraph: { type: 'website', siteName: 'NaukriQ', url: '/' },
   twitter: { card: 'summary_large_image' },

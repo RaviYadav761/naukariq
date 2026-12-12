@@ -6,8 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "tsc --noEmit",
-    "postbuild": "node scripts/postbuild.mjs"
+    "lint": "next lint",
+    "postbuild": "node scripts/postbuild.mjs",
+    "prebuild": "node scripts/transpile-data.mjs",
+    "test-admin": "node scripts/transpile-test-helper.mjs && node scripts/test-admin.mjs"
   },
   "dependencies": {
     "next": "^15.5.0",

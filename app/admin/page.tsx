@@ -2,9 +2,25 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import {
-  GH_DEFAULTS, commitEntries, newId, readFile, removeEntry, slugFor, upsertEntry, verifyToken,
+  GH_DEFAULTS, commitEntries, newId, readFile, readJson, removeEntry, slugFor, upsertEntry, verifyToken, writeFile,
   type GhError, type ManualEntry,
 } from '@/lib/github';
+
+type SiteConfig = {
+  title?: string;
+  tagline?: string;
+  meta_description?: string;
+  social?: { x?: string; github?: string; linkedin?: string; producthunt?: string };
+};
+
+type Traffic = {
+  generated_at?: string;
+  last7?: { views?: number; clicks?: number; impressions?: number };
+  last28?: { views?: number; clicks?: number; impressions?: number };
+  top_pages?: { path: string; views: number }[];
+  top_queries?: { query: string; clicks: number; impressions: number }[];
+  sources?: { name: string; views: number }[];
+};
 
 const LS = { token: 'nq_token', repo: 'nq_repo', branch: 'nq_branch', path: 'nq_path', recent: 'nq_recent' };
 const CATS: [string, string][] = [
@@ -13,10 +29,10 @@ const CATS: [string, string][] = [
 ];
 const PRICING: [string, string][] = [['free', 'Free'], ['paid', 'Paid'], ['freemium', 'Freemium'], ['unknown', 'Not stated']];
 const NAV: [string, string][] = [
-  ['dashboard', 'Dashboard'], ['add', 'Add Launch'], ['all', 'All Launches'], ['pending', 'Pending'], ['settings', 'Settings'],
+  ['dashboard', 'Dashboard'], ['traffic', 'Traffic'], ['add', 'Add Launch'], ['all', 'All Launches'], ['pending', 'Pending'], ['settings', 'Settings'],
 ];
 
-type View = 'dashboard' | 'add' | 'all' | 'pending' | 'settings';
+type View = 'dashboard' | 'traffic' | 'add' | 'all' | 'pending' | 'settings';
 
 function Icon({ name, className = 'h-[18px] w-[18px]' }: { name: string; className?: string }) {
   const paths: Record<string, React.ReactNode> = {
@@ -24,6 +40,7 @@ function Icon({ name, className = 'h-[18px] w-[18px]' }: { name: string; classNa
     add: <><path d="M12 5v14" /><path d="M5 12h14" /></>,
     all: <><path d="M4 6h16" /><path d="M4 12h16" /><path d="M4 18h10" /></>,
     pending: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+    traffic: <><path d="M4 19V5" /><path d="M4 19h16" /><path d="m7 15 4-5 3 3 5-7" /></>,
     settings: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 4.6 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 11.5 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 19.4 11a2 2 0 1 1 0 4Z" /></>,
     menu: <><path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h16" /></>,
     close: <><path d="M6 6l12 12" /><path d="M18 6 6 18" /></>,
@@ -63,6 +80,9 @@ export default function AdminPage() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ text: string; kind: 'err' | 'ok' | 'info' } | null>(null);
   const [drawer, setDrawer] = useState(false);
+  const [traffic, setTraffic] = useState<Traffic | null | undefined>(undefined);
+  const [config, setConfig] = useState<SiteConfig | null>(null);
+  const [configMsg, setConfigMsg] = useState<{ text: string; kind: 'err' | 'ok' | 'info' } | null>(null);
 
   const cfg = { token, repo, branch, path };
 
@@ -73,6 +93,8 @@ export default function AdminPage() {
       branch: localStorage.getItem(LS.branch) || GH_DEFAULTS.branch,
       path: localStorage.getItem(LS.path) || GH_DEFAULTS.path,
     };
+    const hash = typeof window !== 'undefined' ? window.location.hash.replace('#', '') : '';
+    if (hash && NAV.some(([k]) => k === hash)) setView(hash as View);
     try {
       setRecent(JSON.parse(localStorage.getItem(LS.recent) || '{}'));
     } catch {
@@ -107,6 +129,55 @@ export default function AdminPage() {
       setBusy(false);
     }
   };
+
+  const loadConfig = async (opts = cfg) => {
+    try {
+      const { json } = await readJson<SiteConfig>({ ...opts, path: 'site/config.json' });
+      setConfig(json || {});
+    } catch {
+      setConfig({});
+    }
+  };
+
+  const saveConfig = async () => {
+    if (!config) return;
+    setBusy(true);
+    setConfigMsg({ text: 'Saving site settings…', kind: 'info' });
+    try {
+      const { sha } = await readJson({ ...cfg, path: 'site/config.json' });
+      await writeFile({
+        ...cfg,
+        path: 'site/config.json',
+        data: {
+          title: config.title || '',
+          tagline: config.tagline || '',
+          meta_description: config.meta_description || '',
+          social: config.social || {},
+        },
+        sha,
+        message: 'Site settings: update title, tagline, meta and social links',
+      });
+      setConfigMsg({ text: 'Saved. The site picks it up on the next build.', kind: 'ok' });
+    } catch (err) {
+      setConfigMsg({ text: (err as Error).message, kind: 'err' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const loadTraffic = async (opts = cfg) => {
+    try {
+      const { json } = await readJson<Traffic>({ ...opts, path: 'site/traffic.json' });
+      setTraffic(json);
+    } catch {
+      setTraffic(null);
+    }
+  };
+
+  useEffect(() => {
+    if (connected) { load(); loadTraffic(); loadConfig(); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connected]);
 
   useEffect(() => {
     if (connected) load();
@@ -444,7 +515,114 @@ export default function AdminPage() {
           ))}
         </div>
 
-        <div className="mt-4 rounded-[28px] border border-[#EAE5DC] bg-white p-4">
+        {view === 'settings' ? (
+          <div className="mt-4 space-y-3">
+            <div className="rounded-[24px] border border-[#EAE5DC] bg-white p-5">
+              <h2 className="text-[14px] font-semibold">Site settings</h2>
+              <p className="mt-1 text-[12px] leading-relaxed text-[#8A867E]">
+                Saved to <span className="font-medium text-[#4B4B47]">site/config.json</span> and used by the build: page title, meta description and the social links in the footer.
+              </p>
+              <div className="mt-4 space-y-3">
+                <div>
+                  <label className="block text-[11px] font-medium uppercase tracking-wide text-[#8A867E]">Site title</label>
+                  <input value={config?.title ?? ''} onChange={(e) => setConfig({ ...(config || {}), title: e.target.value })} className="mt-1.5 w-full rounded-2xl border border-[#EAE5DC] bg-[#FBFAF7] px-4 py-2.5 text-[13.5px] outline-none focus:border-[#171717]" placeholder="NaukriQ: new launches, ranked by launch traction" />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium uppercase tracking-wide text-[#8A867E]">Tagline</label>
+                  <input value={config?.tagline ?? ''} onChange={(e) => setConfig({ ...(config || {}), tagline: e.target.value })} className="mt-1.5 w-full rounded-2xl border border-[#EAE5DC] bg-[#FBFAF7] px-4 py-2.5 text-[13.5px] outline-none focus:border-[#171717]" placeholder="New launches, ranked by traction." />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium uppercase tracking-wide text-[#8A867E]">Meta description</label>
+                  <textarea rows={3} value={config?.meta_description ?? ''} onChange={(e) => setConfig({ ...(config || {}), meta_description: e.target.value })} className="mt-1.5 w-full rounded-2xl border border-[#EAE5DC] bg-[#FBFAF7] px-4 py-2.5 text-[13.5px] outline-none focus:border-[#171717]" placeholder="One sentence for Google and social cards." />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  {(['x', 'github', 'linkedin', 'producthunt'] as const).map((key) => (
+                    <div key={key}>
+                      <label className="block text-[11px] font-medium uppercase tracking-wide text-[#8A867E]">{key === 'x' ? 'X / Twitter' : key === 'producthunt' ? 'Product Hunt' : key}</label>
+                      <input value={(config?.social && config.social[key]) || ''} onChange={(e) => setConfig({ ...(config || {}), social: { ...(config?.social || {}), [key]: e.target.value } })} className="mt-1.5 w-full rounded-2xl border border-[#EAE5DC] bg-[#FBFAF7] px-4 py-2.5 text-[13.5px] outline-none focus:border-[#171717]" placeholder="https://…" />
+                    </div>
+                  ))}
+                </div>
+                <button onClick={saveConfig} disabled={busy} className="w-full rounded-full bg-[#171717] px-4 py-3 text-[13.5px] font-semibold text-white hover:bg-black disabled:opacity-60">
+                  {busy ? 'Saving…' : 'Save settings'}
+                </button>
+                {configMsg ? (
+                  <p className={`rounded-2xl px-4 py-3 text-[12px] leading-relaxed ${configMsg.kind === 'err' ? 'bg-[#FDECEC] text-[#B42318]' : configMsg.kind === 'ok' ? 'bg-[#E9F3EA] text-[#2F6B3F]' : 'bg-[#F2F0EA] text-[#6B6B66]'}`}>{configMsg.text}</p>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        {view === 'traffic' ? (
+          <div className="mt-4 space-y-3">
+            {traffic === undefined ? (
+              <div className="rounded-[24px] border border-[#EAE5DC] bg-white p-5 text-[12.5px] text-[#8A867E]">Loading site/traffic.json…</div>
+            ) : traffic === null ? (
+              <div className="rounded-[24px] border border-[#EAE5DC] bg-white p-5">
+                <h2 className="text-[14px] font-semibold">No traffic data yet</h2>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8A867E]">
+                  This page reads <span className="font-medium text-[#4B4B47]">site/traffic.json</span> from the repo. The file is not there yet, so there is nothing to show. It is written daily by the data pipeline, and this page picks it up on the next load.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {([['Views', traffic.last7?.views ?? 0, traffic.last28?.views ?? 0], ['Clicks', traffic.last7?.clicks ?? 0, traffic.last28?.clicks ?? 0], ['Impressions', traffic.last7?.impressions ?? 0, traffic.last28?.impressions ?? 0]] as [string, number, number][]).map(([k, v, m]) => (
+                    <div key={k} className="rounded-[24px] border border-[#EAE5DC] bg-white p-4">
+                      <div className="text-[11px] uppercase tracking-wide text-[#8A867E]">{k} · last 7 days</div>
+                      <div className="mt-1 text-[26px] font-semibold leading-none">{v.toLocaleString('en-US')}</div>
+                      <div className="mt-1.5 text-[11px] text-[#8A867E]">last 28 days: {m.toLocaleString('en-US')}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="grid gap-3 lg:grid-cols-2">
+                  <div className="rounded-[24px] border border-[#EAE5DC] bg-white p-4">
+                    <h2 className="text-[14px] font-semibold">Top pages</h2>
+                    <div className="mt-2 divide-y divide-[#F1EFE8]">
+                      {(traffic.top_pages || []).slice(0, 8).map((pg) => (
+                        <div key={pg.path} className="flex items-center gap-3 py-2 text-[12.5px]">
+                          <a href={`https://naukriq.me${pg.path}`} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate text-[#171717] hover:underline">{pg.path}</a>
+                          <span className="shrink-0 tabular-nums text-[#8A867E]">{pg.views.toLocaleString('en-US')}</span>
+                        </div>
+                      ))}
+                      {!(traffic.top_pages || []).length ? <p className="py-3 text-[12px] text-[#8A867E]">No page data yet.</p> : null}
+                    </div>
+                  </div>
+                  <div className="rounded-[24px] border border-[#EAE5DC] bg-white p-4">
+                    <h2 className="text-[14px] font-semibold">Search queries</h2>
+                    <div className="mt-2 divide-y divide-[#F1EFE8]">
+                      {(traffic.top_queries || []).slice(0, 8).map((q) => (
+                        <div key={q.query} className="flex items-center gap-3 py-2 text-[12.5px]">
+                          <span className="min-w-0 flex-1 truncate">{q.query}</span>
+                          <span className="shrink-0 tabular-nums text-[#8A867E]">{q.clicks} clicks · {q.impressions} imp.</span>
+                        </div>
+                      ))}
+                      {!(traffic.top_queries || []).length ? <p className="py-3 text-[12px] text-[#8A867E]">No query data yet.</p> : null}
+                    </div>
+                  </div>
+                </div>
+                <div className="rounded-[24px] border border-[#EAE5DC] bg-white p-4">
+                  <h2 className="text-[14px] font-semibold">Where visits come from</h2>
+                  <div className="mt-2 divide-y divide-[#F1EFE8]">
+                    {(traffic.sources || []).slice(0, 8).map((src) => (
+                      <div key={src.name} className="flex items-center gap-3 py-2 text-[12.5px]">
+                        <span className="min-w-0 flex-1 truncate">{src.name}</span>
+                        <span className="shrink-0 tabular-nums text-[#8A867E]">{src.views.toLocaleString('en-US')}</span>
+                      </div>
+                    ))}
+                    {!(traffic.sources || []).length ? <p className="py-3 text-[12px] text-[#8A867E]">No source data yet.</p> : null}
+                  </div>
+                </div>
+                <p className="px-1 text-[11px] text-[#8A867E]">
+                  From site/traffic.json{traffic.generated_at ? `, generated ${traffic.generated_at}` : ''}. Views are page views; clicks and impressions come from Search Console.
+                </p>
+              </>
+            )}
+          </div>
+        ) : null}
+
+        <div className={`mt-4 rounded-[28px] border border-[#EAE5DC] bg-white p-4 ${view === 'traffic' || view === 'settings' ? 'hidden' : ''}`}>
           <div className="flex items-center justify-between px-1">
             <h2 className="text-[14px] font-semibold">{view === 'pending' ? 'Waiting for the build' : view === 'all' ? 'All launches posted here' : 'Recent launches'}</h2>
             <span className="text-[11px] text-[#8A867E]">{shown.length} entries</span>

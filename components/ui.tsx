@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Favicon from './Favicon';
 import type { Row } from '@/lib/data';
+import { SITE_CONFIG } from '@/lib/site-config';
 import {
   API_BY_CAT, API_CATS, API_CATNAME, API_TO_LAUNCH, BRAND_NAME, BRAND_TLD, BY_MONTH, CATNAME, CATS, MONTHS,
   NAME_COUNT, ORDER, PRICING, ROWS, metaLine, metricLabel, monthName, prettyDate, type Api,
@@ -100,6 +101,20 @@ export function Foot() {
         NaukriQ tracks launches announced on Show HN, Launch HN, Lobsters, toolhype.dev and GitHub, ordered by launch
         traction. A Tranco figure is a domain popularity rank aggregated over about 30 days, not a visit count.
       </p>
+      {Object.entries(SITE_CONFIG.social).filter(([, url]) => url).length ? (
+        <p className="mt-2">
+          {Object.entries(SITE_CONFIG.social)
+            .filter(([, url]) => url)
+            .map(([key, url], i) => (
+              <span key={key}>
+                {i > 0 && ' \u00b7 '}
+                <a href={String(url)} rel="noopener" target="_blank" className="hover:text-txt">
+                  {key === 'x' ? 'X' : key === 'producthunt' ? 'Product Hunt' : key.charAt(0).toUpperCase() + key.slice(1)}
+                </a>
+              </span>
+            ))}
+        </p>
+      ) : null}
     </footer>
   );
 }

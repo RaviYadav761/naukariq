@@ -175,3 +175,19 @@ export async function commitEntries(opts: Opts & { mutate: (list: ManualEntry[])
     return writeFile({ ...rest, data: retryData, sha: again.sha, message });
   }
 }
+
+// Read any JSON file from the repo (traffic, site config). Returns null when the file is missing.
+export async function readJson<T = unknown>({ token, repo, branch = GH_DEFAULTS.branch, path, apiBase = GH_DEFAULTS.apiBase }: Opts): Promise<{ sha: string | null; json: T | null }> {
+  const res = await fetch(`${apiBase}/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`, { headers: headers(token) });
+  if (res.status === 404) return { sha: null, json: null };
+  if (res.status === 401) throw fail('GitHub rejected the token.', 401);
+  if (res.status === 403) throw fail('The token cannot read this repository.', 403);
+  if (!res.ok) throw fail(`Could not read ${path} (GitHub ${res.status}).`, res.status);
+  const body = await res.json();
+  if (!body.content) return { sha: body.sha || null, json: null };
+  try {
+    return { sha: body.sha || null, json: JSON.parse(b64decode(body.content)) as T };
+  } catch {
+    throw fail(`${path} is not valid JSON.`, 0);
+  }
+}

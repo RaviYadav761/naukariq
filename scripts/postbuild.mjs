@@ -1,22 +1,11 @@
+// Node 20 compatible - Vercel pe Node 20 chalta hai.
 // Runs after `next build`: writes sitemap.xml, robots.txt, ads.txt and feed.xml into out/,
 // and copies vercel.json so a zip deploy of out/ carries the redirects and headers.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import ts from 'typescript';
-
-// Node 20 does not strip TypeScript types at runtime. Transpile the shared data
-// module with the installed TypeScript compiler, then import a short-lived ESM copy.
-const source = fs.readFileSync(new URL('../lib/data.ts', import.meta.url), 'utf8');
-const transpiled = ts.transpileModule(source, {
-  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
-}).outputText;
-const runtimeModule = path.join(os.tmpdir(), `naukriq-data-${process.pid}.mjs`);
-fs.writeFileSync(runtimeModule, transpiled);
-const data = await import(pathToFileURL(runtimeModule).href);
-fs.unlinkSync(runtimeModule);
-const { ADSENSE_PUB, API_ROWS, CATNAME, DOMAIN, ROWS, TODAY, UPDATED, ORDER, metricLabel, prettyDate, shortDesc } = data;
+import {
+  ADSENSE_PUB, API_ROWS, CATNAME, DOMAIN, ROWS, TODAY, UPDATED, ORDER, metricLabel, prettyDate, shortDesc,
+} from '../lib/data.runtime.mjs';
 
 const OUT = path.join(process.cwd(), 'out');
 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
