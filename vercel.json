@@ -2,5 +2,77 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": null,
-  "outputDirectory": "naukriq"
+  "outputDirectory": "naukriq",
+  "redirects": [
+    {
+      "source": "/aistudio",
+      "destination": "/category/ai/",
+      "permanent": true
+    },
+    {
+      "source": "/aistudio/",
+      "destination": "/category/ai/",
+      "permanent": true
+    },
+    {
+      "source": "/aioverview",
+      "destination": "/category/ai/",
+      "permanent": true
+    },
+    {
+      "source": "/aioverview/",
+      "destination": "/category/ai/",
+      "permanent": true
+    },
+    {
+      "source": "/aitools",
+      "destination": "/category/ai/",
+      "permanent": true
+    },
+    {
+      "source": "/aitools/",
+      "destination": "/category/ai/",
+      "permanent": true
+    },
+    {
+      "source": "/historyofai",
+      "destination": "/category/ai/",
+      "permanent": true
+    },
+    {
+      "source": "/historyofai/",
+      "destination": "/category/ai/",
+      "permanent": true
+    },
+    {
+      "source": "/coding-articles",
+      "destination": "/category/dev/",
+      "permanent": true
+    },
+    {
+      "source": "/coding-articles/",
+      "destination": "/category/dev/",
+      "permanent": true
+    },
+    {
+      "source": "/codingday2",
+      "destination": "/category/dev/",
+      "permanent": true
+    },
+    {
+      "source": "/codingday2/",
+      "destination": "/category/dev/",
+      "permanent": true
+    },
+    {
+      "source": "/apps",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/apps/",
+      "destination": "/",
+      "permanent": true
+    }
+  ]
 }
