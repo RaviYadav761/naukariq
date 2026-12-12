@@ -47,6 +47,8 @@ p.lede{color:var(--txt);font-size:15px;line-height:1.55}
 .rel a span{font-size:11px;color:var(--dim)}
 .note{background:var(--surf);border:1px solid var(--line);border-left:2px solid var(--lime);border-radius:10px;padding:14px 16px;margin:18px 0}
 .note p{margin:0;font-size:12.5px}
+.qbox{width:100%;margin:6px 0 4px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surf);color:var(--txt);font-size:13.5px;font-family:inherit}
+.qbox:focus{outline:none;border-color:var(--lime)}
 .adbox{display:none;margin:22px 0 6px;overflow:hidden}
 .adbox.filled{display:block}
 .site-foot{margin-top:44px;border-top:1px solid var(--line);padding-top:16px}
