@@ -91,5 +91,7 @@
         }
       ]
     }
-  ]
+  ],
+  "buildCommand": "echo static-site",
+  "installCommand": "echo no-dependencies"
 }
