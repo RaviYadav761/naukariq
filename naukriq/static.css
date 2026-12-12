@@ -54,6 +54,13 @@ p.lede{color:var(--txt);font-size:15px;line-height:1.55}
 .cmp td{color:var(--txt)}
 .qbox{width:100%;margin:6px 0 4px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surf);color:var(--txt);font-size:13.5px;font-family:inherit}
 .qbox:focus{outline:none;border-color:var(--lime)}
+.sbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0 4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--surf);border:1px solid var(--line);color:var(--mut);border-radius:12px;padding:6px 11px;font-size:11.5px;font-family:inherit;cursor:pointer}
+.chip span{color:var(--dim);margin-left:4px}
+.chip.on{border-color:var(--lime);color:var(--txt)}
+.sortl{font-size:11.5px;color:var(--dim);display:flex;gap:6px;align-items:center;margin-left:auto}
+.sortl select{background:var(--surf);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:6px 9px;font-size:11.5px;font-family:inherit}
 .adbox{display:none;margin:22px 0 6px;overflow:hidden}
 .adbox.filled{display:block}
 .site-foot{margin-top:44px;border-top:1px solid var(--line);padding-top:16px}
