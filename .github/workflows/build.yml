@@ -6,6 +6,7 @@ on:
     paths:
       - 'site/manual.json'
       - 'site/data.json'
+      - 'site/apis.json'
       - 'gen_static.py'
   workflow_dispatch:
 

@@ -1,6 +1,7 @@
 {
   "name": "naukriq-site",
   "private": true,
-  "engines": { "node": "20.x" },
-  "scripts": { "build": "python3 gen_static.py" }
+  "engines": {
+    "node": "20.x"
+  }
 }

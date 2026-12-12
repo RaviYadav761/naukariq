@@ -1,7 +1,5 @@
 {
-  "buildCommand": "python3 gen_static.py",
   "outputDirectory": "naukriq",
-  "installCommand": "echo no dependencies",
   "redirects": [
     {
       "source": "/aistudio",

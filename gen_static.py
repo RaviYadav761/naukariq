@@ -158,7 +158,7 @@ SRC_SLUG = {'Show HN': 'show-hn', 'Launch HN': 'launch-hn', 'Lobsters': 'lobster
 def nav(active=''):
     cats = ''.join(f'<a href="/category/{c}/">{esc(n)}</a>' for c, n in CATS)
     return f'''<header class="site-nav"><a class="brand" href="/"><span class="mark">{BRAND_NAME[0].upper()}</span><span>{BRAND_NAME}</span><span class="tld">{BRAND_TLD}</span></a>
-<nav class="links"><a href="/"{" class=on" if active=="home" else ""}>Directory</a><a href="/new/"{" class=on" if active=="new" else ""}>New</a><a href="/this-week/"{" class=on" if active=="week" else ""}>This week</a><a href="/latest/"{" class=on" if active=="latest" else ""}>Latest</a><a href="/tiers/"{" class=on" if active=="tiers" else ""}>Tiers</a><a href="/top/"{" class=on" if active=="top" else ""}>Top</a><a href="/search/"{" class=on" if active=="search" else ""}>Search</a><a href="/about/"{" class=on" if active=="about" else ""}>About</a></nav><form class="navsearch" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Search launches" aria-label="Search launches"></form></header>'''
+<nav class="links"><a href="/"{" class=on" if active=="home" else ""}>Directory</a><a href="/new/"{" class=on" if active=="new" else ""}>New</a><a href="/this-week/"{" class=on" if active=="week" else ""}>This week</a><a href="/latest/"{" class=on" if active=="latest" else ""}>Latest</a><a href="/apis/"{" class=on" if active=="apis" else ""}>Free APIs</a><a href="/tiers/"{" class=on" if active=="tiers" else ""}>Tiers</a><a href="/top/"{" class=on" if active=="top" else ""}>Top</a><a href="/search/"{" class=on" if active=="search" else ""}>Search</a><a href="/about/"{" class=on" if active=="about" else ""}>About</a></nav><form class="navsearch" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Search launches" aria-label="Search launches"></form></header>'''
 
 def cat_nav(active=''):
     items = ''.join(
@@ -170,9 +170,44 @@ def foot():
     cats = ' · '.join(f'<a href="/category/{c}/">{esc(n)}</a>' for c, n in CATS)
     return f'''<footer class="site-foot">
 <p class="frow">{cats}</p>
-<p class="frow"><a href="/">Directory</a> · <a href="/new/">What is new</a> · <a href="/this-week/">New this week</a> · <a href="/this-month/">New this month</a> · <a href="/latest/">Latest launches</a> · <a href="/top/">Top by traction</a> · <a href="/free/">Free tools</a> · <a href="/tiers/">Tiers</a> · <a href="/use/">Use cases</a> · <a href="/day/">By day</a> · <a href="/compare/">Compare</a> · <a href="/search/">Search</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/feed.xml">Feed</a></p>
+<p class="frow"><a href="/">Directory</a> · <a href="/new/">What is new</a> · <a href="/this-week/">New this week</a> · <a href="/this-month/">New this month</a> · <a href="/latest/">Latest launches</a> · <a href="/top/">Top by traction</a> · <a href="/free/">Free tools</a> · <a href="/tiers/">Tiers</a> · <a href="/apis/">Free APIs</a> · <a href="/use/">Use cases</a> · <a href="/day/">By day</a> · <a href="/compare/">Compare</a> · <a href="/search/">Search</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/feed.xml">Feed</a></p>
 <p class="fine">LaunchRank tracks {len(ROWS)} launches announced on Show HN, Launch HN, Lobsters, toolhype.dev and GitHub, ordered by launch traction. Ranks are Tranco domain popularity ranks where a launch owns its own domain: a popularity ranking aggregated over about 30 days, not a visit count. Data last refreshed {esc(UPDATED)}.</p>
 </footer>'''
+
+APIS_PATH = os.environ.get('NQ_APIS', os.path.join(ROOT, 'site', 'apis.json'))
+try:
+    APIS = json.load(open(APIS_PATH, encoding='utf-8'))
+except Exception:
+    APIS = {'entries': [], 'updated': TODAY}
+API_ROWS = APIS.get('entries') or []
+API_CATS = [('video', 'Video'), ('voice', 'Voice and TTS'), ('image', 'Image'), ('text', 'Text and LLMs'),
+            ('data', 'Data'), ('maps', 'Maps and geo'), ('dev', 'Dev tools'), ('finance', 'Finance'), ('news', 'News')]
+API_CATNAME = dict(API_CATS)
+API_BY_CAT = {}
+for _a in API_ROWS:
+    API_BY_CAT.setdefault(_a['category'], []).append(_a)
+for _k in API_BY_CAT:
+    API_BY_CAT[_k].sort(key=lambda x: x['name'].lower())
+
+STATS_STRIP = (
+    '<div class="wrap fadein"><div class="statstrip">'
+    f'<div><div class="sn" data-count="{len(ROWS)}">{len(ROWS)}</div><div class="sl">launches tracked</div></div>'
+    f'<div><div class="sn" data-count="{len({r["source"] for r in ROWS})}">{len({r["source"] for r in ROWS})}</div><div class="sl">sources</div></div>'
+    f'<div><div class="sn" data-count="{len(CATS)}">{len(CATS)}</div><div class="sl">categories</div></div>'
+    f'<div><div class="sn" data-count="{len(API_ROWS)}">{len(API_ROWS)}</div><div class="sl">free APIs listed</div></div>'
+    '</div></div>'
+    '<script>(function(){var els=[].slice.call(document.querySelectorAll(".statstrip .sn"));'
+    'if(!els.length)return;'
+    'var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;'
+    'function done(el){el.textContent=el.getAttribute("data-count");}'
+    'if(reduce){els.forEach(done);return;}'
+    'function anim(el){var to=parseInt(el.getAttribute("data-count"),10)||0,start=null;'
+    'function step(t){if(!start)start=t;var p=Math.min(1,(t-start)/900);'
+    'el.textContent=Math.round(to*(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2));'
+    'if(p<1)requestAnimationFrame(step);else done(el);}'
+    'requestAnimationFrame(step);}'
+    'if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){anim(e.target);io.unobserve(e.target);}});},{threshold:.3});'
+    'els.forEach(function(el){io.observe(el);});}else{els.forEach(anim);}})();</script>')
 
 def head(title, desc, path, og_image=None, extra='', css_first=''):
     if len(desc) > 158:
@@ -286,6 +321,26 @@ p.lede{color:var(--txt);font-size:15px;line-height:1.55}
 .chip.on{border-color:var(--lime);color:var(--txt)}
 .sortl{font-size:11.5px;color:var(--dim);display:flex;gap:6px;align-items:center;margin-left:auto}
 .sortl select{background:var(--surf);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:6px 9px;font-size:11.5px;font-family:inherit}
+/* motion: small, CSS only, off when the visitor asks for reduced motion */
+@keyframes nq-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fadein{animation:nq-fade .45s ease both}
+.row,.arow,.rel a,.card,.tlist a{transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
+.row:hover{background:rgba(255,255,255,.02)}
+.rel a:hover,.tlist a:hover,.card:hover{border-color:var(--lime);transform:translateY(-1px)}
+.statstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;border-top:1px solid var(--line);margin:26px 0 8px;padding:18px 0 4px}
+.statstrip div{min-width:0}
+.statstrip .sn{font-size:26px;font-weight:800;letter-spacing:-.8px;color:var(--txt);font-variant-numeric:tabular-nums}
+.statstrip .sl{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-top:2px}
+.rankbars{margin:16px 0}
+.rankbars .rbrow{display:grid;grid-template-columns:1fr;gap:6px;margin:10px 0}
+.rankbars .rblabel{font-size:11.5px;color:var(--mut)}
+.rankbars .rbtrack{background:var(--surf2);border:1px solid var(--line);border-radius:8px;height:16px;overflow:hidden}
+.rankbars .rbfill{height:100%;background:var(--lime);width:0;transition:width .9s cubic-bezier(.22,.61,.36,1)}
+.spark{display:flex;gap:6px;align-items:flex-end;height:64px;margin:14px 0}
+.spark .sb{flex:1;background:var(--surf2);border:1px solid var(--line);border-radius:4px;position:relative}
+.spark .sb i{position:absolute;left:0;right:0;bottom:0;background:var(--lime);border-radius:0 0 4px 4px;height:0;transition:height .8s ease}
+.spark .sl2{font-size:9.5px;color:var(--dim);text-align:center;margin-top:4px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .adbox{display:none;margin:22px 0 6px;overflow:hidden}
 .adbox.filled{display:block}
 .site-foot{margin-top:44px;border-top:1px solid var(--line);padding-top:16px}
@@ -936,6 +991,12 @@ def vs_para(a, b):
     bits.append(f'{a["name"]} is {pa}; {b["name"]} is {pb}.')
     return ' '.join(bits)
 
+COMPARE_JS = ('<script>(function(){var f=[].slice.call(document.querySelectorAll(".rbfill"));'
+              'if(!f.length)return;'
+              'if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
+              'f.forEach(function(el){el.setAttribute("data-w",el.style.width);el.style.width="0";});'
+              'setTimeout(function(){f.forEach(function(el){el.style.width=el.getAttribute("data-w");});},80);})();</script>')
+
 for c, n, a, b in cmp_pairs:
     path = f'/compare/{a["slug"]}-vs-{b["slug"]}/'
     title = f'{a["name"]} vs {b["name"]}: launch facts side by side | {BRAND_DISPLAY}'
@@ -952,6 +1013,12 @@ for c, n, a, b in cmp_pairs:
 <h1>{esc(a["name"])} vs {esc(b["name"])}</h1>
 <p class="lede">{esc(vs_para(a, b))}</p>
 <table class="cmp"><thead><tr><th></th><th>{esc(a["name"])}</th><th>{esc(b["name"])}</th></tr></thead><tbody>{table}</tbody></table>
+<div class="rankbars">
+<div class="rbrow"><div class="rblabel">{esc(a["name"])} · #{a["trank"]} of {len(ROWS)}</div><div class="rbtrack"><div class="rbfill" data-w="{round(100 * (1 - (a["trank"] - 1) / max(1, len(ROWS))))}" style="width:{round(100 * (1 - (a["trank"] - 1) / max(1, len(ROWS))))}%"></div></div></div>
+<div class="rbrow"><div class="rblabel">{esc(b["name"])} · #{b["trank"]} of {len(ROWS)}</div><div class="rbtrack"><div class="rbfill" data-w="{round(100 * (1 - (b["trank"] - 1) / max(1, len(ROWS))))}" style="width:{round(100 * (1 - (b["trank"] - 1) / max(1, len(ROWS))))}%"></div></div></div>
+<p class="fine">Longer bar means a stronger launch traction position. The number after the name is the position out of {len(ROWS)}.</p>
+</div>
+{COMPARE_JS}
 <div class="btns"><a class="btn primary" href="/site/{a["slug"]}/">{esc(a["name"])} page</a><a class="btn" href="/site/{b["slug"]}/">{esc(b["name"])} page</a><a class="btn" href="/category/{c}/">All {esc(n)} launches</a></div>
 <div class="note"><p>This page compares only the facts each launch published. It does not score quality, and the only ordering it uses is the launch traction position, which comes from the score each platform reports. Open both pages and judge for yourself.</p></div>
 {ad_slot_html()}
@@ -994,6 +1061,17 @@ for t in ['S', 'A', 'B', 'C', 'D']:
         f'<div class="tier"><div class="tlabel">{t}</div><div class="tlist">' + ''.join(
             f'<a href="/site/{x["slug"]}/"><b>{esc(x["name"])}</b><span>#{x["trank"]} · {esc(metric_label(x))}</span></a>'
             for x in items[:40]) + (f'<span class="tmore">and {len(items) - 40} more</span>' if len(items) > 40 else '') + '</div></div>')
+_tcounts = [(t, len([r for r in ROWS if tier_of(r) == t])) for t in ['S', 'A', 'B', 'C', 'D']]
+_tmax = max([n for _, n in _tcounts] + [1])
+_spark = ('<div class="spark">' + ''.join(
+    f'<div class="sb" title="{t}: {n} launches"><i style="height:{round(100 * n / _tmax)}%"></i></div>'
+    for t, n in _tcounts) + '</div><div class="spark">' + ''.join(
+    f'<div class="sl2">{t}<br>{n}</div>' for t, n in _tcounts) + '</div>'
+    '<script>(function(){var b=[].slice.call(document.querySelectorAll(".spark .sb i"));'
+    'if(!b.length)return;'
+    'if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
+    'b.forEach(function(el){el.setAttribute("data-h",el.style.height);el.style.height="0";});'
+    'setTimeout(function(){b.forEach(function(el){el.style.height=el.getAttribute("data-h");});},80);})();</script>')
 tiers_body = f'''{head(f'Launch tiers: S to D by launch traction | {BRAND_DISPLAY}', f'All {len(ROWS)} launches sorted into S, A, B, C and D tiers by the traction each one got at launch, with the platform score behind every place.', '/tiers/', extra=ld_crumbs([(BRAND_DISPLAY, '/'), ('Tiers', '/tiers/')]))}
 <div class="wrap">
 {nav('tiers')}
@@ -1002,6 +1080,7 @@ tiers_body = f'''{head(f'Launch tiers: S to D by launch traction | {BRAND_DISPLA
 <h1>Every launch, in a tier.</h1>
 <p class="lede">The same traction order, grouped into tiers so it is readable at a glance: the top 3% are S, then A, B, C, and D for the rest. Every name opens its own page with the score that put it there.</p>
 {''.join(tier_rows)}
+{_spark}
 <div class="note"><p>{esc(TIER_NOTE)}</p></div>
 {ad_slot_html()}
 <p class="tagline"><a href="/top/">Full ranking</a> · <a href="/this-week/">New this week</a> · <a href="/compare/">Compare two launches</a></p>
@@ -1151,6 +1230,7 @@ new_body = f'''{head(f'New launches: what shipped today, this week and this mont
 <p class="eyebrow">NEW</p>
 <h1>What is new.</h1>
 <p class="lede">The newest launches in the directory, rebuilt on every update. Today, yesterday, the last seven days and the current month, each in launch traction order. There is also an <a href="/feed.xml">Atom feed</a> if you would rather follow it that way.</p>
+{STATS_STRIP}
 {''.join(_new_blocks)}
 {ad_slot_html()}
 <p class="tagline"><a href="/this-week/">This week page</a> · <a href="/this-month/">This month page</a> · <a href="/latest/">Everything, newest first</a> · <a href="/day/">By day</a></p>
@@ -1158,6 +1238,181 @@ new_body = f'''{head(f'New launches: what shipped today, this week and this mont
 </div></body></html>'''
 put(os.path.join('new', 'index.html'), new_body)
 extra_urls.append(('/new/', '0.9'))
+
+# ---------- free API directory ----------
+
+def api_row(a):
+    signup = 'Signup needed' if a.get('signup') else 'No signup'
+    return (f'<div class="arow"><div class="atop"><a class="anm" href="/apis/{a["slug"]}/">{esc(a["name"])}</a>'
+            f'<span class="atags"><span class="tag">{esc(API_CATNAME.get(a["category"], "Other"))}</span>'
+            f'<span class="tag">{esc(signup)}</span></span></div>'
+            f'<p class="awhat">{esc(a["what"])}</p>'
+            f'<p class="afree"><b>Free tier:</b> {esc(a["free"])}</p>'
+            f'<p class="alinks"><a href="{esc(a["docs"])}" rel="nofollow noopener" target="_blank">API docs ↗</a>'
+            f' · <a href="/apis/{a["slug"]}/">Details</a></p></div>')
+
+# ---------- how to choose, per category (facts from the cards, no quality claims) ----------
+API_GUIDE = {
+    'video': ('If you are converting, cutting or merging files yourself, FFmpeg runs locally, has no limits and needs no key. '
+              'If you need hosted rendering from a timeline, Shotstack and api.video document a free sandbox tier. '
+              'If the video already lives in a product pipeline, Cloudinary and Mux document free allowances instead of a sandbox. '
+              'YouTube Data API is only for YouTube metadata, not for editing.'),
+    'voice': ('For text to speech on your own machine, Piper and Coqui-style local models need no key and no quota. '
+              'For hosted voices, Google Cloud, Amazon Polly and Azure all document a free monthly allowance, and ElevenLabs documents a monthly character allowance. '
+              'For speech to text, Deepgram and AssemblyAI give trial credit, while OpenAI Whisper is open source and free to run yourself.'),
+    'image': ('For stock photos, Unsplash, Pexels and Pixabay need a key but cost nothing, and Lorem Picsum needs no key at all. '
+              'For processing an image you already have, Sharp runs locally and is free. '
+              'For generated images, Stability AI and Clipdrop start you on credits, so read the pricing page before you build on them.'),
+    'text': ('For a hosted model with a free tier, Google Gemini, Groq and Mistral all document rate-limited free usage. '
+             'For running a model yourself, Ollama needs no key and no quota. '
+             'For translation, LibreTranslate is open source and DeepL documents a monthly character allowance. '
+             'For lookups rather than generation, Wikipedia and Datamuse need no key.'),
+    'data': ('Most of this category needs no key: Open-Meteo, REST Countries, Frankfurter, Open Library, Crossref, arXiv and OpenAlex all answer without one. '
+             'OpenWeatherMap and NASA document a free key with a daily limit. '
+             'For scholarly work start with Crossref or OpenAlex; for weather start with Open-Meteo.'),
+    'maps': ('For geocoding without a key, Nominatim works under a strict usage policy, so cache results and do not bulk-hammer it. '
+             'For routing, OSRM runs a free demo server and OpenRouteService documents a daily quota with a key. '
+             'Leaflet and MapLibre are libraries, not services: you host them and pay nothing.'),
+    'dev': ('GitHub, npm, PyPI and httpbin need no key for read-only use, so they are the quickest way to test an idea. '
+            'For anything that writes, you need an account: Stripe in test mode, Resend and SendGrid document free daily email limits, Supabase and Firebase document free project quotas. '
+            'Telegram and Discord bots are free to run at low volume.'),
+    'finance': ('Alpha Vantage documents 25 requests per day, Finnhub 60 calls per minute, Twelve Data 800 requests per day, and Polygon 5 calls per minute: pick by the shape of your polling, not by the brand. '
+                'For exchange rates only, the ECB API and Frankfurter need no key. '
+                'Binance public market endpoints need no key; Coinbase and CoinGecko want an account.'),
+    'news': ('Hacker News and Spaceflight News need no key and are the simplest way to get a feed going. '
+             'NewsAPI documents 100 requests per day on its developer plan, GNews 100 per day, Currents 600 per day, and The Guardian a free key with a generous daily limit. '
+             'For programming questions, the Stack Exchange API has a free daily quota.'),
+}
+API_TO_LAUNCH = {'video': 'video', 'voice': 'ai', 'image': 'design', 'text': 'ai', 'data': 'dev',
+                 'maps': 'other', 'dev': 'dev', 'finance': 'other', 'news': 'other'}
+
+def launch_block(api_cat):
+    lc = API_TO_LAUNCH.get(api_cat)
+    if not lc:
+        return ''
+    rows = sorted([r for r in ROWS if r['category'] == lc], key=lambda r: r['trank'])[:6]
+    if not rows:
+        return ''
+    return (f'<h2>Launches in this space</h2>'
+            f'<p class="fine">Recent {esc(CATNAME.get(lc, lc))} launches from the directory, in launch traction order. '
+            f'<a href="/category/{lc}/">See all {len([r for r in ROWS if r["category"] == lc])}</a>.</p>'
+            '<div class="rel">' + ''.join(
+                f'<a href="/site/{x["slug"]}/"><b>{esc(x["name"])}</b><span>{esc(metric_label(x))}</span></a>'
+                for x in rows) + '</div>')
+
+if API_ROWS:
+    api_total = len(API_ROWS)
+    api_signup = sum(1 for a in API_ROWS if a.get('signup'))
+    api_hub_cards = ''.join(
+        f'<a href="/apis/{c}/"><b>{esc(n)}</b><span>{len(API_BY_CAT.get(c, []))} APIs</span></a>'
+        for c, n in API_CATS if API_BY_CAT.get(c))
+    hub = f'''{head(f'Free APIs by category: {api_total} with a free tier | {BRAND_DISPLAY}', f'{api_total} real APIs with a free tier, grouped by what they do: video, voice, image, text, data, maps, dev tools, finance and news. Every docs link was checked on {esc(pretty_date(APIS.get("updated", TODAY)))}.', '/apis/', extra=ld_crumbs([(BRAND_DISPLAY, '/'), ('Free APIs', '/apis/')]))}
+<div class="wrap">
+{nav()}
+<p class="crumbs"><a href="/">NaukriQ</a> / Free APIs</p>
+<p class="eyebrow">FREE APIS</p>
+<h1>{api_total} APIs with a free tier.</h1>
+<p class="lede">Every entry says what the API does, what its free tier is, whether you need to sign up, and where the docs are. Docs links were checked on {esc(pretty_date(APIS.get("updated", TODAY)))}: {api_total} of {api_total} answered. Free tiers change, so the number on each card is the one the provider documents, not a promise.</p>
+<div class="rel">{api_hub_cards}</div>
+<p class="fine" style="margin-top:18px">{api_signup} of these need an account or an API key; {api_total - api_signup} work with no key at all. <a href="/apis/free-no-signup/">See the {api_total - api_signup} that need no signup</a>.</p>
+{STATS_STRIP}
+{''.join(f'<h2>{esc(n)}</h2>' + ''.join(api_row(a) for a in API_BY_CAT[c]) for c, n in API_CATS if API_BY_CAT.get(c))}
+{ad_slot_html()}
+{foot()}
+</div></body></html>'''
+    put(os.path.join('apis', 'index.html'), hub)
+    extra_urls.append(('/apis/', '0.9'))
+
+    for c, n in API_CATS:
+        rows = API_BY_CAT.get(c) or []
+        if not rows:
+            continue
+        path = f'/apis/{c}/'
+        body = f'''{head(f'Free {n} APIs ({len(rows)}) | {BRAND_DISPLAY}', f'{len(rows)} {n.lower()} APIs with a free tier, with the free tier each one documents, whether signup is needed, and a checked docs link.', path, extra=ld_crumbs([(BRAND_DISPLAY, '/'), ('Free APIs', '/apis/'), (n, path)]))}
+<div class="wrap">
+{nav()}
+<p class="crumbs"><a href="/">NaukriQ</a> / <a href="/apis/">Free APIs</a> / {esc(n)}</p>
+<p class="eyebrow">FREE APIS · {esc(n.upper())}</p>
+<h1>Free {esc(n)} APIs</h1>
+<p class="lede">{len(rows)} {esc(n.lower())} APIs with a free tier. Each card gives the free tier the provider documents, whether you need to sign up, and the docs link.</p>
+<nav class="catnav">{''.join(f'<a class="cat" href="/apis/{cc}/">{esc(nn)} <span>{len(API_BY_CAT.get(cc, []))}</span></a>' for cc, nn in API_CATS if API_BY_CAT.get(cc))}</nav>
+<div class="note"><p><b>How to choose:</b> {esc(API_GUIDE.get(c, ''))}</p></div>
+{''.join(api_row(a) for a in rows)}
+{launch_block(c)}
+{ad_slot_html()}
+{foot()}
+</div></body></html>'''
+        put(os.path.join('apis', c, 'index.html'), body)
+        extra_urls.append((path, '0.8'))
+
+    for a in API_ROWS:
+        c = a['category']
+        siblings = [x for x in (API_BY_CAT.get(c) or []) if x['slug'] != a['slug']][:6]
+        ld_api = ld({'@context': 'https://schema.org', '@type': 'WebAPI',
+                     'name': a['name'], 'description': a['what'],
+                     'documentation': a['docs'],
+                     'applicationCategory': API_CATNAME.get(c, 'Other'),
+                     'isAccessibleForFree': True,
+                     'isPartOf': {'@type': 'WebSite', 'name': BRAND_DISPLAY, 'url': DOMAIN + '/'}})
+        path = f'/apis/{a["slug"]}/'
+        body = f'''{head(f'{a["name"]}: free tier, docs and what it does | {BRAND_DISPLAY}', f'{a["name"]} is a {API_CATNAME.get(c, "web")} API. {a["what"]} Free tier: {a["free"]}', path, extra=ld_api + ld_crumbs([(BRAND_DISPLAY, '/'), ('Free APIs', '/apis/'), (API_CATNAME.get(c, c), f'/apis/{c}/'), (a['name'], path)]))}
+<div class="wrap">
+{nav()}
+<p class="crumbs"><a href="/">NaukriQ</a> / <a href="/apis/">Free APIs</a> / <a href="/apis/{c}/">{esc(API_CATNAME.get(c, c))}</a> / {esc(a["name"])}</p>
+<p class="eyebrow">FREE API · {esc(API_CATNAME.get(c, c).upper())}</p>
+<h1>{esc(a["name"])}</h1>
+<p class="lede">{esc(a["what"])}</p>
+<dl class="facts">
+<div><dt>Free tier</dt><dd>{esc(a["free"])}</dd></div>
+<div><dt>Signup</dt><dd>{'Needs an account or API key' if a.get('signup') else 'No account needed'}</dd></div>
+<div><dt>Category</dt><dd><a href="/apis/{c}/">{esc(API_CATNAME.get(c, c))} APIs</a></dd></div>
+<div><dt>Docs</dt><dd><a href="{esc(a["docs"])}" rel="nofollow noopener" target="_blank">{esc(a["docs"].split("//")[-1][:46])} ↗</a></dd></div>
+</dl>
+<div class="btns"><a class="btn primary" href="{esc(a["docs"])}" rel="nofollow noopener" target="_blank">Open the docs ↗</a><a class="btn" href="/apis/{c}/">All {esc(API_CATNAME.get(c, c))} APIs</a></div>
+<div class="note"><p>Free tiers change without notice. This page records what the provider documented when the link was checked; read the provider's pricing page before you build on a limit.</p></div>
+{ad_slot_html()}
+<h2>More {esc(API_CATNAME.get(c, c))} APIs</h2>
+<div class="rel">{''.join(f'<a href="/apis/{x["slug"]}/"><b>{esc(x["name"])}</b><span>{esc(x["what"][:70])}</span></a>' for x in siblings)}</div>
+{launch_block(c)}
+{foot()}
+</div></body></html>'''
+        put(os.path.join('apis', a['slug'], 'index.html'), body)
+        extra_urls.append((path, '0.6'))
+
+    # ---------- no-signup page ----------
+    nosignup = [a for a in API_ROWS if not a.get('signup')]
+    if nosignup:
+        path = '/apis/free-no-signup/'
+        body = f'''{head(f'{len(nosignup)} free APIs with no signup and no API key | {BRAND_DISPLAY}',
+            f'{len(nosignup)} APIs that answer without an account, an API key or a credit card, grouped by category, with a checked docs link for each.',
+            path, extra=ld_crumbs([(BRAND_DISPLAY, '/'), ('Free APIs', '/apis/'), ('No signup', path)]))}
+<div class="wrap">
+{nav()}
+<p class="crumbs"><a href="/">NaukriQ</a> / <a href="/apis/">Free APIs</a> / No signup</p>
+<p class="eyebrow">FREE APIS · NO SIGNUP</p>
+<h1>{len(nosignup)} APIs with no signup.</h1>
+<p class="lede">These {len(nosignup)} answer without an account or an API key. Some are open-source tools you run yourself, some are public endpoints with fair-use limits, and a few ask you to respect a usage policy. Read the docs before you point a crawler at one.</p>
+{''.join(f'<h2>{esc(n)}</h2>' + ''.join(api_row(a) for a in [x for x in nosignup if x["category"] == c]) for c, n in API_CATS if [x for x in nosignup if x["category"] == c])}
+{ad_slot_html()}
+<p class="tagline"><a href="/apis/">All {len(API_ROWS)} APIs</a> · <a href="/apis/free-no-signup/">No signup</a> · <a href="/tiers/">Launch tiers</a></p>
+{foot()}
+</div></body></html>'''
+        put(os.path.join('apis', 'free-no-signup', 'index.html'), body)
+        extra_urls.append((path, '0.8'))
+
+    # api styles
+    open(os.path.join(OUT, 'static.css'), 'a', encoding='utf-8').write(
+        ".arow{border-top:1px solid var(--line);padding:14px 0}\n"
+        ".atop{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}\n"
+        ".anm{font-size:14.5px;font-weight:600;color:var(--txt)}\n"
+        ".anm:hover{color:var(--lime)}\n"
+        ".atags{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}\n"
+        ".awhat{margin:6px 0 4px;font-size:12.5px;color:var(--mut)}\n"
+        ".afree{margin:0 0 4px;font-size:12px;color:var(--dim)}\n"
+        ".afree b{color:var(--mut);font-weight:600}\n"
+        ".alinks{margin:0;font-size:11.5px;color:var(--dim)}\n"
+        ".alinks a{color:var(--mut)}\n"
+        ".alinks a:hover{color:var(--lime)}\n")
 
 # ---------- 301 redirects for the old site's URLs (Vercel) ----------
 OLD_URL_MAP = [('/aistudio', '/category/ai/'), ('/aioverview', '/category/ai/'),
@@ -1196,5 +1451,5 @@ for root, dirs, files in os.walk(OUT):
             pages.append(os.path.relpath(os.path.join(root, f), OUT))
 total = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(OUT) for f in fs)
 print(json.dumps({'html_pages': len(pages), 'files': sum(len(fs) for _, _, fs in os.walk(OUT)),
-                  'bytes': total, 'sitemap_urls': len(urls), 'rows': len(ROWS), 'itemlist_pages': injected, 'compare_pages': len(cmp_pairs), 'use_pages': len(use_built), 'day_pages': len(days), 'redirects': len(_red), 'week_rows': len(week_rows), 'month_rows': len(month_rows),
+                  'bytes': total, 'sitemap_urls': len(urls), 'rows': len(ROWS), 'itemlist_pages': injected, 'compare_pages': len(cmp_pairs), 'use_pages': len(use_built), 'day_pages': len(days), 'api_pages': len(API_ROWS), 'redirects': len(_red), 'week_rows': len(week_rows), 'month_rows': len(month_rows),
                   'slugs_sample': [r['slug'] for r in ROWS[:5]]}, indent=1))

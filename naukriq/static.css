@@ -72,6 +72,26 @@ p.lede{color:var(--txt);font-size:15px;line-height:1.55}
 .chip.on{border-color:var(--lime);color:var(--txt)}
 .sortl{font-size:11.5px;color:var(--dim);display:flex;gap:6px;align-items:center;margin-left:auto}
 .sortl select{background:var(--surf);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:6px 9px;font-size:11.5px;font-family:inherit}
+/* motion: small, CSS only, off when the visitor asks for reduced motion */
+@keyframes nq-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fadein{animation:nq-fade .45s ease both}
+.row,.arow,.rel a,.card,.tlist a{transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
+.row:hover{background:rgba(255,255,255,.02)}
+.rel a:hover,.tlist a:hover,.card:hover{border-color:var(--lime);transform:translateY(-1px)}
+.statstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;border-top:1px solid var(--line);margin:26px 0 8px;padding:18px 0 4px}
+.statstrip div{min-width:0}
+.statstrip .sn{font-size:26px;font-weight:800;letter-spacing:-.8px;color:var(--txt);font-variant-numeric:tabular-nums}
+.statstrip .sl{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-top:2px}
+.rankbars{margin:16px 0}
+.rankbars .rbrow{display:grid;grid-template-columns:1fr;gap:6px;margin:10px 0}
+.rankbars .rblabel{font-size:11.5px;color:var(--mut)}
+.rankbars .rbtrack{background:var(--surf2);border:1px solid var(--line);border-radius:8px;height:16px;overflow:hidden}
+.rankbars .rbfill{height:100%;background:var(--lime);width:0;transition:width .9s cubic-bezier(.22,.61,.36,1)}
+.spark{display:flex;gap:6px;align-items:flex-end;height:64px;margin:14px 0}
+.spark .sb{flex:1;background:var(--surf2);border:1px solid var(--line);border-radius:4px;position:relative}
+.spark .sb i{position:absolute;left:0;right:0;bottom:0;background:var(--lime);border-radius:0 0 4px 4px;height:0;transition:height .8s ease}
+.spark .sl2{font-size:9.5px;color:var(--dim);text-align:center;margin-top:4px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .adbox{display:none;margin:22px 0 6px;overflow:hidden}
 .adbox.filled{display:block}
 .site-foot{margin-top:44px;border-top:1px solid var(--line);padding-top:16px}
@@ -83,3 +103,14 @@ p.lede{color:var(--txt);font-size:15px;line-height:1.55}
 .homefoot a{color:#8A92A6;text-decoration:none}
 .homefoot .fine{font-size:10.5px;color:#5F6779;line-height:1.6;margin:0}
 @media(max-width:640px){.wrap{padding:16px 16px 48px}h1{font-size:24px}.row{grid-template-columns:40px 1fr;row-gap:2px}.row .meta{grid-column:2;text-align:left}}
+.arow{border-top:1px solid var(--line);padding:14px 0}
+.atop{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.anm{font-size:14.5px;font-weight:600;color:var(--txt)}
+.anm:hover{color:var(--lime)}
+.atags{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.awhat{margin:6px 0 4px;font-size:12.5px;color:var(--mut)}
+.afree{margin:0 0 4px;font-size:12px;color:var(--dim)}
+.afree b{color:var(--mut);font-weight:600}
+.alinks{margin:0;font-size:11.5px;color:var(--dim)}
+.alinks a{color:var(--mut)}
+.alinks a:hover{color:var(--lime)}
