@@ -47,6 +47,13 @@ p.lede{color:var(--txt);font-size:15px;line-height:1.55}
 .rel a span{font-size:11px;color:var(--dim)}
 .note{background:var(--surf);border:1px solid var(--line);border-left:2px solid var(--lime);border-radius:10px;padding:14px 16px;margin:18px 0}
 .note p{margin:0;font-size:12.5px}
+.tier{display:grid;grid-template-columns:54px 1fr;gap:12px;border-top:1px solid var(--line);padding:14px 0}
+.tlabel{font-size:20px;font-weight:800;letter-spacing:-.5px;color:var(--lime);text-align:center;line-height:1.2}
+.tlist{display:flex;flex-wrap:wrap;gap:8px}
+.tlist a{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:150px}
+.tlist a b{display:block;font-size:12.5px;color:var(--txt)}
+.tlist a span{font-size:10.5px;color:var(--dim)}
+.tmore{font-size:10.5px;color:var(--dim);align-self:center}
 .cmp{width:100%;border-collapse:collapse;margin:18px 0;font-size:12.5px}
 .cmp th,.cmp td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .cmp thead th{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
