@@ -1,55 +1,34 @@
-name: Rebuild static site
+name: Verify Next.js static export
 
 on:
   push:
     branches: [main]
     paths:
-      - 'site/manual.json'
-      - 'site/data.json'
-      - 'site/apis.json'
-      - 'gen_static.py'
+      - 'app/**'
+      - 'components/**'
+      - 'lib/**'
+      - 'data/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'next.config.mjs'
+      - 'postcss.config.mjs'
+      - 'tsconfig.json'
+      - 'vercel.json'
   workflow_dispatch:
 
 permissions:
-  contents: write
-
-concurrency:
-  group: rebuild-static-site
-  cancel-in-progress: true
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out latest main
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          ref: main
-          fetch-depth: 0
-      - name: Enforce 30-minute rebuild interval
-        shell: bash
-        run: |
-          last=$(git log -1 --author='naukriq-build[bot]' --format='%ct' -- naukriq)
-          now=$(date +%s)
-          if [ -n "$last" ]; then
-            elapsed=$((now - last))
-            if [ "$elapsed" -lt 1800 ]; then
-              wait=$((1800 - elapsed))
-              echo "Waiting ${wait}s; coalescing content updates within the 30-minute limit."
-              sleep "$wait"
-            fi
-          fi
-      - name: Build static site
-        run: python3 gen_static.py
-      - name: Commit generated site only when changed
-        shell: bash
-        run: |
-          git config user.name "naukriq-build[bot]"
-          git config user.email "naukriq-build[bot]@users.noreply.github.com"
-          git add naukriq
-          if git diff --cached --quiet; then
-            echo "Generated output unchanged; no commit needed."
-            exit 0
-          fi
-          git commit -m "Rebuild site from content"
-          git push origin HEAD:main
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build

@@ -1,0 +1,37 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { CATNAME, FREE_CATS, FREE_ROWS, ROWS } from '@/lib/data';
+import { Crumbs, Eyebrow, H1, Lede, Note, RowList, Shell } from '@/components/ui';
+
+export const metadata: Metadata = {
+  title: 'Free tools and websites launched recently | NaukriQ',
+  description: `${FREE_ROWS.length} of the launches NaukriQ tracks are free to use, ordered by launch traction, with the platform score and domain rank shown for each.`.slice(0, 158),
+  alternates: { canonical: '/free/' },
+};
+
+export default function FreePage() {
+  const items = [...FREE_ROWS].sort((a, b) => a.trank - b.trank);
+  return (
+    <Shell>
+      <Crumbs items={[['/', 'NaukriQ'], ['', 'Free']]} />
+      <Eyebrow>Pricing</Eyebrow>
+      <H1>Free launches.</H1>
+      <Lede>
+        {items.length} of the {ROWS.length} launches tracked here are free to use, ordered by the traction each one got at
+        launch. Pricing comes from what the launch itself states: a site that does not publish a price is not counted as free.
+      </Lede>
+      <nav className="mt-4 flex flex-wrap gap-2">
+        {FREE_CATS.map((c) => (
+          <Link key={c} href={`/category/${c}/free/`} className="rounded-xl border border-line bg-surf px-2.5 py-1.5 text-[11.5px] text-mut hover:text-txt">
+            {CATNAME[c]} <span className="ml-1 text-dim">{FREE_ROWS.filter((r) => r.category === c).length}</span>
+          </Link>
+        ))}
+      </nav>
+      <div className="mt-4"><RowList items={items} /></div>
+      <Note>
+        A free tier is not the same as free forever: a launch marked Free states a free price on its own site when this
+        page was built. Read the launch&apos;s own page before you rely on it.
+      </Note>
+    </Shell>
+  );
+}

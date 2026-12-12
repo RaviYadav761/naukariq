@@ -1,0 +1,31 @@
+import type { Metadata } from 'next';
+import { CATS, CATNAME, ORDER, ROWS, metricLabel } from '@/lib/data';
+import { Crumbs, Eyebrow, H1, Lede, Shell } from '@/components/ui';
+import SearchClient, { type SearchRow } from '@/components/SearchClient';
+
+export const metadata: Metadata = {
+  title: 'Search the launch directory | NaukriQ',
+  description: `Search ${ROWS.length} newly launched websites and tools by name, category or date. Results show the launch traction rank, the platform score and the launch date.`,
+  alternates: { canonical: '/search/' },
+};
+
+export default function SearchPage() {
+  const rows: SearchRow[] = ORDER.map((r) => ({
+    slug: r.slug,
+    name: r.name,
+    category: r.category,
+    catLabel: CATNAME[r.category] || 'Other',
+    date: r.date,
+    metric: metricLabel(r),
+    trank: r.trank,
+  }));
+  return (
+    <Shell>
+      <Crumbs items={[['/', 'NaukriQ'], ['', 'Search']]} />
+      <Eyebrow>Search</Eyebrow>
+      <H1>Search the directory.</H1>
+      <Lede>Type a name, a category or a date. All {ROWS.length} launches are listed below, best traction first.</Lede>
+      <SearchClient rows={rows} cats={CATS as [string, string][]} />
+    </Shell>
+  );
+}

@@ -1,139 +1,52 @@
-# NaukriQ build bundle
+# NaukriQ: Next.js build and deploy
 
-Everything needed to build naukriq.me inside the repo, so the site rebuilds itself
-on every push instead of relying on a hand-made zip.
+The site is a Next.js 15 App Router project (TypeScript + Tailwind CSS v4) exported to plain static HTML.
+Every page is prerendered at build time, so the site is fast and works without JavaScript for reading.
+There is no server and no database.
 
-## What is in here
-
-```
-gen_static.py          the generator (runs from this folder, writes naukriq/)
-vercel.json            build + output + 301 redirects + noindex headers
-site/data.json         every launch the pipeline collected (184 KB)
-site/manual.json       entries posted from /admin, starts empty
-naukriq-build/         the built app bundle the generator reads: main.js, main.css, assets/
-admin/index.html       the admin dashboard at /admin
-api/admin/*.js         login, logout, list, save, delete (Node, no dependencies)
-```
-
-Nothing in the generator uses an absolute path. It resolves everything relative
-to its own folder, and can be overridden with `NQ_SRC`, `NQ_OUT`, `NQ_DATA`,
-`NQ_MANUAL` if you ever need to.
-
-The build writes `naukriq/`: 505 HTML pages, sitemap.xml (506 URLs), robots.txt,
-ads.txt (with `google.com, pub-7254854401305630, DIRECT, f08c47fec0942fa0`),
-feed.xml, the IndexNow key file, `vercel.json` with the 301 redirects, and copies
-`admin/` and `api/` in. Verified from a clean copy of this folder: the build ran
-with no local paths and produced all of the above.
-
-## Commit these files to the repo
-
-Commit the whole bundle at the repo root, so the repo looks like:
-
-```
-gen_static.py
-vercel.json
-package.json          (optional, engines node 20)
-site/data.json
-site/manual.json
-naukriq-build/...
-admin/index.html
-api/admin/*.js
-```
-
-Do not commit the generated `naukriq/` folder if you use the Vercel build below:
-it is build output. (If you keep the current setup where `naukriq/` is committed,
-use the GitHub Action route instead, at the end of this file.)
-
-## Vercel settings (chosen route)
-
-- Framework preset: **Other**
-- Root Directory: **repository root** (not `naukriq`)
-- Build Command: `python3 gen_static.py` (already in vercel.json)
-- Output Directory: `naukriq` (already in vercel.json)
-- Install Command: none needed (already in vercel.json)
-
-Vercel's build image includes Python 3, so no other setup is required. If the
-project currently has Root Directory set to `naukriq`, change it to the repo root,
-otherwise the root `vercel.json` is ignored.
-
-Environment variables to add in Vercel (Project → Settings → Environment Variables):
-
-| Name | Value |
-| --- | --- |
-| `ADMIN_PASSWORD_HASH` | output of the hash command below |
-| `SESSION_SECRET` | 64 random hex characters |
-| `GH_TOKEN` | fine-grained GitHub token, Contents read and write on this repo only |
-| `GH_REPO` | `RaviYadav761/naukariq` |
-| `GH_PATH` | `site/manual.json` |
-| `GH_BRANCH` | `main` |
-
-Make the password hash (run it on your own machine, never paste the password into a chat):
+## Build
 
 ```bash
-node -e "const c=require('crypto');const p=process.argv[1];const s=c.randomBytes(16);const h=c.scryptSync(p,s,32,{N:16384,r:8,p:1});console.log(['scrypt',16384,8,1,s.toString('base64'),h.toString('base64')].join('$'))" 'THE-PASSWORD'
+npm install
+npm run build      # next build, then scripts/postbuild.mjs
 ```
 
-Make the session secret:
+Output goes to `out/`:
 
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
+- one real HTML file per URL (622 pages), same URLs as before, trailing slashes kept
+- `sitemap.xml`, `robots.txt`, `ads.txt`, `feed.xml` (written by `scripts/postbuild.mjs`)
+- `vercel.json` copied in, so a zip deploy carries the 301 redirects and the /admin noindex header
+- `out/admin/index.html` - the dashboard (static, `noindex`, not in the sitemap)
 
-## How the daily refresh fits in
+## Data
 
-The data pipeline writes `site/data.json` and commits it. That push triggers the
-same Vercel build, so the site regenerates with fresh data without any zip.
-`site/manual.json` is only written by the admin dashboard, through the API.
+- `data/data.json` - the launch rows, refreshed by the daily pipeline (a repo that keeps them under `site/` also works)
+- `data/apis.json` - the free API directory
+- `site/manual.json` - entries posted from the admin dashboard. Read at build time from `site/manual.json`,
+  falling back to `content/manual.json` or `data/manual.json`. Editor entries carry no platform score and are
+  labelled "listed by the editors, no platform score".
 
-## How the admin dashboard works after this
+## Deploy (Vercel)
 
-1. `naukriq.me/admin`, enter the password.
-2. Fill the form, tap Publish. The API commits `site/manual.json` through the
-   GitHub API with the server-side token, which triggers the build.
-3. About a minute later the launch has its own page and is listed in the
-   directory, its category, the month page, `/this-week/`, `/latest/` and the sitemap.
-4. Edit and Delete are on the cards under the form.
+`vercel.json` sets `buildCommand: npm run build` and `outputDirectory: out`. A push to the repo builds and publishes.
 
-Security: password stored only as a scrypt hash, session cookie is HttpOnly +
-Secure + SameSite=Strict and HMAC signed for 12 hours, every write needs the
-cookie and an `x-admin` header, rate limits are 6 login attempts per 10 minutes
-and 30 writes per hour per IP, request bodies cap at 20 KB, and URLs and fields
-are validated server side. `/admin` and `/api` are noindex, not in the sitemap,
-and not linked from the site. The GitHub token never reaches the browser.
+## Admin dashboard: `/admin/`
 
-## Alternative: GitHub Action instead of the Vercel build
+Static page, no backend, no environment variables, no password.
 
-Use this only if you want to keep committing the generated `naukriq/` folder and
-leave the Vercel project as a plain static site. Add
-`.github/workflows/build.yml`:
+1. The owner makes a **fine-grained GitHub token**: one repository (`RaviYadav761/naukariq`), permission
+   **Contents: Read and write**. Nothing else.
+2. They open `/admin/`, paste the token once. It is kept in that browser's `localStorage` and sent only to GitHub.
+3. Publish / Edit / Delete commit `site/manual.json` through the GitHub Contents API. The commit triggers the
+   Vercel rebuild, and the new launch appears at `/site/<slug>/` plus the directory, category, month, week and
+   latest pages and the sitemap.
 
-```yaml
-name: build site
-on:
-  push:
-    paths:
-      - 'site/data.json'
-      - 'site/manual.json'
-      - 'gen_static.py'
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python3 gen_static.py
-      - name: commit generated site
-        run: |
-          git config user.name "naukriq-build"
-          git config user.email "build@users.noreply.github.com"
-          git add naukriq
-          git diff --staged --quiet || git commit -m "build: regenerate site"
-          git push
-```
+The GitHub layer lives in `public/admin/github.js` and is covered by `node scripts/test-admin.mjs`
+(runs against a mock Contents API: add, edit, dedupe by URL, sha-conflict retry, delete, bad token, broken JSON).
 
-The Action commits once per data change, so it will not spam the repo. Pick one
-route, not both.
+Retired: the old password/session admin (`api/admin/*.js`, scrypt hash, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`,
+`GH_TOKEN`). None of that is needed any more.
+
+## Legacy generator
+
+`legacy/gen_static.py` is the previous Python generator, kept for reference only. `npm run build` is the build.
