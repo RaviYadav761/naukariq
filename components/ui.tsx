@@ -11,7 +11,7 @@ export const NAV_LINKS: [string, string][] = [
   ['/this-week/', 'This week'],
   ['/latest/', 'Latest'],
   ['/play/', 'Games'],
-  ['/games/', 'Gaming apps'],
+  ['/games/', 'Gaming'],
   ['/apis/', 'Free APIs'],
   ['/tiers/', 'Tiers'],
   ['/top/', 'Top'],
