@@ -26,8 +26,11 @@ export default function ToolsPage() {
             href={`/tools/${t.slug}/`}
             className="group flex min-w-0 flex-col gap-2 rounded-xl border border-line bg-surf p-3 shadow-[0_1px_2px_rgba(20,20,20,0.04)] transition-colors hover:border-[#CFC9BC] hover:bg-surf2"
           >
-            <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#F1EFE8] text-[15px] font-bold text-ink">
-              {t.name.slice(0, 1)}
+            <span
+              aria-hidden
+              className="grid h-10 w-10 place-items-center rounded-lg bg-[#F1EFE8] text-[18px] leading-none"
+            >
+              {t.icon}
             </span>
             <span className="min-w-0">
               <span className="block truncate text-[13px] font-semibold text-txt group-hover:text-accent">{t.name}</span>

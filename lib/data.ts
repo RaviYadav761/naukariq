@@ -63,6 +63,7 @@ export const CATS: [string, string][] = [
   ['ai', 'AI'],
   ['design', 'Design'],
   ['dev', 'Dev tools'],
+  ['games', 'Games'],
   ['video', 'Video'],
   ['productivity', 'Productivity'],
   ['security', 'Security'],
@@ -169,6 +170,10 @@ function loadDescOverrides(): Record<string, string> {
 }
 const DESC_OVERRIDES = loadDescOverrides();
 
+// A launch whose name or domain says it is a game belongs in Games, whatever it was tagged
+// with upstream. New launches are classified the same way, so the section stays current.
+const GAME_RE = /\b(games?|gaming|puzzle|arcade|quiz|trivia|cricket|karaoke|chess)\b/i;
+
 // Slugs and traction order must match the previous build exactly, or URLs break.
 const used = new Map<string, string>();
 export const ROWS: Row[] = [...(DATA.rows as Row[]), ...MANUAL_ROWS].map((r) => {
@@ -182,7 +187,13 @@ export const ROWS: Row[] = [...(DATA.rows as Row[]), ...MANUAL_ROWS].map((r) => 
   }
   used.set(s, r.domain);
   const curated = DESC_OVERRIDES[s];
-  return { ...r, slug: s, trank: 0, desc: curated ? curated : r.desc };
+  return {
+    ...r,
+    slug: s,
+    trank: 0,
+    desc: curated ? curated : r.desc,
+    category: GAME_RE.test(`${r.name} ${r.domain}`) ? 'games' : r.category,
+  };
 });
 
 // Traction order: score desc, then the earlier launch date first on ties (matches the previous build exactly).

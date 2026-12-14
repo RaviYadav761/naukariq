@@ -138,7 +138,7 @@ async function ensureYtDlp() {
 }
 
 function commitAndPush() {
-  const paths = ['data/clips.json', 'data/clips-queue.json', 'public/clips'];
+  const paths = ['data/clips.json', 'data/clips-queue.json', 'public/clips', 'public/favicons'];
   const st = run('git', ['status', '--porcelain', '--', ...paths]);
   if (!String(st.stdout || '').trim()) { log('git: nothing to commit'); return false; }
   run('git', ['config', 'user.name', 'naukriq-clips']);
@@ -162,6 +162,9 @@ async function main() {
       if (r.status !== 0) log(`clips-sync exited ${r.status}`);
     }
   }
+  // keeps an icon on every launch card, including one added since the last run
+  const f = run(process.execPath, [path.join(ROOT, 'scripts', 'fetch-favicons.mjs')], { stdio: 'inherit', timeout: 300000 });
+  if (f.status !== 0) log(`fetch-favicons exited ${f.status}`);
   commitAndPush();
 }
 

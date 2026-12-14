@@ -10,6 +10,7 @@ import {
 export const NAV_LINKS: [string, string][] = [
   ['/this-week/', 'This week'],
   ['/latest/', 'Latest'],
+  ['/games/', 'Games'],
   ['/apis/', 'Free APIs'],
   ['/tiers/', 'Tiers'],
   ['/top/', 'Top'],
@@ -80,6 +81,7 @@ export function Foot() {
         {[
           ['/this-week/', 'This week'],
           ['/latest/', 'Latest'],
+          ['/games/', 'Games'],
           ['/tools/', 'Tools'],
           ['/apis/', 'Free APIs'],
           ['/tiers/', 'Tiers'],
@@ -122,7 +124,8 @@ export function Foot() {
 export function BottomNav() {
   const items: [string, string][] = [
     ['/', 'Home'],
-    ['/this-week/', 'This week'],
+    ['/games/', 'Games'],
+    ['/top/', 'Top'],
     ['/apis/', 'APIs'],
     ['/tools/', 'Tools'],
   ];
@@ -138,7 +141,7 @@ export function BottomNav() {
 }
 
 export function Avatar({ r }: { r: Row }) {
-  return <Favicon domain={r.domain} name={r.name} />;
+  return <Favicon slug={r.slug} name={r.name} />;
 }
 
 export function LaunchCard({ r }: { r: Row }) {
