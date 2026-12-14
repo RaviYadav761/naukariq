@@ -63,7 +63,7 @@ export const CATS: [string, string][] = [
   ['ai', 'AI'],
   ['design', 'Design'],
   ['dev', 'Dev tools'],
-  ['games', 'Games'],
+  ['games', 'Gaming apps'],
   ['video', 'Video'],
   ['productivity', 'Productivity'],
   ['security', 'Security'],
