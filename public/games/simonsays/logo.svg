@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Simon Says logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <circle cx="32" cy="32" r="20" fill="none" stroke="#2b3752" stroke-width="2"/>
+  <path d="M32 32V14A18 18 0 0 1 50 32z" fill="#6ee7ff"/>
+  <path d="M32 32h18a18 18 0 0 1-18 18z" fill="#ffd166"/>
+  <path d="M32 32H14a18 18 0 0 1 18-18z" fill="#4ade80" fill-opacity=".8"/>
+  <circle cx="32" cy="32" r="4" fill="#0b0f1a"/>
+</svg>

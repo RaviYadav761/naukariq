@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Aim Trainer - Free Online Aim and Reaction Practice Game</title>
+<meta name="description" content="Free aim trainer game: tap targets as fast as you can for 30 seconds. Track hits, accuracy and your best score. ऐम ट्रेनर गेम मुफ़्त खेलें।" />
+<meta name="keywords" content="aim trainer, aim practice game, reaction game, target practice game, free shooting trainer, ऐम ट्रेनर, निशाना खेल, aim game online" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/aimtrainer/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Aim Trainer - Free Online Aim and Reaction Practice Game" />
+<meta property="og:description" content="Free aim trainer game: tap targets as fast as you can for 30 seconds. Track hits, accuracy and your best score. ऐम ट्रेनर गेम मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/aimtrainer/" />
+<meta property="og:image" content="https://naukriq.me/games/aimtrainer/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/aimtrainer/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+  #cv{width:100%;max-width:420px;height:auto;aspect-ratio:1/1;background:#101827;border-radius:14px;touch-action:manipulation}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Aim Trainer",
+  "description":"Free aim trainer game: tap targets as fast as you can for 30 seconds. Track hits, accuracy and your best score. ऐम ट्रेनर गेम मुफ़्त खेलें।",
+  "url":"https://naukriq.me/games/aimtrainer/",
+  "image":"https://naukriq.me/games/aimtrainer/logo.svg",
+  "genre":["Aim","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Aim Trainer","item":"https://naukriq.me/games/aimtrainer/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/aimtrainer/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Aim Trainer - Hit the Targets</h1>
+  <p class="tagline">Thirty seconds, moving targets, no second chances.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Score</div><div class="v" id="score">0</div></div>
+    <div class="stat"><div class="k">Time</div><div class="v" id="time">30</div></div>
+    <div class="stat"><div class="k">Accuracy</div><div class="v" id="acc">-</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div></div>
+
+  <div class="board-shell">
+    <div class="playfield"><canvas id="cv" width="720" height="720" aria-label="Aim trainer play area"></canvas></div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Tap each target before it disappears.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play Aim Trainer</h2>
+      <p>Aim trainer is a thirty second test of your hand and eye. A target appears somewhere in the box, and every moment it stays there it shrinks. Tap it in time and you score, then a fresh target appears somewhere else. Miss the box entirely and your accuracy drops. The run is short on purpose: it rewards a fast first move, not a careful one, and your best score is kept so you can see whether the practice is working.</p>
+      <ol>
+        <li>Press play. You get thirty seconds.</li>
+        <li>Tap or click a target as soon as it appears.</li>
+        <li>Smaller targets are worth more than large ones.</li>
+        <li>Each target shrinks, then vanishes if you are too slow.</li>
+        <li>When the clock ends, your score and accuracy are shown.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> tap the targets.</li>
+        <li><strong>Desktop:</strong> click the targets.</li>
+        <li><strong>Keys:</strong> R restarts the run.</li>
+      </ul>
+
+      <h3>Getting a better score</h3>
+      <ul>
+        <li>Keep your hand near the middle of the box; most targets land there.</li>
+        <li>Do not chase a target that has almost gone; wait for the next one.</li>
+        <li>Accuracy counts, so a rushed tap that misses is worse than a slightly slower one that lands.</li>
+      </ul>
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="/games/reactiontap/"><img src="/games/reactiontap/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>ReactionTap</strong><span>Measure your reaction time</span></span></a>
+        <a class="card" href="/games/huerush/"><img src="/games/huerush/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>HueRush</strong><span>Spot the odd colour fast</span></span></a>
+        <a class="card" href="/games/darts/"><img src="/games/darts/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Darts</strong><span>Fifteen darts. Find the treble twenty.</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var overlay = document.getElementById('overlay');
+  var scoreEl = document.getElementById('score');
+  var timeEl = document.getElementById('time');
+  var accEl = document.getElementById('acc');
+  var bestEl = document.getElementById('best');
+  var liveEl = document.getElementById('live');
+  var restartBtn = document.getElementById('restart');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var KEY = 'aimtrainer.stats';
+  var W = 720, H = 720, DURATION = 30000;
+  var target = null, score = 0, hits = 0, taps = 0, endsAt = 0, started = false, over = false, paused = false;
+  var stats = { best: 0, runs: 0 };
+  var raf = null, last = 0;
+
+  function load(){ try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) stats = s; } catch (e) {} }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch (e) {} }
+
+  function spawn(){
+    var r = 34 + Math.random() * 46;
+    target = {
+      x: r + Math.random() * (W - r * 2),
+      y: r + Math.random() * (H - r * 2),
+      r: r,
+      born: performance.now(),
+      life: Math.max(650, 1500 - score * 22),
+      shrink: 0
+    };
+  }
+
+  function reset(){
+    hideOverlay();
+    score = 0; hits = 0; taps = 0; started = false; over = false; paused = false;
+    endsAt = 0; target = null; pauseBtn.textContent = 'Pause';
+    timeEl.textContent = '30'; accEl.textContent = '-'; scoreEl.textContent = '0'; bestEl.textContent = stats.best;
+    draw();
+    liveEl.textContent = 'Tap the first target to start the clock.';
+    if (raf) cancelAnimationFrame(raf);
+    last = performance.now();
+    loop(last);
+  }
+
+  function hud(){
+    scoreEl.textContent = score;
+    bestEl.textContent = stats.best;
+    accEl.textContent = taps ? Math.round(hits / taps * 100) + '%' : '-';
+    var left = started ? Math.max(0, Math.ceil((endsAt - performance.now()) / 1000)) : 30;
+    timeEl.textContent = left;
+  }
+
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#101827';
+    ctx.fillRect(0, 0, W, H);
+    if (target){
+      var age = performance.now() - target.born;
+      var k = Math.max(0, 1 - age / target.life);
+      var r = target.r * (0.55 + 0.45 * k);
+      ctx.beginPath(); ctx.arc(target.x, target.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,107,107,' + (0.25 + 0.5 * k) + ')';
+      ctx.fill();
+      ctx.lineWidth = 6; ctx.strokeStyle = '#ff8f8f'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(target.x, target.y, r * 0.34, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffe3e3'; ctx.fill();
+    }
+    if (!started && !over){
+      ctx.fillStyle = 'rgba(233,238,251,.75)';
+      ctx.font = '600 30px -apple-system,Segoe UI,Roboto,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Tap a target to start', W / 2, H / 2 + 10);
+    }
+  }
+
+  function loop(t){
+    if (paused || over) return;
+    var dt = t - last; last = t;
+    if (started && target && t - target.born > target.life){
+      target = null;
+      if (!over) spawn();
+    }
+    if (started && performance.now() >= endsAt){ finish(); return; }
+    draw(); hud();
+    raf = requestAnimationFrame(loop);
+  }
+
+  function hitTest(x, y){
+    if (!target) return false;
+    var age = performance.now() - target.born;
+    var k = Math.max(0, 1 - age / target.life);
+    var r = target.r * (0.55 + 0.45 * k);
+    var dx = x - target.x, dy = y - target.y;
+    return Math.sqrt(dx * dx + dy * dy) <= r + 6;
+  }
+
+  function tap(x, y){
+    if (over || paused) return;
+    if (!started){
+      started = true; endsAt = performance.now() + DURATION; spawn(); last = performance.now();
+      liveEl.textContent = 'Go. Thirty seconds.';
+      return;
+    }
+    taps++;
+    if (hitTest(x, y)){
+      hits++; score++;
+      liveEl.textContent = 'Hit. Score ' + score + '.';
+      spawn();
+    } else {
+      liveEl.textContent = 'Miss.';
+    }
+    hud(); draw();
+  }
+
+  function finish(){
+    over = true;
+    if (raf) cancelAnimationFrame(raf);
+    var acc = taps ? Math.round(hits / taps * 100) : 0;
+    stats.runs = (stats.runs || 0) + 1;
+    var best = score > (stats.best || 0);
+    if (best) stats.best = score;
+    save(); hud();
+    overlay.innerHTML = '<p class="ov-title">' + score + ' targets hit</p>' +
+      '<p class="ov-sub">Accuracy ' + acc + '%' + (best ? ' · new best' : ' · best ' + stats.best) + '</p>' +
+      '<button class="btn primary" id="againBtn" type="button">Run again</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('againBtn'); if (b) b.addEventListener('click', reset);
+    liveEl.textContent = 'Run finished. ' + score + ' hits at ' + acc + '% accuracy.';
+    draw();
+  }
+
+  function showPaused(){
+    paused = true;
+    overlay.innerHTML = '<p class="ov-title">Paused</p><p class="ov-sub">The clock stopped while the tab was hidden.</p><button class="btn primary" id="resumeBtn" type="button">Resume</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('resumeBtn'); if (b) b.addEventListener('click', resume);
+    pauseBtn.textContent = 'Resume';
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML = ''; }
+  function resume(){
+    if (!paused) return;
+    paused = false; hideOverlay(); pauseBtn.textContent = 'Pause';
+    last = performance.now();
+    if (started) endsAt = performance.now() + Math.max(1000, endsAt - pauseStarted);
+    loop(performance.now());
+  }
+  var pauseStarted = 0;
+
+  cv.addEventListener('click', function(e){
+    var r = cv.getBoundingClientRect();
+    tap((e.clientX - r.left) * (W / r.width), (e.clientY - r.top) * (H / r.height));
+  });
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'r' || e.key === 'R') reset();
+    if (e.key === 'p' || e.key === 'P'){ if (paused) resume(); else { pauseStarted = performance.now(); showPaused(); } }
+  });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && !paused && !over){ pauseStarted = performance.now(); showPaused(); } });
+  pauseBtn.addEventListener('click', function(){ if (paused) resume(); else { pauseStarted = performance.now(); showPaused(); } });
+  restartBtn.addEventListener('click', reset);
+
+  load(); reset();
+
+  window.__game = {
+    state: function(){ return { score: score, hits: hits, taps: taps, started: started, over: over, paused: paused, target: target ? { x: target.x, y: target.y, r: target.r } : null, stats: stats, time: timeEl.textContent }; },
+    tapAt: function(x, y){ tap(x, y); },
+    targetScreenPos: function(){ if (!target) return null; var r = cv.getBoundingClientRect(); return { x: r.left + target.x * (r.width / W), y: r.top + target.y * (r.height / H) }; }
+  };
+})();
+</script>
+</body>
+</html>

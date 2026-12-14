@@ -1,0 +1,52 @@
+{
+  "name": "Word Ladder",
+  "category": "Word",
+  "title": "Word Ladder - Free Word Puzzle Game, Change One Letter",
+  "h1": "Word Ladder - One Letter at a Time",
+  "tagline": "Turn one word into another, a letter per step.",
+  "metaDescription": "Play Word Ladder free: change one letter at a time to climb from the first word to the last, using only real four letter words. वर्ड लैडर खेलें।",
+  "keywords": [
+    "word ladder",
+    "word puzzle game",
+    "change one letter game",
+    "free word game",
+    "brain word puzzle",
+    "वर्ड लैडर",
+    "शब्द पहेली",
+    "word chain game"
+  ],
+  "related": [
+    "wordchain",
+    "wordguess",
+    "wordsearch"
+  ],
+  "controls": {
+    "mobile": "Type a word in the box and press Enter.",
+    "desktop": "Type the word and press Enter.",
+    "keyboard": "Enter submits, Backspace edits, R starts a new ladder."
+  },
+  "howToPlay": [
+    "A start word and an end word are shown.",
+    "Type a real four letter word that differs by one letter.",
+    "Each accepted word becomes your new step.",
+    "Reach the end word to finish the ladder.",
+    "Par is the shortest possible number of steps."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "wordladder.stats"
+  },
+  "features": [
+    "four letter word list built in",
+    "par from a real shortest path",
+    "typing with the phone keyboard",
+    "solved and streak saved",
+    "auto-pause on tab hide"
+  ],
+  "slug": "wordladder",
+  "entry": "index.html",
+  "logo": "/games/wordladder/logo.svg",
+  "screenshot": "/games/wordladder/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

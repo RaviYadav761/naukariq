@@ -1,0 +1,25 @@
+{
+  "slug": "2048",
+  "title": "2048 - Free Number Puzzle Game Online, Play in Browser",
+  "h1": "2048 - Number Merge Puzzle",
+  "metaDescription": "Play 2048 free online. Slide number tiles, merge matching pairs, and build a 2048 tile. Simple to learn, hard to put down. Swipe on mobile, arrow keys on desktop. 2048 गेम मुफ़्त खेलें - कोई डाउनलोड नहीं, कोई लॉगिन नहीं।",
+  "keywords": ["2048", "2048 game", "play 2048 online", "2048 free game", "number puzzle", "merge puzzle", "2048 no download", "2048 गेम", "नंबर पहेली", "फ्री गेम"],
+  "category": "Puzzle",
+  "entry": "index.html",
+  "controls": {
+    "mobile": "Swipe anywhere on the board to slide every tile.",
+    "desktop": "Arrow keys or W A S D.",
+    "keyboard": "Arrow keys / WASD move, R restarts, Space resumes after a pause."
+  },
+  "howToPlay": [
+    "Swipe or press an arrow key and every tile slides as far as it can that way.",
+    "Two tiles with the same number merge into one tile worth their sum.",
+    "A new 2 or 4 appears after each move.",
+    "Build a 2048 tile before the board fills and no moves remain."
+  ],
+  "scores": { "type": "localStorage", "key": "2048.best" },
+  "features": ["swipe + keyboard", "slide and merge animation", "local best score", "auto-pause on tab hide", "prefers-reduced-motion"],
+  "dependencies": [],
+  "offline": true,
+  "related": ["blockburst", "snake"]
+}

@@ -1,0 +1,51 @@
+{
+  "name": "Chess Mate",
+  "category": "Logic",
+  "title": "Chess Mate - Free Mate in One Chess Puzzles Online",
+  "h1": "Chess Mate - Find the Mate in One",
+  "tagline": "One move wins. Find it.",
+  "metaDescription": "Chess Mate is a set of short mate in one chess puzzles. Find the single move that checkmates the black king. शतरंज मेट पज़ल मुफ़्त खेलें।",
+  "keywords": [
+    "chess puzzles",
+    "mate in one",
+    "chess tactics",
+    "free chess game",
+    "logic puzzle",
+    "शतरंज पज़ल",
+    "चेस गेम",
+    "दिमागी खेल"
+  ],
+  "related": [
+    "tictactoe",
+    "connectfour",
+    "lightsout"
+  ],
+  "controls": {
+    "mobile": "Tap a white piece, then a destination square.",
+    "desktop": "Click a white piece, then a square.",
+    "keyboard": "R loads the next puzzle."
+  },
+  "howToPlay": [
+    "Each puzzle is a real chess position where white can checkmate in one move.",
+    "Tap the white piece you want to move.",
+    "Tap the square you want it to go to.",
+    "If it is mate, the puzzle is solved.",
+    "If not, the piece comes back and you try again."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "chessmate.solved"
+  },
+  "features": [
+    "four mate in one puzzles",
+    "click to move",
+    "move counter",
+    "auto-pause on tab hide"
+  ],
+  "slug": "chessmate",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

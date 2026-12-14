@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>MoleTap - Free Whack a Mole Reaction Game Online, No Download</title>
+<meta name="description" content="Play MoleTap free online: a fast reaction game. Tap the gold moles as they pop up, avoid the red ones, and score as much as you can in thirty seconds. Tap on mobile, click or keys on desktop. रिएक्शन गेम मुफ़्त खेलें।" />
+<meta name="keywords" content="whack a mole, reaction game, tap game, free reflex game, speed game online, मोल गेम, रिएक्शन गेम, फ्री गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/moletap/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="MoleTap - Free Whack a Mole Reaction Game Online, No Download" />
+<meta property="og:description" content="Play MoleTap free online: a fast reaction game. Tap the gold moles as they pop up, avoid the red ones, and score as much as you can in thirty seconds. Tap on mobile, click or keys on desktop. रिएक्शन गेम मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/moletap/" />
+<meta property="og:image" content="https://naukriq.me/games/moletap/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+  .mt-wrap{width:100%;display:flex;justify-content:center}
+  .mt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:360px}
+  .mt-hole{appearance:none;font:inherit;aspect-ratio:1/1;border-radius:14px;border:1px solid rgba(255,255,255,.10);
+    background:radial-gradient(circle at 50% 120%, #22304c 0%, #171f31 70%);cursor:pointer;padding:0;
+    display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;color:transparent;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .mt-hole:active{transform:translateY(1px)}
+  .mt-hole.up-gold{background:radial-gradient(circle at 50% 40%, #4a3a12 0%, #2a2413 70%);border-color:rgba(243,209,90,.55);color:#f3d15a}
+  .mt-hole.up-red{background:radial-gradient(circle at 50% 40%, #4a1a1a 0%, #2a1414 70%);border-color:rgba(255,107,107,.55);color:#ff8a8a}
+  .mt-hole.hit{box-shadow:0 0 0 3px rgba(110,231,255,.45) inset}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"MoleTap",
+  "description":"Play MoleTap free online: a fast reaction game. Tap the gold moles as they pop up, avoid the red ones, and score as much as you can in thirty seconds. Tap on mobile, click or keys on desktop. रिएक्शन गेम मुफ़्त खेलें।",
+  "url":"https://naukriq.me/games/moletap/",
+  "image":"https://naukriq.me/games/moletap/logo.svg",
+  "genre":["Reflex","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"MoleTap","item":"https://naukriq.me/games/moletap/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="../"><img src="logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="../">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>MoleTap - Tap the Gold Moles</h1>
+  <p class="tagline">Thirty seconds, nine holes. Gold moles score, red ones cost you.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Score</div><div class="v" id="score">0</div></div>
+    <div class="stat"><div class="k">Time</div><div class="v" id="time">30s</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div></div>
+
+  <div class="board-shell">
+    <div class="playfield"><div class="mt-wrap">
+  <div class="mt-grid" id="grid" role="grid" aria-label="Nine mole holes"></div>
+</div></div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Tap a gold mole for a point. Leave the red ones alone, they cost you a point.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play MoleTap</h2>
+      <p>MoleTap is a reaction game with thirty seconds on the clock. Nine holes sit in a grid, and moles pop out of them at random. A gold mole is a point if you tap it while it is up. A red mole is a trap: tap it and you lose a point. Nothing else is happening, no puzzles and no planning, just your eyes and your thumb. The longer the round runs, the less time each mole stays up, so the last ten seconds are much harder than the first.</p>
+      <ol>
+        <li>Tap or click a gold mole to score a point.</li>
+        <li>Do not tap red moles. They cost you a point.</li>
+        <li>Moles stay up for a shorter time as the clock runs down.</li>
+        <li>You get thirty seconds per round. Restart for another go.</li>
+        <li>Your best score is saved in this browser.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> tap the mole.</li>
+        <li><strong>Desktop:</strong> click a mole, or press 1 to 9 for the nine holes.</li>
+        <li><strong>Keys:</strong> R restarts, P pauses.</li>
+      </ul>
+
+      <h3>Tips for a higher score</h3>
+      <ul>
+        <li>Keep your eyes in the middle of the grid, not on the mole you just hit.</li>
+        <li>Do not tap fast, tap right. A red mole costs more than a missed gold one.</li>
+        <li>Your thumb should hover, not rest on a hole. Resting leads to double taps.</li>
+        <li>Late in the round the moles get quick, so trust your first look.</li>
+        <li>Best score is saved locally, so you can chase your own record.</li>
+      </ul>
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="../snake/"><img src="../snake/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Snake</strong><span>Eat, grow, survive</span></span></a>
+        <a class="card" href="../pong/"><img src="../pong/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Pong</strong><span>Paddle duel, first to seven</span></span></a>
+        <a class="card" href="../mindmatch/"><img src="../mindmatch/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>MindMatch</strong><span>Flip cards, remember the pairs</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var HOLES = 9, ROUND_MS = 30000;
+  var gridEl = document.getElementById('grid');
+  var overlay = document.getElementById('overlay');
+  var scoreEl = document.getElementById('score');
+  var timeEl = document.getElementById('time');
+  var bestEl = document.getElementById('best');
+  var liveEl = document.getElementById('live');
+  var restartBtn = document.getElementById('restart');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var BEST_KEY = 'moletap.best';
+  var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduceMotion = mq.matches;
+  if (mq.addEventListener) mq.addEventListener('change', function(e){ reduceMotion = e.matches; });
+
+  var holes = [], buttons = [];
+  var score = 0, best = 0, left = ROUND_MS, running = false, over = false, paused = false;
+  var spawnIn = 500, upFor = 900, active = {}, lastT = 0;
+
+  function build(){
+    gridEl.innerHTML = '';
+    holes = [];
+    buttons = [];
+    for (var i = 0; i < HOLES; i++){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mt-hole';
+      b.setAttribute('role', 'gridcell');
+      b.dataset.i = String(i);
+      b.setAttribute('aria-label', 'Hole ' + (i + 1) + ', empty');
+      gridEl.appendChild(b);
+      buttons.push(b);
+      holes.push({ up: false, kind: null, until: 0 });
+    }
+    buttons.forEach(function(b){
+      b.addEventListener('click', function(){ hit(parseInt(b.dataset.i, 10)); });
+    });
+  }
+
+  function updateHud(){
+    scoreEl.textContent = String(score);
+    timeEl.textContent = Math.max(0, Math.ceil(left / 1000)) + 's';
+    bestEl.textContent = String(best);
+  }
+
+  function paint(i){
+    var b = buttons[i], h = holes[i];
+    b.className = 'mt-hole' + (h.up ? (h.kind === 'gold' ? ' up-gold' : ' up-red') : '');
+    b.textContent = h.up ? (h.kind === 'gold' ? '●' : '✕') : '';
+    b.setAttribute('aria-label', 'Hole ' + (i + 1) + ', ' + (h.up ? (h.kind === 'gold' ? 'gold mole' : 'red mole') : 'empty'));
+  }
+
+  function pop(){
+    var free = [];
+    for (var i = 0; i < HOLES; i++) if (!holes[i].up) free.push(i);
+    if (!free.length) return;
+    var i2 = free[Math.floor(Math.random() * free.length)];
+    var kind = Math.random() < 0.24 ? 'red' : 'gold';
+    holes[i2].up = true;
+    holes[i2].kind = kind;
+    holes[i2].until = upFor;
+    paint(i2);
+  }
+
+  function hit(i){
+    if (!running || paused || over) return;
+    var h = holes[i];
+    if (!h.up) return;
+    h.up = false;
+    if (h.kind === 'gold'){
+      score++;
+      liveEl.textContent = 'Point. ' + score + '.';
+    } else {
+      score = Math.max(0, score - 1);
+      liveEl.textContent = 'Red mole. Point lost.';
+    }
+    if (score > best){ best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (err) {} }
+    paint(i);
+    updateHud();
+    if (!reduceMotion){
+      buttons[i].classList.add('hit');
+      window.setTimeout(function(){ buttons[i].classList.remove('hit'); }, 120);
+    }
+  }
+
+  function tick(dt){
+    if (!running || paused || over) return;
+    left -= dt;
+    if (left <= 0){ left = 0; finish(); return; }
+    var progress = 1 - left / ROUND_MS;
+    upFor = Math.max(340, 900 - progress * 520);
+    spawnIn -= dt;
+    if (spawnIn <= 0){
+      pop();
+      spawnIn = Math.max(230, 620 - progress * 380);
+    }
+    for (var i = 0; i < HOLES; i++){
+      if (holes[i].up){
+        holes[i].until -= dt;
+        if (holes[i].until <= 0){ holes[i].up = false; paint(i); }
+      }
+    }
+    updateHud();
+  }
+
+  function loop(t){
+    var dt = lastT ? Math.min(80, t - lastT) : 16;
+    lastT = t;
+    tick(dt);
+    window.requestAnimationFrame(loop);
+  }
+
+  function finish(){
+    running = false;
+    over = true;
+    if (score > best){ best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (err) {} }
+    updateHud();
+    showOverlay('over');
+    liveEl.textContent = 'Round over. Score ' + score + '.';
+  }
+
+  function showOverlay(kind){
+    if (kind === 'paused'){
+      overlay.innerHTML = '<p class="ov-title">Paused</p><p class="ov-sub">The tab was hidden, so the clock stopped.</p><button class="btn primary" id="resumeBtn" type="button">Resume</button>';
+      var rb = document.getElementById('resumeBtn');
+      if (rb) rb.addEventListener('click', resume);
+    } else {
+      overlay.innerHTML = '<p class="ov-title">Time up</p><p class="ov-sub">' + score + ' points · Best <strong>' + best + '</strong></p><button class="btn primary" id="againBtn" type="button">Play again</button>';
+      var ab = document.getElementById('againBtn');
+      if (ab) ab.addEventListener('click', restart);
+    }
+    overlay.classList.add('show');
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML = ''; }
+
+  function resume(){ paused = false; hideOverlay(); pauseBtn.textContent = 'Pause'; lastT = 0; }
+
+  function restart(){
+    score = 0; left = ROUND_MS; running = true; over = false; paused = false;
+    spawnIn = 400; upFor = 900;
+    for (var i = 0; i < HOLES; i++){ holes[i].up = false; holes[i].kind = null; paint(i); }
+    hideOverlay();
+    pauseBtn.textContent = 'Pause';
+    updateHud();
+    lastT = 0;
+  }
+
+  window.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'r' || k === 'R'){ restart(); return; }
+    if (k === 'p' || k === 'P'){
+      if (over) return;
+      if (paused) resume(); else { paused = true; showOverlay('paused'); pauseBtn.textContent = 'Resume'; }
+      return;
+    }
+    if (k >= '1' && k <= '9'){ hit(parseInt(k, 10) - 1); e.preventDefault(); }
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && running && !paused){
+      paused = true;
+      showOverlay('paused');
+      pauseBtn.textContent = 'Resume';
+    }
+  });
+
+  pauseBtn.addEventListener('click', function(){
+    if (over) return;
+    if (paused) resume(); else { paused = true; showOverlay('paused'); pauseBtn.textContent = 'Resume'; }
+  });
+  restartBtn.addEventListener('click', restart);
+
+  try { best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch (err) { best = 0; }
+
+  build();
+  restart();
+  window.requestAnimationFrame(loop);
+
+  window.__game = {
+    state: function(){
+      return { score: score, left: left, best: best, running: running, over: over, paused: paused,
+               holes: holes.map(function(h){ return { up: h.up, kind: h.kind }; }) };
+    },
+    holeRect: function(i){
+      var b = buttons[i].getBoundingClientRect();
+      return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width, h: b.height };
+    }
+  };
+})();
+</script>
+</body>
+</html>

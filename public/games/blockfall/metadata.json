@@ -1,0 +1,53 @@
+{
+  "name": "BlockFall",
+  "category": "Arcade",
+  "title": "BlockFall - Free Falling Blocks Puzzle Game Online, No Download",
+  "h1": "BlockFall - Falling Blocks",
+  "tagline": "Rotate falling blocks, fill rows, clear lines. Speed climbs as you level up.",
+  "metaDescription": "Play BlockFall free online: a falling-block puzzle game. Move and rotate the pieces, complete full rows to clear them, and survive as the speed climbs. Swipe on mobile, arrow keys on desktop. ब्लॉक गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।",
+  "keywords": [
+    "falling blocks game",
+    "block puzzle game",
+    "tetris style game",
+    "free blocks game",
+    "line clear puzzle",
+    "play blocks online",
+    "ब्लॉक गेम",
+    "फ्री पजल गेम",
+    "टेट्रिस जैसा गेम"
+  ],
+  "related": [
+    "blockburst",
+    "brickblast",
+    "2048"
+  ],
+  "controls": {
+    "mobile": "Swipe left or right to move, swipe down to drop faster, tap to rotate.",
+    "desktop": "Arrow keys move and rotate, Down soft drops, Space hard drops.",
+    "keyboard": "Left/Right move, Up rotates, Down soft drops, Space hard drops, P pauses, R restarts."
+  },
+  "howToPlay": [
+    "Blocks fall from the top one piece at a time. Move and rotate each piece as it drops.",
+    "Fill a complete horizontal row to clear it and score points.",
+    "Clearing four rows at once pays the most, so stack flat and leave one column open.",
+    "Every 10 lines the level goes up and the blocks fall faster."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "blockfall.best"
+  },
+  "features": [
+    "7 classic pieces",
+    "ghost drop preview",
+    "next piece preview",
+    "touch + keyboard",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "blockfall",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

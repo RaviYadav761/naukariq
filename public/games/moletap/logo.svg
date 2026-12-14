@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="MoleTap logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#6ee7ff" stroke-opacity=".25" stroke-width="2"/>
+  <ellipse cx="32" cy="47" rx="20" ry="6" fill="#22304c"/>
+  <ellipse cx="32" cy="45" rx="14" ry="4" fill="#0d1524"/>
+  <circle cx="32" cy="33" r="11" fill="#f3d15a"/>
+  <circle cx="28" cy="31" r="2" fill="#12140f"/>
+  <circle cx="36" cy="31" r="2" fill="#12140f"/>
+  <ellipse cx="32" cy="37" rx="4" ry="3" fill="#c9a227"/>
+  <circle cx="24" cy="24" r="2.6" fill="#6ee7ff"/>
+  <circle cx="40" cy="24" r="2.6" fill="#ff6b6b"/>
+</svg>

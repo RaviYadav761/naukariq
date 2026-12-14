@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Pyramid Solitaire logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="26" y="10" width="12" height="16" rx="2" fill="#f6f1e3"/>
+  <rect x="18" y="28" width="12" height="16" rx="2" fill="#f6f1e3"/>
+  <rect x="34" y="28" width="12" height="16" rx="2" fill="#c02b2b"/>
+  <rect x="10" y="46" width="12" height="12" rx="2" fill="#f6f1e3"/>
+  <rect x="26" y="46" width="12" height="12" rx="2" fill="#f6f1e3"/>
+  <rect x="42" y="46" width="12" height="12" rx="2" fill="#c02b2b"/>
+</svg>

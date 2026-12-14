@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Pong - Free Paddle Ball Game Online, Play Against the Computer</title>
+<meta name="description" content="Play Pong free online: the classic paddle duel against the computer. Keep the ball in play, win the rally, and reach seven points first. Drag on mobile, arrow keys on desktop. पोंग गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।" />
+<meta name="keywords" content="pong game, pong online, paddle ball game, classic arcade game, free pong, table tennis game online, पोंग गेम, फ्री आर्केड गेम, टेबल टेनिस गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/pong/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Pong - Free Paddle Ball Game Online, Play Against the Computer" />
+<meta property="og:description" content="Play Pong free online: the classic paddle duel against the computer. Keep the ball in play, win the rally, and reach seven points first. Drag on mobile, arrow keys on desktop. पोंग गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।" />
+<meta property="og:url" content="https://naukriq.me/games/pong/" />
+<meta property="og:image" content="https://naukriq.me/games/pong/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+  
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Pong",
+  "description":"Play Pong free online: the classic paddle duel against the computer. Keep the ball in play, win the rally, and reach seven points first. Drag on mobile, arrow keys on desktop. पोंग गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।",
+  "url":"https://naukriq.me/games/pong/",
+  "image":"https://naukriq.me/games/pong/logo.svg",
+  "genre":["Arcade","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Pong","item":"https://naukriq.me/games/pong/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="../"><img src="logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="../">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Pong - Paddle Duel</h1>
+  <p class="tagline">First to seven. The ball gets faster every time you touch it.</p>
+
+  <div class="hud"><div class="stat"><div class="k">You</div><div class="v" id="score">0</div></div>
+    <div class="stat"><div class="k">CPU</div><div class="v" id="cpu">0</div></div>
+    <div class="stat"><div class="k">Rally</div><div class="v" id="rally">0</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div></div>
+
+  <div class="board-shell">
+    <div class="playfield"><canvas id="board" width="360" height="230" role="img" aria-label="Pong board: your paddle on the left, the computer on the right"></canvas></div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Drag up and down on the board to move your paddle. Arrow keys work too. First to seven wins.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play Pong</h2>
+      <p>Pong is the original video game duel, and it still works: two paddles, one ball, one wall each. You control the left paddle and the computer controls the right. The ball bounces between you and the walls. Miss it and the computer scores a point. Every time the ball comes off a paddle it moves a little faster, so a long rally turns into a real reflex test. First to seven points takes the match.</p>
+      <ol>
+        <li>Move your paddle by dragging on the board, or with the up and down arrow keys.</li>
+        <li>Hit the ball with the paddle to send it back.</li>
+        <li>Angle the ball by hitting it with the edge of the paddle.</li>
+        <li>Score when the ball passes the computer's paddle.</li>
+        <li>First to seven wins. Restart starts a new match.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> drag up or down anywhere on the board.</li>
+        <li><strong>Desktop:</strong> mouse over the board, or arrow keys.</li>
+        <li><strong>Keys:</strong> P pauses, R restarts.</li>
+      </ul>
+
+      <h3>Tips for winning</h3>
+      <ul>
+        <li>Hit the ball with the top or bottom edge of the paddle to change its angle sharply.</li>
+        <li>Keep your paddle near the middle when the ball is far away, then move late.</li>
+        <li>Long rallies favour you: the computer's paddle has a top speed, and the ball does not.</li>
+        <li>Do not chase the ball to the wall. Let it come to you.</li>
+        <li>Your best match is saved in this browser.</li>
+      </ul>
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="../brickblast/"><img src="../brickblast/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>BrickBlast</strong><span>Break every brick</span></span></a>
+        <a class="card" href="../snake/"><img src="../snake/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Snake</strong><span>Eat, grow, survive</span></span></a>
+        <a class="card" href="../cricket/"><img src="../cricket/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Cricket Blitz</strong><span>Time your shot, hit sixes</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var canvas = document.getElementById('board');
+  var ctx = canvas.getContext('2d');
+  var overlay = document.getElementById('overlay');
+  var scoreEl = document.getElementById('score');
+  var cpuEl = document.getElementById('cpu');
+  var rallyEl = document.getElementById('rally');
+  var bestEl = document.getElementById('best');
+  var liveEl = document.getElementById('live');
+  var restartBtn = document.getElementById('restart');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var BEST_KEY = 'pong.best';
+  var WIN_AT = 7;
+  var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduceMotion = mq.matches;
+  if (mq.addEventListener) mq.addEventListener('change', function(e){ reduceMotion = e.matches; });
+
+  var W = 0, H = 0;
+  var you = 0, cpu = 0, rally = 0, best = 0, over = false, paused = false;
+  var player = { y: 0, h: 0, w: 8 };
+  var ai = { y: 0, h: 0, w: 8 };
+  var ball = { x: 0, y: 0, r: 6, vx: 0, vy: 0, speed: 0 };
+  var keys = { up: false, down: false };
+  var serveWait = 600;
+  var lastT = 0;
+
+  function layout(){
+    var shell = canvas.parentElement;
+    var avail = Math.min(shell.clientWidth, 460);
+    W = Math.floor(avail);
+    H = Math.max(170, Math.round(W * 0.64));
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    player.h = Math.round(H * 0.22);
+    ai.h = Math.round(H * 0.22);
+    player.w = Math.max(6, Math.round(W * 0.022));
+    ai.w = player.w;
+    player.y = (H - player.h) / 2;
+    ai.y = (H - ai.h) / 2;
+    serve(1);
+  }
+
+  function serve(dir){
+    ball.speed = W * 0.62;
+    ball.x = W / 2;
+    ball.y = H / 2;
+    var ang = (Math.random() * 0.6 - 0.3);
+    ball.vx = dir * ball.speed * Math.cos(ang);
+    ball.vy = ball.speed * Math.sin(ang);
+    rally = 0;
+    serveWait = reduceMotion ? 300 : 650;
+    updateHud();
+  }
+
+  function updateHud(){
+    scoreEl.textContent = String(you);
+    cpuEl.textContent = String(cpu);
+    rallyEl.textContent = String(rally);
+    bestEl.textContent = String(best);
+  }
+
+  function point(who){
+    if (who === 'you'){ you++; if (you > best){ best = you; try { localStorage.setItem(BEST_KEY, String(best)); } catch (err) {} } }
+    else cpu++;
+    updateHud();
+    if (you >= WIN_AT || cpu >= WIN_AT){
+      over = true;
+      showOverlay(you >= WIN_AT ? 'won' : 'lost');
+      return;
+    }
+    serve(who === 'you' ? 1 : -1);
+  }
+
+  function update(dt){
+    if (paused || over) return;
+    if (serveWait > 0){ serveWait -= dt; if (serveWait > 0) return; }
+
+    var pspeed = H * 1.5;
+    if (keys.up) player.y -= pspeed * dt / 1000;
+    if (keys.down) player.y += pspeed * dt / 1000;
+    player.y = Math.max(0, Math.min(H - player.h, player.y));
+
+    // ai tracks the ball with a capped speed
+    var target = ball.y - ai.h / 2;
+    var aiSpeed = Math.min(H * 0.92, Math.abs(ball.vx) * 0.74);
+    if (Math.abs(target - ai.y) > 10){
+      ai.y += Math.sign(target - ai.y) * Math.min(Math.abs(target - ai.y), aiSpeed * dt / 1000);
+    }
+    ai.y = Math.max(0, Math.min(H - ai.h, ai.y));
+
+    var steps = Math.max(1, Math.ceil(Math.hypot(ball.vx, ball.vy) * dt / 1000 / 6));
+    var sdt = dt / steps;
+    for (var s = 0; s < steps; s++){
+      ball.x += ball.vx * sdt / 1000;
+      ball.y += ball.vy * sdt / 1000;
+      if (ball.y - ball.r < 0){ ball.y = ball.r; ball.vy = Math.abs(ball.vy); }
+      if (ball.y + ball.r > H){ ball.y = H - ball.r; ball.vy = -Math.abs(ball.vy); }
+
+      if (ball.vx < 0 && ball.x - ball.r <= player.w + 2 && ball.x > 0 &&
+          ball.y > player.y - ball.r && ball.y < player.y + player.h + ball.r){
+        ball.x = player.w + 2 + ball.r;
+        bounce(player);
+      }
+      if (ball.vx > 0 && ball.x + ball.r >= W - ai.w - 2 && ball.x < W &&
+          ball.y > ai.y - ball.r && ball.y < ai.y + ai.h + ball.r){
+        ball.x = W - ai.w - 2 - ball.r;
+        bounce(ai);
+      }
+
+      if (ball.x < -ball.r * 2){ point('cpu'); return; }
+      if (ball.x > W + ball.r * 2){ point('you'); return; }
+    }
+  }
+
+  function bounce(pad){
+    rally++;
+    var rel = (ball.y - (pad.y + pad.h / 2)) / (pad.h / 2);
+    rel = Math.max(-1, Math.min(1, rel));
+    var ang = rel * (Math.PI / 3.2);
+    var sp = Math.min(ball.speed * 1.055, W * 1.9);
+    ball.speed = sp;
+    var dir = ball.vx < 0 ? 1 : -1;
+    ball.vx = dir * sp * Math.cos(ang);
+    ball.vy = sp * Math.sin(ang);
+    updateHud();
+  }
+
+  function draw(){
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#101a2e');
+    g.addColorStop(1, '#0a1120');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = 'rgba(255,255,255,.10)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 8]);
+    ctx.beginPath();
+    ctx.moveTo(W / 2, 6);
+    ctx.lineTo(W / 2, H - 6);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#6ee7ff';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(2, player.y, player.w, player.h, 4);
+    else ctx.rect(2, player.y, player.w, player.h);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(W - ai.w - 2, ai.y, ai.w, ai.h, 4);
+    else ctx.rect(W - ai.w - 2, ai.y, ai.w, ai.h);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(233,238,251,.55)';
+    ctx.font = '700 ' + Math.round(W * 0.11) + 'px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(you), W * 0.32, H * 0.16);
+    ctx.fillText(String(cpu), W * 0.68, H * 0.16);
+  }
+
+  function frame(t){
+    var dt = lastT ? Math.min(50, t - lastT) : 16;
+    lastT = t;
+    update(dt);
+    draw();
+    window.requestAnimationFrame(frame);
+  }
+
+  function showOverlay(kind){
+    if (kind === 'paused'){
+      overlay.innerHTML = '<p class="ov-title">Paused</p><p class="ov-sub">The tab was hidden, so the ball waited.</p><button class="btn primary" id="resumeBtn" type="button">Resume</button>';
+      var rb = document.getElementById('resumeBtn');
+      if (rb) rb.addEventListener('click', resume);
+    } else {
+      var won = kind === 'won';
+      overlay.innerHTML = '<p class="ov-title">' + (won ? 'You won the match' : 'Computer wins') + '</p><p class="ov-sub">' + you + ' - ' + cpu + ' · Best <strong>' + best + '</strong></p><button class="btn primary" id="againBtn" type="button">Play again</button>';
+      var ab = document.getElementById('againBtn');
+      if (ab) ab.addEventListener('click', restart);
+    }
+    overlay.classList.add('show');
+    liveEl.textContent = kind === 'won' ? 'You won the match.' : kind === 'lost' ? 'Computer won the match.' : '';
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML = ''; }
+
+  function resume(){ paused = false; hideOverlay(); pauseBtn.textContent = 'Pause'; lastT = 0; }
+
+  function restart(){
+    you = 0; cpu = 0; over = false; paused = false; rally = 0;
+    hideOverlay();
+    pauseBtn.textContent = 'Pause';
+    updateHud();
+    serve(1);
+    lastT = 0;
+  }
+
+  var localY = function(e){ var b = canvas.getBoundingClientRect(); return e.clientY - b.top; };
+  canvas.addEventListener('pointermove', function(e){
+    if (paused || over) return;
+    player.y = Math.max(0, Math.min(H - player.h, localY(e) - player.h / 2));
+  });
+  canvas.addEventListener('pointerdown', function(e){
+    if (paused) return;
+    player.y = Math.max(0, Math.min(H - player.h, localY(e) - player.h / 2));
+    if (e.pointerType === 'touch' && e.preventDefault) e.preventDefault();
+  });
+
+  window.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowUp' || k === 'w' || k === 'W'){ keys.up = true; e.preventDefault(); }
+    if (k === 'ArrowDown' || k === 's' || k === 'S'){ keys.down = true; e.preventDefault(); }
+    if (k === 'r' || k === 'R'){ restart(); return; }
+    if (k === 'p' || k === 'P'){
+      if (over) return;
+      if (paused) resume(); else { paused = true; showOverlay('paused'); pauseBtn.textContent = 'Resume'; }
+    }
+  });
+  window.addEventListener('keyup', function(e){
+    var k = e.key;
+    if (k === 'ArrowUp' || k === 'w' || k === 'W') keys.up = false;
+    if (k === 'ArrowDown' || k === 's' || k === 'S') keys.down = false;
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && !over && !paused){
+      paused = true;
+      showOverlay('paused');
+      pauseBtn.textContent = 'Resume';
+    }
+  });
+
+  pauseBtn.addEventListener('click', function(){
+    if (over) return;
+    if (paused) resume(); else { paused = true; showOverlay('paused'); pauseBtn.textContent = 'Resume'; }
+  });
+  restartBtn.addEventListener('click', restart);
+
+  var resizeTimer = null;
+  window.addEventListener('resize', function(){
+    if (resizeTimer) window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(layout, 120);
+  });
+
+  try { best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch (err) { best = 0; }
+
+  layout();
+  restart();
+  window.requestAnimationFrame(frame);
+
+  window.__game = {
+    state: function(){
+      return { you: you, cpu: cpu, rally: rally, best: best, over: over, paused: paused,
+               ball: { x: Math.round(ball.x), y: Math.round(ball.y) },
+               player: { y: Math.round(player.y), h: Math.round(player.h) }, W: W, H: H };
+    },
+    geom: function(){ return { W: W, H: H }; }
+  };
+})();
+</script>
+</body>
+</html>

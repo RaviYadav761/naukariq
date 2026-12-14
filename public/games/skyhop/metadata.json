@@ -1,0 +1,51 @@
+{
+  "name": "SkyHop",
+  "category": "Arcade",
+  "title": "SkyHop - Free Flappy Style Flying Game Online, No Download",
+  "h1": "SkyHop - Tap to Fly",
+  "tagline": "One tap lifts you, gravity does the rest. Thread every gap.",
+  "metaDescription": "Play SkyHop free online: a one tap flying game. Tap to flap, keep the bird level, and thread the gaps between the towers for as long as you can. Tap on mobile, Space on desktop. फ्लाइंग गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।",
+  "keywords": [
+    "flappy bird style game",
+    "one tap game",
+    "flying game online",
+    "free arcade game",
+    "tap to fly game",
+    "फ्लाइंग गेम",
+    "टैप गेम",
+    "फ्री गेम"
+  ],
+  "related": [
+    "pong",
+    "moletap",
+    "brickblast"
+  ],
+  "controls": {
+    "mobile": "Tap anywhere on the sky to flap.",
+    "desktop": "Click or press Space to flap.",
+    "keyboard": "Space flaps, R restarts, P pauses."
+  },
+  "howToPlay": [
+    "The bird falls all the time. Every tap gives it one push upwards.",
+    "Fly through the gap in each tower. Passing a tower scores a point.",
+    "Touch a tower, the ground or the sky and the run ends.",
+    "The towers come faster as your score climbs."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "skyhop.best"
+  },
+  "features": [
+    "one tap control",
+    "speed ramps with score",
+    "touch + keyboard",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "skyhop",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

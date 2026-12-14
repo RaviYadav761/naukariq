@@ -1,0 +1,25 @@
+{
+  "slug": "blockburst",
+  "title": "BlockBurst - Free 8x8 Block Puzzle Game Online, No Download",
+  "h1": "BlockBurst - 8x8 Block Puzzle",
+  "metaDescription": "Play BlockBurst free online: an 8x8 block puzzle game. Drag blocks onto the grid, clear full rows and columns, chain combos and beat your best score. Works on mobile and desktop with touch and keyboard. ब्लॉक पहेली मुफ़्त खेलें, कोई डाउनलोड नहीं, कोई लॉगिन नहीं।",
+  "keywords": ["blockburst", "block puzzle", "block puzzle game", "8x8 block puzzle", "free puzzle game online", "no download puzzle game", "brain puzzle game", "ब्लॉक पहेली", "ब्लॉक गेम", "फ्री पहेली खेल"],
+  "category": "Puzzle",
+  "entry": "index.html",
+  "controls": {
+    "mobile": "Drag a piece from the tray onto the board with one finger. The piece lifts above the finger so the drop point stays visible.",
+    "desktop": "Click, drag and release with the mouse.",
+    "keyboard": "1/2/3 select a tray piece, arrow keys move it, Enter or Space drops it, Escape cancels, R restarts."
+  },
+  "howToPlay": [
+    "Drag one of the three tray pieces onto empty squares of the 8x8 grid.",
+    "Fill a whole row or column to clear it. One line is 100 points, two are 300, three are 600, four or more are 1000.",
+    "Clearing on back-to-back placements builds a combo multiplier up to x5.",
+    "The run ends when none of the three pieces fits anywhere on the board."
+  ],
+  "scores": { "type": "localStorage", "key": "blockburst.best" },
+  "features": ["touch + mouse drag", "keyboard play", "combo scoring", "local best score", "auto-pause on tab hide", "prefers-reduced-motion"],
+  "dependencies": [],
+  "offline": true,
+  "related": ["2048", "snake"]
+}

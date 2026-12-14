@@ -1,0 +1,51 @@
+{
+  "name": "Lights Out",
+  "category": "Logic",
+  "title": "Lights Out - Free Logic Puzzle Game Online, Turn All Lights Off",
+  "h1": "Lights Out - Switch Every Light Off",
+  "tagline": "Every tap flips a cross. Clear the board.",
+  "metaDescription": "Lights Out is a free logic puzzle. Every tap flips a cross of five lights. Switch them all off in the fewest moves. लाइट्स आउट पज़ल मुफ़्त खेलें।",
+  "keywords": [
+    "lights out puzzle",
+    "logic puzzle game",
+    "brain game",
+    "free puzzle online",
+    "grid puzzle",
+    "लाइट्स आउट",
+    "दिमागी खेल",
+    "पज़ल गेम"
+  ],
+  "related": [
+    "nonogram",
+    "trigrid",
+    "sudoku"
+  ],
+  "controls": {
+    "mobile": "Tap any cell to flip it and its neighbours.",
+    "desktop": "Click a cell.",
+    "keyboard": "R shuffles a new board."
+  },
+  "howToPlay": [
+    "The grid starts with some lights on.",
+    "Tap a cell and it flips, along with the cells above, below, left and right of it.",
+    "A lit light turns off and an off light turns on.",
+    "Switch every light off to solve the board.",
+    "The fewer moves you use, the better your score."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "lightsout.best"
+  },
+  "features": [
+    "always solvable boards",
+    "move counter",
+    "fewest-moves record",
+    "auto-pause on tab hide"
+  ],
+  "slug": "lightsout",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

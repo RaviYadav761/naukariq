@@ -1,0 +1,52 @@
+{
+  "name": "Math Sprint",
+  "category": "Reflex",
+  "title": "Math Sprint - Free 45 Second Mental Maths Game",
+  "h1": "Math Sprint - 45 Seconds of Sums",
+  "tagline": "As many sums as you can in 45 seconds.",
+  "metaDescription": "Free mental maths game: answer as many addition, subtraction, multiplication and division sums as you can in 45 seconds. मैथ स्प्रिंट खेलें।",
+  "keywords": [
+    "math game",
+    "mental maths game",
+    "maths sprint",
+    "times tables practice",
+    "free math quiz",
+    "मैथ गेम",
+    "गणित खेल",
+    "math practice online"
+  ],
+  "related": [
+    "speedmath",
+    "countdown",
+    "quizrush"
+  ],
+  "controls": {
+    "mobile": "Tap one of the four answers.",
+    "desktop": "Click an answer, or press 1 to 4.",
+    "keyboard": "1-4 to answer, R to restart."
+  },
+  "howToPlay": [
+    "A sum appears with four possible answers.",
+    "Tap the correct one to score.",
+    "Wrong answers cost you time and break the streak.",
+    "The clock runs for 45 seconds.",
+    "Every four correct answers in a row adds a bonus point."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "mathsprint.stats"
+  },
+  "features": [
+    "45 second runs",
+    "four operations",
+    "streak bonus",
+    "best score saved",
+    "keyboard answers"
+  ],
+  "slug": "mathsprint",
+  "entry": "index.html",
+  "logo": "/games/mathsprint/logo.svg",
+  "screenshot": "/games/mathsprint/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

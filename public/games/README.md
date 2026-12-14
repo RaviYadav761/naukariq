@@ -1,0 +1,130 @@
+# naukriq games section
+
+78 static, self-contained browser games plus a searchable hub. Copy `games/` to the site root.
+
+```
+/games/index.html              hub: grid + search + category filter (light theme, matches the site)
+/games/games.json              manifest for a listing component (newest game first)
+/games/sitemap-games.xml       URLs, merge into the site sitemap
+/games/<slug>/index.html       one self-contained page per game (CSS + JS inline)
+/games/<slug>/logo.svg         logo + favicon
+/games/<slug>/screenshot-1.png mobile screenshot (720px wide)
+/games/<slug>/screenshot-2.png desktop screenshot (1000px wide)
+/games/<slug>/metadata.json    title, description, keywords, controls, how to play, score key
+```
+
+Newest game is first in the hub, in `games.json` and in the table below.
+
+| Game | Slug | Category | Hook |
+|---|---|---|---|
+| Backgammon | `backgammon` | Strategy | Twenty four points, two dice, one race home. |
+| Bubble Shooter | `bubbleshooter` | Arcade | Aim at the wall of bubbles and match three. |
+| Jigsaw Swap | `jigsaw` | Puzzle | Sixteen tiles, two taps at a time. |
+| Word Ladder | `wordladder` | Word | Turn one word into another, a letter per step. |
+| Countdown Numbers | `countdown` | Logic | Six numbers, one target, any sum you like. |
+| Math Sprint | `mathsprint` | Reflex | As many sums as you can in 45 seconds. |
+| Dots and Boxes | `dotsboxes` | Strategy | Draw a line, close a box, keep your turn. |
+| Solitaire | `solitaire` | Cards | The classic seven pile patience game. |
+| Odd One Out | `oddoneout` | Deduction | Four things, one does not belong. |
+| Flag Quiz | `flagquiz` | Knowledge | Ten flags, four choices, no second guesses. |
+| Piano Tiles | `pianotiles` | Timing | Four lanes, falling tiles, three lives. |
+| Aim Trainer | `aimtrainer` | Aim | Thirty seconds, moving targets, no second chances. |
+| Battleship | `battleship` | Strategy | Five ships hidden, one grid to hunt them down. |
+| Word Search | `wordsearch` | Word | Hidden words, eight directions, one grid. |
+| Reversi | `reversi` | Strategy | Trap the computer between your discs and flip them. |
+| Dice Poker | `yahtzee` | Dice | Five dice, three rolls, thirteen boxes. |
+| Video Poker | `videopoker` | Cards | Hold the cards you want. Draw once. Get paid. |
+| Blackjack | `blackjack` | Cards | Hit or stand. Get closer to 21 than the dealer. |
+| Fruit Merge | `fruitmerge` | Puzzle | Drop fruit. Same fruit merges into a bigger one. |
+| Maze Muncher | `mazemuncher` | Arcade | Clear the maze. Dodge the ghosts. |
+| Air Hockey | `airhockey` | Arcade | Drag your paddle. Beat the computer to seven goals. |
+| Plinko | `plinko` | Luck | Ten drops. Pick your spot and let the pegs decide. |
+| Star Shooter | `starshooter` | Arcade | Aliens descend. Shoot them all before they land. |
+| Tower Defense | `towerdefense` | Strategy | Build towers, stop the waves, keep your lives. |
+| Mini Golf | `minigolf` | Sports | Drag back, let go, sink the putt. |
+| Penalty Kick | `penaltykick` | Sports | Pick your corner. Beat the keeper. |
+| Flappy Flyer | `flappyflyer` | Arcade | Tap to flap. Slip through the gaps. |
+| Bowling | `bowling` | Sports | Aim the line, set the power, chase the strike. |
+| Darts | `darts` | Aim | Fifteen darts. Find the treble twenty. |
+| Checkers | `checkers` | Strategy | Jump, capture, crown a king. |
+| Dominoes | `dominoes` | Strategy | Match the ends, empty your hand. |
+| Capital Quiz | `capitalquiz` | Knowledge | Twenty countries. Four choices each. How many capitals do you know? |
+| Word Chain | `wordchain` | Word | Every word starts with the last letter of the one before. |
+| Pyramid Solitaire | `pyramidsolitaire` | Cards | Pair cards that add up to thirteen and clear the pyramid. |
+| Tower of Hanoi | `hanoi` | Puzzle | One disk at a time. Never on a smaller disk. |
+| Pipe Flow | `pipeflow` | Puzzle | Rotate the pipes and join the source to the tap. |
+| Block Escape | `blockescape` | Puzzle | Slide the blocks, clear the path, get the red block to the exit. |
+| Water Sort | `watersort` | Puzzle | Pour the colours until every tube is one colour. |
+| Picross Mini | `nonogram` | Logic | Numbers tell you which squares to fill. Find the picture. |
+| Chess Mate | `chessmate` | Logic | One move wins. Find it. |
+| Traffic Dash | `trafficdash` | Reflex | Three lanes, rising speed, no brakes. |
+| Box Pusher | `sokoban` | Puzzle | Push the boxes onto the targets. Think before you shove. |
+| Hoop Shot | `hoopshot` | Timing | Stop the power bar in the green zone and sink the shot. |
+| Simon Says | `simonsays` | Memory | Four pads. A growing pattern. How long can you follow it? |
+| Word Scramble | `wordscramble` | Word | Mixed letters, one word, sixty seconds. |
+| Hangman | `hangman` | Word | Six wrong letters and the word wins. |
+| Code Breaker | `mastermind` | Deduction | Four digits. Eight guesses. Read the clues. |
+| Lights Out | `lightsout` | Logic | Every tap flips a cross. Clear the board. |
+| Connect Four | `connectfour` | Strategy | Drop a disc. Line up four before the bot does. |
+| Tic Tac Toe | `tictactoe` | Strategy | Three in a row. The bot blocks, you plan. |
+| Quiz Rush | `quizrush` | Knowledge | Twelve quick questions. Answer fast, score more. |
+| Chain Reaction | `chainreaction` | Strategy | Add orbs, overload a cell, and watch the chain take the board. |
+| WordGuess | `wordguess` | Word | Guess the hidden five-letter word in six tries. |
+| Carrom Club | `carrom-club` | Aim | Six shots. Pull back the striker, aim, and pot the coins. |
+| Ludo Dash | `ludo-dash` | Luck | Roll the dice, climb the ladders, dodge the snakes. First home wins. |
+| ReactionTap | `reactiontap` | Reflex | Measure your reaction time |
+| HueRush | `huerush` | Reflex | Spot the odd colour fast |
+| TowerStack | `towerstack` | Skill | Drop blocks, stack them high |
+| Sudoku | `sudoku` | Logic | Fill the grid, one number at a time |
+| DodgeRun | `dodgerun` | Action | Dodge the falling blocks, keep running |
+| BubblePop | `bubblepop` | Reflex | Pop the bubbles before they escape |
+| WordHunt | `wordhunt` | Puzzle | Find six words hidden in the grid |
+| SkyHop | `skyhop` | Arcade | Tap to fly, thread the gaps |
+| Fifteen | `fifteen` | Puzzle | Slide the tiles back into order |
+| SpeedMath | `speedmath` | Logic | 45 seconds of mental arithmetic |
+| TypeRush | `typerush` | Skill | 30 seconds, how fast can you type |
+| PathFinder | `pathfinder` | Puzzle | Find the exit of a fresh maze |
+| MoleTap | `moletap` | Reflex | Tap the gold moles, skip the red ones |
+| Pong | `pong` | Arcade | Paddle duel, first to seven |
+| TriGrid | `trigrid` | Logic | Tic tac toe against a hard AI |
+| MindMatch | `mindmatch` | Memory | Flip cards, remember the pairs |
+| Minefield | `minefield` | Logic | Clear the grid, dodge mines |
+| BrickBlast | `brickblast` | Action | Break every brick |
+| BlockFall | `blockfall` | Arcade | Falling blocks, clear lines |
+| Cricket Blitz | `cricket` | Sports | Time your shot, hit sixes |
+| Snake | `snake` | Arcade | Eat, grow, survive |
+| 2048 | `2048` | Puzzle | Slide tiles, merge numbers |
+| BlockBurst | `blockburst` | Puzzle | 8x8 block puzzle with combos |
+
+## Rules every game follows
+
+- One HTML file per game. No build step, no CDN, no external fonts, no network calls after load.
+- Every asset and link is root-absolute (`/games/<slug>/logo.svg`, `/games/<slug>/`), never `./` or `../`, so the pages work whether the URL is `/games` or `/games/`.
+- SEO per page: title, meta description with Hindi + English keywords, canonical on `https://naukriq.me/games/<slug>/`, Open Graph, H1, 320+ words of real copy, JSON-LD `VideoGame` + `BreadcrumbList`.
+- Score in `localStorage` under `<slug>.best` (Minefield, Fifteen, Sudoku and WordHunt store best time or best moves).
+- Auto-pause on `visibilitychange`, Restart on every game, `prefers-reduced-motion` respected, keyboard play everywhere.
+- Touch targets: buttons, answers and cards are 44px or more. Grid games that need eight columns (reversi, word search, battleship) have 39-40px cells on a 390px phone, because eight 44px cells plus gaps need 366px and the card gives 344.
+- Game pages stay dark (same tokens as the site's game cards on the homepage); the hub uses the site's light theme.
+
+## Source pipeline
+
+```
+games-src/shell.html              shared page template (dark game page)
+games-src/hub.html                hub template (light theme, site tokens)
+games-src/build.py                assembles pages, hub, games.json, sitemap
+games-src/registry.json           every game: name, category, tagline (drives the hub, newest last)
+games-src/games/<slug>/meta.json      metadata + hud + related
+games-src/games/<slug>/playfield.html markup inside the board shell
+games-src/games/<slug>/content.html   SEO copy
+games-src/games/<slug>/game.js        game code
+games-src/games/<slug>/logo.svg       logo
+games-src/games/<slug>/extra.css      optional page css
+```
+
+Build one game: `python3 build.py sudoku`. Build everything + hub: `python3 build.py`.
+
+To add a game: create the folder, add a row to `registry.json`, then build. The hub, `games.json` and the sitemap list newest first, so a new entry goes at the end of `registry.json` and comes out at the top of the hub.
+
+## Licensing
+
+All game code and art here is original, written for naukriq. No third-party game source is bundled. If a future game is adapted from an open-source repo, keep its license file in that game folder, credit the author on the page, and prefer MIT / Apache-2.0 / CC0 sources; avoid GPL and non-commercial licenses for this site.

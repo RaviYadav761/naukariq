@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SkyHop logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#6ee7ff" stroke-opacity=".25" stroke-width="2"/>
+  <rect x="42" y="10" width="10" height="18" rx="3" fill="#4ade80"/>
+  <rect x="42" y="36" width="10" height="18" rx="3" fill="#4ade80"/>
+  <circle cx="28" cy="31" r="8" fill="#ffd166"/>
+  <path d="M36 31l6 3-6 3z" fill="#ff6b6b"/>
+  <circle cx="26" cy="29" r="1.8" fill="#12140f"/>
+  <path d="M14 34c4-6 8-6 10-2" stroke="#6ee7ff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,51 @@
+{
+  "name": "Ludo Dash",
+  "category": "Luck",
+  "title": "Ludo Dash - Free Dice Board Race Game Online",
+  "h1": "Ludo Dash - Roll, Climb, Win",
+  "tagline": "Roll the dice, climb the ladders, dodge the snakes. First home wins.",
+  "metaDescription": "Ludo Dash is a free dice board race. Roll, climb ladders, avoid snakes and beat three bots to the last square. लूडो डैश मुफ़्त डाइस बोर्ड गेम, मोबाइल पर खेलें।",
+  "keywords": [
+    "ludo game",
+    "dice board game",
+    "snake and ladder",
+    "free board game online",
+    "roll the dice game",
+    "लूडो गेम",
+    "सांप सीढ़ी",
+    "डाइस गेम"
+  ],
+  "related": [
+    "towerstack",
+    "fifteen",
+    "mindmatch"
+  ],
+  "controls": {
+    "mobile": "Tap the Roll Dice button on your turn.",
+    "desktop": "Click Roll Dice, or press Space.",
+    "keyboard": "Space rolls, R restarts."
+  },
+  "howToPlay": [
+    "You and three bots race from square 0 to square 30.",
+    "Tap Roll Dice on your turn and your token moves that many squares.",
+    "Land on the foot of a ladder and you climb it. Land on a snake head and you slide down.",
+    "First token to square 30 wins."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "ludodash.bestRolls"
+  },
+  "features": [
+    "three bot racers",
+    "ladders and snakes",
+    "fewest-rolls record",
+    "auto-pause on tab hide",
+    "no ads, no signup"
+  ],
+  "slug": "ludo-dash",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

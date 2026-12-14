@@ -1,0 +1,52 @@
+{
+  "name": "Word Search",
+  "category": "Word",
+  "title": "Word Search - Free Online Word Find Puzzle Game",
+  "h1": "Word Search - Find the Hidden Words",
+  "tagline": "Hidden words, eight directions, one grid.",
+  "metaDescription": "Play free online word search puzzles. Find hidden words across, down and diagonally in a fresh grid every game. वर्ड सर्च पहेली मुफ़्त खेलें।",
+  "keywords": [
+    "word search",
+    "word find",
+    "free word puzzle",
+    "word search game online",
+    "hidden words",
+    "वर्ड सर्च",
+    "शब्द खोज",
+    "word game"
+  ],
+  "related": [
+    "wordhunt",
+    "wordchain",
+    "wordscramble"
+  ],
+  "controls": {
+    "mobile": "Tap the first letter, then the last letter of a word.",
+    "desktop": "Click the first letter, then the last.",
+    "keyboard": "R starts a new grid."
+  },
+  "howToPlay": [
+    "Every grid hides five words.",
+    "Words run across, down, or diagonally, forwards or backwards.",
+    "Tap the first letter of a word and then its last letter.",
+    "The word locks in and lights up.",
+    "Find all five to finish the puzzle."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "wordsearch.stats"
+  },
+  "features": [
+    "new grid every game",
+    "eight directions",
+    "timer and best time",
+    "solved counter",
+    "auto-pause on tab hide"
+  ],
+  "slug": "wordsearch",
+  "entry": "index.html",
+  "logo": "/games/wordsearch/logo.svg",
+  "screenshot": "/games/wordsearch/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

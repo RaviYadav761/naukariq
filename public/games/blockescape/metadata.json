@@ -1,0 +1,51 @@
+{
+  "name": "Block Escape",
+  "category": "Puzzle",
+  "title": "Block Escape - Free Sliding Block Puzzle Game Online",
+  "h1": "Block Escape - Slide the Red Block Out",
+  "tagline": "Slide the blocks, clear the path, get the red block to the exit.",
+  "metaDescription": "Block Escape is a free sliding block puzzle. Move the blocks aside and slide the red block out of the exit. रेड ब्लॉक पज़ल मुफ़्त खेलें।",
+  "keywords": [
+    "sliding block puzzle",
+    "unblock me game",
+    "block escape puzzle",
+    "free puzzle online",
+    "brain puzzle game",
+    "ब्लॉक पज़ल",
+    "स्लाइडिंग पज़ल",
+    "दिमागी गेम"
+  ],
+  "related": [
+    "watersort",
+    "pipeflow",
+    "sokoban"
+  ],
+  "controls": {
+    "mobile": "Tap a block, then tap a direction button.",
+    "desktop": "Click a block, then use the arrow keys.",
+    "keyboard": "Arrow keys slide the selected block, R restarts the level."
+  },
+  "howToPlay": [
+    "The grid has wooden blocks lying flat or upright.",
+    "Blocks can only slide along their own length.",
+    "Tap a block to pick it up, then slide it one square.",
+    "Clear the row and slide the red block out through the gap on the right.",
+    "Every level has a solution."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "blockescape.stats"
+  },
+  "features": [
+    "hand made levels",
+    "move counter",
+    "level counter",
+    "auto-pause on tab hide"
+  ],
+  "slug": "blockescape",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

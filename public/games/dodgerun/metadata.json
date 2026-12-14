@@ -1,0 +1,51 @@
+{
+  "name": "DodgeRun",
+  "category": "Action",
+  "title": "DodgeRun - Free Dodging Game Online, No Download",
+  "h1": "DodgeRun - Dodge and Keep Going",
+  "tagline": "Blocks fall, you move. The longer you last, the faster they come.",
+  "metaDescription": "Play DodgeRun free online: a fast dodging game. Move left and right to avoid the falling blocks and stay alive as the speed climbs. Drag on mobile, arrow keys on desktop. डॉज गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।",
+  "keywords": [
+    "dodging game",
+    "dodge game online",
+    "avoid blocks game",
+    "free action game",
+    "endless dodger",
+    "डॉज गेम",
+    "एक्शन गेम",
+    "फ्री गेम"
+  ],
+  "related": [
+    "skyhop",
+    "bubblepop",
+    "pong"
+  ],
+  "controls": {
+    "mobile": "Drag left and right anywhere on the board.",
+    "desktop": "Move the mouse, or use the left and right arrow keys.",
+    "keyboard": "Left and Right arrows, P pauses, R restarts."
+  },
+  "howToPlay": [
+    "You are the small square at the bottom of the board.",
+    "Blocks fall from the top at different positions.",
+    "Move left and right to stay clear of them.",
+    "Every second alive adds to your score, and the blocks get faster."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "dodgerun.best"
+  },
+  "features": [
+    "endless run",
+    "speed ramps over time",
+    "touch + keyboard",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "dodgerun",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

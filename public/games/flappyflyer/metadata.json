@@ -1,0 +1,51 @@
+{
+  "name": "Flappy Flyer",
+  "category": "Arcade",
+  "title": "Flappy Flyer - Free One Tap Flying Game Online",
+  "h1": "Flappy Flyer - One Tap, Keep Flying",
+  "tagline": "Tap to flap. Slip through the gaps.",
+  "metaDescription": "Flappy Flyer is a free one tap arcade game. Tap to flap and fly through the gaps without touching a pipe. फ्लैपी गेम मुफ़्त खेलें।",
+  "keywords": [
+    "flappy game",
+    "one tap game",
+    "flying game",
+    "free arcade game",
+    "high score game",
+    "फ्लैपी गेम",
+    "वन टैप गेम",
+    "फ्री आर्केड"
+  ],
+  "related": [
+    "skyhop",
+    "dodgerun",
+    "trafficdash"
+  ],
+  "controls": {
+    "mobile": "Tap anywhere on the game.",
+    "desktop": "Click or press Space.",
+    "keyboard": "Space flaps, R restarts."
+  },
+  "howToPlay": [
+    "Your bird falls unless you flap.",
+    "Tap to flap upwards.",
+    "Fly through the gap in each pipe.",
+    "Touching a pipe or the ground ends the run.",
+    "Every pipe you pass is one point."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "flappyflyer.best"
+  },
+  "features": [
+    "one tap control",
+    "rising difficulty",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "flappyflyer",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

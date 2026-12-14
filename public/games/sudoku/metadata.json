@@ -1,0 +1,51 @@
+{
+  "name": "Sudoku",
+  "category": "Logic",
+  "title": "Sudoku - Free Sudoku Puzzle Online, Easy Grid, No Download",
+  "h1": "Sudoku - Fill the Grid",
+  "tagline": "Every row, column and box needs 1 to 9 exactly once.",
+  "metaDescription": "Play Sudoku free online: a fresh 9x9 puzzle every round. Fill every row, column and 3x3 box with the numbers 1 to 9, and the timer tells you how long it took. Tap a cell, then a number. सुडोकू मुफ़्त खेलें, हर बार नई पहेली।",
+  "keywords": [
+    "sudoku",
+    "free sudoku online",
+    "sudoku puzzle",
+    "number puzzle game",
+    "logic puzzle",
+    "सुडोकू",
+    "नंबर पहेली",
+    "फ्री पजल गेम"
+  ],
+  "related": [
+    "fifteen",
+    "2048",
+    "minefield"
+  ],
+  "controls": {
+    "mobile": "Tap a cell, then tap a number on the pad. Erase clears it.",
+    "desktop": "Click a cell and type 1 to 9, or use the pad. Backspace erases.",
+    "keyboard": "1-9 fill, Backspace erases, arrows move, R restarts."
+  },
+  "howToPlay": [
+    "The grid is 9 by 9, split into nine 3 by 3 boxes.",
+    "Fill every empty cell so each row, column and box holds 1 to 9 once.",
+    "Some numbers are given and cannot be changed.",
+    "A number that breaks a rule turns red. Fix it before you finish."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "sudoku.best"
+  },
+  "features": [
+    "fresh puzzle every round",
+    "conflict highlighting",
+    "number pad + keyboard",
+    "timer and best time",
+    "auto-pause on tab hide"
+  ],
+  "slug": "sudoku",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

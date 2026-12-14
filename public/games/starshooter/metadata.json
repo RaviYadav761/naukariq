@@ -1,0 +1,52 @@
+{
+  "name": "Star Shooter",
+  "category": "Arcade",
+  "title": "Star Shooter - Free Space Invaders Style Game Online",
+  "h1": "Star Shooter - Clear the Sky",
+  "tagline": "Aliens descend. Shoot them all before they land.",
+  "metaDescription": "Star Shooter is a free space shooter. Move your ship, shoot the descending aliens and survive three waves. स्पेस शूटर गेम मुफ़्त खेलें।",
+  "keywords": [
+    "space shooter",
+    "space invaders game",
+    "alien shooting game",
+    "free arcade game",
+    "retro shooter",
+    "स्पेस शूटर",
+    "एलियन गेम",
+    "फ्री आर्केड"
+  ],
+  "related": [
+    "brickblast",
+    "flappyflyer",
+    "dodgerun"
+  ],
+  "controls": {
+    "mobile": "Drag to move, tap to shoot.",
+    "desktop": "Arrow keys move, Space shoots.",
+    "keyboard": "Arrows move, Space fires, R restarts."
+  },
+  "howToPlay": [
+    "Your ship sits at the bottom of the screen.",
+    "Aliens march left and right above you and drop lower each time they reach a wall.",
+    "Shoot them all to clear the wave.",
+    "They drop bombs. Three hits and the run is over.",
+    "Three waves, each faster than the last."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "starshooter.best"
+  },
+  "features": [
+    "three waves",
+    "bomb dodging",
+    "auto fire on hold",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "starshooter",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

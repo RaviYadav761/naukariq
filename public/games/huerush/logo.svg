@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="HueRush logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#6ee7ff" stroke-opacity=".25" stroke-width="2"/>
+  <rect x="12" y="12" width="17" height="17" rx="5" fill="#4ade80"/>
+  <rect x="35" y="12" width="17" height="17" rx="5" fill="#4ade80"/>
+  <rect x="12" y="35" width="17" height="17" rx="5" fill="#4ade80"/>
+  <rect x="35" y="35" width="17" height="17" rx="5" fill="#6ee7a8"/>
+</svg>

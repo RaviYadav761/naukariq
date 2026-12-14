@@ -1,0 +1,52 @@
+{
+  "name": "Picross Mini",
+  "category": "Logic",
+  "title": "Picross Mini - Free Nonogram Picture Puzzle Game",
+  "h1": "Picross Mini - Fill the Grid, Reveal the Picture",
+  "tagline": "Numbers tell you which squares to fill. Find the picture.",
+  "metaDescription": "Picross Mini is a free nonogram puzzle. Use the row and column numbers to fill squares and reveal a small picture. नोनोग्राम पज़ल मुफ़्त खेलें।",
+  "keywords": [
+    "nonogram",
+    "picross",
+    "griddler puzzle",
+    "logic picture puzzle",
+    "free puzzle game",
+    "नोनोग्राम",
+    "पिक्रॉस",
+    "दिमागी पज़ल"
+  ],
+  "related": [
+    "lightsout",
+    "sudoku",
+    "trigrid"
+  ],
+  "controls": {
+    "mobile": "Tap a square to fill it. Long press marks a cross.",
+    "desktop": "Click to fill, right click to mark.",
+    "keyboard": "R loads a new puzzle."
+  },
+  "howToPlay": [
+    "The grid is five by five and the numbers around it describe the filled runs.",
+    "A number 3 in a row means three filled squares in a row, in that order.",
+    "Two numbers like 1 2 mean a run of one, a gap, then a run of two.",
+    "Fill exactly those squares to reveal the hidden picture.",
+    "Every puzzle has one correct picture."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "nonogram.stats"
+  },
+  "features": [
+    "five by five puzzles",
+    "row and column clues",
+    "cross marks",
+    "puzzle counter",
+    "auto-pause on tab hide"
+  ],
+  "slug": "nonogram",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

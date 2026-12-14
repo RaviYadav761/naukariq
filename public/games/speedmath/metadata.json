@@ -1,0 +1,51 @@
+{
+  "name": "SpeedMath",
+  "category": "Logic",
+  "title": "SpeedMath - Free Mental Maths Game Online, 45 Seconds",
+  "h1": "SpeedMath - 45 Seconds of Arithmetic",
+  "tagline": "Add, subtract and multiply against the clock. One wrong answer costs a point.",
+  "metaDescription": "Play SpeedMath free online: a 45 second mental arithmetic game. Solve as many add, subtract and multiply questions as you can, and beat your best score. दिमागी गणित गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।",
+  "keywords": [
+    "math game",
+    "mental maths game",
+    "speed math",
+    "free math quiz",
+    "arithmetic game online",
+    "मैथ गेम",
+    "गणित गेम",
+    "दिमागी गेम"
+  ],
+  "related": [
+    "2048",
+    "trigrid",
+    "minefield"
+  ],
+  "controls": {
+    "mobile": "Tap one of the four answer buttons.",
+    "desktop": "Click an answer, or press 1 to 4.",
+    "keyboard": "1-4 answer, R restarts, P pauses."
+  },
+  "howToPlay": [
+    "A question appears with four possible answers.",
+    "Pick the right one for a point. A wrong answer costs a point.",
+    "You have 45 seconds. The questions stay simple, the clock does not.",
+    "Your score is the number of correct answers, minus the mistakes."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "speedmath.best"
+  },
+  "features": [
+    "45 second rounds",
+    "add, subtract, multiply",
+    "streak counter",
+    "keyboard 1-4",
+    "local best score"
+  ],
+  "slug": "speedmath",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

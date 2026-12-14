@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Fruit Merge logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <circle cx="24" cy="26" r="9" fill="#ff7a7a"/>
+  <circle cx="40" cy="34" r="12" fill="#ffd166"/>
+  <circle cx="26" cy="46" r="7" fill="#4ade80"/>
+  <path d="M40 20l4-8" stroke="#4ade80" stroke-width="3" stroke-linecap="round"/>
+</svg>

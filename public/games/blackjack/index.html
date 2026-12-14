@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Blackjack - Free 21 Card Game Online Against the Dealer</title>
+<meta name="description" content="Play blackjack free in your browser. Hit, stand or double and try to beat the dealer without going over 21. ब्लैकजैक गेम मुफ़्त खेलें।" />
+<meta name="keywords" content="blackjack game, 21 card game, free blackjack online, card game against dealer, casino card game, ब्लैकजैक, 21 गेम, कार्ड गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/blackjack/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Blackjack - Free 21 Card Game Online Against the Dealer" />
+<meta property="og:description" content="Play blackjack free in your browser. Hit, stand or double and try to beat the dealer without going over 21. ब्लैकजैक गेम मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/blackjack/" />
+<meta property="og:image" content="https://naukriq.me/games/blackjack/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/blackjack/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+  .bj-wrap{width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+  .bj-row{display:flex;gap:10px;align-items:center;width:100%;max-width:360px;min-height:74px}
+  .bj-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#93a1bd;width:52px}
+  .bj-cards{display:flex;gap:6px;flex-wrap:wrap}
+  .bj-card{width:46px;height:66px;border-radius:6px;background:#f6f1e3;color:#12140f;font-weight:800;font-size:15px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid rgba(0,0,0,.25)}
+  .bj-card.red{color:#c02b2b}
+  .bj-card.back{background:#22304a;color:#6ee7ff;border-color:#33456a}
+  .bj-actions{display:flex;gap:8px;width:100%;max-width:360px}
+  .bj-actions .btn{flex:1;min-height:48px}
+  .bj-msg{margin:0;font-size:13px;color:#93a1bd;text-align:center}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Blackjack",
+  "description":"Play blackjack free in your browser. Hit, stand or double and try to beat the dealer without going over 21. ब्लैकजैक गेम मुफ़्त खेलें।",
+  "url":"https://naukriq.me/games/blackjack/",
+  "image":"https://naukriq.me/games/blackjack/logo.svg",
+  "genre":["Cards","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Blackjack","item":"https://naukriq.me/games/blackjack/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/blackjack/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Blackjack - Beat the Dealer</h1>
+  <p class="tagline">Hit or stand. Get closer to 21 than the dealer.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Chips</div><div class="v" id="chips">500</div></div>
+    <div class="stat"><div class="k">Bet</div><div class="v" id="bet">25</div></div>
+    <div class="stat"><div class="k">Wins</div><div class="v" id="wins">0</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">500</div></div></div>
+
+  <div class="board-shell">
+    <div class="playfield"><div class="bj-wrap">
+  <div class="bj-row"><span class="bj-label">Dealer</span><div id="dealer" class="bj-cards"></div></div>
+  <div class="bj-row"><span class="bj-label">You</span><div id="player" class="bj-cards"></div></div>
+  <div class="bj-actions">
+    <button id="hitBtn" class="btn" type="button">Hit</button>
+    <button id="standBtn" class="btn primary" type="button">Stand</button>
+    <button id="doubleBtn" class="btn" type="button">Double</button>
+  </div>
+  <p id="bjMsg" class="bj-msg">Place your bet and deal.</p>
+</div></div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Get closer to 21 than the dealer without going over. Dealer stands on 17.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play Blackjack</h2>
+      <p>Blackjack is the card game where you play the dealer, not the other players. You both start with two cards and the goal is to get closer to twenty one without going over. Number cards count their face value, picture cards are worth ten, and an ace counts as one or eleven, whichever helps you more. You can hit for another card, stand on what you have, or double your bet for one last card. The dealer has no choices: they draw to seventeen and stop, which is the small edge you can plan around.</p>
+      <ol>
+        <li>You start with 500 chips and a 25 chip bet.</li>
+        <li>Tap Deal, or Hit, to begin.</li>
+        <li>Hit takes a card, Stand ends your turn.</li>
+        <li>Double doubles your bet and deals one card.</li>
+        <li>Beat the dealer without going over 21 to win.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> tap Hit, Stand or Double.</li>
+        <li><strong>Desktop:</strong> click the buttons.</li>
+        <li><strong>Keys:</strong> H hit, S stand, D double, R new shoe.</li>
+      </ul>
+
+      <h3>Playing well</h3>
+      <ul>
+        <li>Stand on 17 or more. Hitting a hard 17 loses more often than it wins.</li>
+        <li>Hit on 11 or less. You cannot bust with one card.</li>
+        <li>A blackjack pays three to two, so it is worth chasing at 20 and 21.</li>
+        <li>Your chip count is saved in this browser.</li>
+      </ul>
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="/games/videopoker/"><img src="/games/videopoker/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Video Poker</strong><span>Hold the cards you want. Draw once. Get paid.</span></span></a>
+        <a class="card" href="/games/pyramidsolitaire/"><img src="/games/pyramidsolitaire/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Pyramid Solitaire</strong><span>Pair cards that add up to thirteen and clear the pyramid.</span></span></a>
+        <a class="card" href="/games/yahtzee/"><img src="/games/yahtzee/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Dice Poker</strong><span>Five dice, three rolls, thirteen boxes.</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var dealerEl = document.getElementById('dealer');
+  var playerEl = document.getElementById('player');
+  var hitBtn = document.getElementById('hitBtn');
+  var standBtn = document.getElementById('standBtn');
+  var doubleBtn = document.getElementById('doubleBtn');
+  var msgEl = document.getElementById('bjMsg');
+  var chipsEl = document.getElementById('chips');
+  var betEl = document.getElementById('bet');
+  var winsEl = document.getElementById('wins');
+  var bestEl = document.getElementById('best');
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var restartBtn = document.getElementById('restart');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var KEY = 'blackjack.chips';
+  var SUITS = ['S', 'H', 'D', 'C'], RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  var deck = [], dealer = [], player = [], chips = 500, bet = 25, wins = 0, best = 500;
+  var state = 'idle', over = false, paused = false;
+
+  function load(){ try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s){ chips = s.chips; best = s.best; wins = s.wins; } } catch (e) {} }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify({ chips: chips, best: best, wins: wins })); } catch (e) {} }
+  function hud(){ chipsEl.textContent = chips; betEl.textContent = bet; winsEl.textContent = wins; bestEl.textContent = best; }
+
+  function newDeck(){
+    deck = [];
+    for (var s = 0; s < 4; s++) for (var r = 0; r < 13; r++) deck.push({ rank: RANKS[r], suit: SUITS[s] });
+    for (var i = deck.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+  }
+  function draw(){ if (!deck.length) newDeck(); return deck.pop(); }
+  function value(c){ if (c.rank === 'A') return 11; if (c.rank === 'K' || c.rank === 'Q' || c.rank === 'J' || c.rank === '10') return 10; return parseInt(c.rank, 10); }
+  function total(hand){
+    var sum = 0, aces = 0;
+    for (var i = 0; i < hand.length; i++){ var v = value(hand[i]); sum += v; if (hand[i].rank === 'A') aces++; }
+    while (sum > 21 && aces > 0){ sum -= 10; aces--; }
+    return sum;
+  }
+
+  function cardHtml(c, hidden){
+    if (hidden) return '<div class="bj-card back">?</div>';
+    var red = c.suit === 'H' || c.suit === 'D';
+    var sym = c.suit === 'S' ? '\u2660' : c.suit === 'H' ? '\u2665' : c.suit === 'D' ? '\u2666' : '\u2663';
+    return '<div class="bj-card' + (red ? ' red' : '') + '">' + c.rank + '<span>' + sym + '</span></div>';
+  }
+
+  function paint(hideDealer){
+    dealerEl.innerHTML = '';
+    for (var i = 0; i < dealer.length; i++) dealerEl.innerHTML += cardHtml(dealer[i], hideDealer && i === 1);
+    playerEl.innerHTML = '';
+    for (var k = 0; k < player.length; k++) playerEl.innerHTML += cardHtml(player[k], false);
+    if (dealer.length) msgEl.textContent = 'Dealer ' + (hideDealer ? 'shows ' + total([dealer[0]]) : total(dealer)) + ' · You ' + total(player);
+  }
+
+  function deal(){
+    if (over || paused || state === 'player') return;
+    if (chips < bet){ chips += 200; msgEl.textContent = 'Top up: 200 chips added.'; }
+    chips -= bet;
+    dealer = [draw(), draw()];
+    player = [draw(), draw()];
+    state = 'player';
+    paint(true); hud();
+    liveEl.textContent = 'Your hand is ' + total(player) + '.';
+    if (total(player) === 21){ stand(); return; }
+  }
+
+  function hit(){
+    if (state !== 'player' || paused) return;
+    player.push(draw());
+    paint(true);
+    var t = total(player);
+    liveEl.textContent = 'You have ' + t + '.';
+    if (t > 21) finish('lose', 'Bust with ' + t);
+    else if (t === 21) stand();
+  }
+
+  function stand(){
+    if (state !== 'player' || paused) return;
+    state = 'dealer';
+    paint(false);
+    var guard = 0;
+    while (total(dealer) < 17 && guard < 12){ dealer.push(draw()); guard++; }
+    paint(false);
+    var p = total(player), d = total(dealer);
+    if (d > 21) finish('win', 'Dealer bust with ' + d);
+    else if (p > d) finish('win', 'You ' + p + ' beats ' + d);
+    else if (p === d) finish('push', 'Push at ' + p);
+    else finish('lose', 'Dealer ' + d + ' beats ' + p);
+  }
+
+  function double(){
+    if (state !== 'player' || paused || chips < bet) return;
+    chips -= bet; bet *= 2; hud();
+    player.push(draw());
+    paint(true);
+    if (total(player) > 21) finish('lose', 'Bust with ' + total(player));
+    else stand();
+  }
+
+  function finish(result, text){
+    state = 'over';
+    if (result === 'win'){ chips += bet * 2; wins++; }
+    else if (result === 'push'){ chips += bet; }
+    if (chips > best) best = chips;
+    if (chips <= 0){ chips = 200; text += ' · Top up 200'; }
+    bet = 25;
+    save(); hud(); paint(false);
+    msgEl.textContent = text;
+    liveEl.textContent = text;
+    state = 'idle';
+    if (wins >= 10) checkWin();
+  }
+
+  function checkWin(){
+    if (wins >= 10 && !over){
+      over = true;
+      overlay.innerHTML = '<p class="ov-title">Ten hands won</p><p class="ov-sub">Chips ' + chips + ' · Best ' + best + '</p><button class="btn primary" id="againBtn" type="button">Keep playing</button>';
+      overlay.classList.add('show');
+      var b = document.getElementById('againBtn'); if (b) b.addEventListener('click', function(){ over = false; wins = 0; hud(); hideOverlay(); });
+    }
+  }
+
+  function showPaused(){
+    overlay.innerHTML = '<p class="ov-title">Paused</p><p class="ov-sub">The table waited while the tab was hidden.</p><button class="btn primary" id="resumeBtn" type="button">Resume</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('resumeBtn'); if (b) b.addEventListener('click', resume);
+    pauseBtn.textContent = 'Resume';
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML = ''; }
+  function resume(){ paused = false; hideOverlay(); pauseBtn.textContent = 'Pause'; }
+
+  hitBtn.addEventListener('click', function(){ if (state === 'idle') deal(); else hit(); });
+  standBtn.addEventListener('click', function(){ if (state === 'idle') deal(); else stand(); });
+  doubleBtn.addEventListener('click', function(){ if (state === 'player') double(); else deal(); });
+
+  window.addEventListener('keydown', function(e){
+    var k = (e.key || '').toLowerCase();
+    if (k === 'h'){ if (state === 'idle') deal(); else hit(); return; }
+    if (k === 's'){ if (state === 'idle') deal(); else stand(); return; }
+    if (k === 'd'){ if (state === 'player') double(); return; }
+    if (k === 'r'){ newDeck(); msgEl.textContent = 'New shoe shuffled.'; }
+    if (k === 'p'){ if (paused) resume(); else { paused = true; showPaused(); } }
+  });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && !paused){ paused = true; showPaused(); } });
+  pauseBtn.addEventListener('click', function(){ if (paused) resume(); else { paused = true; showPaused(); } });
+  restartBtn.addEventListener('click', function(){ chips = 500; wins = 0; bet = 25; state = 'idle'; dealer = []; player = []; newDeck(); hud(); paint(false); msgEl.textContent = 'Place your bet and deal.'; });
+
+  load(); newDeck(); hud(); paint(false);
+
+  window.__game = {
+    state: function(){ return { state: state, chips: chips, bet: bet, wins: wins, best: best, dealer: dealer.map(function(c){ return c.rank + c.suit; }), player: player.map(function(c){ return c.rank + c.suit; }), total: total(player), dealerTotal: total(dealer), paused: paused, over: over }; },
+    deal: deal, hit: hit, stand: stand, double: double,
+    setDeck: function(cards){ deck = cards.slice(); }
+  };
+})();
+</script>
+</body>
+</html>

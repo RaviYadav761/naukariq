@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="TriGrid logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#6ee7ff" stroke-opacity=".25" stroke-width="2"/>
+  <path d="M24 12v40M40 12v40M12 24h40M12 40h40" stroke="#2b3752" stroke-width="3" stroke-linecap="round"/>
+  <path d="M15 15l8 8M23 15l-8 8" stroke="#6ee7ff" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="45" cy="45" r="5.4" fill="none" stroke="#ffd166" stroke-width="3.4"/>
+  <path d="M45 15l8 8M53 15l-8 8" stroke="#6ee7ff" stroke-width="3.4" stroke-linecap="round" opacity=".45"/>
+</svg>

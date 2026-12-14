@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Flag Quiz logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="14" y="12" width="4" height="40" rx="2" fill="#93a1bd"/>
+  <rect x="18" y="12" width="32" height="9" fill="#ff9933"/>
+  <rect x="18" y="21" width="32" height="9" fill="#f7f7f7"/>
+  <rect x="18" y="30" width="32" height="9" fill="#138808"/>
+  <circle cx="34" cy="25.5" r="3.4" fill="none" stroke="#000080" stroke-width="1.4"/>
+</svg>

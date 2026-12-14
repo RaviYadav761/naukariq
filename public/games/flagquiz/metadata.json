@@ -1,0 +1,52 @@
+{
+  "name": "Flag Quiz",
+  "category": "Knowledge",
+  "title": "Flag Quiz - Free World Flags Quiz Game with Answers",
+  "h1": "Flag Quiz - Name the Flag",
+  "tagline": "Ten flags, four choices, no second guesses.",
+  "metaDescription": "Free world flags quiz: see a flag, pick the country from four options, and get your score at the end. झंडा क्विज़ खेलें और देश पहचानें।",
+  "keywords": [
+    "flag quiz",
+    "world flags quiz",
+    "country flag game",
+    "geography quiz",
+    "flags of the world",
+    "झंडा क्विज़",
+    "देश पहचानो",
+    "flag game online"
+  ],
+  "related": [
+    "capitalquiz",
+    "quizrush",
+    "wordguess"
+  ],
+  "controls": {
+    "mobile": "Tap one of the four answers.",
+    "desktop": "Click an answer, or press 1 to 4.",
+    "keyboard": "1-4 to answer, R to restart."
+  },
+  "howToPlay": [
+    "A flag is shown above four country names.",
+    "Tap the country you think it belongs to.",
+    "A right answer scores a point, a wrong one shows the answer.",
+    "There are ten rounds in a game.",
+    "Your best score is saved in this browser."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "flagquiz.stats"
+  },
+  "features": [
+    "ten rounds",
+    "twenty flags in rotation",
+    "instant answers",
+    "best score saved",
+    "keyboard answers"
+  ],
+  "slug": "flagquiz",
+  "entry": "index.html",
+  "logo": "/games/flagquiz/logo.svg",
+  "screenshot": "/games/flagquiz/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

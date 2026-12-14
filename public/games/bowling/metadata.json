@@ -1,0 +1,52 @@
+{
+  "name": "Bowling",
+  "category": "Sports",
+  "title": "Bowling - Free Ten Pin Bowling Game Online",
+  "h1": "Bowling - Ten Frames, Ten Pins",
+  "tagline": "Aim the line, set the power, chase the strike.",
+  "metaDescription": "Play ten pin bowling free in your browser. Aim, set the power and knock down all ten pins. दस पिन बॉलिंग गेम मुफ़्त खेलें।",
+  "keywords": [
+    "bowling game",
+    "ten pin bowling",
+    "free bowling online",
+    "sports game",
+    "strike spare",
+    "बॉलिंग गेम",
+    "टेन पिन",
+    "फ्री स्पोर्ट्स गेम"
+  ],
+  "related": [
+    "darts",
+    "hoopshot",
+    "penaltykick"
+  ],
+  "controls": {
+    "mobile": "Tap the lane twice: line, then power.",
+    "desktop": "Click twice, or press Space twice.",
+    "keyboard": "Space throws, R restarts."
+  },
+  "howToPlay": [
+    "Ten frames, two balls per frame.",
+    "Tap once to set your line down the lane.",
+    "Tap again to set the power.",
+    "Knock down all ten pins with the first ball for a strike.",
+    "Clear them with two balls for a spare."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "bowling.best"
+  },
+  "features": [
+    "ten frames",
+    "strike and spare scoring",
+    "power meter",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "bowling",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

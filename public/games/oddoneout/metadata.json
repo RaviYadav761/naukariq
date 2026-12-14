@@ -1,0 +1,52 @@
+{
+  "name": "Odd One Out",
+  "category": "Deduction",
+  "title": "Odd One Out - Free Logic and Deduction Quiz Game",
+  "h1": "Odd One Out - Spot the Stranger",
+  "tagline": "Four things, one does not belong.",
+  "metaDescription": "Free odd one out quiz: four items, pick the one that does not belong. Logic and deduction practice with answers explained. विषम पहचानो गेम खेलें।",
+  "keywords": [
+    "odd one out",
+    "logic quiz",
+    "deduction game",
+    "brain teaser",
+    "spot the difference quiz",
+    "विषम शब्द",
+    "तर्क खेल",
+    "odd one out game"
+  ],
+  "related": [
+    "mindmatch",
+    "mastermind",
+    "wordguess"
+  ],
+  "controls": {
+    "mobile": "Tap the odd one out.",
+    "desktop": "Click the odd one out, or press 1 to 4.",
+    "keyboard": "1-4 to answer, R to restart."
+  },
+  "howToPlay": [
+    "Four items appear on screen.",
+    "Three share something in common.",
+    "Tap the one that does not belong.",
+    "You get an explanation after each answer.",
+    "There are twelve rounds in a game."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "oddoneout.stats"
+  },
+  "features": [
+    "twelve rounds",
+    "answers explained",
+    "streak tracking",
+    "best score saved",
+    "keyboard answers"
+  ],
+  "slug": "oddoneout",
+  "entry": "index.html",
+  "logo": "/games/oddoneout/logo.svg",
+  "screenshot": "/games/oddoneout/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="ReactionTap logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#6ee7ff" stroke-opacity=".25" stroke-width="2"/>
+  <circle cx="32" cy="32" r="18" fill="none" stroke="#2b3752" stroke-width="4"/>
+  <path d="M32 32V18" stroke="#6ee7ff" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M32 32l11 7" stroke="#ffd166" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="3.4" fill="#4ade80"/>
+</svg>

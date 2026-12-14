@@ -1,0 +1,51 @@
+{
+  "name": "PathFinder",
+  "category": "Puzzle",
+  "title": "PathFinder - Free Maze Game Online, New Maze Every Level",
+  "h1": "PathFinder - Find the Exit",
+  "tagline": "A fresh maze every level, bigger than the last one.",
+  "metaDescription": "Play PathFinder free online: a maze game with a new maze every level. Move with swipe or arrow keys, reach the green exit, and clear as many levels as you can. भूलभुलैया गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।",
+  "keywords": [
+    "maze game",
+    "free maze game",
+    "labyrinth game",
+    "puzzle maze online",
+    "maze generator game",
+    "भूलभुलैया गेम",
+    "मेज़ गेम",
+    "फ्री पजल गेम"
+  ],
+  "related": [
+    "minefield",
+    "trigrid",
+    "blockburst"
+  ],
+  "controls": {
+    "mobile": "Swipe on the maze to step that way.",
+    "desktop": "Arrow keys or W A S D to step.",
+    "keyboard": "Arrows or WASD move, R restarts the level, P pauses."
+  },
+  "howToPlay": [
+    "You start in the top left corner of a maze. The exit is the green square.",
+    "Move one cell at a time. Walls block you, so the route is the puzzle.",
+    "Clear a level and the next maze is bigger.",
+    "Your deepest level and total time are your score."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "pathfinder.best"
+  },
+  "features": [
+    "new maze every level",
+    "growing difficulty",
+    "swipe + keyboard",
+    "timer",
+    "auto-pause on tab hide"
+  ],
+  "slug": "pathfinder",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

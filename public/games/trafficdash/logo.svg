@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Traffic Dash logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <path d="M24 8v48M40 8v48" stroke="#2b3752" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="26" y="38" width="12" height="18" rx="3" fill="#6ee7ff"/>
+  <rect x="26" y="12" width="12" height="16" rx="3" fill="#ff7a7a"/>
+  <rect x="42" y="24" width="10" height="14" rx="3" fill="#ffd166" fill-opacity=".8"/>
+</svg>

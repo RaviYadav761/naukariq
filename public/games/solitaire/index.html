@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Solitaire - Free Klondike Solitaire Card Game Online</title>
+<meta name="description" content="Play free Klondike solitaire online: seven piles, four foundations, tap to move. Build the suits from ace to king and win. सॉलिटेयर कार्ड गेम मुफ़्त खेलें।" />
+<meta name="keywords" content="solitaire, klondike solitaire, free solitaire game, patience card game, solitaire online, सॉलिटेयर, ताश का खेल, card game online" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/solitaire/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Solitaire - Free Klondike Solitaire Card Game Online" />
+<meta property="og:description" content="Play free Klondike solitaire online: seven piles, four foundations, tap to move. Build the suits from ace to king and win. सॉलिटेयर कार्ड गेम मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/solitaire/" />
+<meta property="og:image" content="https://naukriq.me/games/solitaire/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/solitaire/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+  .sl-wrap{width:100%;display:flex;flex-direction:column;gap:8px}
+  .sl-top{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .sl-slot{position:relative;height:62px;border-radius:7px;border:1px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.03)}
+  .sl-tableau{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:start;min-height:300px}
+  .sl-col{position:relative;min-height:62px}
+  .sl-card{position:absolute;left:0;right:0;height:62px;border-radius:7px;background:#f7f4ec;color:#12140f;
+    font-weight:800;font-size:15px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-shadow:0 1px 3px rgba(0,0,0,.4);cursor:pointer;user-select:none;border:1px solid rgba(0,0,0,.18)}
+  .sl-card.red{color:#c2263a}
+  .sl-card.down{background:linear-gradient(135deg,#1f3a5f,#16263f);border-color:rgba(255,255,255,.14);color:transparent}
+  .sl-card.sel{outline:3px solid #6ee7ff;outline-offset:-1px;z-index:60}
+  .sl-card .suit{font-size:13px}
+  .sl-card.empty-hint{background:transparent;box-shadow:none;border:0}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Solitaire",
+  "description":"Play free Klondike solitaire online: seven piles, four foundations, tap to move. Build the suits from ace to king and win. सॉलिटेयर कार्ड गेम मुफ़्त खेलें।",
+  "url":"https://naukriq.me/games/solitaire/",
+  "image":"https://naukriq.me/games/solitaire/logo.svg",
+  "genre":["Cards","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Solitaire","item":"https://naukriq.me/games/solitaire/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/solitaire/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Solitaire - Klondike, No Download</h1>
+  <p class="tagline">The classic seven pile patience game.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Moves</div><div class="v" id="moves">0</div></div>
+    <div class="stat"><div class="k">Time</div><div class="v" id="time">0:00</div></div>
+    <div class="stat"><div class="k">Wins</div><div class="v" id="wins">0</div></div>
+    <div class="stat"><div class="k">Best time</div><div class="v" id="best">-</div></div></div>
+
+  <div class="board-shell">
+    <div class="playfield"><div class="sl-wrap">
+  <div class="sl-top">
+    <div class="sl-slot" id="stock" role="button" aria-label="Stock pile"></div>
+    <div class="sl-slot" id="waste" role="button" aria-label="Waste pile"></div>
+    <div class="sl-slot" id="f0" data-f="0" role="button" aria-label="Foundation spades"></div>
+    <div class="sl-slot" id="f1" data-f="1" role="button" aria-label="Foundation hearts"></div>
+    <div class="sl-slot" id="f2" data-f="2" role="button" aria-label="Foundation diamonds"></div>
+    <div class="sl-slot" id="f3" data-f="3" role="button" aria-label="Foundation clubs"></div>
+  </div>
+  <div class="sl-tableau" id="tableau"></div>
+</div></div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Tap a card to pick it up, then tap where it should go.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play Solitaire</h2>
+      <p>This is Klondike solitaire, the patience game most people mean when they say solitaire. Fifty two cards are dealt into seven piles, each pile one card longer than the last, with only the top card face up. The rest of the deck sits in the stock at the top left. Your job is to move every card to the four foundations, one per suit, in order from ace to king. There is no timer to beat and no penalty for thinking, so a deal can be worked at your own pace.</p>
+      <ol>
+        <li>Tap the stock to turn over one card at a time.</li>
+        <li>Tap a face up card to pick it up.</li>
+        <li>Tap the pile you want it to go to.</li>
+        <li>Piles build downwards in alternating colours; empty piles take a king.</li>
+        <li>Build each foundation from ace to king to win the deal.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> tap a card, then tap where it should go.</li>
+        <li><strong>Desktop:</strong> click a card, then click the destination.</li>
+        <li><strong>Keys:</strong> N deals a new game, R restarts.</li>
+      </ul>
+
+      <h3>Playing well</h3>
+      <ul>
+        <li>Move aces and twos to the foundations as soon as you can; they free up piles.</li>
+        <li>Keep at least one pile empty before you start moving kings around.</li>
+        <li>Turn the stock all the way through before deciding a deal is stuck.</li>
+        <li>Your fastest win is saved in this browser.</li>
+      </ul>
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="/games/pyramidsolitaire/"><img src="/games/pyramidsolitaire/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Pyramid Solitaire</strong><span>Pair cards that add up to thirteen and clear the pyramid.</span></span></a>
+        <a class="card" href="/games/blackjack/"><img src="/games/blackjack/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Blackjack</strong><span>Hit or stand. Get closer to 21 than the dealer.</span></span></a>
+        <a class="card" href="/games/videopoker/"><img src="/games/videopoker/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Video Poker</strong><span>Hold the cards you want. Draw once. Get paid.</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var tableauEl = document.getElementById('tableau');
+  var stockEl = document.getElementById('stock');
+  var wasteEl = document.getElementById('waste');
+  var overlay = document.getElementById('overlay');
+  var movesEl = document.getElementById('moves');
+  var timeEl = document.getElementById('time');
+  var winsEl = document.getElementById('wins');
+  var bestEl = document.getElementById('best');
+  var liveEl = document.getElementById('live');
+  var restartBtn = document.getElementById('restart');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var KEY = 'solitaire.stats';
+  var SUITS = ['\u2660', '\u2665', '\u2666', '\u2663'];
+  var RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  var tableau = [], foundations = [[], [], [], []], stock = [], waste = [];
+  var sel = null, moves = 0, started = 0, timer = null, over = false, paused = false;
+  var stats = { wins: 0, bestTime: null };
+  var cols = [];
+
+  function load(){ try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) stats = s; } catch (e) {} }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch (e) {} }
+  function fmt(ms){ var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function isRed(c){ return c.s === 1 || c.s === 2; }
+
+  function deal(){
+    var deck = [];
+    for (var s = 0; s < 4; s++) for (var r = 1; r <= 13; r++) deck.push({ r: r, s: s, up: false });
+    for (var i = deck.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+    tableau = []; foundations = [[], [], [], []]; stock = []; waste = []; sel = null; moves = 0;
+    over = false; paused = false; started = 0;
+    if (timer){ clearInterval(timer); timer = null; }
+    timeEl.textContent = '0:00'; pauseBtn.textContent = 'Pause';
+    hideOverlay();
+    for (var p = 0; p < 7; p++){
+      var pile = [];
+      for (var k = 0; k <= p; k++){
+        var card = deck.pop();
+        card.up = k === p;
+        pile.push(card);
+      }
+      tableau.push(pile);
+    }
+    while (deck.length) { var c = deck.pop(); c.up = false; stock.push(c); }
+    render(); hud();
+    liveEl.textContent = 'New deal. Tap the stock to turn a card.';
+  }
+
+  function render(){
+    stockEl.innerHTML = stock.length ? '<div class="sl-card down" style="position:absolute;inset:0;height:auto">back</div>' : '';
+    wasteEl.innerHTML = waste.length ? cardHTML(waste[waste.length - 1], sel && sel.type === 'waste') : '';
+    if (waste.length){
+      var w = wasteEl.querySelector('.sl-card');
+      w.style.position = 'absolute'; w.style.inset = '0'; w.style.height = 'auto';
+      w.addEventListener('click', function(e){ e.stopPropagation(); pickWaste(); });
+    }
+    for (var f = 0; f < 4; f++){
+      var el = document.getElementById('f' + f);
+      el.innerHTML = foundations[f].length ? cardHTML(foundations[f][foundations[f].length - 1], false) : '';
+      var c = el.querySelector('.sl-card');
+      if (c){ c.style.position = 'absolute'; c.style.inset = '0'; c.style.height = 'auto'; }
+    }
+    tableauEl.innerHTML = '';
+    cols = [];
+    for (var p = 0; p < 7; p++){
+      var col = document.createElement('div');
+      col.className = 'sl-col';
+      col.dataset.p = String(p);
+      var pile = tableau[p];
+      col.style.height = Math.max(62, 62 + (pile.length - 1) * 20) + 'px';
+      for (var i = 0; i < pile.length; i++){
+        var card = pile[i];
+        var d = document.createElement('div');
+        d.innerHTML = cardHTML(card, sel && sel.type === 'tab' && sel.p === p && i >= sel.i);
+        var el2 = d.firstChild;
+        el2.style.top = (i * 20) + 'px';
+        el2.dataset.i = String(i);
+        if (card.up){
+          (function(pp, ii){
+            el2.addEventListener('click', function(e){ e.stopPropagation(); pickTableau(pp, ii); });
+          })(p, i);
+        }
+        col.appendChild(el2);
+      }
+      col.addEventListener('click', function(e){
+        if (e.target === col) dropToTableau(parseInt(this.dataset.p, 10));
+      });
+      tableauEl.appendChild(col);
+      cols.push(col);
+    }
+  }
+
+  function cardHTML(card, selected){
+    if (!card.up) return '<div class="sl-card down">' + (selected ? '' : '') + '</div>';
+    var red = isRed(card) ? ' red' : '';
+    var cls = 'sl-card' + red + (selected ? ' sel' : '');
+    return '<div class="' + cls + '"><span>' + RANKS[card.r] + '</span><span class="suit">' + SUITS[card.s] + '</span></div>';
+  }
+
+  function startClock(){
+    if (started) return;
+    started = Date.now();
+    timer = setInterval(function(){ if (!paused && started) timeEl.textContent = fmt(Date.now() - started); }, 500);
+  }
+
+  function hud(){
+    movesEl.textContent = moves;
+    winsEl.textContent = stats.wins;
+    bestEl.textContent = stats.bestTime ? fmt(stats.bestTime) : '-';
+  }
+
+  function pickWaste(){
+    if (over || paused || !waste.length) return;
+    if (sel && sel.type === 'waste'){ sel = null; render(); return; }
+    sel = { type: 'waste' };
+    liveEl.textContent = 'Card picked up. Tap a pile to place it.';
+    render();
+  }
+
+  function pickTableau(p, i){
+    if (over || paused) return;
+    var pile = tableau[p];
+    if (!pile[i] || !pile[i].up) return;
+    if (sel && sel.type === 'tab' && sel.p === p && sel.i === i){ sel = null; render(); return; }
+    for (var k = i; k < pile.length - 1; k++){
+      var a = pile[k], b = pile[k + 1];
+      if (a.r !== b.r + 1 || isRed(a) === isRed(b)){
+        liveEl.textContent = 'That run is not in order, so only the top card can move.';
+        sel = { type: 'tab', p: p, i: pile.length - 1 };
+        render();
+        return;
+      }
+    }
+    sel = { type: 'tab', p: p, i: i };
+    liveEl.textContent = 'Card picked up. Tap a pile to place it.';
+    render();
+  }
+
+  function movingCards(){
+    if (!sel) return null;
+    if (sel.type === 'waste') return waste.length ? [waste[waste.length - 1]] : null;
+    var pile = tableau[sel.p];
+    return pile.slice(sel.i);
+  }
+
+  function dropToTableau(p){
+    if (over || paused) return;
+    var cards = movingCards();
+    if (!cards || !cards.length) return;
+    var pile = tableau[p];
+    var first = cards[0];
+    if (!pile.length){
+      if (first.r !== 13){ liveEl.textContent = 'An empty pile only takes a king.'; return; }
+    } else {
+      var top = pile[pile.length - 1];
+      if (!top.up || top.r !== first.r + 1 || isRed(top) === isRed(first)){
+        liveEl.textContent = 'That card cannot go there.';
+        return;
+      }
+    }
+    commit(p, cards);
+  }
+
+  function commit(destPile, cards){
+    startClock();
+    if (sel.type === 'waste') waste.pop();
+    else {
+      var src = tableau[sel.p];
+      src.splice(sel.i);
+      if (src.length && !src[src.length - 1].up) src[src.length - 1].up = true;
+    }
+    for (var i = 0; i < cards.length; i++) tableau[destPile].push(cards[i]);
+    sel = null; moves++;
+    render(); hud();
+    liveEl.textContent = 'Moved.';
+    checkWin();
+  }
+
+  function dropToFoundation(f){
+    if (over || paused || !sel) return;
+    var cards = movingCards();
+    if (!cards || cards.length !== 1){ liveEl.textContent = 'Only one card at a time goes to a foundation.'; return; }
+    var card = cards[0];
+    var pile = foundations[f];
+    if (card.s !== f){ liveEl.textContent = 'That foundation takes ' + SUITS[f] + ' only.'; return; }
+    var top = pile.length ? pile[pile.length - 1].r : 0;
+    if (card.r !== top + 1){ liveEl.textContent = 'Foundations build from ace upwards.'; return; }
+    startClock();
+    if (sel.type === 'waste') waste.pop();
+    else {
+      var src = tableau[sel.p];
+      src.splice(sel.i);
+      if (src.length && !src[src.length - 1].up) src[src.length - 1].up = true;
+    }
+    pile.push(card);
+    sel = null; moves++;
+    render(); hud();
+    checkWin();
+  }
+
+  function checkWin(){
+    var total = 0;
+    for (var f = 0; f < 4; f++) total += foundations[f].length;
+    if (total < 52) return;
+    over = true;
+    if (timer){ clearInterval(timer); timer = null; }
+    var ms = started ? Date.now() - started : 0;
+    stats.wins = (stats.wins || 0) + 1;
+    var isBest = !stats.bestTime || ms < stats.bestTime;
+    if (isBest) stats.bestTime = ms;
+    save(); hud();
+    overlay.innerHTML = '<p class="ov-title">Deal won</p>' +
+      '<p class="ov-sub">' + moves + ' moves in ' + fmt(ms) + (isBest ? ' · fastest yet' : ' · best ' + fmt(stats.bestTime)) + '</p>' +
+      '<button class="btn primary" id="againBtn" type="button">New deal</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('againBtn'); if (b) b.addEventListener('click', deal);
+    liveEl.textContent = 'All four foundations complete. You won.';
+  }
+
+  function drawStock(){
+    if (over || paused) return;
+    if (!stock.length){
+      if (!waste.length) return;
+      while (waste.length){ var c = waste.pop(); c.up = false; stock.push(c); }
+      liveEl.textContent = 'Stock recycled.';
+    } else {
+      var card = stock.pop(); card.up = true; waste.push(card);
+    }
+    sel = null; startClock();
+    render();
+  }
+
+  stockEl.addEventListener('click', drawStock);
+  for (var f = 0; f < 4; f++){
+    (function(idx){
+      document.getElementById('f' + idx).addEventListener('click', function(e){
+        if (sel) { e.stopPropagation(); dropToFoundation(idx); }
+      });
+    })(f);
+  }
+
+  function showPaused(){
+    paused = true;
+    overlay.innerHTML = '<p class="ov-title">Paused</p><p class="ov-sub">The deal waited while the tab was hidden.</p><button class="btn primary" id="resumeBtn" type="button">Resume</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('resumeBtn'); if (b) b.addEventListener('click', resume);
+    pauseBtn.textContent = 'Resume';
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML = ''; }
+  function resume(){ if (!paused) return; paused = false; hideOverlay(); pauseBtn.textContent = 'Pause'; }
+
+  window.addEventListener('keydown', function(e){
+    var k = e.key.toLowerCase();
+    if (k === 'n') deal();
+    if (k === 'r') deal();
+    if (k === 'p'){ if (paused) resume(); else showPaused(); }
+  });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && !paused && !over) showPaused(); });
+  pauseBtn.addEventListener('click', function(){ if (paused) resume(); else showPaused(); });
+  restartBtn.addEventListener('click', deal);
+
+  load(); deal();
+
+  window.__game = {
+    state: function(){
+      return {
+        tableau: tableau.map(function(p){ return p.map(function(c){ return { r: c.r, s: c.s, up: c.up }; }); }),
+        foundations: foundations.map(function(p){ return p.map(function(c){ return c.r; }); }),
+        stock: stock.length, waste: waste.map(function(c){ return { r: c.r, s: c.s }; }),
+        sel: sel, moves: moves, over: over, paused: paused, stats: stats
+      };
+    },
+    deal: function(){ deal(); },
+    draw: function(){ drawStock(); },
+    pickTableau: function(p, i){ pickTableau(p, i); },
+    pickWaste: function(){ pickWaste(); },
+    dropToTableau: function(p){ dropToTableau(p); },
+    dropToFoundation: function(f){ dropToFoundation(f); },
+    // test helper: complete the foundations so the win path can be checked
+    testWin: function(){
+      for (var s = 0; s < 4; s++){
+        foundations[s] = [];
+        for (var r = 1; r <= 13; r++) foundations[s].push({ r: r, s: s, up: true });
+      }
+      render(); checkWin();
+    }
+  };
+})();
+</script>
+</body>
+</html>

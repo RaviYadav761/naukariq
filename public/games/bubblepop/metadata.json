@@ -1,0 +1,51 @@
+{
+  "name": "BubblePop",
+  "category": "Reflex",
+  "title": "BubblePop - Free Bubble Popping Game Online, No Download",
+  "h1": "BubblePop - Pop Before They Escape",
+  "tagline": "Bubbles float up. Pop them fast for combos, let three go and it is over.",
+  "metaDescription": "Play BubblePop free online: a fast bubble popping game. Tap the bubbles before they float away, chain pops for combos, and keep three escapes from ending the run. बबल गेम मुफ़्त खेलें।",
+  "keywords": [
+    "bubble pop game",
+    "bubble shooter",
+    "tap bubbles game",
+    "free reflex game",
+    "pop game online",
+    "बबल गेम",
+    "बबल पॉप",
+    "फ्री गेम"
+  ],
+  "related": [
+    "moletap",
+    "skyhop",
+    "pong"
+  ],
+  "controls": {
+    "mobile": "Tap a bubble to pop it.",
+    "desktop": "Click a bubble to pop it.",
+    "keyboard": "R restarts, P pauses."
+  },
+  "howToPlay": [
+    "Bubbles rise from the bottom of the screen.",
+    "Tap one to pop it. Every pop scores a point.",
+    "Pops in quick succession build a combo multiplier.",
+    "Three bubbles escape off the top and the run ends."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "bubblepop.best"
+  },
+  "features": [
+    "combo multiplier",
+    "three lives",
+    "touch + mouse",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "bubblepop",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

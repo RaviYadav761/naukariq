@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Chess Mate logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="12" y="12" width="20" height="20" rx="3" fill="#d9d3c4"/>
+  <rect x="32" y="32" width="20" height="20" rx="3" fill="#7a8471"/>
+  <circle cx="22" cy="22" r="6" fill="none" stroke="#0b0f1a" stroke-width="2.6"/>
+  <path d="M42 34l3 10h-6l3-10zM42 32a2 2 0 100-4 2 2 0 000 4z" fill="#f4f2ec"/>
+</svg>

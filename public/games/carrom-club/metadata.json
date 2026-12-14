@@ -1,0 +1,51 @@
+{
+  "name": "Carrom Club",
+  "category": "Aim",
+  "title": "Carrom Club - Free Carrom Board Game Online, Play in Browser",
+  "h1": "Carrom Club - Flick, Aim, Pot",
+  "tagline": "Six shots. Pull back the striker, aim, and pot the coins.",
+  "metaDescription": "Play carrom in your browser. Pull back the striker, aim at the coins and pocket them in six shots. Free carrom game for mobile and desktop. कैरम गेम ऑनलाइन मुफ़्त खेलें।",
+  "keywords": [
+    "carrom game",
+    "carrom board online",
+    "free carrom",
+    "pool like game",
+    "aim game",
+    "कैरम गेम",
+    "कैरम बोर्ड",
+    "फ्री गेम ऑनलाइन"
+  ],
+  "related": [
+    "bubblepop",
+    "hoopshot",
+    "blockburst"
+  ],
+  "controls": {
+    "mobile": "Touch the striker, drag backwards, lift your finger to shoot.",
+    "desktop": "Hold the mouse on the striker, drag back, release to shoot.",
+    "keyboard": "R restarts the board."
+  },
+  "howToPlay": [
+    "The striker sits at the bottom of the board.",
+    "Press on it, drag backwards like a slingshot, then release.",
+    "The striker shoots forward and knocks the coins around.",
+    "Every coin that drops into a corner pocket scores 100 points. You have six shots."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "carrom.best"
+  },
+  "features": [
+    "slingshot aiming",
+    "real coin physics",
+    "six shots per board",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "carrom-club",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

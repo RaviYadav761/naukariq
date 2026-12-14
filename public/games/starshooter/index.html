@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Star Shooter - Free Space Invaders Style Game Online</title>
+<meta name="description" content="Star Shooter is a free space shooter. Move your ship, shoot the descending aliens and survive three waves. स्पेस शूटर गेम मुफ़्त खेलें।" />
+<meta name="keywords" content="space shooter, space invaders game, alien shooting game, free arcade game, retro shooter, स्पेस शूटर, एलियन गेम, फ्री आर्केड" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/starshooter/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Star Shooter - Free Space Invaders Style Game Online" />
+<meta property="og:description" content="Star Shooter is a free space shooter. Move your ship, shoot the descending aliens and survive three waves. स्पेस शूटर गेम मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/starshooter/" />
+<meta property="og:image" content="https://naukriq.me/games/starshooter/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+  .ss-wrap{width:100%;display:flex;justify-content:center}
+  #space{width:100%;max-width:340px;height:auto;background:#0b1224;border-radius:12px;touch-action:none}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Star Shooter",
+  "description":"Star Shooter is a free space shooter. Move your ship, shoot the descending aliens and survive three waves. स्पेस शूटर गेम मुफ़्त खेलें।",
+  "url":"https://naukriq.me/games/starshooter/",
+  "image":"https://naukriq.me/games/starshooter/logo.svg",
+  "genre":["Arcade","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Star Shooter","item":"https://naukriq.me/games/starshooter/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="../"><img src="logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="../">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Star Shooter - Clear the Sky</h1>
+  <p class="tagline">Aliens descend. Shoot them all before they land.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Score</div><div class="v" id="score">0</div></div>
+    <div class="stat"><div class="k">Wave</div><div class="v" id="wave">1</div></div>
+    <div class="stat"><div class="k">Lives</div><div class="v" id="lives">3</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">-</div></div></div>
+
+  <div class="board-shell">
+    <div class="playfield"><div class="ss-wrap">
+  <canvas id="space" width="340" height="460" aria-label="Star shooter game"></canvas>
+</div></div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Drag to move, tap to shoot. Do not let the aliens reach the bottom.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play Star Shooter</h2>
+      <p>Star Shooter is a space shooter in the old arcade style. Your ship sits at the bottom of the screen and a formation of aliens marches left and right above you. Every time the formation touches a wall it drops a row lower, and the closer it gets the less room you have to dodge. You move your ship sideways and fire upward, and the aliens drop bombs on you. Three hits and the run is over, so the trick is to keep moving and clear one column at a time instead of shooting at whatever is closest.</p>
+      <ol>
+        <li>Drag left and right to move your ship.</li>
+        <li>Tap to fire.</li>
+        <li>Clear every alien to finish the wave.</li>
+        <li>Dodge the falling bombs.</li>
+        <li>Three lives, three waves.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> drag to move, tap to shoot.</li>
+        <li><strong>Desktop:</strong> arrow keys and Space.</li>
+        <li><strong>Keys:</strong> R restarts.</li>
+      </ul>
+
+      <h3>Surviving longer</h3>
+      <ul>
+        <li>Keep moving. A still ship is an easy target for the bombs.</li>
+        <li>Clear the bottom row of aliens first. They are the ones that end the run.</li>
+        <li>Shoot from under a gap rather than through the middle of the formation.</li>
+        <li>Your best score is saved in this browser.</li>
+      </ul>
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="../brickblast/"><img src="../brickblast/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>BrickBlast</strong><span>Break every brick</span></span></a>
+        <a class="card" href="../flappyflyer/"><img src="../flappyflyer/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Flappy Flyer</strong><span>Tap to flap. Slip through the gaps.</span></span></a>
+        <a class="card" href="../dodgerun/"><img src="../dodgerun/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>DodgeRun</strong><span>Dodge the falling blocks, keep running</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var canvas = document.getElementById('space');
+  var ctx = canvas.getContext('2d');
+  var overlay = document.getElementById('overlay');
+  var scoreEl = document.getElementById('score');
+  var waveEl = document.getElementById('wave');
+  var livesEl = document.getElementById('lives');
+  var bestEl = document.getElementById('best');
+  var liveEl = document.getElementById('live');
+  var restartBtn = document.getElementById('restart');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var BEST = 'starshooter.best';
+  var W = canvas.width, H = canvas.height;
+  var ship = { x: W / 2, y: H - 34, w: 26, h: 18 };
+  var aliens = [], bullets = [], bombs = [], stars = [];
+  var score = 0, wave = 1, lives = 3, best = 0, over = false, paused = false, raf = 0;
+  var dir = 1, dropT = 0, cool = 0, firing = false, waveClearT = 0;
+
+  function load(){ try { best = parseInt(localStorage.getItem(BEST) || '0', 10) || 0; } catch (e) { best = 0; } }
+  function save(){ try { localStorage.setItem(BEST, String(best)); } catch (e) {} }
+
+  function makeStars(){
+    stars = [];
+    for (var i = 0; i < 40; i++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + 0.4 });
+  }
+
+  function spawnWave(){
+    aliens = [];
+    var cols = 6, rows = Math.min(4, 2 + wave);
+    for (var r = 0; r < rows; r++){
+      for (var c = 0; c < cols; c++){
+        aliens.push({ x: 40 + c * 44, y: 46 + r * 34, w: 26, h: 18, alive: true });
+      }
+    }
+    bullets = []; bombs = []; dir = 1; dropT = 0;
+  }
+
+  function hud(){
+    scoreEl.textContent = score;
+    waveEl.textContent = wave;
+    livesEl.textContent = lives;
+    bestEl.textContent = best ? best : '-';
+  }
+
+  function reset(){
+    ship = { x: W / 2, y: H - 34, w: 26, h: 18 };
+    score = 0; wave = 1; lives = 3; over = false; paused = false; cool = 0; waveClearT = 0;
+    makeStars(); spawnWave();
+    hideOverlay(); pauseBtn.textContent = 'Pause';
+    hud(); draw();
+    liveEl.textContent = 'Wave 1. Drag to move, tap to shoot.';
+  }
+
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#0b1224'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.5)';
+    for (var s = 0; s < stars.length; s++){
+      ctx.beginPath(); ctx.arc(stars[s].x, stars[s].y, stars[s].r, 0, Math.PI * 2); ctx.fill();
+    }
+    for (var i = 0; i < aliens.length; i++){
+      var a = aliens[i];
+      if (!a.alive) continue;
+      ctx.fillStyle = '#ff7a7a';
+      ctx.fillRect(a.x, a.y, a.w, a.h);
+      ctx.fillStyle = '#0b1224';
+      ctx.fillRect(a.x + 5, a.y + 5, 5, 4);
+      ctx.fillRect(a.x + a.w - 10, a.y + 5, 5, 4);
+    }
+    ctx.fillStyle = '#6ee7ff';
+    for (var b = 0; b < bullets.length; b++) ctx.fillRect(bullets[b].x, bullets[b].y, 3, 9);
+    ctx.fillStyle = '#ffd166';
+    for (var k = 0; k < bombs.length; k++) ctx.fillRect(bombs[k].x, bombs[k].y, 4, 8);
+    // ship
+    ctx.fillStyle = '#e9eefb';
+    ctx.beginPath();
+    ctx.moveTo(ship.x, ship.y - ship.h / 2);
+    ctx.lineTo(ship.x + ship.w / 2, ship.y + ship.h / 2);
+    ctx.lineTo(ship.x - ship.w / 2, ship.y + ship.h / 2);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#6ee7ff';
+    ctx.fillRect(ship.x - 3, ship.y + ship.h / 2, 6, 6);
+  }
+
+  function shoot(){
+    if (over || paused) return;
+    if (cool > 0) return;
+    bullets.push({ x: ship.x - 1.5, y: ship.y - ship.h / 2 - 8 });
+    cool = 12;
+  }
+
+  function loop(){
+    raf = window.requestAnimationFrame(loop);
+    if (paused || over) return;
+    if (cool > 0) cool--;
+    if (firing && Math.random() < 0.5) shoot();
+    var live = aliens.filter(function(a){ return a.alive; });
+    if (!live.length){
+      waveClearT++;
+      if (waveClearT > 40){
+        if (wave >= 3){ finish(true); return; }
+        wave++; waveClearT = 0; spawnWave(); hud();
+        liveEl.textContent = 'Wave ' + wave + '.';
+      }
+    }
+    // move aliens
+    var speed = 0.5 + wave * 0.28;
+    var hitEdge = false;
+    for (var i = 0; i < aliens.length; i++){
+      var a = aliens[i];
+      if (!a.alive) continue;
+      a.x += dir * speed;
+      if (a.x < 10 || a.x + a.w > W - 10) hitEdge = true;
+    }
+    if (hitEdge){
+      dir *= -1;
+      for (var j = 0; j < aliens.length; j++) aliens[j].y += 16;
+    }
+    // bullets
+    for (var b = bullets.length - 1; b >= 0; b--){
+      bullets[b].y -= 7;
+      if (bullets[b].y < -10){ bullets.splice(b, 1); continue; }
+      for (var k = 0; k < aliens.length; k++){
+        var al = aliens[k];
+        if (al.alive && bullets[b].x > al.x && bullets[b].x < al.x + al.w && bullets[b].y < al.y + al.h && bullets[b].y > al.y){
+          al.alive = false; score += 10; bullets.splice(b, 1); hud(); break;
+        }
+      }
+    }
+    // bombs
+    dropT++;
+    if (dropT > Math.max(24, 60 - wave * 10) && live.length){
+      var src = live[Math.floor(Math.random() * live.length)];
+      bombs.push({ x: src.x + src.w / 2, y: src.y + src.h });
+      dropT = 0;
+    }
+    for (var m = bombs.length - 1; m >= 0; m--){
+      bombs[m].y += 3.2 + wave * 0.4;
+      if (bombs[m].y > H){ bombs.splice(m, 1); continue; }
+      if (Math.abs(bombs[m].x - ship.x) < 14 && Math.abs(bombs[m].y - ship.y) < 14){
+        bombs.splice(m, 1);
+        lives--; hud();
+        if (lives <= 0){ finish(false); return; }
+        liveEl.textContent = 'Hit. ' + lives + ' lives left.';
+      }
+    }
+    // aliens reach the bottom
+    for (var n = 0; n < aliens.length; n++){
+      if (aliens[n].alive && aliens[n].y + aliens[n].h > ship.y - 20){ finish(false); return; }
+    }
+    draw();
+  }
+
+  function finish(won){
+    over = true;
+    if (score > best){ best = score; save(); }
+    hud(); draw();
+    overlay.innerHTML = '<p class="ov-title">' + (won ? 'All waves cleared' : 'Game over') + '</p><p class="ov-sub">Score ' + score + ' · Wave ' + wave + ' · Best ' + best + '</p><button class="btn primary" id="againBtn" type="button">Play again</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('againBtn'); if (b) b.addEventListener('click', reset);
+    liveEl.textContent = won ? 'All waves cleared.' : 'Game over at wave ' + wave + '.';
+  }
+
+  function showPaused(){
+    overlay.innerHTML = '<p class="ov-title">Paused</p><p class="ov-sub">The sky waited while the tab was hidden.</p><button class="btn primary" id="resumeBtn" type="button">Resume</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('resumeBtn'); if (b) b.addEventListener('click', resume);
+    pauseBtn.textContent = 'Resume';
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML = ''; }
+  function resume(){ paused = false; hideOverlay(); pauseBtn.textContent = 'Pause'; }
+
+  function pos(e){
+    var r = canvas.getBoundingClientRect();
+    var pt = (e.touches && e.touches[0]) || e;
+    return { x: (pt.clientX - r.left) * (W / r.width), y: (pt.clientY - r.top) * (H / r.height) };
+  }
+  canvas.addEventListener('pointerdown', function(e){ firing = true; var p = pos(e); ship.x = Math.max(20, Math.min(W - 20, p.x)); shoot(); if (e.preventDefault) e.preventDefault(); });
+  canvas.addEventListener('pointermove', function(e){ if (!firing) return; var p = pos(e); ship.x = Math.max(20, Math.min(W - 20, p.x)); if (e.preventDefault) e.preventDefault(); });
+  canvas.addEventListener('pointerup', function(){ firing = false; });
+
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowLeft' || e.key === 'a'){ ship.x = Math.max(20, ship.x - 18); e.preventDefault(); return; }
+    if (e.key === 'ArrowRight' || e.key === 'd'){ ship.x = Math.min(W - 20, ship.x + 18); e.preventDefault(); return; }
+    if (e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); shoot(); return; }
+    if (e.key === 'r' || e.key === 'R') reset();
+    if (e.key === 'p' || e.key === 'P'){ if (paused) resume(); else { paused = true; showPaused(); } }
+  });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && !paused && !over){ paused = true; showPaused(); } });
+  pauseBtn.addEventListener('click', function(){ if (paused) resume(); else { paused = true; showPaused(); } });
+  restartBtn.addEventListener('click', reset);
+
+  load(); reset(); loop();
+
+  window.__game = {
+    state: function(){ return { score: score, wave: wave, lives: lives, aliensLeft: aliens.filter(function(a){ return a.alive; }).length, bombs: bombs.length, bullets: bullets.length, shipX: Math.round(ship.x), over: over, paused: paused, best: best }; },
+    moveTo: function(x){ ship.x = Math.max(20, Math.min(W - 20, x)); },
+    shoot: shoot
+  };
+})();
+</script>
+</body>
+</html>

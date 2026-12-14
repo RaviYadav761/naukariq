@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Flag Quiz - Free World Flags Quiz Game with Answers</title>
+<meta name="description" content="Free world flags quiz: see a flag, pick the country from four options, and get your score at the end. झंडा क्विज़ खेलें और देश पहचानें।" />
+<meta name="keywords" content="flag quiz, world flags quiz, country flag game, geography quiz, flags of the world, झंडा क्विज़, देश पहचानो, flag game online" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/flagquiz/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Flag Quiz - Free World Flags Quiz Game with Answers" />
+<meta property="og:description" content="Free world flags quiz: see a flag, pick the country from four options, and get your score at the end. झंडा क्विज़ खेलें और देश पहचानें।" />
+<meta property="og:url" content="https://naukriq.me/games/flagquiz/" />
+<meta property="og:image" content="https://naukriq.me/games/flagquiz/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/flagquiz/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+  .fq-wrap{width:100%;display:flex;flex-direction:column;gap:14px;align-items:center}
+  .fq-flag{width:min(260px,80%);aspect-ratio:3/2;border-radius:8px;overflow:hidden;background:#0f1626;
+    box-shadow:0 0 0 1px rgba(255,255,255,.12),0 10px 24px rgba(0,0,0,.35)}
+  .fq-flag svg{display:block;width:100%;height:100%}
+  .fq-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+  .fq-opt{min-height:48px;padding:12px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.14);
+    background:#1b2437;color:#e9eefb;font:inherit;font-weight:600;font-size:15px;cursor:pointer;appearance:none}
+  .fq-opt.right{background:#0f3b2f;border-color:#2dd4bf;color:#9df5e8}
+  .fq-opt.wrong{background:#3b1414;border-color:#ff6b6b;color:#ffc9c9}
+  .fq-opt:disabled{cursor:default;opacity:.9}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Flag Quiz",
+  "description":"Free world flags quiz: see a flag, pick the country from four options, and get your score at the end. झंडा क्विज़ खेलें और देश पहचानें।",
+  "url":"https://naukriq.me/games/flagquiz/",
+  "image":"https://naukriq.me/games/flagquiz/logo.svg",
+  "genre":["Knowledge","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Flag Quiz","item":"https://naukriq.me/games/flagquiz/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/flagquiz/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Flag Quiz - Name the Flag</h1>
+  <p class="tagline">Ten flags, four choices, no second guesses.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Round</div><div class="v" id="round">1/10</div></div>
+    <div class="stat"><div class="k">Score</div><div class="v" id="score">0</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div>
+    <div class="stat"><div class="k">Streak</div><div class="v" id="streak">0</div></div></div>
+
+  <div class="board-shell">
+    <div class="playfield"><div class="fq-wrap">
+  <div id="flag" class="fq-flag" aria-label="Flag to identify"></div>
+  <div id="opts" class="fq-opts"></div>
+</div></div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Pick the country this flag belongs to.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play Flag Quiz</h2>
+      <p>A flag quiz is the fastest way to test how much of the world you actually recognise. Each round shows one flag and four country names, and only one is right. The flags here are drawn in code rather than loaded as images, so they stay sharp on any screen. Ten rounds make a game, and a wrong answer does not move on silently: it shows you the right country so the next time you see that flag you will know it.</p>
+      <ol>
+        <li>Look at the flag above the four answers.</li>
+        <li>Tap the country you think it belongs to.</li>
+        <li>A correct answer scores a point and starts a streak.</li>
+        <li>A wrong answer shows the right country.</li>
+        <li>After ten rounds your score and best are shown.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> tap one of the four answers.</li>
+        <li><strong>Desktop:</strong> click an answer, or press 1 to 4.</li>
+        <li><strong>Keys:</strong> R starts a new quiz.</li>
+      </ul>
+
+      <h3>Reading a flag quickly</h3>
+      <ul>
+        <li>Count the stripes and note whether they are vertical or horizontal.</li>
+        <li>Notice the colours in order, left to right or top to bottom.</li>
+        <li>A cross means northern Europe; a circle in the middle usually means Asia.</li>
+        <li>Your best score is saved in this browser.</li>
+      </ul>
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="/games/capitalquiz/"><img src="/games/capitalquiz/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Capital Quiz</strong><span>Twenty countries. Four choices each. How many capitals do you know?</span></span></a>
+        <a class="card" href="/games/quizrush/"><img src="/games/quizrush/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Quiz Rush</strong><span>Twelve quick questions. Answer fast, score more.</span></span></a>
+        <a class="card" href="/games/wordguess/"><img src="/games/wordguess/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>WordGuess</strong><span>Guess the hidden five-letter word in six tries.</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var flagEl = document.getElementById('flag');
+  var optsEl = document.getElementById('opts');
+  var overlay = document.getElementById('overlay');
+  var roundEl = document.getElementById('round');
+  var scoreEl = document.getElementById('score');
+  var bestEl = document.getElementById('best');
+  var streakEl = document.getElementById('streak');
+  var liveEl = document.getElementById('live');
+  var restartBtn = document.getElementById('restart');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var KEY = 'flagquiz.stats';
+  var ROUNDS = 10;
+  var stats = { best: 0, games: 0 };
+
+  var FLAGS = [
+    { name: 'India', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#fff"/><rect width="60" height="13.3" fill="#FF9933"/><rect y="26.7" width="60" height="13.3" fill="#138808"/><circle cx="30" cy="20" r="4.6" fill="none" stroke="#000080" stroke-width="1.4"/><circle cx="30" cy="20" r="1" fill="#000080"/></svg>' },
+    { name: 'France', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#fff"/><rect width="20" height="40" fill="#0055A4"/><rect x="40" width="20" height="40" fill="#EF4135"/></svg>' },
+    { name: 'Germany', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#000"/><rect y="13.3" width="60" height="13.3" fill="#DD0000"/><rect y="26.7" width="60" height="13.3" fill="#FFCE00"/></svg>' },
+    { name: 'Italy', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#fff"/><rect width="20" height="40" fill="#009246"/><rect x="40" width="20" height="40" fill="#CE2B37"/></svg>' },
+    { name: 'Ireland', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#fff"/><rect width="20" height="40" fill="#169B62"/><rect x="40" width="20" height="40" fill="#FF883E"/></svg>' },
+    { name: 'Belgium', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#FDDA24"/><rect width="20" height="40" fill="#000"/><rect x="40" width="20" height="40" fill="#EF3340"/></svg>' },
+    { name: 'Netherlands', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#fff"/><rect width="60" height="13.3" fill="#AE1C28"/><rect y="26.7" width="60" height="13.3" fill="#21468B"/></svg>' },
+    { name: 'Russia', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#fff"/><rect y="13.3" width="60" height="13.3" fill="#0039A6"/><rect y="26.7" width="60" height="13.3" fill="#D52B1E"/></svg>' },
+    { name: 'Poland', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#fff"/><rect y="20" width="60" height="20" fill="#DC143C"/></svg>' },
+    { name: 'Ukraine', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="20" fill="#0057B7"/><rect y="20" width="60" height="20" fill="#FFD700"/></svg>' },
+    { name: 'Austria', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#fff"/><rect width="60" height="13.3" fill="#ED2939"/><rect y="26.7" width="60" height="13.3" fill="#ED2939"/></svg>' },
+    { name: 'Sweden', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#006AA7"/><rect x="18" width="8" height="40" fill="#FECC00"/><rect y="16" width="60" height="8" fill="#FECC00"/></svg>' },
+    { name: 'Finland', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#fff"/><rect x="16" width="9" height="40" fill="#003580"/><rect y="15.5" width="60" height="9" fill="#003580"/></svg>' },
+    { name: 'Denmark', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#C8102E"/><rect x="18" width="7" height="40" fill="#fff"/><rect y="16.5" width="60" height="7" fill="#fff"/></svg>' },
+    { name: 'Switzerland', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#D52B1E"/><rect x="26" y="10" width="8" height="20" fill="#fff"/><rect x="20" y="16" width="20" height="8" fill="#fff"/></svg>' },
+    { name: 'Japan', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#fff"/><circle cx="30" cy="20" r="9" fill="#BC002D"/></svg>' },
+    { name: 'Bangladesh', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#006A4E"/><circle cx="26" cy="20" r="9" fill="#F42A41"/></svg>' },
+    { name: 'Greece', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#fff"/><rect width="60" height="4.4" fill="#0D5EAF"/><rect y="8.8" width="60" height="4.4" fill="#0D5EAF"/><rect y="17.6" width="60" height="4.4" fill="#0D5EAF"/><rect y="26.4" width="60" height="4.4" fill="#0D5EAF"/><rect y="35.2" width="60" height="4.4" fill="#0D5EAF"/><rect width="22" height="22" fill="#0D5EAF"/><rect x="8.8" width="4.4" height="22" fill="#fff"/><rect y="8.8" width="22" height="4.4" fill="#fff"/></svg>' },
+    { name: 'Norway', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#BA0C2F"/><rect x="15" width="12" height="40" fill="#fff"/><rect y="14" width="60" height="12" fill="#fff"/><rect x="18" width="6" height="40" fill="#00205B"/><rect y="17" width="60" height="6" fill="#00205B"/></svg>' },
+    { name: 'United Arab Emirates', svg: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#fff"/><rect width="60" height="13.3" fill="#00732F"/><rect y="26.7" width="60" height="13.3" fill="#000"/><rect width="16" height="40" fill="#FF0000"/></svg>' }
+  ];
+
+  var order = [], round = 0, score = 0, streak = 0, best = 0, answered = false, paused = false, over = false;
+
+  function load(){ try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) stats = s; } catch (e) {} }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch (e) {} }
+
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  function start(){
+    hideOverlay();
+    order = shuffle(FLAGS.slice()).slice(0, ROUNDS);
+    round = 0; score = 0; streak = 0; best = 0; answered = false; paused = false; over = false;
+    pauseBtn.textContent = 'Pause';
+    hud();
+    render();
+  }
+
+  function hud(){
+    roundEl.textContent = Math.min(round + 1, ROUNDS) + '/' + ROUNDS;
+    scoreEl.textContent = score;
+    bestEl.textContent = stats.best;
+    streakEl.textContent = streak;
+  }
+
+  function render(){
+    answered = false;
+    var q = order[round];
+    flagEl.innerHTML = q.svg;
+    var pool = FLAGS.filter(function(f){ return f.name !== q.name; });
+    var picks = shuffle(pool.slice()).slice(0, 3).map(function(f){ return f.name; });
+    picks.push(q.name);
+    picks = shuffle(picks);
+    optsEl.innerHTML = '';
+    picks.forEach(function(name){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'fq-opt'; b.textContent = name; b.dataset.name = name;
+      b.addEventListener('click', function(e){ e.preventDefault(); answer(name); });
+      optsEl.appendChild(b);
+    });
+    liveEl.textContent = 'Round ' + (round + 1) + ' of ' + ROUNDS + '. Which country is this flag?';
+  }
+
+  function answer(name){
+    if (answered || paused || over) return;
+    answered = true;
+    var q = order[round];
+    var right = name === q.name;
+    var buttons = optsEl.querySelectorAll('.fq-opt');
+    for (var i = 0; i < buttons.length; i++){
+      var b = buttons[i];
+      b.disabled = true;
+      if (b.dataset.name === q.name) b.className = 'fq-opt right';
+      else if (b.dataset.name === name) b.className = 'fq-opt wrong';
+    }
+    if (right){ score++; streak++; if (streak > best) best = streak; liveEl.textContent = 'Correct. ' + q.name + '.'; }
+    else { streak = 0; liveEl.textContent = 'That was ' + q.name + '.'; }
+    hud();
+    window.setTimeout(function(){
+      if (over || paused) return;
+      round++;
+      if (round >= ROUNDS) finish(); else { render(); hud(); }
+    }, right ? 750 : 1400);
+  }
+
+  function finish(){
+    over = true;
+    stats.games = (stats.games || 0) + 1;
+    var isBest = score > (stats.best || 0);
+    if (isBest) stats.best = score;
+    save(); hud();
+    overlay.innerHTML = '<p class="ov-title">' + score + ' of ' + ROUNDS + '</p>' +
+      '<p class="ov-sub">Best streak ' + best + (isBest ? ' · new best score' : ' · best ' + stats.best) + '</p>' +
+      '<button class="btn primary" id="againBtn" type="button">Play again</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('againBtn'); if (b) b.addEventListener('click', start);
+    liveEl.textContent = 'Quiz finished with ' + score + ' out of ' + ROUNDS + '.';
+  }
+
+  function showPaused(){
+    paused = true;
+    overlay.innerHTML = '<p class="ov-title">Paused</p><p class="ov-sub">The quiz waited while the tab was hidden.</p><button class="btn primary" id="resumeBtn" type="button">Resume</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('resumeBtn'); if (b) b.addEventListener('click', resume);
+    pauseBtn.textContent = 'Resume';
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML = ''; }
+  function resume(){ if (!paused) return; paused = false; hideOverlay(); pauseBtn.textContent = 'Pause'; }
+
+  window.addEventListener('keydown', function(e){
+    var k = e.key.toLowerCase();
+    if (k >= '1' && k <= '4'){
+      var b = optsEl.querySelectorAll('.fq-opt')[parseInt(k, 10) - 1];
+      if (b && !b.disabled) b.click();
+    }
+    if (k === 'r') start();
+    if (k === 'p'){ if (paused) resume(); else showPaused(); }
+  });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && !paused && !over) showPaused(); });
+  pauseBtn.addEventListener('click', function(){ if (paused) resume(); else showPaused(); });
+  restartBtn.addEventListener('click', start);
+
+  load(); start();
+
+  window.__game = {
+    state: function(){ return { round: round, score: score, streak: streak, best: best, over: over, paused: paused, answered: answered, answer: order[round] ? order[round].name : null, options: [].slice.call(optsEl.querySelectorAll('.fq-opt')).map(function(b){ return b.textContent; }), stats: stats }; },
+    answer: function(name){ answer(name); },
+    optRect: function(i){ var b = optsEl.querySelectorAll('.fq-opt')[i]; if (!b) return null; var r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  };
+})();
+</script>
+</body>
+</html>

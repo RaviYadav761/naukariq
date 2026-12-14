@@ -1,0 +1,51 @@
+{
+  "name": "Box Pusher",
+  "category": "Puzzle",
+  "title": "Box Pusher - Free Sokoban Puzzle Game Online",
+  "h1": "Box Pusher - Push Every Box Home",
+  "tagline": "Push the boxes onto the targets. Think before you shove.",
+  "metaDescription": "Box Pusher is a free sokoban style puzzle. Push every box onto a target in as few moves as you can. सोकोबान पज़ल मुफ़्त खेलें।",
+  "keywords": [
+    "sokoban",
+    "box pushing puzzle",
+    "free puzzle game",
+    "brain teaser",
+    "grid puzzle",
+    "सोकोबान",
+    "बॉक्स पज़ल",
+    "दिमागी गेम"
+  ],
+  "related": [
+    "nonogram",
+    "lightsout",
+    "pathfinder"
+  ],
+  "controls": {
+    "mobile": "Tap the arrow buttons to move.",
+    "desktop": "Arrow keys or WASD.",
+    "keyboard": "Arrows move, U undoes, R restarts the level."
+  },
+  "howToPlay": [
+    "You are the small figure on the grid.",
+    "Walk into a box to push it one square.",
+    "Boxes cannot be pulled and cannot go through walls.",
+    "Push every box onto a target square to finish the level.",
+    "Fewer moves is better."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "sokoban.stats"
+  },
+  "features": [
+    "hand built levels",
+    "undo",
+    "move counter",
+    "auto-pause on tab hide"
+  ],
+  "slug": "sokoban",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

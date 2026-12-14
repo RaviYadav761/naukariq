@@ -1,0 +1,50 @@
+{
+  "name": "TypeRush",
+  "category": "Skill",
+  "title": "TypeRush - Free Typing Speed Test Online, 30 Seconds",
+  "h1": "TypeRush - 30 Second Typing Test",
+  "tagline": "Thirty seconds. Type the words, watch your words per minute.",
+  "metaDescription": "Take a free 30 second typing speed test. Type the words on screen, and TypeRush shows your words per minute and accuracy. Works on phone and laptop keyboards. टाइपिंग स्पीड टेस्ट मुफ़्त, 30 सेकंड में।",
+  "keywords": [
+    "typing test",
+    "typing speed test",
+    "wpm test",
+    "free typing test online",
+    "30 second typing test",
+    "टाइपिंग टेस्ट",
+    "टाइपिंग स्पीड",
+    "wpm"
+  ],
+  "related": [
+    "speedmath",
+    "mindmatch",
+    "trigrid"
+  ],
+  "controls": {
+    "mobile": "Tap the text box to open the keyboard, then type the words.",
+    "desktop": "Click the text box and type. No clicking between words.",
+    "keyboard": "Type normally, R restarts the test."
+  },
+  "howToPlay": [
+    "Type the words shown on screen, in order.",
+    "The clock starts on your first key and runs for thirty seconds.",
+    "Words per minute is calculated from the characters you get right.",
+    "Accuracy counts every character you type against the ones you got wrong."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "typerush.best"
+  },
+  "features": [
+    "30 second test",
+    "live WPM and accuracy",
+    "phone and desktop keyboards",
+    "local best score"
+  ],
+  "slug": "typerush",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

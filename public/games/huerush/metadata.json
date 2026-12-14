@@ -1,0 +1,51 @@
+{
+  "name": "HueRush",
+  "category": "Reflex",
+  "title": "HueRush - Free Colour Spotting Game Online, No Download",
+  "h1": "HueRush - Spot the Odd Colour",
+  "tagline": "One tile is a shade off. Find it before the difference disappears.",
+  "metaDescription": "Play HueRush free online: a colour perception game. One tile in the grid is a slightly different shade, and the difference shrinks every round. Tap the odd one out. रंग पहचानने वाला गेम मुफ़्त खेलें।",
+  "keywords": [
+    "colour game",
+    "color test game",
+    "spot the difference colour",
+    "free reflex game",
+    "eye test game",
+    "रंग गेम",
+    "कलर गेम",
+    "फ्री गेम"
+  ],
+  "related": [
+    "moletap",
+    "bubblepop",
+    "mindmatch"
+  ],
+  "controls": {
+    "mobile": "Tap the odd tile.",
+    "desktop": "Click the odd tile.",
+    "keyboard": "R restarts, P pauses."
+  },
+  "howToPlay": [
+    "A grid of tiles appears, all the same colour except one.",
+    "Tap the tile that is a different shade.",
+    "Each correct answer scores a point and makes the difference smaller.",
+    "A wrong tap costs you three seconds."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "huerush.best"
+  },
+  "features": [
+    "45 second rounds",
+    "shrinking colour difference",
+    "wrong tap penalty",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "huerush",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

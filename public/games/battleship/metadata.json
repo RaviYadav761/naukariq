@@ -1,0 +1,52 @@
+{
+  "name": "Battleship",
+  "category": "Strategy",
+  "title": "Battleship - Free Online Battleship Game Against the Computer",
+  "h1": "Battleship - Sink the Fleet",
+  "tagline": "Five ships hidden, one grid to hunt them down.",
+  "metaDescription": "Play Battleship free against the computer. Fire at the grid, find five hidden ships and sink the whole fleet before yours goes down. बैटलशिप गेम मुफ़्त खेलें।",
+  "keywords": [
+    "battleship game",
+    "battleship online",
+    "free strategy game",
+    "sink the fleet",
+    "battleship against computer",
+    "बैटलशिप",
+    "जंगी जहाज़ खेल",
+    "naval battle game"
+  ],
+  "related": [
+    "minefield",
+    "trigrid",
+    "checkers"
+  ],
+  "controls": {
+    "mobile": "Tap a square on the enemy grid to fire.",
+    "desktop": "Click a square on the enemy grid to fire.",
+    "keyboard": "R starts a new battle."
+  },
+  "howToPlay": [
+    "Both fleets are hidden on their own grid.",
+    "Tap a square on the enemy grid to fire at it.",
+    "A dot means water, a cross means a hit.",
+    "The computer fires back at your grid.",
+    "Sink all five enemy ships before it sinks yours."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "battleship.stats"
+  },
+  "features": [
+    "five ships each",
+    "hunting computer",
+    "hit and miss markers",
+    "win streak",
+    "auto-pause on tab hide"
+  ],
+  "slug": "battleship",
+  "entry": "index.html",
+  "logo": "/games/battleship/logo.svg",
+  "screenshot": "/games/battleship/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Minefield",
+  "category": "Logic",
+  "title": "Minefield - Free Minesweeper Game Online, No Download",
+  "h1": "Minefield - Clear the Grid",
+  "tagline": "Eight by eight, ten mines. Read the numbers, flag the mines, clear the board.",
+  "metaDescription": "Play Minefield free online: a clean minesweeper puzzle. Clear an 8x8 grid without hitting one of ten mines, use the numbers to work out where they are, and beat your best time. Tap to open, long press to flag. माइन्स गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।",
+  "keywords": [
+    "minesweeper",
+    "minefield game",
+    "free minesweeper online",
+    "logic puzzle game",
+    "mine game no download",
+    "brain puzzle",
+    "माइन्स गेम",
+    "माइनस्वीपर",
+    "फ्री पजल गेम"
+  ],
+  "related": [
+    "blockburst",
+    "2048",
+    "blockfall"
+  ],
+  "controls": {
+    "mobile": "Tap to open a square, long press to place a flag, or switch on Flag mode.",
+    "desktop": "Click to open, right click to flag.",
+    "keyboard": "Tab and Enter work on the grid, F toggles flag mode, R restarts, P pauses."
+  },
+  "howToPlay": [
+    "Open squares one at a time. A number tells you how many mines touch that square.",
+    "Use the numbers to work out which squares are safe and which hold a mine.",
+    "Flag every mine. When all the safe squares are open, the board is cleared.",
+    "The timer starts with your first tap. Clear it faster than your best."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "minefield.best"
+  },
+  "features": [
+    "first tap always safe",
+    "flag mode for touch",
+    "timer and best time",
+    "auto-pause on tab hide",
+    "prefers-reduced-motion"
+  ],
+  "slug": "minefield",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

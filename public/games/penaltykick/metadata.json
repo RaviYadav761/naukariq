@@ -1,0 +1,52 @@
+{
+  "name": "Penalty Kick",
+  "category": "Sports",
+  "title": "Penalty Kick - Free Football Penalty Shootout Game",
+  "h1": "Penalty Kick - Five Shots, One Keeper",
+  "tagline": "Pick your corner. Beat the keeper.",
+  "metaDescription": "Penalty Kick is a free football penalty shootout game. Pick a corner, beat the keeper and score five penalties. पेनल्टी किक गेम मुफ़्त खेलें।",
+  "keywords": [
+    "penalty kick game",
+    "football penalty game",
+    "penalty shootout",
+    "free football game",
+    "soccer game online",
+    "पेनल्टी किक",
+    "फुटबॉल गेम",
+    "फ्री गेम"
+  ],
+  "related": [
+    "hoopshot",
+    "bowling",
+    "darts"
+  ],
+  "controls": {
+    "mobile": "Tap a target zone in the goal.",
+    "desktop": "Click a zone, or press 1 to 9.",
+    "keyboard": "1-9 shoot into that zone, R restarts."
+  },
+  "howToPlay": [
+    "You get five penalties.",
+    "The goal is split into nine zones.",
+    "Tap a zone to shoot there.",
+    "The keeper dives into one zone. If you pick the same one it is saved.",
+    "Score as many of the five as you can."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "penaltykick.best"
+  },
+  "features": [
+    "nine goal zones",
+    "keeper dives",
+    "five penalties",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "penaltykick",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

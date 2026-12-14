@@ -1,0 +1,52 @@
+{
+  "name": "Chain Reaction",
+  "category": "Strategy",
+  "title": "Chain Reaction - Free Orb Explosion Strategy Game Online",
+  "h1": "Chain Reaction - Explode the Grid",
+  "tagline": "Add orbs, overload a cell, and watch the chain take the board.",
+  "metaDescription": "Chain Reaction is a free turn-based strategy game. Add orbs, overload cells and explode to capture the grid from the bot. मुफ़्त चेन रिएक्शन स्ट्रैटेजी गेम।",
+  "keywords": [
+    "chain reaction game",
+    "orb strategy game",
+    "grid explosion game",
+    "turn based strategy",
+    "free strategy game",
+    "चेन रिएक्शन",
+    "स्ट्रैटेजी गेम",
+    "ग्रिड गेम"
+  ],
+  "related": [
+    "trigrid",
+    "lightsout",
+    "connectfour"
+  ],
+  "controls": {
+    "mobile": "Tap a cell to place an orb.",
+    "desktop": "Click a cell to place an orb.",
+    "keyboard": "R restarts the board."
+  },
+  "howToPlay": [
+    "The grid is 5 by 4 and every cell holds orbs.",
+    "Tap any empty cell, or a cell you already own, to add one orb.",
+    "When a cell reaches its limit it explodes and sends one orb to each neighbour.",
+    "Explosions can set off other cells in a chain and flip them to your colour.",
+    "Take every cell on the board, or leave the bot with none, to win."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "chainreaction.bestChain"
+  },
+  "features": [
+    "chain explosions",
+    "bot opponent",
+    "corner and edge capacity",
+    "best chain record",
+    "auto-pause on tab hide"
+  ],
+  "slug": "chainreaction",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

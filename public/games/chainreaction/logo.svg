@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Chain Reaction logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <circle cx="32" cy="32" r="6" fill="#6ee7ff"/>
+  <circle cx="15" cy="18" r="3.6" fill="#6ee7ff" fill-opacity=".8"/>
+  <circle cx="49" cy="18" r="3.6" fill="#6ee7ff" fill-opacity=".8"/>
+  <circle cx="15" cy="46" r="3.6" fill="#ff7a7a" fill-opacity=".85"/>
+  <circle cx="49" cy="46" r="3.6" fill="#ff7a7a" fill-opacity=".85"/>
+  <path d="M28 29L18 20M36 29l10-9M28 35l-10 9M36 35l10 9" stroke="#93a1bd" stroke-width="1.6"/>
+</svg>

@@ -1,0 +1,51 @@
+{
+  "name": "Tower of Hanoi",
+  "category": "Puzzle",
+  "title": "Tower of Hanoi - Free Classic Disk Puzzle Game Online",
+  "h1": "Tower of Hanoi - Move the Tower",
+  "tagline": "One disk at a time. Never on a smaller disk.",
+  "metaDescription": "Play the classic Tower of Hanoi puzzle free. Move the whole tower to the last peg, one disk at a time. टावर ऑफ हनोई पज़ल मुफ़्त खेलें।",
+  "keywords": [
+    "tower of hanoi",
+    "hanoi puzzle",
+    "disk puzzle game",
+    "classic brain teaser",
+    "free logic game",
+    "टावर ऑफ हनोई",
+    "पज़ल गेम",
+    "दिमागी खेल"
+  ],
+  "related": [
+    "watersort",
+    "lightsout",
+    "nonogram"
+  ],
+  "controls": {
+    "mobile": "Tap a peg to lift, tap another to drop.",
+    "desktop": "Click a peg, then click the target peg.",
+    "keyboard": "1, 2 and 3 pick a peg, R restarts."
+  },
+  "howToPlay": [
+    "Three pegs hold a stack of disks, smallest on top.",
+    "Tap a peg to lift its top disk.",
+    "Tap another peg to drop the disk there.",
+    "A disk can never sit on top of a smaller disk.",
+    "Move the whole stack to the last peg to win."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "hanoi.stats"
+  },
+  "features": [
+    "four to six disks",
+    "move counter",
+    "optimal move target",
+    "auto-pause on tab hide"
+  ],
+  "slug": "hanoi",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,51 @@
+{
+  "name": "Pipe Flow",
+  "category": "Puzzle",
+  "title": "Pipe Flow - Free Pipe Connect Puzzle Game Online",
+  "h1": "Pipe Flow - Connect the Pipes",
+  "tagline": "Rotate the pipes and join the source to the tap.",
+  "metaDescription": "Pipe Flow is a free pipe connection puzzle. Rotate the tiles until water can flow from the source to the tap. पाइप पज़ल मुफ़्त खेलें।",
+  "keywords": [
+    "pipe puzzle",
+    "connect pipes game",
+    "plumbing puzzle",
+    "free puzzle online",
+    "logic puzzle game",
+    "पाइप पज़ल",
+    "पाइप गेम",
+    "दिमागी गेम"
+  ],
+  "related": [
+    "watersort",
+    "blockescape",
+    "lightsout"
+  ],
+  "controls": {
+    "mobile": "Tap a pipe tile to rotate it.",
+    "desktop": "Click a tile to rotate it.",
+    "keyboard": "R loads a new grid."
+  },
+  "howToPlay": [
+    "The grid holds pipe pieces, each turned at random.",
+    "Tap a piece to rotate it a quarter turn.",
+    "The water starts at the green source in the top left.",
+    "Join the pipes so water can reach the tap in the bottom right.",
+    "Fewer turns is better."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "pipeflow.stats"
+  },
+  "features": [
+    "generated solvable grids",
+    "turn counter",
+    "flow preview",
+    "auto-pause on tab hide"
+  ],
+  "slug": "pipeflow",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

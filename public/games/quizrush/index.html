@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Quiz Rush - Free General Knowledge Quiz Game Online</title>
+<meta name="description" content="Quiz Rush is a free general knowledge quiz game. Twelve questions, four options, fifteen seconds each. Score points for speed. मुफ़्त जीके क्विज़ गेम हिंदी में खेलें।" />
+<meta name="keywords" content="gk quiz game, general knowledge quiz, free quiz game, speed quiz, trivia game online, जीके क्विज़, सामान्य ज्ञान, क्विज़ गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/quizrush/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Quiz Rush - Free General Knowledge Quiz Game Online" />
+<meta property="og:description" content="Quiz Rush is a free general knowledge quiz game. Twelve questions, four options, fifteen seconds each. Score points for speed. मुफ़्त जीके क्विज़ गेम हिंदी में खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/quizrush/" />
+<meta property="og:image" content="https://naukriq.me/games/quizrush/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+  .qr-wrap{width:100%;display:flex;justify-content:center}
+  .qr-card{width:100%;max-width:420px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px}
+  .qr-timer{height:6px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:12px}
+  .qr-timer span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4ade80,#6ee7ff);transition:width .1s linear}
+  .qr-q{font-size:16px;font-weight:700;margin:0 0 12px;line-height:1.4;min-height:44px}
+  .qr-opts{display:flex;flex-direction:column;gap:8px}
+  .qr-opt{appearance:none;font:inherit;font-size:14.5px;text-align:left;min-height:48px;padding:10px 14px;border-radius:10px;
+    border:1px solid rgba(255,255,255,.14);background:#1b2437;color:#e9eefb;cursor:pointer;display:flex;gap:10px;align-items:center}
+  .qr-opt .n{font-weight:800;color:#6ee7ff;font-size:12.5px;min-width:16px}
+  .qr-opt.right{background:#1f7a4d;border-color:#1f7a4d;color:#eafff2}
+  .qr-opt.wrong{background:#7a2323;border-color:#7a2323;color:#ffe9e9}
+  .qr-opt:disabled{cursor:default;opacity:.95}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Quiz Rush",
+  "description":"Quiz Rush is a free general knowledge quiz game. Twelve questions, four options, fifteen seconds each. Score points for speed. मुफ़्त जीके क्विज़ गेम हिंदी में खेलें।",
+  "url":"https://naukriq.me/games/quizrush/",
+  "image":"https://naukriq.me/games/quizrush/logo.svg",
+  "genre":["Knowledge","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Quiz Rush","item":"https://naukriq.me/games/quizrush/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="../"><img src="logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="../">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Quiz Rush - Twelve Questions, Fifteen Seconds Each</h1>
+  <p class="tagline">Twelve quick questions. Answer fast, score more.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Score</div><div class="v" id="score">0</div></div>
+    <div class="stat"><div class="k">Question</div><div class="v" id="qnum">1/12</div></div>
+    <div class="stat"><div class="k">Correct</div><div class="v" id="correct">0</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">-</div></div></div>
+
+  <div class="board-shell">
+    <div class="playfield"><div class="qr-wrap">
+  <div class="qr-card">
+    <div class="qr-timer"><span id="timerbar"></span></div>
+    <p id="qtext" class="qr-q">Ready?</p>
+    <div id="qopts" class="qr-opts"></div>
+  </div>
+</div></div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Pick one of four options before the bar empties. Faster answers score more.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play Quiz Rush</h2>
+      <p>Quiz Rush is a speed quiz, not a slow one. Twelve questions come at you from a mixed general knowledge bank, each with four options and fifteen seconds on the clock. A correct answer is worth a hundred points, and the time you had left adds up to fifty more, so a fast right answer beats a slow right answer. A wrong answer or a timeout costs the question but shows you the correct option, which is how you learn something on the way through. Your best run is saved in this browser.</p>
+      <ol>
+        <li>Read the question and the four options.</li>
+        <li>Tap the option you think is right.</li>
+        <li>A correct answer adds points. The faster you answer, the more you get.</li>
+        <li>Twelve questions, then your total.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> tap an option.</li>
+        <li><strong>Desktop:</strong> click an option, or press 1 to 4.</li>
+        <li><strong>Keys:</strong> 1-4 answer, R starts a new run.</li>
+      </ul>
+
+      <h3>Scoring</h3>
+      <p>Each correct answer is 100 points plus up to 50 for the time remaining. A perfect fast run is worth 1800 points. Guessing early is worth it only when you are fairly sure, because a wrong answer scores nothing at all and you lose the chance to think it through.</p>
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="../speedmath/"><img src="../speedmath/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>SpeedMath</strong><span>45 seconds of mental arithmetic</span></span></a>
+        <a class="card" href="../mastermind/"><img src="../mastermind/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Code Breaker</strong><span>Four digits. Eight guesses. Read the clues.</span></span></a>
+        <a class="card" href="../chessmate/"><img src="../chessmate/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Chess Mate</strong><span>One move wins. Find it.</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var qtext = document.getElementById('qtext');
+  var qopts = document.getElementById('qopts');
+  var bar = document.getElementById('timerbar');
+  var overlay = document.getElementById('overlay');
+  var scoreEl = document.getElementById('score');
+  var qnumEl = document.getElementById('qnum');
+  var correctEl = document.getElementById('correct');
+  var bestEl = document.getElementById('best');
+  var liveEl = document.getElementById('live');
+  var restartBtn = document.getElementById('restart');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var BEST_KEY = 'quizrush.best';
+  var TOTAL = 12, LIMIT = 15000;
+  var BANK = [
+    ['Which planet is known as the Red Planet?', ['Venus', 'Mars', 'Jupiter', 'Mercury'], 1],
+    ['What is the capital of Australia?', ['Sydney', 'Melbourne', 'Canberra', 'Perth'], 2],
+    ['How many players are on a cricket team on the field?', ['9', '10', '11', '12'], 2],
+    ['Which gas do plants take in from the air?', ['Oxygen', 'Nitrogen', 'Carbon dioxide', 'Hydrogen'], 2],
+    ['Which is the largest ocean on Earth?', ['Atlantic', 'Indian', 'Arctic', 'Pacific'], 3],
+    ['Who wrote the play Romeo and Juliet?', ['Charles Dickens', 'William Shakespeare', 'Jane Austen', 'John Keats'], 1],
+    ['What is the chemical symbol for gold?', ['Ag', 'Au', 'Gd', 'Go'], 1],
+    ['Which river is the longest in India?', ['Yamuna', 'Godavari', 'Ganga', 'Narmada'], 2],
+    ['How many minutes are there in a full football match?', ['80', '90', '100', '120'], 1],
+    ['Which is the smallest prime number?', ['0', '1', '2', '3'], 2],
+    ['What does a barometer measure?', ['Humidity', 'Air pressure', 'Wind speed', 'Temperature'], 1],
+    ['Which country hosted the 2016 Summer Olympics?', ['China', 'Brazil', 'Greece', 'United Kingdom'], 1],
+    ['How many sides does a hexagon have?', ['5', '6', '7', '8'], 1],
+    ['Which vitamin does sunlight help the body make?', ['Vitamin A', 'Vitamin B12', 'Vitamin C', 'Vitamin D'], 3],
+    ['What is the currency of Japan?', ['Won', 'Yuan', 'Yen', 'Ringgit'], 2],
+    ['Which animal is the largest on land?', ['Giraffe', 'African elephant', 'Rhino', 'Hippo'], 1],
+    ['In which year did India gain independence?', ['1942', '1945', '1947', '1950'], 2],
+    ['Which organ pumps blood around the body?', ['Liver', 'Lungs', 'Heart', 'Kidney'], 2],
+    ['What is 15 percent of 200?', ['15', '25', '30', '35'], 2],
+    ['Which language has the most native speakers?', ['English', 'Hindi', 'Spanish', 'Mandarin Chinese'], 3],
+    ['How many degrees are there in a right angle?', ['45', '60', '90', '180'], 2],
+    ['Which is the hardest natural substance?', ['Quartz', 'Diamond', 'Steel', 'Granite'], 1],
+    ['What is the capital of Canada?', ['Toronto', 'Vancouver', 'Ottawa', 'Montreal'], 2],
+    ['How many colours are in a rainbow?', ['5', '6', '7', '8'], 2],
+    ['Which sport uses a shuttlecock?', ['Tennis', 'Squash', 'Badminton', 'Table tennis'], 2],
+    ['Which planet has the most moons discovered so far?', ['Earth', 'Mars', 'Saturn', 'Venus'], 2],
+    ['What does CPU stand for?', ['Central Process Unit', 'Central Processing Unit', 'Computer Personal Unit', 'Control Processing Utility'], 1],
+    ['Which sea is the saltiest large body of water?', ['Dead Sea', 'Red Sea', 'Black Sea', 'Caspian Sea'], 0]
+  ];
+  var quiz = [], idx = 0, score = 0, correct = 0, best = 0, locked = true, paused = false, over = false;
+  var deadline = 0, tick = null;
+
+  function shuffle(a){
+    var arr = a.slice();
+    for (var i = arr.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+    return arr;
+  }
+
+  function updateHud(){
+    scoreEl.textContent = score;
+    qnumEl.textContent = Math.min(idx + 1, TOTAL) + '/' + TOTAL;
+    correctEl.textContent = correct;
+    bestEl.textContent = best ? best : '-';
+  }
+
+  function start(){
+    quiz = shuffle(BANK).slice(0, TOTAL);
+    idx = 0; score = 0; correct = 0; over = false; paused = false;
+    hideOverlay(); pauseBtn.textContent = 'Pause';
+    updateHud();
+    ask();
+  }
+
+  function ask(){
+    if (idx >= quiz.length){ finish(); return; }
+    var q = quiz[idx];
+    qtext.textContent = q[0];
+    qopts.innerHTML = '';
+    for (var i = 0; i < q[1].length; i++){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'qr-opt';
+      b.innerHTML = '<span class="n">' + (i + 1) + '</span><span>' + q[1][i] + '</span>';
+      b.dataset.i = String(i);
+      b.addEventListener('click', function(e){ e.preventDefault(); answer(parseInt(this.dataset.i, 10)); });
+      qopts.appendChild(b);
+    }
+    locked = false;
+    deadline = performance.now() + LIMIT;
+    bar.style.width = '100%';
+    updateHud();
+    liveEl.textContent = 'Question ' + (idx + 1) + '. ' + q[0];
+    if (tick) window.clearInterval(tick);
+    tick = window.setInterval(function(){
+      if (paused || locked) return;
+      var left = deadline - performance.now();
+      if (left <= 0){ bar.style.width = '0%'; timeout(); return; }
+      bar.style.width = (left / LIMIT * 100).toFixed(1) + '%';
+    }, 90);
+  }
+
+  function markOptions(chosen, right){
+    var kids = qopts.children;
+    for (var i = 0; i < kids.length; i++){
+      kids[i].disabled = true;
+      if (i === right) kids[i].classList.add('right');
+      else if (i === chosen) kids[i].classList.add('wrong');
+    }
+  }
+
+  function answer(i){
+    if (locked || paused || over) return;
+    locked = true;
+    if (tick) window.clearInterval(tick);
+    var q = quiz[idx];
+    var left = Math.max(0, deadline - performance.now());
+    markOptions(i, q[2]);
+    if (i === q[2]){
+      var gained = 100 + Math.round(left / LIMIT * 50);
+      score += gained; correct++;
+      liveEl.textContent = 'Correct. ' + gained + ' points.';
+    } else {
+      liveEl.textContent = 'Wrong. The answer was ' + q[1][q[2]] + '.';
+    }
+    updateHud();
+    window.setTimeout(next, 780);
+  }
+
+  function timeout(){
+    if (locked || over) return;
+    locked = true;
+    var q = quiz[idx];
+    markOptions(-1, q[2]);
+    liveEl.textContent = 'Time up. The answer was ' + q[1][q[2]] + '.';
+    window.setTimeout(next, 900);
+  }
+
+  function next(){
+    if (over) return;
+    idx++;
+    if (idx >= quiz.length) finish(); else ask();
+  }
+
+  function finish(){
+    over = true; locked = true;
+    if (tick) window.clearInterval(tick);
+    if (score > best){ best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {} }
+    updateHud();
+    bar.style.width = '0%';
+    overlay.innerHTML = '<p class="ov-title">' + score + ' points</p><p class="ov-sub">' + correct + ' of ' + TOTAL + ' correct. Best run ' + best + '</p><button class="btn primary" id="againBtn" type="button">Play again</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('againBtn'); if (b) b.addEventListener('click', start);
+    liveEl.textContent = 'Quiz finished with ' + score + ' points, ' + correct + ' correct.';
+  }
+
+  function showPaused(){
+    overlay.innerHTML = '<p class="ov-title">Paused</p><p class="ov-sub">The clock stopped while the tab was hidden.</p><button class="btn primary" id="resumeBtn" type="button">Resume</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('resumeBtn'); if (b) b.addEventListener('click', resume);
+    pauseBtn.textContent = 'Resume';
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML = ''; }
+  function resume(){
+    paused = false; hideOverlay(); pauseBtn.textContent = 'Pause';
+    deadline = performance.now() + LIMIT;
+    if (!locked && !over && tick) { window.clearInterval(tick); }
+    if (!locked && !over){
+      tick = window.setInterval(function(){
+        if (paused || locked) return;
+        var left = deadline - performance.now();
+        if (left <= 0){ bar.style.width = '0%'; timeout(); return; }
+        bar.style.width = (left / LIMIT * 100).toFixed(1) + '%';
+      }, 90);
+    }
+  }
+
+  window.addEventListener('keydown', function(e){
+    if (e.key >= '1' && e.key <= '4'){ e.preventDefault(); answer(parseInt(e.key, 10) - 1); return; }
+    if (e.key === 'r' || e.key === 'R'){ start(); return; }
+    if (e.key === 'p' || e.key === 'P'){ if (paused) resume(); else { paused = true; showPaused(); } }
+  });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && !paused && !over){ paused = true; showPaused(); } });
+  pauseBtn.addEventListener('click', function(){ if (paused) resume(); else { paused = true; showPaused(); } });
+  restartBtn.addEventListener('click', start);
+
+  try { best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch (e) { best = 0; }
+  start();
+
+  window.__game = {
+    state: function(){ return { idx: idx, score: score, correct: correct, best: best, locked: locked, over: over, paused: paused, total: TOTAL, bank: BANK.length }; },
+    answer: answer,
+    optRect: function(i){ var b = qopts.children[i]; if (!b) return null; var r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; },
+    rightIndex: function(){ return quiz[idx] ? quiz[idx][2] : -1; }
+  };
+})();
+</script>
+</body>
+</html>

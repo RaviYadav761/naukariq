@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>DodgeRun - Free Dodging Game Online, No Download</title>
+<meta name="description" content="Play DodgeRun free online: a fast dodging game. Move left and right to avoid the falling blocks and stay alive as the speed climbs. Drag on mobile, arrow keys on desktop. डॉज गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।" />
+<meta name="keywords" content="dodging game, dodge game online, avoid blocks game, free action game, endless dodger, डॉज गेम, एक्शन गेम, फ्री गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/dodgerun/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="DodgeRun - Free Dodging Game Online, No Download" />
+<meta property="og:description" content="Play DodgeRun free online: a fast dodging game. Move left and right to avoid the falling blocks and stay alive as the speed climbs. Drag on mobile, arrow keys on desktop. डॉज गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।" />
+<meta property="og:url" content="https://naukriq.me/games/dodgerun/" />
+<meta property="og:image" content="https://naukriq.me/games/dodgerun/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+  
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"DodgeRun",
+  "description":"Play DodgeRun free online: a fast dodging game. Move left and right to avoid the falling blocks and stay alive as the speed climbs. Drag on mobile, arrow keys on desktop. डॉज गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।",
+  "url":"https://naukriq.me/games/dodgerun/",
+  "image":"https://naukriq.me/games/dodgerun/logo.svg",
+  "genre":["Action","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"DodgeRun","item":"https://naukriq.me/games/dodgerun/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="../"><img src="logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="../">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>DodgeRun - Dodge and Keep Going</h1>
+  <p class="tagline">Blocks fall, you move. The longer you last, the faster they come.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Score</div><div class="v" id="score">0</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div>
+    <div class="stat"><div class="k">Speed</div><div class="v" id="speed">1x</div></div></div>
+
+  <div class="board-shell">
+    <div class="playfield"><canvas id="board" width="360" height="440" role="img" aria-label="DodgeRun: move your square and avoid the falling blocks"></canvas></div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Drag along the bottom to move, or use the arrow keys. Do not touch a block.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play DodgeRun</h2>
+      <p>DodgeRun is an endless dodging game with one job: stay alive. You are a small square at the bottom of the board, blocks fall from the top, and the only way to survive is to move out of the way. Every second you stay alive adds to the score, and the blocks fall a little faster as you go, so a good run always ends in a moment you did not see coming.</p>
+      <ol>
+        <li>Drag along the bottom of the board, or use the left and right arrow keys.</li>
+        <li>Do not touch a falling block. One hit ends the run.</li>
+        <li>Stay alive to build your score. The blocks get faster over time.</li>
+        <li>Restart for a fresh run whenever you like.</li>
+        <li>Your best run is saved in this browser.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> drag left and right anywhere on the board.</li>
+        <li><strong>Desktop:</strong> move the mouse, or use the arrow keys.</li>
+        <li><strong>Keys:</strong> P pauses, R restarts.</li>
+      </ul>
+
+      <h3>Tips for a longer run</h3>
+      <ul>
+        <li>Stay near the middle. The edges are where you run out of room to move.</li>
+        <li>Move early. A block that is still high up is the one you should already be dodging.</li>
+        <li>Do not reverse direction in a panic. Commit to a gap and take it.</li>
+        <li>As the speed climbs, small movements beat big ones.</li>
+        <li>Best score is saved locally, so the number to beat is your own.</li>
+      </ul>
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="../skyhop/"><img src="../skyhop/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>SkyHop</strong><span>Tap to fly, thread the gaps</span></span></a>
+        <a class="card" href="../bubblepop/"><img src="../bubblepop/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>BubblePop</strong><span>Pop the bubbles before they escape</span></span></a>
+        <a class="card" href="../pong/"><img src="../pong/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Pong</strong><span>Paddle duel, first to seven</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var canvas = document.getElementById('board');
+  var ctx = canvas.getContext('2d');
+  var overlay = document.getElementById('overlay');
+  var scoreEl = document.getElementById('score');
+  var bestEl = document.getElementById('best');
+  var speedEl = document.getElementById('speed');
+  var liveEl = document.getElementById('live');
+  var restartBtn = document.getElementById('restart');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var BEST_KEY = 'dodgerun.best';
+
+  var W = 0, H = 0;
+  var player = { x: 0, w: 0, h: 0, speed: 0 };
+  var blocks = [], score = 0, best = 0, over = false, paused = false;
+  var elapsed = 0, spawnIn = 0, lastT = 0, keys = { left: false, right: false };
+  var targetX = null;
+
+  function layout(){
+    var shell = canvas.parentElement;
+    var avail = Math.min(shell.clientWidth, 440);
+    W = Math.floor(avail);
+    H = Math.round(Math.min(W * 1.25, (window.innerHeight || 700) * 0.58));
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    player.w = Math.max(22, W * 0.085);
+    player.h = Math.max(22, W * 0.085);
+    player.speed = W * 1.35;
+    reset();
+  }
+
+  function reset(){
+    blocks = [];
+    score = 0; over = false; paused = false; elapsed = 0; spawnIn = 400;
+    player.x = (W - player.w) / 2;
+    targetX = null;
+    hideOverlay();
+    pauseBtn.textContent = 'Pause';
+    updateHud();
+    lastT = 0;
+  }
+
+  function updateHud(){
+    scoreEl.textContent = String(Math.floor(score));
+    bestEl.textContent = String(Math.floor(best));
+    speedEl.textContent = (1 + elapsed / 12000).toFixed(1) + 'x';
+  }
+
+  function spawnBlock(){
+    var bw = W * (0.12 + Math.random() * 0.16);
+    var bh = H * (0.035 + Math.random() * 0.03);
+    blocks.push({ x: Math.random() * (W - bw), y: -bh, w: bw, h: bh, vy: H * (0.32 + Math.random() * 0.16) });
+  }
+
+  function update(dt){
+    if (over || paused) return;
+    var s = dt / 1000;
+    elapsed += dt;
+    score += dt / 1000 * 6;
+    if (score > best){ best = score; try { localStorage.setItem(BEST_KEY, String(Math.floor(best))); } catch (err) {} }
+
+    var speedMul = 1 + elapsed / 12000;
+    if (targetX !== null){
+      var goal = Math.max(0, Math.min(W - player.w, targetX - player.w / 2));
+      player.x += (goal - player.x) * Math.min(1, dt / 70);
+    }
+    if (keys.left) player.x -= player.speed * s;
+    if (keys.right) player.x += player.speed * s;
+    player.x = Math.max(0, Math.min(W - player.w, player.x));
+
+    spawnIn -= dt;
+    if (spawnIn <= 0){ spawnBlock(); spawnIn = Math.max(220, 620 - elapsed / 90); }
+
+    for (var i = blocks.length - 1; i >= 0; i--){
+      var b = blocks[i];
+      b.y += b.vy * speedMul * s;
+      if (b.y > H + 20){ blocks.splice(i, 1); continue; }
+      var px = player.x, py = H - player.h - 12;
+      if (px < b.x + b.w && px + player.w > b.x && py < b.y + b.h && py + player.h > b.y){
+        die(); return;
+      }
+    }
+    updateHud();
+  }
+
+  function die(){
+    over = true;
+    if (score > best){ best = score; try { localStorage.setItem(BEST_KEY, String(Math.floor(best))); } catch (err) {} }
+    updateHud();
+    showOverlay('over');
+    liveEl.textContent = 'Run over. Score ' + Math.floor(score) + '.';
+  }
+
+  function draw(){
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#0b1224');
+    g.addColorStop(1, '#0d1526');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = 'rgba(255,255,255,.04)';
+    ctx.lineWidth = 1;
+    for (var i = 1; i < 8; i++){
+      ctx.beginPath();
+      ctx.moveTo(0, (H / 8) * i);
+      ctx.lineTo(W, (H / 8) * i);
+      ctx.stroke();
+    }
+
+    for (var k = 0; k < blocks.length; k++){
+      var b = blocks[k];
+      ctx.fillStyle = '#ff6b6b';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(b.x, b.y, b.w, b.h, 5);
+      else ctx.rect(b.x, b.y, b.w, b.h);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.22)';
+      ctx.fillRect(b.x + 3, b.y + 2, b.w - 6, Math.max(2, b.h * 0.2));
+    }
+
+    var py = H - player.h - 12;
+    ctx.fillStyle = '#6ee7ff';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(player.x, py, player.w, player.h, 7);
+    else ctx.rect(player.x, py, player.w, player.h);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.35)';
+    ctx.fillRect(player.x + 4, py + 3, player.w - 8, Math.max(2, player.h * 0.18));
+
+    ctx.fillStyle = 'rgba(233,238,251,.85)';
+    ctx.font = '800 ' + Math.round(W * 0.09) + 'px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(String(Math.floor(score)), W / 2, H * 0.04);
+  }
+
+  function frame(t){
+    var dt = lastT ? Math.min(60, t - lastT) : 16;
+    lastT = t;
+    update(dt);
+    draw();
+    window.requestAnimationFrame(frame);
+  }
+
+  function showOverlay(kind){
+    if (kind === 'paused'){
+      overlay.innerHTML = '<p class="ov-title">Paused</p><p class="ov-sub">The tab was hidden, so the blocks waited.</p><button class="btn primary" id="resumeBtn" type="button">Resume</button>';
+      var rb = document.getElementById('resumeBtn');
+      if (rb) rb.addEventListener('click', resume);
+    } else {
+      overlay.innerHTML = '<p class="ov-title">Hit</p><p class="ov-sub">Score ' + Math.floor(score) + ' · Best <strong>' + Math.floor(best) + '</strong></p><button class="btn primary" id="againBtn" type="button">Run again</button>';
+      var ab = document.getElementById('againBtn');
+      if (ab) ab.addEventListener('click', reset);
+    }
+    overlay.classList.add('show');
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML = ''; }
+
+  function resume(){ paused = false; hideOverlay(); pauseBtn.textContent = 'Pause'; lastT = 0; }
+
+  canvas.addEventListener('pointermove', function(e){
+    if (paused || over) return;
+    var b = canvas.getBoundingClientRect();
+    targetX = e.clientX - b.left;
+  });
+  canvas.addEventListener('pointerdown', function(e){
+    if (paused || over) return;
+    var b = canvas.getBoundingClientRect();
+    targetX = e.clientX - b.left;
+    if (e.pointerType === 'touch' && e.preventDefault) e.preventDefault();
+  });
+
+  window.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A'){ keys.left = true; targetX = null; e.preventDefault(); }
+    if (k === 'ArrowRight' || k === 'd' || k === 'D'){ keys.right = true; targetX = null; e.preventDefault(); }
+    if (k === 'r' || k === 'R'){ reset(); return; }
+    if (k === 'p' || k === 'P'){
+      if (over) return;
+      if (paused) resume(); else { paused = true; showOverlay('paused'); pauseBtn.textContent = 'Resume'; }
+    }
+  });
+  window.addEventListener('keyup', function(e){
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') keys.left = false;
+    if (k === 'ArrowRight' || k === 'd' || k === 'D') keys.right = false;
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && !over && !paused){
+      paused = true;
+      showOverlay('paused');
+      pauseBtn.textContent = 'Resume';
+    }
+  });
+
+  pauseBtn.addEventListener('click', function(){
+    if (over) return;
+    if (paused) resume(); else { paused = true; showOverlay('paused'); pauseBtn.textContent = 'Resume'; }
+  });
+  restartBtn.addEventListener('click', reset);
+
+  var resizeTimer = null;
+  window.addEventListener('resize', function(){
+    if (resizeTimer) window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(layout, 120);
+  });
+
+  try { best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch (err) { best = 0; }
+
+  layout();
+  window.requestAnimationFrame(frame);
+
+  window.__game = {
+    state: function(){
+      return { score: Math.floor(score), best: Math.floor(best), over: over, paused: paused, elapsed: Math.round(elapsed),
+               player: { x: Math.round(player.x), w: Math.round(player.w), y: Math.round(H - player.h - 12) },
+               blocks: blocks.map(function(b){ return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h) }; }),
+               W: W, H: H };
+    }
+  };
+})();
+</script>
+</body>
+</html>

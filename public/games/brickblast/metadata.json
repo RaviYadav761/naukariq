@@ -1,0 +1,53 @@
+{
+  "name": "BrickBlast",
+  "category": "Action",
+  "title": "BrickBlast - Free Brick Breaker Game Online, No Download",
+  "h1": "BrickBlast - Break Every Brick",
+  "tagline": "Keep the ball alive, break the wall, clear every level. Three lives.",
+  "metaDescription": "Play BrickBlast free online: a brick breaker game. Bounce the ball with the paddle, break every brick, clear the level and keep three lives alive. Drag on mobile, arrow keys on desktop. ब्रिक गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।",
+  "keywords": [
+    "brick breaker",
+    "breakout game",
+    "free brick game",
+    "brick breaker online",
+    "paddle ball game",
+    "arcade game no download",
+    "ब्रिक गेम",
+    "फ्री आर्केड गेम",
+    "बॉल गेम"
+  ],
+  "related": [
+    "blockfall",
+    "cricket",
+    "snake"
+  ],
+  "controls": {
+    "mobile": "Drag a finger along the board to move the paddle. Tap to launch.",
+    "desktop": "Move the mouse to steer, click or Space to launch.",
+    "keyboard": "Left and Right arrows move the paddle, Space launches, P pauses, R restarts."
+  },
+  "howToPlay": [
+    "The ball starts on the paddle. Tap or press Space to launch it.",
+    "Bounce the ball off the paddle and break every brick in the wall.",
+    "Losing the ball costs a life. You have three.",
+    "Clear all the bricks to move to the next level, where the ball is faster."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "brickblast.best"
+  },
+  "features": [
+    "touch drag + keyboard",
+    "endless levels",
+    "three lives",
+    "local best score",
+    "auto-pause on tab hide",
+    "prefers-reduced-motion"
+  ],
+  "slug": "brickblast",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,51 @@
+{
+  "name": "Code Breaker",
+  "category": "Deduction",
+  "title": "Code Breaker - Free Mastermind Number Puzzle Game",
+  "h1": "Code Breaker - Crack the Four Digit Code",
+  "tagline": "Four digits. Eight guesses. Read the clues.",
+  "metaDescription": "Code Breaker is a free Mastermind style puzzle. Guess a four digit code and use the exact and near hits to crack it in eight tries. कोड ब्रेकर पज़ल मुफ़्त खेलें।",
+  "keywords": [
+    "mastermind game",
+    "code breaker puzzle",
+    "number guessing game",
+    "logic puzzle online",
+    "bulls and cows",
+    "कोड ब्रेकर",
+    "नंबर पज़ल",
+    "दिमागी गेम"
+  ],
+  "related": [
+    "wordguess",
+    "lightsout",
+    "quizrush"
+  ],
+  "controls": {
+    "mobile": "Tap the digit buttons, then Guess.",
+    "desktop": "Click digits or press 1 to 6, Enter to guess.",
+    "keyboard": "1-6 enter a digit, Backspace clears, Enter guesses."
+  },
+  "howToPlay": [
+    "A secret code of four digits is chosen. Each digit is between 1 and 6, and digits can repeat.",
+    "Type four digits and press Guess.",
+    "Exact counts digits that are right and in the right place.",
+    "Near counts digits that are in the code but in the wrong place.",
+    "Crack the code in eight guesses or fewer."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "codebreaker.best"
+  },
+  "features": [
+    "exact and near clues",
+    "eight guesses",
+    "fewest-guesses record",
+    "auto-pause on tab hide"
+  ],
+  "slug": "mastermind",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

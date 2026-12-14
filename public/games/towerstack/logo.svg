@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="TowerStack logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#6ee7ff" stroke-opacity=".25" stroke-width="2"/>
+  <rect x="14" y="44" width="36" height="9" rx="3" fill="#38bdf8"/>
+  <rect x="17" y="34" width="30" height="9" rx="3" fill="#4ade80"/>
+  <rect x="21" y="24" width="22" height="9" rx="3" fill="#ffd166"/>
+  <rect x="24" y="14" width="15" height="9" rx="3" fill="#f472b6"/>
+</svg>

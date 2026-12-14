@@ -1,0 +1,52 @@
+{
+  "name": "Jigsaw Swap",
+  "category": "Puzzle",
+  "title": "Jigsaw Swap - Free Picture Puzzle Game, No Download",
+  "h1": "Jigsaw Swap - Rebuild the Picture",
+  "tagline": "Sixteen tiles, two taps at a time.",
+  "metaDescription": "Free picture puzzle game: swap tiles two at a time until the picture is whole again. A new picture every game, no download. जिग्सॉ पहेली मुफ़्त खेलें।",
+  "keywords": [
+    "jigsaw puzzle",
+    "picture puzzle game",
+    "free puzzle game",
+    "tile swap puzzle",
+    "jigsaw online",
+    "जिग्सॉ पहेली",
+    "चित्र पहेली",
+    "puzzle game online"
+  ],
+  "related": [
+    "fifteen",
+    "nonogram",
+    "sudoku"
+  ],
+  "controls": {
+    "mobile": "Tap a tile, then tap another to swap them.",
+    "desktop": "Click a tile, then click another.",
+    "keyboard": "R shuffles a new picture."
+  },
+  "howToPlay": [
+    "A picture is cut into sixteen tiles and shuffled.",
+    "Tap a tile to pick it up.",
+    "Tap a second tile to swap the two.",
+    "Work from the edges inwards; they are easiest to place.",
+    "Finish in as few moves as you can."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "jigsaw.stats"
+  },
+  "features": [
+    "a new picture every game",
+    "swap two tiles with two taps",
+    "placed counter",
+    "best moves saved",
+    "auto-pause on tab hide"
+  ],
+  "slug": "jigsaw",
+  "entry": "index.html",
+  "logo": "/games/jigsaw/logo.svg",
+  "screenshot": "/games/jigsaw/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

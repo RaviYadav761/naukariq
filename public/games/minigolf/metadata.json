@@ -1,0 +1,52 @@
+{
+  "name": "Mini Golf",
+  "category": "Sports",
+  "title": "Mini Golf - Free 9 Hole Putting Game Online",
+  "h1": "Mini Golf - Putt Three Holes",
+  "tagline": "Drag back, let go, sink the putt.",
+  "metaDescription": "Play mini golf free in your browser. Drag to aim, release to putt and sink the ball in as few strokes as you can. मिनी गोल्फ मुफ़्त खेलें।",
+  "keywords": [
+    "mini golf",
+    "putting game",
+    "free golf game",
+    "golf online",
+    "sports game browser",
+    "मिनी गोल्फ",
+    "गोल्फ गेम",
+    "फ्री गेम"
+  ],
+  "related": [
+    "darts",
+    "bowling",
+    "carrom-club"
+  ],
+  "controls": {
+    "mobile": "Drag back from the ball, then release.",
+    "desktop": "Hold the mouse, drag, release.",
+    "keyboard": "R restarts the course."
+  },
+  "howToPlay": [
+    "Three holes, each with its own walls.",
+    "Press on the ball and drag backwards to aim.",
+    "Release to putt. The longer the drag, the harder the hit.",
+    "Get the ball into the hole to move on.",
+    "Total strokes is your score."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "minigolf.best"
+  },
+  "features": [
+    "three holes",
+    "slingshot aiming",
+    "wall bounces",
+    "fewest strokes record",
+    "auto-pause on tab hide"
+  ],
+  "slug": "minigolf",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

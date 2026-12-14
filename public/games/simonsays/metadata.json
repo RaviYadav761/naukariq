@@ -1,0 +1,51 @@
+{
+  "name": "Simon Says",
+  "category": "Memory",
+  "title": "Simon Says - Free Memory Sequence Game Online",
+  "h1": "Simon Says - Watch, Then Repeat",
+  "tagline": "Four pads. A growing pattern. How long can you follow it?",
+  "metaDescription": "Simon Says is a free memory game. Watch the pads light up, then repeat the pattern as it grows longer. साइमन सेज़ मेमोरी गेम मुफ़्त खेलें।",
+  "keywords": [
+    "simon says game",
+    "memory sequence game",
+    "brain training game",
+    "free memory game",
+    "pattern game",
+    "साइमन गेम",
+    "याददाश्त खेल",
+    "मेमोरी गेम"
+  ],
+  "related": [
+    "mindmatch",
+    "reactiontap",
+    "huerush"
+  ],
+  "controls": {
+    "mobile": "Tap the four pads in the same order.",
+    "desktop": "Click the pads, or press 1 to 4.",
+    "keyboard": "1-4 tap a pad, R restarts."
+  },
+  "howToPlay": [
+    "The game flashes a short pattern on four coloured pads.",
+    "Repeat the pattern by tapping the pads in the same order.",
+    "Each round adds one more step to the pattern.",
+    "The flashes get a little faster as you go.",
+    "One wrong tap ends the run."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "simonsays.best"
+  },
+  "features": [
+    "growing pattern",
+    "speed increases",
+    "sound-free play",
+    "auto-pause on tab hide"
+  ],
+  "slug": "simonsays",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

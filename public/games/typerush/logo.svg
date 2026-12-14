@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="TypeRush logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#6ee7ff" stroke-opacity=".25" stroke-width="2"/>
+  <rect x="11" y="17" width="42" height="30" rx="7" fill="#212c45" stroke="#3a4a6b"/>
+  <rect x="16" y="23" width="7" height="6" rx="2" fill="#6ee7ff"/>
+  <rect x="26" y="23" width="7" height="6" rx="2" fill="#6ee7ff" opacity=".7"/>
+  <rect x="36" y="23" width="7" height="6" rx="2" fill="#6ee7ff" opacity=".45"/>
+  <rect x="16" y="32" width="7" height="6" rx="2" fill="#ffd166"/>
+  <rect x="26" y="32" width="7" height="6" rx="2" fill="#ffd166" opacity=".7"/>
+  <rect x="36" y="32" width="7" height="6" rx="2" fill="#ffd166" opacity=".45"/>
+  <rect x="22" y="40" width="20" height="4" rx="2" fill="#4ade80"/>
+</svg>

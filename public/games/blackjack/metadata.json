@@ -1,0 +1,52 @@
+{
+  "name": "Blackjack",
+  "category": "Cards",
+  "title": "Blackjack - Free 21 Card Game Online Against the Dealer",
+  "h1": "Blackjack - Beat the Dealer",
+  "tagline": "Hit or stand. Get closer to 21 than the dealer.",
+  "metaDescription": "Play blackjack free in your browser. Hit, stand or double and try to beat the dealer without going over 21. ब्लैकजैक गेम मुफ़्त खेलें।",
+  "keywords": [
+    "blackjack game",
+    "21 card game",
+    "free blackjack online",
+    "card game against dealer",
+    "casino card game",
+    "ब्लैकजैक",
+    "21 गेम",
+    "कार्ड गेम"
+  ],
+  "related": [
+    "videopoker",
+    "pyramidsolitaire",
+    "yahtzee"
+  ],
+  "controls": {
+    "mobile": "Tap Hit, Stand or Double.",
+    "desktop": "Click the buttons, or press H, S and D.",
+    "keyboard": "H hit, S stand, D double, R new shoe."
+  },
+  "howToPlay": [
+    "You and the dealer each get two cards.",
+    "Number cards count their value, face cards are ten and an ace is one or eleven.",
+    "Hit to take another card, stand to keep what you have.",
+    "Go over 21 and you lose the hand straight away.",
+    "The dealer draws to 17 and then stops."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "blackjack.chips"
+  },
+  "features": [
+    "hit stand double",
+    "dealer draws to 17",
+    "chip bankroll",
+    "blackjack pays 3 to 2",
+    "auto-pause on tab hide"
+  ],
+  "slug": "blackjack",
+  "entry": "index.html",
+  "logo": "/games/blackjack/logo.svg",
+  "screenshot": "/games/blackjack/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

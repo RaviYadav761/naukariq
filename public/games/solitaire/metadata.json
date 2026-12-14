@@ -1,0 +1,52 @@
+{
+  "name": "Solitaire",
+  "category": "Cards",
+  "title": "Solitaire - Free Klondike Solitaire Card Game Online",
+  "h1": "Solitaire - Klondike, No Download",
+  "tagline": "The classic seven pile patience game.",
+  "metaDescription": "Play free Klondike solitaire online: seven piles, four foundations, tap to move. Build the suits from ace to king and win. सॉलिटेयर कार्ड गेम मुफ़्त खेलें।",
+  "keywords": [
+    "solitaire",
+    "klondike solitaire",
+    "free solitaire game",
+    "patience card game",
+    "solitaire online",
+    "सॉलिटेयर",
+    "ताश का खेल",
+    "card game online"
+  ],
+  "related": [
+    "pyramidsolitaire",
+    "blackjack",
+    "videopoker"
+  ],
+  "controls": {
+    "mobile": "Tap a card, then tap the pile to move it to.",
+    "desktop": "Click a card, then click the destination pile.",
+    "keyboard": "N for a new deal, R to restart."
+  },
+  "howToPlay": [
+    "Seven piles hold the whole deck, with the top card face up.",
+    "Tap a card to pick it up, then tap where it should go.",
+    "Build the piles downwards in alternating colours.",
+    "Empty piles only take a king.",
+    "Send each ace to the foundations and build up to king to win."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "solitaire.stats"
+  },
+  "features": [
+    "one card draw",
+    "tap to move, no dragging",
+    "move counter and timer",
+    "best time saved",
+    "auto-pause on tab hide"
+  ],
+  "slug": "solitaire",
+  "entry": "index.html",
+  "logo": "/games/solitaire/logo.svg",
+  "screenshot": "/games/solitaire/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

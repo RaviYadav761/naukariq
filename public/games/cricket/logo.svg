@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cricket Blitz logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#6ee7ff" stroke-opacity=".25" stroke-width="2"/>
+  <rect x="12" y="30" width="34" height="8" rx="4" transform="rotate(-38 29 34)" fill="#f3d15a"/>
+  <rect x="12" y="30" width="10" height="8" rx="4" transform="rotate(-38 29 34)" fill="#c9a227"/>
+  <circle cx="45" cy="20" r="7" fill="#ff6b6b"/>
+  <path d="M38 20a7 7 0 0 1 14 0" fill="none" stroke="#7a2c2c" stroke-width="1.6" stroke-dasharray="2 2"/>
+  <circle cx="16" cy="49" r="2.6" fill="#4ade80"/>
+  <circle cx="24" cy="49" r="2.6" fill="#4ade80"/>
+</svg>

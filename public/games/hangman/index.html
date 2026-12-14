@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Hangman - Free Word Guessing Game Online With Hints</title>
+<meta name="description" content="Play hangman free in your browser. Guess the hidden word one letter at a time with six lives. फ्री हैंगमैन गेम खेलें, शब्द का अंदाज़ा लगाएँ।" />
+<meta name="keywords" content="hangman game, word guessing game, free hangman online, letter game, हैंगमैन गेम, शब्द खेल, फ्री वर्ड गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/hangman/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Hangman - Free Word Guessing Game Online With Hints" />
+<meta property="og:description" content="Play hangman free in your browser. Guess the hidden word one letter at a time with six lives. फ्री हैंगमैन गेम खेलें, शब्द का अंदाज़ा लगाएँ।" />
+<meta property="og:url" content="https://naukriq.me/games/hangman/" />
+<meta property="og:image" content="https://naukriq.me/games/hangman/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+  .hm-wrap{width:100%;display:flex;flex-direction:column;gap:14px;align-items:center}
+  .hm-word{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:44px;align-items:center}
+  .hm-letter{width:26px;border-bottom:2px solid rgba(255,255,255,.3);text-align:center;font-size:22px;font-weight:800;
+    color:#e9eefb;text-transform:uppercase;padding-bottom:2px}
+  .hm-letter.gap{width:12px;border-bottom-color:transparent}
+  .hm-letters{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:100%;max-width:340px}
+  .hm-key{min-height:44px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#1b2437;color:#e9eefb;
+    font:inherit;font-weight:800;font-size:14px;text-transform:uppercase;cursor:pointer;padding:0}
+  .hm-key.hit{background:#1f7a4d;border-color:#1f7a4d;color:#eafff2}
+  .hm-key.miss{background:#242e42;color:#66718a}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Hangman",
+  "description":"Play hangman free in your browser. Guess the hidden word one letter at a time with six lives. फ्री हैंगमैन गेम खेलें, शब्द का अंदाज़ा लगाएँ।",
+  "url":"https://naukriq.me/games/hangman/",
+  "image":"https://naukriq.me/games/hangman/logo.svg",
+  "genre":["Word","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Hangman","item":"https://naukriq.me/games/hangman/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="../"><img src="logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="../">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Hangman - Guess the Word</h1>
+  <p class="tagline">Six wrong letters and the word wins.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Lives</div><div class="v" id="lives">6</div></div>
+    <div class="stat"><div class="k">Wrong</div><div class="v" id="wrong">0</div></div>
+    <div class="stat"><div class="k">Wins</div><div class="v" id="wins">0</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">-</div></div></div>
+
+  <div class="board-shell">
+    <div class="playfield"><div class="hm-wrap">
+  <div id="word" class="hm-word" aria-label="Hidden word"></div>
+  <div id="letters" class="hm-letters" aria-label="Letter keyboard"></div>
+</div></div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Tap letters to guess the word. Six wrong letters and the game ends.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play Hangman</h2>
+      <p>Hangman is the classic letter game. A word is hidden behind blanks, and you guess it one letter at a time. Every correct letter is revealed in all the places it appears, so a good first guess can open half the word at once. Every wrong letter costs one of your six lives. The words here are everyday English words, so guessing common letters first, like E, A, T and R, is usually the right way in. When six wrong letters are gone, the round is over and the word is shown.</p>
+      <ol>
+        <li>Look at how many blanks the word has.</li>
+        <li>Tap a letter you think is in it.</li>
+        <li>Correct letters fill in, wrong letters cost a life.</li>
+        <li>Six wrong letters and you lose the round.</li>
+        <li>Reveal every letter to win.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> tap the letter keys.</li>
+        <li><strong>Desktop:</strong> click or type a letter.</li>
+        <li><strong>Keys:</strong> R starts a new word.</li>
+      </ul>
+
+      <h3>Better guessing</h3>
+      <ul>
+        <li>Start with vowels. Almost every English word has one.</li>
+        <li>Watch the keyboard: used letters are marked so you do not repeat them.</li>
+        <li>Short words are harder than long ones, so use your lives carefully there.</li>
+        <li>Your wins and best run are saved in this browser.</li>
+      </ul>
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="../wordguess/"><img src="../wordguess/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>WordGuess</strong><span>Guess the hidden five-letter word in six tries.</span></span></a>
+        <a class="card" href="../wordscramble/"><img src="../wordscramble/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Word Scramble</strong><span>Mixed letters, one word, sixty seconds.</span></span></a>
+        <a class="card" href="../wordhunt/"><img src="../wordhunt/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>WordHunt</strong><span>Find six words hidden in the grid</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var wordEl = document.getElementById('word');
+  var lettersEl = document.getElementById('letters');
+  var overlay = document.getElementById('overlay');
+  var livesEl = document.getElementById('lives');
+  var wrongEl = document.getElementById('wrong');
+  var winsEl = document.getElementById('wins');
+  var bestEl = document.getElementById('best');
+  var liveEl = document.getElementById('live');
+  var restartBtn = document.getElementById('restart');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var KEY = 'hangman.stats';
+  var WORDS = 'apple bridge candle dragon engine forest garden hammer island jungle kettle ladder magnet needle orange parrot rabbit silver temple umbrella village window yellow basket camera dolphin feather guitar hospital lantern monkey pencil rocket saddle turtle wallet'.split(' ');
+  var word = '', guessed = {}, lives = 6, over = false, paused = false;
+  var stats = { wins: 0, best: 0 }, keys = {};
+
+  function load(){ try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) stats = s; } catch (e) {} }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch (e) {} }
+
+  function build(){
+    lettersEl.innerHTML = '';
+    keys = {};
+    for (var i = 0; i < 26; i++){
+      var ch = String.fromCharCode(97 + i);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hm-key';
+      b.textContent = ch;
+      b.dataset.k = ch;
+      b.addEventListener('click', function(e){ e.preventDefault(); guess(this.dataset.k); });
+      lettersEl.appendChild(b);
+      keys[ch] = b;
+    }
+  }
+
+  function reset(){
+    word = WORDS[Math.floor(Math.random() * WORDS.length)];
+    guessed = {}; lives = 6; over = false; paused = false;
+    for (var ch in keys) keys[ch].className = 'hm-key';
+    render(); hud(); hideOverlay(); pauseBtn.textContent = 'Pause';
+    liveEl.textContent = 'New word with ' + word.length + ' letters.';
+  }
+
+  function render(){
+    wordEl.innerHTML = '';
+    for (var i = 0; i < word.length; i++){
+      var d = document.createElement('span');
+      d.className = 'hm-letter';
+      d.textContent = guessed[word[i]] ? word[i] : '';
+      wordEl.appendChild(d);
+    }
+  }
+
+  function wrongCount(){
+    var n = 0;
+    for (var ch in guessed) if (word.indexOf(ch) === -1) n++;
+    return n;
+  }
+
+  function hud(){
+    var w = wrongCount();
+    livesEl.textContent = Math.max(0, 6 - w);
+    wrongEl.textContent = w;
+    winsEl.textContent = stats.wins;
+    bestEl.textContent = stats.best ? stats.best + ' lives' : '-';
+  }
+
+  function solved(){
+    for (var i = 0; i < word.length; i++) if (!guessed[word[i]]) return false;
+    return true;
+  }
+
+  function guess(ch){
+    if (over || paused || guessed[ch]) return;
+    guessed[ch] = true;
+    var hit = word.indexOf(ch) !== -1;
+    if (keys[ch]) keys[ch].className = 'hm-key ' + (hit ? 'hit' : 'miss');
+    render(); hud();
+    if (solved()){ win(); return; }
+    if (wrongCount() >= 6){ lose(); return; }
+    liveEl.textContent = hit ? 'Good guess.' : 'Wrong. ' + Math.max(0, 6 - wrongCount()) + ' lives left.';
+  }
+
+  function win(){
+    over = true;
+    var left = 6 - wrongCount();
+    stats.wins++;
+    if (!stats.best || left > stats.best) stats.best = left;
+    save(); hud();
+    overlay.innerHTML = '<p class="ov-title">You got it</p><p class="ov-sub">' + word.toUpperCase() + ' with ' + left + ' lives left.</p><button class="btn primary" id="againBtn" type="button">New word</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('againBtn'); if (b) b.addEventListener('click', reset);
+    liveEl.textContent = 'You guessed ' + word + '.';
+  }
+
+  function lose(){
+    over = true;
+    var i;
+    for (i = 0; i < word.length; i++) if (!guessed[word[i]]) wordEl.children[i].textContent = word[i];
+    overlay.innerHTML = '<p class="ov-title">Out of lives</p><p class="ov-sub">The word was ' + word.toUpperCase() + '.</p><button class="btn primary" id="againBtn" type="button">New word</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('againBtn'); if (b) b.addEventListener('click', reset);
+    liveEl.textContent = 'The word was ' + word + '.';
+  }
+
+  function showPaused(){
+    overlay.innerHTML = '<p class="ov-title">Paused</p><p class="ov-sub">The word waited while the tab was hidden.</p><button class="btn primary" id="resumeBtn" type="button">Resume</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('resumeBtn'); if (b) b.addEventListener('click', resume);
+    pauseBtn.textContent = 'Resume';
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML = ''; }
+  function resume(){ paused = false; hideOverlay(); pauseBtn.textContent = 'Pause'; }
+
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'r' || e.key === 'R'){ reset(); return; }
+    var k = (e.key || '').toLowerCase();
+    if (/^[a-z]$/.test(k)) guess(k);
+  });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && !paused && !over){ paused = true; showPaused(); } });
+  pauseBtn.addEventListener('click', function(){ if (paused) resume(); else { paused = true; showPaused(); } });
+  restartBtn.addEventListener('click', reset);
+
+  load(); build(); reset();
+
+  window.__game = {
+    state: function(){ return { word: word, guessed: Object.keys(guessed), lives: 6 - wrongCount(), over: over, paused: paused, wins: stats.wins, best: stats.best }; },
+    guess: guess,
+    keyRect: function(ch){ var r = keys[ch].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  };
+})();
+</script>
+</body>
+</html>

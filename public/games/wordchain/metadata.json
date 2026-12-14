@@ -1,0 +1,51 @@
+{
+  "name": "Word Chain",
+  "category": "Word",
+  "title": "Word Chain - Free Word Game Online, 90 Second Challenge",
+  "h1": "Word Chain - Keep the Chain Alive",
+  "tagline": "Every word starts with the last letter of the one before.",
+  "metaDescription": "Word Chain is a free word game. Type a word that starts with the last letter of the previous word and keep the chain going for 90 seconds. वर्ड चेन गेम मुफ़्त खेलें।",
+  "keywords": [
+    "word chain game",
+    "word game online",
+    "free word puzzle",
+    "vocabulary game",
+    "word association game",
+    "वर्ड चेन",
+    "शब्द खेल",
+    "फ्री गेम"
+  ],
+  "related": [
+    "wordguess",
+    "wordscramble",
+    "hangman"
+  ],
+  "controls": {
+    "mobile": "Type in the box and tap Send.",
+    "desktop": "Type and press Enter.",
+    "keyboard": "Enter submits, R starts a new run."
+  },
+  "howToPlay": [
+    "The game shows the last letter of the previous word.",
+    "Type a word that starts with that letter.",
+    "The word must be in the game's word list and cannot be reused.",
+    "Each word scores its length in points.",
+    "Keep the chain going for ninety seconds."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "wordchain.best"
+  },
+  "features": [
+    "ninety second run",
+    "chain scoring",
+    "repeat protection",
+    "auto-pause on tab hide"
+  ],
+  "slug": "wordchain",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

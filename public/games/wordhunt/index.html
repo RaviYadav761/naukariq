@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>WordHunt - Free Word Search Game Online, No Download</title>
+<meta name="description" content="Play WordHunt free online: a word search puzzle. Six words are hidden in a letter grid, across, down or diagonally. Tap the first letter and the last to claim a word. वर्ड सर्च गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।" />
+<meta name="keywords" content="word search, word search game, free word puzzle, find the words game, word game online, वर्ड सर्च, शब्द खोज गेम, फ्री वर्ड गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/wordhunt/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="WordHunt - Free Word Search Game Online, No Download" />
+<meta property="og:description" content="Play WordHunt free online: a word search puzzle. Six words are hidden in a letter grid, across, down or diagonally. Tap the first letter and the last to claim a word. वर्ड सर्च गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।" />
+<meta property="og:url" content="https://naukriq.me/games/wordhunt/" />
+<meta property="og:image" content="https://naukriq.me/games/wordhunt/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+  .wh-wrap{width:100%;display:flex;flex-direction:column;gap:12px;align-items:center}
+  .wh-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:100%;max-width:400px}
+  .wh-cell{appearance:none;font:inherit;aspect-ratio:1/1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);
+    border-radius:5px;color:#cdd6e8;font-size:12px;font-weight:700;cursor:pointer;padding:0;display:flex;align-items:center;
+    justify-content:center;text-transform:uppercase}
+  .wh-cell.sel{background:rgba(110,231,255,.28);border-color:rgba(110,231,255,.6);color:#e9eefb}
+  .wh-cell.found{background:rgba(74,222,128,.24);border-color:rgba(74,222,128,.5);color:#c9ffd8}
+  .wh-words{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .wh-word{font-size:12.5px;font-weight:600;color:#93a1bd;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);
+    border-radius:999px;padding:4px 10px;letter-spacing:.04em;text-transform:uppercase}
+  .wh-word.done{color:#7dfba8;border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.12);text-decoration:line-through}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"WordHunt",
+  "description":"Play WordHunt free online: a word search puzzle. Six words are hidden in a letter grid, across, down or diagonally. Tap the first letter and the last to claim a word. वर्ड सर्च गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।",
+  "url":"https://naukriq.me/games/wordhunt/",
+  "image":"https://naukriq.me/games/wordhunt/logo.svg",
+  "genre":["Puzzle","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"WordHunt","item":"https://naukriq.me/games/wordhunt/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="../"><img src="logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="../">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>WordHunt - Find the Hidden Words</h1>
+  <p class="tagline">Six words, one grid, four directions. Tap the first letter and the last.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Found</div><div class="v" id="score">0/6</div></div>
+    <div class="stat"><div class="k">Time</div><div class="v" id="time">0s</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">-</div></div></div>
+
+  <div class="board-shell">
+    <div class="playfield"><div class="wh-wrap">
+  <div class="wh-grid" id="grid" role="grid" aria-label="Word search grid, 10 by 10"></div>
+  <div class="wh-words" id="words" aria-live="polite"></div>
+</div></div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Tap the first letter of a word, then its last letter. Words run across, down or diagonally.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play WordHunt</h2>
+      <p>WordHunt is a word search with one twist: instead of dragging across the letters, you tap the first letter of a word and then its last letter. The grid is ten by ten, six words are hidden inside it, and they run left to right, top to bottom or diagonally in either direction. Nothing runs backwards, so you are only looking in four directions. Find all six and the clock stops.</p>
+      <ol>
+        <li>Read the word list under the grid.</li>
+        <li>Tap the first letter of a word, then the last letter.</li>
+        <li>If the line between them spells the word, it locks in green.</li>
+        <li>Find all six words. The timer stops when you do.</li>
+        <li>Start a new grid for a fresh set of words.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> tap the first letter, then the last.</li>
+        <li><strong>Desktop:</strong> click the first letter, then the last.</li>
+        <li><strong>Keys:</strong> R for a new grid, P pauses.</li>
+      </ul>
+
+      <h3>Tips for a faster find</h3>
+      <ul>
+        <li>Start with the longest word. Fewer letters repeat, so it stands out.</li>
+        <li>Look for rare letters first, like a Q or a Z. There are only a few places they can be.</li>
+        <li>Scan the diagonals before the rows. Most people forget them.</li>
+        <li>Say the word out loud and let your eyes find the shape of it.</li>
+        <li>Your best time is saved in this browser.</li>
+      </ul>
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="../typerush/"><img src="../typerush/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>TypeRush</strong><span>30 seconds, how fast can you type</span></span></a>
+        <a class="card" href="../speedmath/"><img src="../speedmath/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>SpeedMath</strong><span>45 seconds of mental arithmetic</span></span></a>
+        <a class="card" href="../minefield/"><img src="../minefield/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Minefield</strong><span>Clear the grid, dodge mines</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var N = 10, WORD_COUNT = 6;
+  var POOL = ['APPLE','BRICK','CANDLE','DRIVER','EAGLE','FAMILY','GARDEN','HARBOR','ISLAND','JUNGLE','KETTLE','LADDER','MARKET','NUMBER','ORANGE','PENCIL','QUIET','RIVER','SILVER','TUNNEL','UMPIRE','VILLAGE','WINTER','YELLOW','ZEBRA','BOTTLE','CAMERA','DESERT','ENGINE','FINGER','GOLDEN','HUNTER','INSECT','JACKET','KITCHEN','LETTER','MIRROR','NATURE','OBJECT','POCKET'];
+  var gridEl = document.getElementById('grid');
+  var wordsEl = document.getElementById('words');
+  var overlay = document.getElementById('overlay');
+  var scoreEl = document.getElementById('score');
+  var timeEl = document.getElementById('time');
+  var bestEl = document.getElementById('best');
+  var liveEl = document.getElementById('live');
+  var restartBtn = document.getElementById('restart');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var BEST_KEY = 'wordhunt.best';
+
+  var grid = [], placements = [], found = [], buttons = [];
+  var first = null, time = 0, best = 0, over = false, paused = false, running = true;
+  var acc = 0, lastT = 0;
+
+  function pickWords(){
+    var pool = POOL.slice();
+    var out = [];
+    while (out.length < WORD_COUNT && pool.length){
+      var i = Math.floor(Math.random() * pool.length);
+      var w = pool.splice(i, 1)[0];
+      if (w.length <= N) out.push(w);
+    }
+    return out;
+  }
+
+  function build(){
+    grid = [];
+    for (var r = 0; r < N; r++){
+      var row = [];
+      for (var c = 0; c < N; c++) row.push('');
+      grid.push(row);
+    }
+    placements = [];
+    var words = pickWords();
+    var dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+    for (var w = 0; w < words.length; w++){
+      var word = words[w];
+      var placed = false;
+      for (var attempt = 0; attempt < 300 && !placed; attempt++){
+        var d = dirs[Math.floor(Math.random() * dirs.length)];
+        var r0 = Math.floor(Math.random() * N), c0 = Math.floor(Math.random() * N);
+        var r1 = r0 + d[0] * (word.length - 1), c1 = c0 + d[1] * (word.length - 1);
+        if (r1 < 0 || r1 >= N || c1 < 0 || c1 >= N) continue;
+        var ok = true;
+        for (var k = 0; k < word.length; k++){
+          var rr = r0 + d[0] * k, cc = c0 + d[1] * k;
+          if (grid[rr][cc] && grid[rr][cc] !== word.charAt(k)){ ok = false; break; }
+        }
+        if (!ok) continue;
+        for (var k2 = 0; k2 < word.length; k2++){
+          var r2 = r0 + d[0] * k2, c2 = c0 + d[1] * k2;
+          grid[r2][c2] = word.charAt(k2);
+        }
+        placements.push({ word: word, r0: r0, c0: c0, r1: r1, c1: c1 });
+        placed = true;
+      }
+    }
+    var letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    for (var r3 = 0; r3 < N; r3++){
+      for (var c3 = 0; c3 < N; c3++){
+        if (!grid[r3][c3]) grid[r3][c3] = letters.charAt(Math.floor(Math.random() * 26));
+      }
+    }
+    found = [];
+    first = null;
+  }
+
+  function render(){
+    gridEl.innerHTML = '';
+    buttons = [];
+    for (var r = 0; r < N; r++){
+      for (var c = 0; c < N; c++){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'wh-cell';
+        b.textContent = grid[r][c];
+        b.dataset.r = String(r);
+        b.dataset.c = String(c);
+        b.setAttribute('role', 'gridcell');
+        b.setAttribute('aria-label', 'Row ' + (r + 1) + ' column ' + (c + 1) + ', ' + grid[r][c]);
+        b.addEventListener('click', function(e){
+          var el = e.currentTarget;
+          tap(parseInt(el.dataset.r, 10), parseInt(el.dataset.c, 10));
+        });
+        gridEl.appendChild(b);
+        buttons.push(b);
+      }
+    }
+    wordsEl.innerHTML = '';
+    placements.forEach(function(p){
+      var s = document.createElement('span');
+      s.className = 'wh-word' + (found.indexOf(p.word) >= 0 ? ' done' : '');
+      s.textContent = p.word;
+      wordsEl.appendChild(s);
+    });
+    paintFound();
+  }
+
+  function cellAt(r, c){ return buttons[r * N + c]; }
+
+  function paintFound(){
+    for (var i = 0; i < found.length; i++){
+      var p = placements.filter(function(x){ return x.word === found[i]; })[0];
+      if (!p) continue;
+      var dr = Math.sign(p.r1 - p.r0), dc = Math.sign(p.c1 - p.c0);
+      var len = p.word.length;
+      for (var k = 0; k < len; k++){
+        var el = cellAt(p.r0 + dr * k, p.c0 + dc * k);
+        if (el){ el.classList.add('found'); el.classList.remove('sel'); }
+      }
+    }
+  }
+
+  function lineWord(r0, c0, r1, c1){
+    var dr = Math.sign(r1 - r0), dc = Math.sign(c1 - c0);
+    var len = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0)) + 1;
+    if (Math.abs(r1 - r0) !== Math.abs(c1 - c0) && r0 !== r1 && c0 !== c1) return null;
+    var out = '';
+    for (var k = 0; k < len; k++){
+      var r = r0 + dr * k, c = c0 + dc * k;
+      if (r < 0 || c < 0 || r >= N || c >= N) return null;
+      out += grid[r][c];
+    }
+    return out;
+  }
+
+  function tap(r, c){
+    if (over || paused) return;
+    if (!first){
+      first = { r: r, c: c };
+      cellAt(r, c).classList.add('sel');
+      return;
+    }
+    if (first.r === r && first.c === c){
+      cellAt(r, c).classList.remove('sel');
+      first = null;
+      return;
+    }
+    var word = lineWord(first.r, first.c, r, c);
+    var match = placements.filter(function(p){ return p.word === word; })[0];
+    if (match && found.indexOf(match.word) < 0){
+      found.push(match.word);
+      first = null;
+      for (var i = 0; i < buttons.length; i++) buttons[i].classList.remove('sel');
+      render();
+      updateHud();
+      liveEl.textContent = match.word + ' found. ' + found.length + ' of ' + placements.length + '.';
+      if (found.length === placements.length) win();
+    } else {
+      for (var j = 0; j < buttons.length; j++) buttons[j].classList.remove('sel');
+      first = { r: r, c: c };
+      cellAt(r, c).classList.add('sel');
+    }
+  }
+
+  function updateHud(){
+    scoreEl.textContent = found.length + '/' + placements.length;
+    timeEl.textContent = time + 's';
+    bestEl.textContent = best ? best + 's' : '-';
+  }
+
+  function win(){
+    over = true;
+    running = false;
+    if (!best || time < best){
+      best = time;
+      try { localStorage.setItem(BEST_KEY, String(best)); } catch (err) {}
+    }
+    updateHud();
+    showOverlay('won');
+    liveEl.textContent = 'All words found in ' + time + ' seconds.';
+  }
+
+  function clock(t){
+    var dt = lastT ? Math.min(250, t - lastT) : 0;
+    lastT = t;
+    if (running && !paused && !over){
+      acc += dt;
+      while (acc >= 1000){ acc -= 1000; time++; updateHud(); }
+    }
+    window.requestAnimationFrame(clock);
+  }
+
+  function showOverlay(kind){
+    if (kind === 'paused'){
+      overlay.innerHTML = '<p class="ov-title">Paused</p><p class="ov-sub">The tab was hidden, so the clock stopped.</p><button class="btn primary" id="resumeBtn" type="button">Resume</button>';
+      var rb = document.getElementById('resumeBtn');
+      if (rb) rb.addEventListener('click', resume);
+    } else {
+      overlay.innerHTML = '<p class="ov-title">All six found</p><p class="ov-sub">' + time + 's · Best <strong>' + (best ? best + 's' : '-') + '</strong></p><button class="btn primary" id="againBtn" type="button">New grid</button>';
+      var ab = document.getElementById('againBtn');
+      if (ab) ab.addEventListener('click', restart);
+    }
+    overlay.classList.add('show');
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML = ''; }
+
+  function resume(){ paused = false; running = !over; hideOverlay(); pauseBtn.textContent = 'Pause'; }
+
+  function restart(){
+    time = 0; acc = 0; over = false; paused = false; running = true;
+    build();
+    render();
+    hideOverlay();
+    pauseBtn.textContent = 'Pause';
+    updateHud();
+  }
+
+  window.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'r' || k === 'R'){ restart(); return; }
+    if (k === 'p' || k === 'P'){
+      if (over) return;
+      if (paused) resume(); else { paused = true; running = false; showOverlay('paused'); pauseBtn.textContent = 'Resume'; }
+    }
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && running && !over){
+      paused = true;
+      running = false;
+      showOverlay('paused');
+      pauseBtn.textContent = 'Resume';
+    }
+  });
+
+  pauseBtn.addEventListener('click', function(){
+    if (over) return;
+    if (paused) resume(); else { paused = true; running = false; showOverlay('paused'); pauseBtn.textContent = 'Resume'; }
+  });
+  restartBtn.addEventListener('click', restart);
+
+  try { best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch (err) { best = 0; }
+
+  restart();
+  window.requestAnimationFrame(clock);
+
+  window.__game = {
+    state: function(){
+      return { found: found.slice(), placements: placements.map(function(p){ return { word: p.word, r0: p.r0, c0: p.c0, r1: p.r1, c1: p.c1 }; }),
+               time: time, best: best, over: over, paused: paused, grid: grid };
+    },
+    cellRect: function(r, c){
+      var b = cellAt(r, c).getBoundingClientRect();
+      return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width, h: b.height };
+    }
+  };
+})();
+</script>
+</body>
+</html>

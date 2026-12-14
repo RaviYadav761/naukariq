@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Capital Quiz logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <circle cx="32" cy="32" r="18" fill="none" stroke="#6ee7ff" stroke-width="2.6"/>
+  <path d="M14 32h36M32 14c7 6 7 30 0 36M32 14c-7 6-7 30 0 36" fill="none" stroke="#2f3d59" stroke-width="2"/>
+  <circle cx="44" cy="20" r="5" fill="#ffd166"/>
+</svg>

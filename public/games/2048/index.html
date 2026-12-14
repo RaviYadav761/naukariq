@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>2048 - Free Number Puzzle Game Online, Play in Browser</title>
+<meta name="description" content="Play 2048 free online. Slide number tiles, merge matching pairs, and build a 2048 tile. Simple to learn, hard to put down. Swipe on mobile, arrow keys on desktop. 2048 गेम मुफ़्त खेलें - कोई डाउनलोड नहीं, कोई लॉगिन नहीं।" />
+<meta name="keywords" content="2048, 2048 game, play 2048 online, 2048 free game, number puzzle, merge puzzle, 2048 no download, brain game, 2048 गेम, नंबर पहेली, फ्री गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/2048/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="2048 - Free Number Merge Puzzle" />
+<meta property="og:description" content="Slide tiles, merge pairs, reach 2048. Free browser game for mobile and desktop." />
+<meta property="og:url" content="https://naukriq.me/games/2048/" />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f1a'/%3E%3Crect x='5' y='5' width='10' height='10' rx='2' fill='%23edc22e'/%3E%3Crect x='17' y='5' width='10' height='10' rx='2' fill='%23f2b179'/%3E%3Crect x='5' y='17' width='10' height='10' rx='2' fill='%23f2b179'/%3E%3Crect x='17' y='17' width='10' height='10' rx='2' fill='%23eee4da'/%3E%3C/svg%3E" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:flex;gap:10px;margin-bottom:10px}
+  .stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .stat .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+  .board-shell{position:relative;display:flex;justify-content:center}
+  .board{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;touch-action:none;overflow:hidden}
+  .cell-bg{position:absolute;background:rgba(255,255,255,.05);border-radius:8px}
+  .tiles{position:absolute;inset:0}
+  .tile{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:8px;
+    font-weight:800;font-variant-numeric:tabular-nums;background:#eee4da;color:#776e65;
+    transition:transform .11s ease-out, background-color .12s linear, color .12s linear;
+    will-change:transform}
+  .tile.pop{animation:pop .16s ease-out}
+  @keyframes pop{ 0%{scale:1} 55%{scale:1.14} 100%{scale:1} }
+  .overlay{position:absolute;inset:0;border-radius:16px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#f3d15a,#e0b52b);border-color:transparent;color:#2a2205}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .card strong{display:block;font-size:15px}
+  .card span{color:var(--muted);font-size:13px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"2048",
+  "alternateName":"2048 Number Merge Puzzle",
+  "description":"2048 is a free number puzzle game played in the browser on a 4x4 grid. Slide all tiles in one direction; two tiles with the same number merge into their sum. Each move adds a new 2 or 4. Reach the 2048 tile without filling the board. Playable with swipe on mobile and arrow keys on desktop.",
+  "url":"https://naukriq.me/games/2048/",
+  "genre":["Puzzle","Numbers","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":1},
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"2048","item":"https://naukriq.me/games/2048/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="../">naukriq games</a>
+    <a class="back" href="../">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>2048 - Number Merge Puzzle</h1>
+  <p class="tagline">Slide the tiles, merge equal numbers, reach 2048. Free, no download, no login.</p>
+
+  <div class="hud">
+    <div class="stat"><div class="k">Score</div><div class="v" id="score" aria-live="polite">0</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div>
+  </div>
+
+  <div class="board-shell">
+    <div class="board" id="board" role="img" aria-label="2048 board, a 4 by 4 grid of number tiles">
+      <div class="tiles" id="tiles"></div>
+      <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">New game</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Swipe or use arrow keys. Same numbers merge when they touch.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+
+    </div>
+  <main>
+    <section>
+      <h2>How to play 2048</h2>
+      <p>2048 is played on a 4x4 grid. Every tile carries a number, starting with a couple of 2s. One swipe moves every tile on the board in the same direction until they hit the edge or another tile. When two tiles with the same number meet, they merge into one tile with their sum. After each move a new 2 or 4 appears in a random empty square, so the board keeps filling. Your goal is to build one tile that reads 2048 before the grid runs out of moves.</p>
+      <ol>
+        <li>Swipe left, right, up or down (arrow keys on desktop).</li>
+        <li>Every tile slides as far as it can in that direction.</li>
+        <li>Two equal tiles that collide become one tile with double the value, and the merge adds to your score.</li>
+        <li>A new tile appears after each move, so plan the empty squares.</li>
+        <li>The game ends when the board is full and no two neighbours match.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> swipe anywhere on the board.</li>
+        <li><strong>Desktop:</strong> arrow keys or W A S D.</li>
+        <li><strong>Buttons:</strong> New game starts over, Pause freezes the board.</li>
+      </ul>
+
+      <h3>Tips that actually help</h3>
+      <ul>
+        <li>Pick one corner and keep your biggest tile there. Feed it from two directions only.</li>
+        <li>Avoid swiping up when your big tile sits at the top. One careless swipe scatters the board.</li>
+        <li>Keep the top row ordered from large to small. Merging gets easier when neighbours match.</li>
+        <li>Leave at least two empty squares before you start a big merge chain.</li>
+        <li>Score and best score are stored in this browser, so you can leave and come back.</li>
+      </ul>
+
+      <h3>More free games</h3>
+      <div class="games">
+        <a class="card" href="../blockburst/"><strong>BlockBurst</strong><span>8x8 block puzzle with combos</span></a>
+        <a class="card" href="../snake/"><strong>Snake</strong><span>Classic snake, eat and grow</span></a>
+      
+        <a class="card" href="../cricket/"><strong>Cricket Blitz</strong><span>Time your shot, hit sixes</span></a>
+        <a class="card" href="../minefield/"><strong>Minefield</strong><span>Clear the grid, dodge mines</span></a></div>
+      <p>No install, no account, no ads inside the game. The whole game is one page, so it loads fast on a phone data connection and keeps working offline once opened.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var N = 4;
+  var boardEl = document.getElementById('board');
+  var tilesEl = document.getElementById('tiles');
+  var overlay = document.getElementById('overlay');
+  var scoreEl = document.getElementById('score');
+  var bestEl = document.getElementById('best');
+  var liveEl = document.getElementById('live');
+  var restartBtn = document.getElementById('restart');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var BEST_KEY = '2048.best';
+  var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduceMotion = mq.matches;
+  if (mq.addEventListener) mq.addEventListener('change', function(e){ reduceMotion = e.matches; });
+
+  var COLORS = {
+    2:['#eee4da','#776e65'], 4:['#ede0c8','#776e65'], 8:['#f2b179','#ffffff'],
+    16:['#f59563','#ffffff'], 32:['#f67c5f','#ffffff'], 64:['#f65e3b','#ffffff'],
+    128:['#edcf72','#ffffff'], 256:['#edcc61','#ffffff'], 512:['#edc850','#ffffff'],
+    1024:['#edc53f','#ffffff'], 2048:['#edc22e','#ffffff']
+  };
+
+  var grid, tiles, score, best, over, won, paused, busy, nextId;
+  var size = 0, gap = 0, cell = 0, bgCells = [];
+
+  function emptyGrid(){
+    var g = [], r, row;
+    for (r = 0; r < N; r++){ row = []; for (var c = 0; c < N; c++) row.push(null); g.push(row); }
+    return g;
+  }
+
+  function layout(){
+    var shell = boardEl.parentElement;
+    var avail = Math.min(shell.clientWidth, 440);
+    gap = Math.round(avail * 0.024);
+    cell = Math.floor((avail - gap * (N + 1)) / N);
+    size = cell * N + gap * (N + 1);
+    boardEl.style.width = size + 'px';
+    boardEl.style.height = size + 'px';
+
+    if (!bgCells.length){
+      for (var i = 0; i < N * N; i++){
+        var d = document.createElement('div');
+        d.className = 'cell-bg';
+        boardEl.insertBefore(d, tilesEl);
+        bgCells.push(d);
+      }
+    }
+    for (var r = 0; r < N; r++){
+      for (var c = 0; c < N; c++){
+        var el = bgCells[r * N + c];
+        el.style.width = cell + 'px';
+        el.style.height = cell + 'px';
+        el.style.left = (gap + c * (cell + gap)) + 'px';
+        el.style.top = (gap + r * (cell + gap)) + 'px';
+      }
+    }
+    if (tiles) tiles.forEach(function(t){ styleTile(t, false); });
+  }
+
+  function pos(r, c){ return { x: gap + c * (cell + gap), y: gap + r * (cell + gap) }; }
+
+  function fontFor(v){
+    var digits = String(v).length;
+    var f = cell * 0.44;
+    if (digits === 3) f = cell * 0.36;
+    else if (digits === 4) f = cell * 0.29;
+    else if (digits >= 5) f = cell * 0.23;
+    return Math.round(f);
+  }
+
+  function styleTile(t, animate){
+    var p = pos(t.r, t.c);
+    t.el.style.width = cell + 'px';
+    t.el.style.height = cell + 'px';
+    t.el.style.fontSize = fontFor(t.value) + 'px';
+    if (!animate) t.el.style.transition = 'none';
+    t.el.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)';
+    if (!animate){ void t.el.offsetWidth; t.el.style.transition = ''; }
+  }
+
+  function paint(t){
+    var col = COLORS[t.value] || ['#3c3a32', '#ffffff'];
+    t.el.style.background = col[0];
+    t.el.style.color = col[1];
+    t.el.textContent = String(t.value);
+  }
+
+  function addTile(r, c, value, animate){
+    var el = document.createElement('div');
+    el.className = 'tile';
+    var t = { id: ++nextId, r: r, c: c, value: value, el: el };
+    el.style.transform = 'translate(' + pos(r, c).x + 'px,' + pos(r, c).y + 'px)';
+    paint(t);
+    styleTile(t, false);
+    tilesEl.appendChild(el);
+    tiles.push(t);
+    grid[r][c] = t;
+    if (animate && !reduceMotion){
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+      el.classList.add('pop');
+      window.setTimeout(function(){ el.classList.remove('pop'); }, 200);
+    }
+    return t;
+  }
+
+  function emptyCells(){
+    var out = [], r, c;
+    for (r = 0; r < N; r++) for (c = 0; c < N; c++) if (!grid[r][c]) out.push([r, c]);
+    return out;
+  }
+
+  function spawn(){
+    var cells = emptyCells();
+    if (!cells.length) return null;
+    var pick = cells[Math.floor(Math.random() * cells.length)];
+    return addTile(pick[0], pick[1], Math.random() < 0.9 ? 2 : 4, true);
+  }
+
+  function updateHud(){
+    scoreEl.textContent = String(score);
+    bestEl.textContent = String(best);
+  }
+
+  function canMove(){
+    var r, c;
+    for (r = 0; r < N; r++) for (c = 0; c < N; c++) if (!grid[r][c]) return true;
+    for (r = 0; r < N; r++){
+      for (c = 0; c < N; c++){
+        var v = grid[r][c].value;
+        if (c + 1 < N && grid[r][c + 1].value === v) return true;
+        if (r + 1 < N && grid[r + 1][c].value === v) return true;
+      }
+    }
+    return false;
+  }
+
+  function lineCells(dir, index){
+    var out = [], i;
+    for (i = 0; i < N; i++){
+      if (dir === 'left') out.push([index, i]);
+      else if (dir === 'right') out.push([index, N - 1 - i]);
+      else if (dir === 'up') out.push([i, index]);
+      else out.push([N - 1 - i, index]);
+    }
+    return out;
+  }
+
+  function move(dir){
+    if (over || paused || busy) return false;
+    var moved = false, gained = 0, removals = [], merges = [];
+    var newGrid = emptyGrid();
+
+    for (var i = 0; i < N; i++){
+      var cells = lineCells(dir, i);
+      var line = [], k;
+      for (k = 0; k < cells.length; k++){
+        var t = grid[cells[k][0]][cells[k][1]];
+        if (t) line.push(t);
+      }
+      var placed = 0;
+      k = 0;
+      while (k < line.length){
+        var a = line[k];
+        if (k + 1 < line.length && line[k + 1].value === a.value){
+          var b = line[k + 1];
+          var dest = cells[placed];
+          a.r = dest[0]; a.c = dest[1];
+          b.r = dest[0]; b.c = dest[1];
+          newGrid[dest[0]][dest[1]] = a;
+          merges.push({ keep: a, gone: b, value: a.value * 2 });
+          removals.push(b);
+          placed++;
+          k += 2;
+          moved = true;
+        } else {
+          var dest2 = cells[placed];
+          if (a.r !== dest2[0] || a.c !== dest2[1]) moved = true;
+          a.r = dest2[0]; a.c = dest2[1];
+          newGrid[dest2[0]][dest2[1]] = a;
+          placed++;
+          k += 1;
+        }
+      }
+    }
+
+    if (!moved) return false;
+
+    busy = true;
+    tiles.forEach(function(t){ styleTile(t, true); });
+
+    window.setTimeout(function(){
+      merges.forEach(function(m){
+        m.keep.value = m.value;
+        paint(m.keep);
+        gained += m.value;
+        if (!reduceMotion){
+          m.keep.el.classList.remove('pop');
+          void m.keep.el.offsetWidth;
+          m.keep.el.classList.add('pop');
+          window.setTimeout(function(){ m.keep.el.classList.remove('pop'); }, 220);
+        }
+      });
+      removals.forEach(function(t){
+        if (t.el.parentNode) t.el.parentNode.removeChild(t.el);
+      });
+      tiles = tiles.filter(function(t){ return removals.indexOf(t) === -1; });
+      grid = newGrid;
+
+      score += gained;
+      if (score > best){
+        best = score;
+        try { localStorage.setItem(BEST_KEY, String(best)); } catch (err) {}
+      }
+      updateHud();
+      if (gained) liveEl.textContent = 'Merged for ' + gained + ' points.';
+
+      spawn();
+      busy = false;
+
+      if (!won && maxTile() >= 2048){ won = true; showOverlay('win'); }
+      else if (!canMove()){ over = true; showOverlay('over'); }
+    }, reduceMotion ? 0 : 115);
+
+    return true;
+  }
+
+  function maxTile(){
+    var m = 0;
+    tiles.forEach(function(t){ if (t.value > m) m = t.value; });
+    return m;
+  }
+
+  function showOverlay(kind){
+    var html;
+    if (kind === 'paused'){
+      html = '<p class="ov-title">Paused</p><p class="ov-sub">The tab was hidden, so the board waited for you.</p><button class="btn primary" id="resumeBtn" type="button">Resume</button>';
+    } else if (kind === 'win'){
+      html = '<p class="ov-title">You made 2048</p><p class="ov-sub">Score <strong>' + score + '</strong></p><button class="btn primary" id="contBtn" type="button">Keep playing</button>';
+    } else {
+      html = '<p class="ov-title">No moves left</p><p class="ov-sub">Score <strong>' + score + '</strong> · Best <strong>' + best + '</strong></p><button class="btn primary" id="againBtn" type="button">New game</button>';
+    }
+    overlay.innerHTML = html;
+    overlay.classList.add('show');
+    var rb = document.getElementById('resumeBtn');
+    var cb = document.getElementById('contBtn');
+    var ab = document.getElementById('againBtn');
+    if (rb) rb.addEventListener('click', resume);
+    if (cb) cb.addEventListener('click', function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; });
+    if (ab) ab.addEventListener('click', restart);
+  }
+
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML = ''; }
+
+  function resume(){
+    paused = false;
+    hideOverlay();
+    pauseBtn.textContent = 'Pause';
+  }
+
+  function restart(){
+    if (tilesEl) tilesEl.innerHTML = '';
+    grid = emptyGrid();
+    tiles = [];
+    score = 0; over = false; won = false; paused = false; busy = false;
+    nextId = 0;
+    hideOverlay();
+    pauseBtn.textContent = 'Pause';
+    updateHud();
+    spawn(); spawn();
+  }
+
+  // input
+  var startPt = null;
+  boardEl.addEventListener('pointerdown', function(e){
+    if (paused) return;
+    startPt = { x: e.clientX, y: e.clientY };
+    if (boardEl.setPointerCapture && e.pointerId !== undefined){
+      try { boardEl.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+  });
+  boardEl.addEventListener('pointerup', function(e){
+    if (!startPt) return;
+    var dx = e.clientX - startPt.x, dy = e.clientY - startPt.y;
+    startPt = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
+    else move(dy > 0 ? 'down' : 'up');
+  });
+  boardEl.addEventListener('pointercancel', function(){ startPt = null; });
+
+  window.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'r' || k === 'R'){ restart(); return; }
+    if (paused){
+      if (k === 'Enter' || k === ' '){ resume(); e.preventDefault(); }
+      return;
+    }
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A'){ move('left'); e.preventDefault(); }
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D'){ move('right'); e.preventDefault(); }
+    else if (k === 'ArrowUp' || k === 'w' || k === 'W'){ move('up'); e.preventDefault(); }
+    else if (k === 'ArrowDown' || k === 's' || k === 'S'){ move('down'); e.preventDefault(); }
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && !over){
+      paused = true;
+      showOverlay('paused');
+      pauseBtn.textContent = 'Resume';
+    }
+  });
+
+  pauseBtn.addEventListener('click', function(){
+    if (over) return;
+    if (paused) resume();
+    else { paused = true; showOverlay('paused'); pauseBtn.textContent = 'Resume'; }
+  });
+  restartBtn.addEventListener('click', restart);
+
+  var resizeTimer = null;
+  window.addEventListener('resize', function(){
+    if (resizeTimer) window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(layout, 120);
+  });
+
+  try { best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch (err) { best = 0; }
+
+  layout();
+  restart();
+
+  window.__g = {
+    state: function(){
+      var g = [], r, c;
+      for (r = 0; r < N; r++){
+        var row = [];
+        for (c = 0; c < N; c++) row.push(grid[r][c] ? grid[r][c].value : 0);
+        g.push(row);
+      }
+      return { grid: g, score: score, best: best, over: over, won: won, paused: paused, busy: busy, tiles: tiles.length };
+    },
+    cellCenter: function(r, c){
+      var b = boardEl.getBoundingClientRect();
+      var p = pos(r, c);
+      return { x: b.left + p.x + cell / 2, y: b.top + p.y + cell / 2 };
+    },
+    geom: function(){ return { size: size, gap: gap, cell: cell }; }
+  };
+})();
+</script>
+</body>
+</html>

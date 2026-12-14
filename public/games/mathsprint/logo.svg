@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Math Sprint logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <text x="32" y="42" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" fill="#6ee7ff" text-anchor="middle">&#215;</text>
+  <circle cx="14" cy="50" r="3.5" fill="#ffd166"/>
+  <circle cx="50" cy="14" r="3.5" fill="#2dd4bf"/>
+  <circle cx="50" cy="50" r="3.5" fill="#ff6b6b"/>
+</svg>

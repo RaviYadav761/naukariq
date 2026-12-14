@@ -1,0 +1,52 @@
+{
+  "name": "Plinko",
+  "category": "Luck",
+  "title": "Plinko - Free Drop the Ball Game Online",
+  "h1": "Plinko - Drop, Bounce, Score",
+  "tagline": "Ten drops. Pick your spot and let the pegs decide.",
+  "metaDescription": "Plinko is a free drop and bounce game. Choose where the ball drops, watch it bounce off the pegs and land on a score. प्लिंको गेम मुफ़्त खेलें।",
+  "keywords": [
+    "plinko game",
+    "drop ball game",
+    "peg board game",
+    "free luck game",
+    "casual game online",
+    "प्लिंको",
+    "बॉल गेम",
+    "फ्री गेम"
+  ],
+  "related": [
+    "towerstack",
+    "bubblepop",
+    "flappyflyer"
+  ],
+  "controls": {
+    "mobile": "Tap the top of the board to drop a ball.",
+    "desktop": "Click the top of the board.",
+    "keyboard": "Space drops in the middle, R restarts."
+  },
+  "howToPlay": [
+    "A ball drops from where you tap.",
+    "It bounces off the pegs as it falls.",
+    "It lands in one of nine slots at the bottom.",
+    "Each slot is worth a different amount, and the edge slots pay most.",
+    "Ten balls per run."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "plinko.best"
+  },
+  "features": [
+    "nine payout slots",
+    "ten balls",
+    "physics bounces",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "plinko",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

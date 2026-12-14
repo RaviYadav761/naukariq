@@ -1,0 +1,52 @@
+{
+  "name": "Dominoes",
+  "category": "Strategy",
+  "title": "Dominoes - Free Classic Domino Game Against the Computer",
+  "h1": "Dominoes - Play the Computer",
+  "tagline": "Match the ends, empty your hand.",
+  "metaDescription": "Play classic dominoes against the computer free. Match the open ends, draw when you cannot play and empty your hand first. डोमिनोज़ गेम मुफ़्त खेलें।",
+  "keywords": [
+    "dominoes game",
+    "domino game online",
+    "free dominoes",
+    "classic board game",
+    "play against computer",
+    "डोमिनोज़",
+    "डोमिनो गेम",
+    "फ्री गेम"
+  ],
+  "related": [
+    "tictactoe",
+    "connectfour",
+    "checkers"
+  ],
+  "controls": {
+    "mobile": "Tap a domino to play it, or tap Draw.",
+    "desktop": "Click a domino, or press D to draw.",
+    "keyboard": "D draws, R restarts."
+  },
+  "howToPlay": [
+    "Each player starts with seven dominoes.",
+    "The chain starts with the first domino played.",
+    "On your turn play a domino that matches either open end.",
+    "If you cannot play, draw from the pile until you can.",
+    "Empty your hand first to win the round."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "dominoes.stats"
+  },
+  "features": [
+    "double six set",
+    "bot opponent",
+    "draw pile",
+    "blocked game scoring",
+    "auto-pause on tab hide"
+  ],
+  "slug": "dominoes",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

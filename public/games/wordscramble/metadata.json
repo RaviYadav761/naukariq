@@ -1,0 +1,51 @@
+{
+  "name": "Word Scramble",
+  "category": "Word",
+  "title": "Word Scramble - Free Anagram Word Game Online",
+  "h1": "Word Scramble - Unjumble the Word",
+  "tagline": "Mixed letters, one word, sixty seconds.",
+  "metaDescription": "Word Scramble is a free anagram game. Unjumble letters into the right word before the timer runs out. अक्षरों को सही शब्द में बदलें, मुफ़्त गेम।",
+  "keywords": [
+    "word scramble",
+    "anagram game",
+    "jumbled words game",
+    "free word puzzle",
+    "spelling game",
+    "शब्द जोड़ें",
+    "अनाग्राम गेम",
+    "फ्री वर्ड गेम"
+  ],
+  "related": [
+    "wordguess",
+    "hangman",
+    "wordhunt"
+  ],
+  "controls": {
+    "mobile": "Tap letters to build the word, then Check.",
+    "desktop": "Click letters or type them, Enter to check.",
+    "keyboard": "Type the word, Enter checks, Backspace undoes."
+  },
+  "howToPlay": [
+    "A word's letters are shown shuffled.",
+    "Tap them in the order you think spells the word.",
+    "Press Check to test your answer.",
+    "A right answer scores and loads the next word.",
+    "Sixty seconds on the clock."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "wordscramble.best"
+  },
+  "features": [
+    "sixty second run",
+    "tap or type",
+    "skip with a small penalty",
+    "auto-pause on tab hide"
+  ],
+  "slug": "wordscramble",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

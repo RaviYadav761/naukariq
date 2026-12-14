@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Ludo Dash logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="10" y="10" width="20" height="20" rx="5" fill="#6ee7ff" fill-opacity=".22" stroke="#6ee7ff" stroke-width="2"/>
+  <rect x="34" y="34" width="20" height="20" rx="5" fill="#ffd166" fill-opacity=".22" stroke="#ffd166" stroke-width="2"/>
+  <circle cx="42" cy="20" r="4" fill="#4ade80"/>
+  <circle cx="22" cy="44" r="4" fill="#ff7a7a"/>
+</svg>

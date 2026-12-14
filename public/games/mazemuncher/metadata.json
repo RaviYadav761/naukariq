@@ -1,0 +1,52 @@
+{
+  "name": "Maze Muncher",
+  "category": "Arcade",
+  "title": "Maze Muncher - Free Pac Man Style Maze Game Online",
+  "h1": "Maze Muncher - Eat the Dots",
+  "tagline": "Clear the maze. Dodge the ghosts.",
+  "metaDescription": "Maze Muncher is a free maze arcade game. Eat every dot while three ghosts chase you through the maze. मेज़ गेम मुफ़्त खेलें, भूत से बचें।",
+  "keywords": [
+    "maze game",
+    "pac man style game",
+    "ghost maze game",
+    "free arcade game",
+    "retro maze",
+    "मेज़ गेम",
+    "भूत गेम",
+    "फ्री आर्केड"
+  ],
+  "related": [
+    "pathfinder",
+    "starshooter",
+    "snake"
+  ],
+  "controls": {
+    "mobile": "Tap the arrow pad to move.",
+    "desktop": "Arrow keys or WASD.",
+    "keyboard": "Arrows move, R restarts."
+  },
+  "howToPlay": [
+    "You are the yellow muncher in the maze.",
+    "Eat every dot to clear the level.",
+    "Three ghosts wander the maze and chase you when they are close.",
+    "Touching a ghost costs a life.",
+    "Clear the maze with lives left to move on."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "mazemuncher.best"
+  },
+  "features": [
+    "maze with dots",
+    "three ghosts",
+    "three lives",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "mazemuncher",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

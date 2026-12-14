@@ -1,0 +1,51 @@
+{
+  "name": "MoleTap",
+  "category": "Reflex",
+  "title": "MoleTap - Free Whack a Mole Reaction Game Online, No Download",
+  "h1": "MoleTap - Tap the Gold Moles",
+  "tagline": "Thirty seconds, nine holes. Gold moles score, red ones cost you.",
+  "metaDescription": "Play MoleTap free online: a fast reaction game. Tap the gold moles as they pop up, avoid the red ones, and score as much as you can in thirty seconds. Tap on mobile, click or keys on desktop. रिएक्शन गेम मुफ़्त खेलें।",
+  "keywords": [
+    "whack a mole",
+    "reaction game",
+    "tap game",
+    "free reflex game",
+    "speed game online",
+    "मोल गेम",
+    "रिएक्शन गेम",
+    "फ्री गेम"
+  ],
+  "related": [
+    "snake",
+    "pong",
+    "mindmatch"
+  ],
+  "controls": {
+    "mobile": "Tap the mole you want to hit.",
+    "desktop": "Click a mole, or press keys 1 to 9 for the nine holes.",
+    "keyboard": "1-9 hit a hole, R restarts, P pauses."
+  },
+  "howToPlay": [
+    "Nine holes, thirty seconds. Moles pop up at random.",
+    "Tap a gold mole for a point. Tapping a red one costs you a point.",
+    "Moles stay up for less time as the round goes on, so your reaction gets tested.",
+    "Highest score in thirty seconds wins the round."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "moletap.best"
+  },
+  "features": [
+    "30 second rounds",
+    "gold and red moles",
+    "keyboard 1-9",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "moletap",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

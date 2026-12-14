@@ -1,0 +1,52 @@
+{
+  "name": "Video Poker",
+  "category": "Cards",
+  "title": "Video Poker - Free Jacks or Better Poker Game Online",
+  "h1": "Video Poker - Jacks or Better",
+  "tagline": "Hold the cards you want. Draw once. Get paid.",
+  "metaDescription": "Play Jacks or Better video poker free. Hold your cards, draw once and win on a pair of jacks or better. वीडियो पोकर मुफ़्त खेलें।",
+  "keywords": [
+    "video poker",
+    "jacks or better",
+    "free poker game",
+    "poker card game online",
+    "casino card game",
+    "वीडियो पोकर",
+    "पोकर गेम",
+    "कार्ड गेम"
+  ],
+  "related": [
+    "blackjack",
+    "pyramidsolitaire",
+    "yahtzee"
+  ],
+  "controls": {
+    "mobile": "Tap a card to hold it, then Draw.",
+    "desktop": "Click cards, then Draw.",
+    "keyboard": "1-5 hold a card, Space draws, R new game."
+  },
+  "howToPlay": [
+    "You get five cards and one draw.",
+    "Tap a card to hold it for the draw.",
+    "Press Draw to replace the cards you did not hold.",
+    "A pair of jacks or better starts the payouts.",
+    "Payouts go up to a royal flush."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "videopoker.best"
+  },
+  "features": [
+    "jacks or better payouts",
+    "hold and draw",
+    "credit bankroll",
+    "local best",
+    "auto-pause on tab hide"
+  ],
+  "slug": "videopoker",
+  "entry": "index.html",
+  "logo": "/games/videopoker/logo.svg",
+  "screenshot": "/games/videopoker/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

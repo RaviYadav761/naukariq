@@ -1,0 +1,52 @@
+{
+  "name": "Tower Defense",
+  "category": "Strategy",
+  "title": "Tower Defense - Free Tower Defence Strategy Game Online",
+  "h1": "Tower Defense - Hold the Path",
+  "tagline": "Build towers, stop the waves, keep your lives.",
+  "metaDescription": "Tower Defense is a free strategy game. Build towers along the path, earn gold from kills and survive ten waves. टावर डिफेंस गेम मुफ़्त खेलें।",
+  "keywords": [
+    "tower defense game",
+    "tower defence",
+    "strategy game online",
+    "free defence game",
+    "build towers game",
+    "टावर डिफेंस",
+    "स्ट्रैटेजी गेम",
+    "फ्री गेम"
+  ],
+  "related": [
+    "chainreaction",
+    "starshooter",
+    "mazemuncher"
+  ],
+  "controls": {
+    "mobile": "Tap a build slot to place a tower.",
+    "desktop": "Click a build slot.",
+    "keyboard": "R restarts the game."
+  },
+  "howToPlay": [
+    "Enemies walk along the path from the left to your base on the right.",
+    "Tap a build slot to place a tower for 40 gold.",
+    "Towers shoot the nearest enemy in range.",
+    "Every kill pays gold, and gold buys more towers.",
+    "Lose all twenty lives and the game is over."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "towerdefense.best"
+  },
+  "features": [
+    "ten waves",
+    "gold economy",
+    "tower upgrades",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "towerdefense",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

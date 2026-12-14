@@ -1,0 +1,52 @@
+{
+  "name": "MindMatch",
+  "category": "Memory",
+  "title": "MindMatch - Free Memory Match Game Online, No Download",
+  "h1": "MindMatch - Flip and Match",
+  "tagline": "Sixteen cards, eight pairs. Flip two, remember where they were.",
+  "metaDescription": "Play MindMatch free online: a memory card matching game. Flip two cards, remember the pairs and clear all sixteen in the fewest moves. Tap on mobile, click or keyboard on desktop. मेमोरी गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।",
+  "keywords": [
+    "memory game",
+    "memory match game",
+    "card matching game",
+    "free memory game online",
+    "brain training game",
+    "मेमोरी गेम",
+    "याददाश्त गेम",
+    "फ्री पजल गेम"
+  ],
+  "related": [
+    "minefield",
+    "2048",
+    "blockburst"
+  ],
+  "controls": {
+    "mobile": "Tap a card to flip it.",
+    "desktop": "Click a card, or tab to it and press Enter.",
+    "keyboard": "Tab and Enter flip cards, R restarts, P pauses."
+  },
+  "howToPlay": [
+    "Sixteen cards sit face down, in eight matching pairs.",
+    "Flip two cards. A matching pair stays open, a mismatch turns back over.",
+    "Remember what you saw. The whole game is your memory against the clock.",
+    "Clear all eight pairs in the fewest moves to set your best score."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "mindmatch.best"
+  },
+  "features": [
+    "8 pairs",
+    "move counter and timer",
+    "keyboard play",
+    "local best score",
+    "auto-pause on tab hide",
+    "prefers-reduced-motion"
+  ],
+  "slug": "mindmatch",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

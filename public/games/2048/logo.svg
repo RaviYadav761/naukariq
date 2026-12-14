@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="2048 logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#6ee7ff" stroke-opacity=".25" stroke-width="2"/>
+  <rect x="10" y="10" width="20" height="20" rx="5" fill="#eee4da"/>
+  <rect x="34" y="10" width="20" height="20" rx="5" fill="#f2b179"/>
+  <rect x="10" y="34" width="20" height="20" rx="5" fill="#f67c5f"/>
+  <rect x="34" y="34" width="20" height="20" rx="5" fill="#edc22e"/>
+  <text x="44" y="49" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="800" fill="#3c2a06">8</text>
+  <text x="20" y="25" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="800" fill="#776e65">2</text>
+  <text x="44" y="25" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="800" fill="#ffffff">4</text>
+  <text x="20" y="49" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="800" fill="#ffffff">2</text>
+</svg>

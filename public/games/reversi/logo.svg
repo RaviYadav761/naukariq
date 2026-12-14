@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Reversi logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="10" y="10" width="44" height="44" rx="8" fill="#1c5a36"/>
+  <circle cx="26" cy="26" r="7" fill="#f6f1e3"/>
+  <circle cx="38" cy="38" r="7" fill="#20283a" stroke="#46536e" stroke-width="1.6"/>
+  <circle cx="38" cy="26" r="7" fill="#f6f1e3"/>
+  <circle cx="26" cy="38" r="7" fill="#20283a" stroke="#46536e" stroke-width="1.6"/>
+</svg>

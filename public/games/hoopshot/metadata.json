@@ -1,0 +1,51 @@
+{
+  "name": "Hoop Shot",
+  "category": "Timing",
+  "title": "Hoop Shot - Free Basketball Timing Game Online",
+  "h1": "Hoop Shot - Time the Free Throw",
+  "tagline": "Stop the power bar in the green zone and sink the shot.",
+  "metaDescription": "Hoop Shot is a free basketball timing game. Stop the moving power bar in the green zone to score free throws. बास्केटबॉल गेम मुफ़्त खेलें, शॉट लगाएँ।",
+  "keywords": [
+    "basketball game",
+    "free throw game",
+    "timing game",
+    "free sports game online",
+    "बास्केटबॉल गेम",
+    "फ्री थ्रो",
+    "टाइमिंग गेम"
+  ],
+  "related": [
+    "carrom-club",
+    "reactiontap",
+    "moletap"
+  ],
+  "controls": {
+    "mobile": "Tap the court to shoot.",
+    "desktop": "Click the court, or press Space.",
+    "keyboard": "Space shoots, R restarts."
+  },
+  "howToPlay": [
+    "A power bar sweeps back and forth under the hoop.",
+    "Tap when the marker is inside the green zone.",
+    "A clean hit scores two points, a perfect centre scores three.",
+    "Miss and the ball bounces off the rim.",
+    "Ten shots per run."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "hoopshot.best"
+  },
+  "features": [
+    "moving power bar",
+    "shrinking green zone",
+    "ten shots",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "hoopshot",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

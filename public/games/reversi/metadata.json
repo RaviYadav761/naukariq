@@ -1,0 +1,52 @@
+{
+  "name": "Reversi",
+  "category": "Strategy",
+  "title": "Reversi - Free Othello Board Game Against the Computer",
+  "h1": "Reversi - Flip the Board",
+  "tagline": "Trap the computer between your discs and flip them.",
+  "metaDescription": "Play Reversi (Othello) free against the computer. Place discs, flip lines and finish with the most pieces on the board. रिवर्सी गेम मुफ़्त खेलें।",
+  "keywords": [
+    "reversi game",
+    "othello game",
+    "free board game",
+    "strategy game online",
+    "play against computer",
+    "रिवर्सी",
+    "ओथेलो",
+    "फ्री बोर्ड गेम"
+  ],
+  "related": [
+    "checkers",
+    "tictactoe",
+    "connectfour"
+  ],
+  "controls": {
+    "mobile": "Tap a highlighted square.",
+    "desktop": "Click a highlighted square.",
+    "keyboard": "R starts a new game."
+  },
+  "howToPlay": [
+    "You play white, the computer plays black.",
+    "Place a disc so it traps a line of the computer's discs.",
+    "Every trapped disc flips to your colour.",
+    "If you cannot move, the turn passes.",
+    "The player with more discs when the board fills wins."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "reversi.stats"
+  },
+  "features": [
+    "legal move hints",
+    "corner-hungry bot",
+    "pass handling",
+    "win record",
+    "auto-pause on tab hide"
+  ],
+  "slug": "reversi",
+  "entry": "index.html",
+  "logo": "/games/reversi/logo.svg",
+  "screenshot": "/games/reversi/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

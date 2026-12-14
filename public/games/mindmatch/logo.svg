@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="MindMatch logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#6ee7ff" stroke-opacity=".25" stroke-width="2"/>
+  <rect x="11" y="11" width="19" height="19" rx="5" fill="#212c45" stroke="#3a4a6b"/>
+  <rect x="34" y="11" width="19" height="19" rx="5" fill="#2a3757" stroke="#4ade80"/>
+  <text x="43.5" y="26" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#7dfba8">★</text>
+  <rect x="11" y="34" width="19" height="19" rx="5" fill="#2a3757" stroke="#6ee7ff"/>
+  <text x="20.5" y="49" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#6ee7ff">●</text>
+  <rect x="34" y="34" width="19" height="19" rx="5" fill="#212c45" stroke="#3a4a6b"/>
+  <text x="43.5" y="49" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#4b5b7a">?</text>
+</svg>

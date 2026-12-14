@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Tic Tac Toe logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <path d="M24 10v44M40 10v44M10 24h44M10 40h44" stroke="#2b3752" stroke-width="2.4"/>
+  <path d="M14 14l7 7M21 14l-7 7" stroke="#6ee7ff" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="47" cy="47" r="5" fill="none" stroke="#ff9f9f" stroke-width="2.8"/>
+</svg>

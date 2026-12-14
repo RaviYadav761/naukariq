@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Blackjack logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="10" y="18" width="20" height="28" rx="3" fill="#f6f1e3" transform="rotate(-8 20 32)"/>
+  <rect x="30" y="18" width="20" height="28" rx="3" fill="#f6f1e3" transform="rotate(8 40 32)"/>
+  <path d="M36 30l5-4 5 4-5 8z" fill="#c02b2b"/>
+  <path d="M17 26l4 8 4-8" stroke="#12140f" stroke-width="2" fill="none"/>
+</svg>

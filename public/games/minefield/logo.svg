@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Minefield logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#6ee7ff" stroke-opacity=".25" stroke-width="2"/>
+  <rect x="12" y="12" width="14" height="14" rx="4" fill="#1b2437" stroke="#2b3752"/>
+  <rect x="29" y="12" width="14" height="14" rx="4" fill="#1b2437" stroke="#2b3752"/>
+  <rect x="12" y="29" width="14" height="14" rx="4" fill="#1b2437" stroke="#2b3752"/>
+  <circle cx="38" cy="36" r="8" fill="#ff6b6b"/>
+  <path d="M38 22v6M38 44v6M24 36h6M46 36h6" stroke="#ff6b6b" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="12" y="46" width="14" height="10" rx="3" fill="#6ee7ff" opacity=".5"/>
+</svg>

@@ -1,0 +1,52 @@
+{
+  "name": "Aim Trainer",
+  "category": "Aim",
+  "title": "Aim Trainer - Free Online Aim and Reaction Practice Game",
+  "h1": "Aim Trainer - Hit the Targets",
+  "tagline": "Thirty seconds, moving targets, no second chances.",
+  "metaDescription": "Free aim trainer game: tap targets as fast as you can for 30 seconds. Track hits, accuracy and your best score. ऐम ट्रेनर गेम मुफ़्त खेलें।",
+  "keywords": [
+    "aim trainer",
+    "aim practice game",
+    "reaction game",
+    "target practice game",
+    "free shooting trainer",
+    "ऐम ट्रेनर",
+    "निशाना खेल",
+    "aim game online"
+  ],
+  "related": [
+    "reactiontap",
+    "huerush",
+    "darts"
+  ],
+  "controls": {
+    "mobile": "Tap the targets.",
+    "desktop": "Click the targets.",
+    "keyboard": "R restarts the run."
+  },
+  "howToPlay": [
+    "A target appears somewhere in the box.",
+    "Tap or click it before it shrinks away.",
+    "Every hit scores and the next target comes faster.",
+    "You have 30 seconds in total.",
+    "Missing costs accuracy, so aim before you tap."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "aimtrainer.stats"
+  },
+  "features": [
+    "30 second runs",
+    "shrinking targets",
+    "accuracy tracking",
+    "best score saved",
+    "auto-pause on tab hide"
+  ],
+  "slug": "aimtrainer",
+  "entry": "index.html",
+  "logo": "/games/aimtrainer/logo.svg",
+  "screenshot": "/games/aimtrainer/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

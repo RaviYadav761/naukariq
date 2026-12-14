@@ -1,0 +1,52 @@
+{
+  "name": "Dice Poker",
+  "category": "Dice",
+  "title": "Dice Poker - Free Yahtzee Style Dice Game Online",
+  "h1": "Dice Poker - Roll, Hold, Score",
+  "tagline": "Five dice, three rolls, thirteen boxes.",
+  "metaDescription": "Dice Poker is a free Yahtzee style dice game. Roll five dice three times, hold what you need and fill every scoring box. याट्ज़ी स्टाइल डाइस गेम मुफ़्त खेलें।",
+  "keywords": [
+    "yahtzee game",
+    "dice game online",
+    "dice poker",
+    "free dice game",
+    "five dice game",
+    "याट्ज़ी",
+    "डाइस गेम",
+    "फ्री गेम"
+  ],
+  "related": [
+    "blackjack",
+    "videopoker",
+    "dominoes"
+  ],
+  "controls": {
+    "mobile": "Tap dice to hold, tap Roll, then tap a box to score.",
+    "desktop": "Click dice, Roll, then a box.",
+    "keyboard": "Space rolls, R starts a new game."
+  },
+  "howToPlay": [
+    "You roll five dice up to three times.",
+    "Tap a die to hold it between rolls.",
+    "After your rolls, tap a scoring box to bank the score.",
+    "Each box can only be used once.",
+    "Thirteen boxes, then your total."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "yahtzee.best"
+  },
+  "features": [
+    "thirteen scoring boxes",
+    "upper section bonus",
+    "three rolls per turn",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "yahtzee",
+  "entry": "index.html",
+  "logo": "/games/yahtzee/logo.svg",
+  "screenshot": "/games/yahtzee/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

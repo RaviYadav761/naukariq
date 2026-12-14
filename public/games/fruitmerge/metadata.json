@@ -1,0 +1,52 @@
+{
+  "name": "Fruit Merge",
+  "category": "Puzzle",
+  "title": "Fruit Merge - Free Merge Fruit Game Online, Suika Style",
+  "h1": "Fruit Merge - Drop and Combine",
+  "tagline": "Drop fruit. Same fruit merges into a bigger one.",
+  "metaDescription": "Fruit Merge is a free merge puzzle. Drop fruit, combine matching pairs and keep the pile below the line. फ्रूट मर्ज गेम मुफ़्त खेलें।",
+  "keywords": [
+    "fruit merge game",
+    "merge fruit",
+    "suika game",
+    "watermelon game",
+    "free puzzle game",
+    "फ्रूट मर्ज",
+    "मर्ज गेम",
+    "पज़ल गेम"
+  ],
+  "related": [
+    "2048",
+    "plinko",
+    "bubblepop"
+  ],
+  "controls": {
+    "mobile": "Tap a spot to drop the fruit.",
+    "desktop": "Click a spot, or move and press Space.",
+    "keyboard": "Left and right move the drop point, Space drops."
+  },
+  "howToPlay": [
+    "A fruit hangs at the top of the box.",
+    "Tap where you want it to drop.",
+    "Two fruits of the same kind merge into the next size up.",
+    "The pile grows as you drop. Keep it below the line.",
+    "Bigger merges score more points."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "fruitmerge.best"
+  },
+  "features": [
+    "six fruit sizes",
+    "merge physics",
+    "overflow line",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "fruitmerge",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,25 @@
+{
+  "slug": "snake",
+  "title": "Snake - Classic Snake Game Free Online, No Download",
+  "h1": "Snake - Classic Snake Game",
+  "metaDescription": "Play the classic Snake game free online. Steer the snake, eat the food, grow longer, and do not hit the wall or your own tail. Swipe on mobile, arrow keys on desktop. स्नेक गेम मुफ़्त खेलें - कोई डाउनलोड नहीं, कोई लॉगिन नहीं।",
+  "keywords": ["snake game", "snake", "classic snake", "play snake online", "snake game free", "nokia snake", "snake no download", "स्नेक गेम", "सांप का खेल", "फ्री गेम"],
+  "category": "Arcade",
+  "entry": "index.html",
+  "controls": {
+    "mobile": "Swipe up, down, left or right on the board.",
+    "desktop": "Arrow keys or W A S D.",
+    "keyboard": "Arrows/WASD steer, Space pauses, R restarts."
+  },
+  "howToPlay": [
+    "The snake moves on its own; steer it with a swipe or arrow keys.",
+    "Eat the red food to grow one block and score 10 points.",
+    "The snake speeds up as your score rises.",
+    "Hitting a wall or your own body ends the run."
+  ],
+  "scores": { "type": "localStorage", "key": "snake.best" },
+  "features": ["swipe + keyboard", "speed ramps with score", "local best score", "auto-pause on tab hide", "prefers-reduced-motion"],
+  "dependencies": [],
+  "offline": true,
+  "related": ["blockburst", "2048"]
+}

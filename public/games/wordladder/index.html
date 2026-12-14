@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Word Ladder - Free Word Puzzle Game, Change One Letter</title>
+<meta name="description" content="Play Word Ladder free: change one letter at a time to climb from the first word to the last, using only real four letter words. वर्ड लैडर खेलें।" />
+<meta name="keywords" content="word ladder, word puzzle game, change one letter game, free word game, brain word puzzle, वर्ड लैडर, शब्द पहेली, word chain game" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/wordladder/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Word Ladder - Free Word Puzzle Game, Change One Letter" />
+<meta property="og:description" content="Play Word Ladder free: change one letter at a time to climb from the first word to the last, using only real four letter words. वर्ड लैडर खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/wordladder/" />
+<meta property="og:image" content="https://naukriq.me/games/wordladder/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/wordladder/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+  .wl-wrap{width:100%;display:flex;flex-direction:column;gap:12px;align-items:center}
+  .wl-goal{display:flex;align-items:center;gap:14px;justify-content:center;width:100%}
+  .wl-word{display:flex;flex-direction:column;align-items:center;gap:2px;background:#101827;border:1px solid rgba(255,255,255,.1);
+    border-radius:12px;padding:10px 16px;min-width:104px}
+  .wl-lab{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#93a1bd}
+  .wl-word strong{font-size:22px;letter-spacing:.14em;color:#e9eefb}
+  .wl-arrow{color:#2dd4bf;font-size:20px}
+  .wl-form{display:flex;gap:8px;width:100%}
+  .wl-input{flex:1 1 0;min-width:0;min-height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#1b2437;color:#e9eefb;
+    font:inherit;font-weight:800;font-size:20px;letter-spacing:.2em;text-align:center;text-transform:uppercase;padding:0 12px;appearance:none}
+  .wl-input::placeholder{letter-spacing:.04em;font-weight:500;font-size:15px;color:#5c6885;text-transform:none}
+  .wl-send{flex:0 0 auto;min-height:52px;padding:0 14px;font-size:15px}
+  .wl-path{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
+  .wl-path li{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9df5e8;
+    background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.35);border-radius:999px;padding:5px 10px}
+  .wl-path li.first{color:#93a1bd;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Word Ladder",
+  "description":"Play Word Ladder free: change one letter at a time to climb from the first word to the last, using only real four letter words. वर्ड लैडर खेलें।",
+  "url":"https://naukriq.me/games/wordladder/",
+  "image":"https://naukriq.me/games/wordladder/logo.svg",
+  "genre":["Word","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Word Ladder","item":"https://naukriq.me/games/wordladder/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/wordladder/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Word Ladder - One Letter at a Time</h1>
+  <p class="tagline">Turn one word into another, a letter per step.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Steps</div><div class="v" id="steps">0</div></div>
+    <div class="stat"><div class="k">Par</div><div class="v" id="par">-</div></div>
+    <div class="stat"><div class="k">Solved</div><div class="v" id="solved">0</div></div>
+    <div class="stat"><div class="k">Streak</div><div class="v" id="streak">0</div></div></div>
+
+  <div class="board-shell">
+    <div class="playfield"><div class="wl-wrap">
+  <div class="wl-goal">
+    <div class="wl-word"><span class="wl-lab">Start</span><strong id="startWord">----</strong></div>
+    <div class="wl-arrow">&#8594;</div>
+    <div class="wl-word"><span class="wl-lab">End</span><strong id="endWord">----</strong></div>
+  </div>
+  <form id="form" class="wl-form" autocomplete="off">
+    <input id="guess" class="wl-input" type="text" inputmode="text" autocapitalize="characters" autocomplete="off"
+      autocorrect="off" spellcheck="false" maxlength="4" placeholder="type a word" aria-label="Your next word" />
+    <button class="btn primary wl-send" type="submit">Enter</button>
+  </form>
+  <ol id="path" class="wl-path" aria-label="Your ladder"></ol>
+</div></div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Type a four letter word that differs by one letter.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play Word Ladder</h2>
+      <p>A word ladder is a chain of words where each step changes exactly one letter. Lewis Carroll invented the puzzle in the eighteen hundreds, and it still works because the rules are so tight: every word on the ladder has to be a real four letter word, and only one letter may change between steps. You are given a start word and an end word. The par number under the goal is the shortest ladder that actually exists for that pair, so you can see how close to perfect your route was.</p>
+      <ol>
+        <li>Read the start word and the end word.</li>
+        <li>Type a real four letter word that differs by one letter.</li>
+        <li>Press Enter. Accepted words join your ladder.</li>
+        <li>Keep going until your word is the end word.</li>
+        <li>Compare your steps with par at the top of the board.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> type in the box and press Enter on the keyboard.</li>
+        <li><strong>Desktop:</strong> type the word and press Enter.</li>
+        <li><strong>Keys:</strong> R starts a new ladder.</li>
+      </ul>
+
+      <h3>Solving a ladder</h3>
+      <ul>
+        <li>Change the letters that already match the end word last; save them.</li>
+        <li>Vowels are usually the hardest letter to shift, so plan those steps early.</li>
+        <li>If you get stuck, work backwards from the end word and meet in the middle.</li>
+        <li>Your solved count and streak are saved in this browser.</li>
+      </ul>
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="/games/wordchain/"><img src="/games/wordchain/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Word Chain</strong><span>Every word starts with the last letter of the one before.</span></span></a>
+        <a class="card" href="/games/wordguess/"><img src="/games/wordguess/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>WordGuess</strong><span>Guess the hidden five-letter word in six tries.</span></span></a>
+        <a class="card" href="/games/wordsearch/"><img src="/games/wordsearch/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Word Search</strong><span>Hidden words, eight directions, one grid.</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var startEl = document.getElementById('startWord');
+  var endEl = document.getElementById('endWord');
+  var form = document.getElementById('form');
+  var input = document.getElementById('guess');
+  var pathEl = document.getElementById('path');
+  var overlay = document.getElementById('overlay');
+  var stepsEl = document.getElementById('steps');
+  var parEl = document.getElementById('par');
+  var solvedEl = document.getElementById('solved');
+  var streakEl = document.getElementById('streak');
+  var liveEl = document.getElementById('live');
+  var restartBtn = document.getElementById('restart');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var KEY = 'wordladder.stats';
+  var WORDS = 'back ball band bank base bath bear beat been beer bell belt bent best bike bill boat boil bold bolt bone book boot born boss both bowl burn bush busy cake call calm came camp card care case cash cast cave cell chat chip coal coat code coin cold come cook cool copy cord core cork corn cost cozy crew crop dark data date dawn dead deal dear deck deep deer desk dial diet dirt dish dive dock does done door dose down draw drew drop dual duck duel dull dust ease east easy else even ever face fact fade fail fair fall farm fast fate fear feed feel feet fell felt file fill film find fine fire firm fish five flag flat fled flew flex flow foam fold folk food foot ford form fort four free frog from fuel full fund gain game gate gave gear gene gift give goal goat goes gold golf gone good grew grid grip grow gulf hair half hall hand hang hard harm hate have head heal heap hear heat held hell help herb here hero hide hill hint hire hold hole holy home hope horn hose host hour hunt hurt into item jack jade jean join jump june just keen keep kick kind king kiss knee knew knit knot know lace lack laid lake lamp land lane last late lawn lead leaf lean leap left lend lens less life lift like limb lime line link list live load loan lock loft long look loop lord lose loss lost loud love luck lump lung made mail main make male mall maps mark mars mask mass mate math meal mean meat meet melt mere mild mile milk mill mind mine mint miss mode mood moon more moss most move much must mute nail name near neck need nest next nice nine node none noon norm nose note noun oath onto open oven over pace pack page paid pain pair palm park part pass past path peak pear peer pick pile pine pink pipe plan play plug plus poem poet pole poll pool poor port pose post pull pulp pump pure push quit race rack rail rain rank rare rate read real rear rent rest rice rich ride ring rise risk road rock role roll roof room root rope rose rule rush safe said sail same sand save seat seed seek seem seen self sell send sent ship shoe shop shot show shut sick side silk sing sink site size slip slow snap snow soap soft soil sold sole some song soon sort soul soup spot star stay stem step stir stop such suit sure swap tail take tale talk tall tank tape task team tear tell tend tent term test text than that them then they thin this thus tide tidy tile till time tiny tire told toll tone took tool torn tour town tree trim trip true tube tune turn twin type unit used user vary vast very vote wage wait wake walk wall want warm wash wave weak wear week well went were west what when wide wife wild will wind wine wing wire wise wish with wood word wore work yard yeah year your zero zone zoom'.split(' ');
+  var INDEX = {};
+  for (var i = 0; i < WORDS.length; i++) INDEX[WORDS[i]] = 1;
+  var start = '', end = '', cur = '', path = [], par = 0, over = false, paused = false;
+  var stats = { solved: 0, streak: 0, bestStreak: 0 };
+
+  function load(){ try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) stats = s; } catch (e) {} }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch (e) {} }
+  function rnd(n){ return Math.floor(Math.random() * n); }
+
+  var ADJ = (function(){
+    var map = {}, i, k, v, diff;
+    for (i = 0; i < WORDS.length; i++) map[WORDS[i]] = [];
+    for (i = 0; i < WORDS.length; i++){
+      for (k = i + 1; k < WORDS.length; k++){
+        diff = 0;
+        for (var c = 0; c < 4; c++) if (WORDS[i].charAt(c) !== WORDS[k].charAt(c)) diff++;
+        if (diff === 1){ map[WORDS[i]].push(WORDS[k]); map[WORDS[k]].push(WORDS[i]); }
+      }
+    }
+    return map;
+  })();
+
+  function neighbours(w){
+    return (ADJ[w] || []).slice();
+  }
+
+  function distances(from){
+    var dist = {}, q = [from], i;
+    dist[from] = 0;
+    while (q.length){
+      var w = q.shift();
+      var ns = ADJ[w] || [];
+      for (i = 0; i < ns.length; i++){
+        if (dist[ns[i]] === undefined){ dist[ns[i]] = dist[w] + 1; q.push(ns[i]); }
+      }
+    }
+    return dist;
+  }
+
+  function bfs(from, target){
+    var q = [[from]], seen = {};
+    seen[from] = 1;
+    while (q.length){
+      var p = q.shift();
+      var last = p[p.length - 1];
+      if (last === target) return p;
+      var ns = neighbours(last);
+      for (var i = 0; i < ns.length; i++){
+        if (seen[ns[i]]) continue;
+        seen[ns[i]] = 1;
+        q.push(p.concat([ns[i]]));
+      }
+    }
+    return null;
+  }
+
+  function newLadder(){
+    hideOverlay();
+    var found = null, tries = 0;
+    while (!found && tries++ < 60){
+      var a = WORDS[rnd(WORDS.length)];
+      var dist = distances(a);
+      var far = [];
+      for (var w in dist){ if (dist[w] >= 3 && dist[w] <= 5) far.push(w); }
+      if (!far.length) continue;
+      var b = far[rnd(far.length)];
+      var route = bfs(a, b);
+      if (route && route.length >= 4) found = { a: a, b: b, route: route };
+    }
+    if (!found){
+      var a2 = WORDS[rnd(WORDS.length)];
+      var d2 = distances(a2);
+      var best = null, bestD = 0;
+      for (var w2 in d2){ if (d2[w2] > bestD){ bestD = d2[w2]; best = w2; } }
+      found = { a: a2, b: best || a2, route: bfs(a2, best || a2) || [a2] };
+    }
+    start = found.a; end = found.b; par = found.route.length - 1;
+    cur = start; path = [start]; over = false; paused = false;
+    pauseBtn.textContent = 'Pause';
+    startEl.textContent = start.toUpperCase();
+    endEl.textContent = end.toUpperCase();
+    input.value = ''; input.disabled = false;
+    render(); hud();
+    liveEl.textContent = 'Change one letter at a time from ' + start.toUpperCase() + ' to ' + end.toUpperCase() + '.';
+    if (!paused) window.setTimeout(function(){ try { input.focus(); } catch (e) {} }, 60);
+  }
+
+  function hud(){
+    stepsEl.textContent = Math.max(0, path.length - 1);
+    parEl.textContent = par;
+    solvedEl.textContent = stats.solved || 0;
+    streakEl.textContent = stats.streak || 0;
+  }
+
+  function render(){
+    pathEl.innerHTML = path.map(function(w, i){
+      return '<li class="' + (i === 0 ? 'first' : '') + '">' + w.toUpperCase() + '</li>';
+    }).join('');
+  }
+
+  function submit(){
+    if (over || paused) return;
+    var w = (input.value || '').trim().toLowerCase();
+    input.value = '';
+    if (w.length !== 4){ liveEl.textContent = 'Four letters only.'; return; }
+    if (!INDEX[w]){ liveEl.textContent = w.toUpperCase() + ' is not in the word list. Try another.'; return; }
+    var diff = 0;
+    for (var i = 0; i < 4; i++) if (cur.charAt(i) !== w.charAt(i)) diff++;
+    if (diff !== 1){ liveEl.textContent = 'Change exactly one letter from ' + cur.toUpperCase() + '.'; return; }
+    if (path.indexOf(w) >= 0){ liveEl.textContent = 'You already used ' + w.toUpperCase() + '.'; return; }
+    cur = w;
+    path.push(w);
+    render(); hud();
+    if (w === end){ win(); return; }
+    var left = 0;
+    for (var j = 0; j < 4; j++) if (w.charAt(j) !== end.charAt(j)) left++;
+    liveEl.textContent = w.toUpperCase() + ' accepted. ' + left + ' letter' + (left === 1 ? '' : 's') + ' still to change.';
+    window.setTimeout(function(){ try { input.focus(); } catch (e) {} }, 30);
+  }
+
+  function win(){
+    over = true;
+    input.disabled = true;
+    var steps = path.length - 1;
+    stats.solved = (stats.solved || 0) + 1;
+    stats.streak = (stats.streak || 0) + 1;
+    if (stats.streak > (stats.bestStreak || 0)) stats.bestStreak = stats.streak;
+    save(); hud();
+    overlay.innerHTML = '<p class="ov-title">Ladder complete</p>' +
+      '<p class="ov-sub">' + steps + ' steps · par ' + par + ' · streak ' + stats.streak + '</p>' +
+      '<button class="btn primary" id="againBtn" type="button">New ladder</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('againBtn'); if (b) b.addEventListener('click', newLadder);
+    liveEl.textContent = 'Solved in ' + steps + ' steps. Par was ' + par + '.';
+  }
+
+  function showPaused(){
+    paused = true;
+    overlay.innerHTML = '<p class="ov-title">Paused</p><p class="ov-sub">The ladder waited while the tab was hidden.</p><button class="btn primary" id="resumeBtn" type="button">Resume</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('resumeBtn'); if (b) b.addEventListener('click', resume);
+    pauseBtn.textContent = 'Resume';
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML = ''; }
+  function resume(){ if (!paused) return; paused = false; hideOverlay(); pauseBtn.textContent = 'Pause'; }
+
+  form.addEventListener('submit', function(e){ e.preventDefault(); submit(); });
+  window.addEventListener('keydown', function(e){
+    var k = e.key.toLowerCase();
+    if (k === 'r' && document.activeElement !== input) newLadder();
+    if (k === 'p' && document.activeElement !== input){ if (paused) resume(); else showPaused(); }
+  });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && !paused && !over) showPaused(); });
+  pauseBtn.addEventListener('click', function(){ if (paused) resume(); else showPaused(); });
+  restartBtn.addEventListener('click', newLadder);
+
+  load(); newLadder();
+
+  window.__game = {
+    state: function(){ return { start: start, end: end, cur: cur, path: path.slice(), par: par, over: over, paused: paused, stats: stats }; },
+    guess: function(w){ input.value = w; submit(); },
+    newLadder: function(){ newLadder(); },
+    has: function(w){ return !!INDEX[String(w).toLowerCase()]; },
+    neighbours: function(w){ return neighbours(String(w).toLowerCase()); },
+    route: function(){ return bfs(start, end); }
+  };
+})();
+</script>
+</body>
+</html>

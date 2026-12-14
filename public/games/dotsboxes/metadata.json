@@ -1,0 +1,52 @@
+{
+  "name": "Dots and Boxes",
+  "category": "Strategy",
+  "title": "Dots and Boxes - Free Classic Pen and Paper Game Online",
+  "h1": "Dots and Boxes - Claim the Squares",
+  "tagline": "Draw a line, close a box, keep your turn.",
+  "metaDescription": "Play Dots and Boxes free against the computer. Draw lines between dots, close boxes to score and keep your turn. डॉट्स एंड बॉक्स गेम मुफ़्त खेलें।",
+  "keywords": [
+    "dots and boxes",
+    "dot game",
+    "free strategy game",
+    "pen and paper game",
+    "dots game online",
+    "डॉट्स एंड बॉक्स",
+    "बिंदु खेल",
+    "classic puzzle game"
+  ],
+  "related": [
+    "trigrid",
+    "connectfour",
+    "checkers"
+  ],
+  "controls": {
+    "mobile": "Tap the gap between two dots to draw a line.",
+    "desktop": "Click between two dots.",
+    "keyboard": "R starts a new grid."
+  },
+  "howToPlay": [
+    "The grid has 25 dots and 16 boxes between them.",
+    "Tap a gap to draw a line between two dots.",
+    "Close the fourth side of a box to claim it.",
+    "Claiming a box gives you another turn.",
+    "Most boxes when the grid is full wins."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "dotsboxes.stats"
+  },
+  "features": [
+    "4x4 boxes",
+    "claiming a box keeps your turn",
+    "computer that takes free boxes",
+    "win record",
+    "auto-pause on tab hide"
+  ],
+  "slug": "dotsboxes",
+  "entry": "index.html",
+  "logo": "/games/dotsboxes/logo.svg",
+  "screenshot": "/games/dotsboxes/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Water Sort Puzzle - Free Colour Sorting Game Online</title>
+<meta name="description" content="Water Sort is a free colour sorting puzzle. Pour water between tubes until every tube holds a single colour. मुफ़्त वाटर सॉर्ट पज़ल खेलें।" />
+<meta name="keywords" content="water sort puzzle, color sort game, liquid sorting puzzle, free puzzle game, brain game online, वाटर सॉर्ट, कलर सॉर्ट, पज़ल गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/watersort/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Water Sort Puzzle - Free Colour Sorting Game Online" />
+<meta property="og:description" content="Water Sort is a free colour sorting puzzle. Pour water between tubes until every tube holds a single colour. मुफ़्त वाटर सॉर्ट पज़ल खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/watersort/" />
+<meta property="og:image" content="https://naukriq.me/games/watersort/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+  .ws-wrap{width:100%;display:flex;flex-direction:column;gap:14px;align-items:center}
+  .ws-tubes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:360px}
+  .ws-tube{width:52px;height:150px;border-radius:6px 6px 14px 14px;border:2px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.04);display:flex;flex-direction:column-reverse;overflow:hidden;cursor:pointer;padding:0;appearance:none}
+  .ws-tube.sel{border-color:#6ee7ff;box-shadow:0 0 0 3px rgba(110,231,255,.25)}
+  .ws-band{height:25%;width:100%}
+  .ws-actions{display:flex;gap:10px}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Water Sort",
+  "description":"Water Sort is a free colour sorting puzzle. Pour water between tubes until every tube holds a single colour. मुफ़्त वाटर सॉर्ट पज़ल खेलें।",
+  "url":"https://naukriq.me/games/watersort/",
+  "image":"https://naukriq.me/games/watersort/logo.svg",
+  "genre":["Puzzle","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Water Sort","item":"https://naukriq.me/games/watersort/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="../"><img src="logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="../">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Water Sort - Sort Every Colour</h1>
+  <p class="tagline">Pour the colours until every tube is one colour.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Level</div><div class="v" id="level">1</div></div>
+    <div class="stat"><div class="k">Moves</div><div class="v" id="moves">0</div></div>
+    <div class="stat"><div class="k">Sorted</div><div class="v" id="sorted">0/4</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">-</div></div></div>
+
+  <div class="board-shell">
+    <div class="playfield"><div class="ws-wrap">
+  <div id="tubes" class="ws-tubes" aria-label="Water tubes"></div>
+  <div class="ws-actions">
+    <button id="undoBtn" class="btn" type="button">Undo</button>
+  </div>
+</div></div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Tap a tube to lift the top colour, then tap another tube to pour it.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play Water Sort</h2>
+      <p>Water Sort is a colour sorting puzzle. Every tube holds up to four bands of coloured water, and the bands are mixed. Your job is to pour them around until each tube holds one single colour, or nothing at all. A pour only works when the colour on top of the source tube matches the colour on top of the target, or when the target is completely empty. That one rule is enough to make the puzzle hard, because a careless pour can fill your only empty tube with a colour that blocks everything else.</p>
+      <ol>
+        <li>Tap a tube to lift the colour band on top.</li>
+        <li>Tap another tube to pour into it.</li>
+        <li>You can pour onto the same colour, or into an empty tube.</li>
+        <li>All of the top colour moves at once, as long as there is room.</li>
+        <li>Sort every colour into its own tube to finish the level.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> tap the source tube, then the target tube.</li>
+        <li><strong>Desktop:</strong> click the source, then the target.</li>
+        <li><strong>Keys:</strong> U undoes a pour, R restarts the level.</li>
+      </ul>
+
+      <h3>Sorting strategy</h3>
+      <ul>
+        <li>Keep one tube empty for as long as you can. It is the only free space you get.</li>
+        <li>Finish a colour completely before starting a new one.</li>
+        <li>Pour into a tube that already has that colour on top, never into a mixed tube for no reason.</li>
+        <li>If you get stuck, undo is free. Use it instead of starting the level again.</li>
+        <li>Your best move count per level is saved in this browser.</li>
+      </ul>
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="../lightsout/"><img src="../lightsout/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Lights Out</strong><span>Every tap flips a cross. Clear the board.</span></span></a>
+        <a class="card" href="../nonogram/"><img src="../nonogram/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Picross Mini</strong><span>Numbers tell you which squares to fill. Find the picture.</span></span></a>
+        <a class="card" href="../blockescape/"><img src="../blockescape/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Block Escape</strong><span>Slide the blocks, clear the path, get the red block to the exit.</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var tubesEl = document.getElementById('tubes');
+  var undoBtn = document.getElementById('undoBtn');
+  var overlay = document.getElementById('overlay');
+  var levelEl = document.getElementById('level');
+  var movesEl = document.getElementById('moves');
+  var sortedEl = document.getElementById('sorted');
+  var bestEl = document.getElementById('best');
+  var liveEl = document.getElementById('live');
+  var restartBtn = document.getElementById('restart');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var KEY = 'watersort.stats';
+  var COLORS = { A: '#6ee7ff', B: '#ffd166', C: '#4ade80', D: '#ff7a7a', E: '#c084fc' };
+  var LEVELS = [
+    ['AABB', 'BBCC', 'CCDD', 'DDAA', ''],
+    ['AABC', 'BBCD', 'CDDA', 'DABC', ''],
+    ['ABAB', 'BCBC', 'CDCD', 'DADA', ''],
+    ['ABCD', 'DCBA', 'BADC', 'CDAB', '']
+  ];
+  var tubes = [], sel = -1, moves = 0, history = [], over = false, paused = false, lvl = 0;
+  var stats = { best: {} };
+
+  function load(){ try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.best) stats = s; } catch (e) {} }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch (e) {} }
+
+  function build(){
+    var L = LEVELS[lvl % LEVELS.length];
+    tubes = L.map(function(t){ return t.split(''); });
+    sel = -1; moves = 0; history = []; over = false; paused = false;
+    hideOverlay(); pauseBtn.textContent = 'Pause';
+    render(); hud();
+    liveEl.textContent = 'Level ' + (lvl % LEVELS.length + 1) + '. Tap a tube to lift a colour.';
+  }
+
+  function render(){
+    tubesEl.innerHTML = '';
+    for (var i = 0; i < tubes.length; i++){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ws-tube' + (sel === i ? ' sel' : '');
+      b.dataset.i = String(i);
+      b.setAttribute('aria-label', 'Tube ' + (i + 1));
+      for (var k = 0; k < tubes[i].length; k++){
+        var d = document.createElement('div');
+        d.className = 'ws-band';
+        d.style.background = COLORS[tubes[i][k]] || '#888';
+        b.appendChild(d);
+      }
+      b.addEventListener('click', function(e){ e.preventDefault(); tap(parseInt(this.dataset.i, 10)); });
+      tubesEl.appendChild(b);
+    }
+  }
+
+  function sortedCount(){
+    var n = 0;
+    for (var i = 0; i < tubes.length; i++){
+      var t = tubes[i];
+      if (!t.length) continue;
+      var same = true;
+      for (var k = 1; k < t.length; k++) if (t[k] !== t[0]) same = false;
+      if (same && t.length === 4) n++;
+    }
+    return n;
+  }
+
+  function hud(){
+    levelEl.textContent = (lvl % LEVELS.length) + 1;
+    movesEl.textContent = moves;
+    sortedEl.textContent = sortedCount() + '/' + (tubes.length - 1);
+    var b = stats.best[lvl % LEVELS.length];
+    bestEl.textContent = b ? b : '-';
+  }
+
+  function topRun(t){
+    if (!t.length) return 0;
+    var col = t[t.length - 1], n = 1;
+    for (var i = t.length - 2; i >= 0; i--){ if (t[i] === col) n++; else break; }
+    return n;
+  }
+
+  function tap(i){
+    if (over || paused) return;
+    if (sel === -1){
+      if (!tubes[i].length){ liveEl.textContent = 'That tube is empty.'; return; }
+      sel = i; render();
+      liveEl.textContent = 'Tube ' + (i + 1) + ' selected.';
+      return;
+    }
+    if (sel === i){ sel = -1; render(); return; }
+    var from = tubes[sel], to = tubes[i];
+    var color = from[from.length - 1];
+    var space = 4 - to.length;
+    var canPour = space > 0 && (to.length === 0 || to[to.length - 1] === color);
+    if (!canPour){ liveEl.textContent = 'That pour does not work.'; sel = -1; render(); return; }
+    var run = Math.min(topRun(from), space);
+    history.push({ from: sel, to: i, color: color, n: run });
+    for (var k = 0; k < run; k++){ to.push(from.pop()); }
+    moves++;
+    sel = -1;
+    render(); hud();
+    if (isSolved()) win();
+  }
+
+  function isSolved(){
+    for (var i = 0; i < tubes.length; i++){
+      var t = tubes[i];
+      if (!t.length) continue;
+      if (t.length !== 4) return false;
+      for (var k = 1; k < t.length; k++) if (t[k] !== t[0]) return false;
+    }
+    return true;
+  }
+
+  function undo(){
+    if (over || paused || !history.length) return;
+    var h = history.pop();
+    for (var k = 0; k < h.n; k++){ tubes[h.from].push(tubes[h.to].pop()); }
+    moves = Math.max(0, moves - 1);
+    sel = -1; render(); hud();
+    liveEl.textContent = 'Pour undone.';
+  }
+
+  function win(){
+    over = true;
+    var idx = lvl % LEVELS.length;
+    if (!stats.best[idx] || moves < stats.best[idx]){ stats.best[idx] = moves; save(); }
+    hud();
+    overlay.innerHTML = '<p class="ov-title">Sorted</p><p class="ov-sub">Level ' + (idx + 1) + ' in ' + moves + ' moves. Best ' + stats.best[idx] + '.</p><button class="btn primary" id="againBtn" type="button">Next level</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('againBtn'); if (b) b.addEventListener('click', next);
+    liveEl.textContent = 'Level sorted in ' + moves + ' moves.';
+  }
+
+  function next(){ lvl++; build(); }
+
+  function showPaused(){
+    overlay.innerHTML = '<p class="ov-title">Paused</p><p class="ov-sub">The tubes waited while the tab was hidden.</p><button class="btn primary" id="resumeBtn" type="button">Resume</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('resumeBtn'); if (b) b.addEventListener('click', resume);
+    pauseBtn.textContent = 'Resume';
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML = ''; }
+  function resume(){ paused = false; hideOverlay(); pauseBtn.textContent = 'Pause'; }
+
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'u' || e.key === 'U'){ undo(); return; }
+    if (e.key === 'r' || e.key === 'R'){ build(); return; }
+    if (e.key === 'p' || e.key === 'P'){ if (paused) resume(); else { paused = true; showPaused(); } }
+  });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && !paused && !over){ paused = true; showPaused(); } });
+  pauseBtn.addEventListener('click', function(){ if (paused) resume(); else { paused = true; showPaused(); } });
+  restartBtn.addEventListener('click', build);
+  undoBtn.addEventListener('click', undo);
+
+  load(); build();
+
+  window.__game = {
+    state: function(){ return { tubes: tubes.map(function(t){ return t.slice(); }), moves: moves, sel: sel, over: over, paused: paused, level: lvl % LEVELS.length, best: stats.best }; },
+    tap: tap, undo: undo, levels: LEVELS,
+    tubeRect: function(i){ var r = tubesEl.children[i].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  };
+})();
+</script>
+</body>
+</html>

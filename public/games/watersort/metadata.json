@@ -1,0 +1,51 @@
+{
+  "name": "Water Sort",
+  "category": "Puzzle",
+  "title": "Water Sort Puzzle - Free Colour Sorting Game Online",
+  "h1": "Water Sort - Sort Every Colour",
+  "tagline": "Pour the colours until every tube is one colour.",
+  "metaDescription": "Water Sort is a free colour sorting puzzle. Pour water between tubes until every tube holds a single colour. मुफ़्त वाटर सॉर्ट पज़ल खेलें।",
+  "keywords": [
+    "water sort puzzle",
+    "color sort game",
+    "liquid sorting puzzle",
+    "free puzzle game",
+    "brain game online",
+    "वाटर सॉर्ट",
+    "कलर सॉर्ट",
+    "पज़ल गेम"
+  ],
+  "related": [
+    "lightsout",
+    "nonogram",
+    "blockescape"
+  ],
+  "controls": {
+    "mobile": "Tap a tube, then tap where it should pour.",
+    "desktop": "Click a tube, then click the target.",
+    "keyboard": "U undoes a pour, R restarts the level."
+  },
+  "howToPlay": [
+    "Each tube holds up to four bands of colour.",
+    "Tap a tube to pick up the colour on top.",
+    "Tap another tube to pour it there.",
+    "You can only pour onto the same colour or into an empty tube.",
+    "Sort every colour into its own tube to finish."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "watersort.stats"
+  },
+  "features": [
+    "hand made levels",
+    "undo",
+    "move counter",
+    "auto-pause on tab hide"
+  ],
+  "slug": "watersort",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

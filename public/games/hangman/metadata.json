@@ -1,0 +1,50 @@
+{
+  "name": "Hangman",
+  "category": "Word",
+  "title": "Hangman - Free Word Guessing Game Online With Hints",
+  "h1": "Hangman - Guess the Word",
+  "tagline": "Six wrong letters and the word wins.",
+  "metaDescription": "Play hangman free in your browser. Guess the hidden word one letter at a time with six lives. फ्री हैंगमैन गेम खेलें, शब्द का अंदाज़ा लगाएँ।",
+  "keywords": [
+    "hangman game",
+    "word guessing game",
+    "free hangman online",
+    "letter game",
+    "हैंगमैन गेम",
+    "शब्द खेल",
+    "फ्री वर्ड गेम"
+  ],
+  "related": [
+    "wordguess",
+    "wordscramble",
+    "wordhunt"
+  ],
+  "controls": {
+    "mobile": "Tap the letter buttons.",
+    "desktop": "Click letters or type on your keyboard.",
+    "keyboard": "A to Z guesses a letter, R starts a new word."
+  },
+  "howToPlay": [
+    "A word is hidden and you can see how many letters it has.",
+    "Guess one letter at a time.",
+    "A correct letter is revealed in every place it appears.",
+    "Six wrong letters and you lose the round.",
+    "Guess every letter to win."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "hangman.stats"
+  },
+  "features": [
+    "letter keyboard",
+    "six lives",
+    "word list of everyday words",
+    "auto-pause on tab hide"
+  ],
+  "slug": "hangman",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

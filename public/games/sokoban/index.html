@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Box Pusher - Free Sokoban Puzzle Game Online</title>
+<meta name="description" content="Box Pusher is a free sokoban style puzzle. Push every box onto a target in as few moves as you can. सोकोबान पज़ल मुफ़्त खेलें।" />
+<meta name="keywords" content="sokoban, box pushing puzzle, free puzzle game, brain teaser, grid puzzle, सोकोबान, बॉक्स पज़ल, दिमागी गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/sokoban/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Box Pusher - Free Sokoban Puzzle Game Online" />
+<meta property="og:description" content="Box Pusher is a free sokoban style puzzle. Push every box onto a target in as few moves as you can. सोकोबान पज़ल मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/sokoban/" />
+<meta property="og:image" content="https://naukriq.me/games/sokoban/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+  .sb-wrap{width:100%;display:flex;flex-direction:column;gap:12px;align-items:center}
+  .sb-board{display:grid;gap:3px;width:100%;max-width:320px}
+  .sb-cell{aspect-ratio:1/1;border-radius:6px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);
+    display:flex;align-items:center;justify-content:center;font-size:clamp(12px,4.5vw,18px);font-weight:800;color:#0b0f1a}
+  .sb-cell.wall{background:#232f47;border-color:#2f3d59}
+  .sb-cell.target{background:rgba(255,209,102,.18);border-color:rgba(255,209,102,.45)}
+  .sb-cell.box{background:#c98a4b;border-color:#e0a35f;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+  .sb-cell.box.on{background:#4ade80;border-color:#6ee7ff}
+  .sb-cell.player{color:#6ee7ff}
+  .sb-pad{display:flex;flex-direction:column;gap:6px;align-items:center}
+  .sb-row{display:flex;gap:6px}
+  .sb-btn{min-width:56px;min-height:48px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#1b2437;
+    color:#e9eefb;font-size:17px;cursor:pointer;padding:0;appearance:none}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Box Pusher",
+  "description":"Box Pusher is a free sokoban style puzzle. Push every box onto a target in as few moves as you can. सोकोबान पज़ल मुफ़्त खेलें।",
+  "url":"https://naukriq.me/games/sokoban/",
+  "image":"https://naukriq.me/games/sokoban/logo.svg",
+  "genre":["Puzzle","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Box Pusher","item":"https://naukriq.me/games/sokoban/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="../"><img src="logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="../">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Box Pusher - Push Every Box Home</h1>
+  <p class="tagline">Push the boxes onto the targets. Think before you shove.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Level</div><div class="v" id="level">1</div></div>
+    <div class="stat"><div class="k">Moves</div><div class="v" id="moves">0</div></div>
+    <div class="stat"><div class="k">Boxes</div><div class="v" id="boxes">1/1</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">-</div></div></div>
+
+  <div class="board-shell">
+    <div class="playfield"><div class="sb-wrap">
+  <div id="board" class="sb-board" role="grid" aria-label="Box pusher grid"></div>
+  <div class="sb-pad">
+    <button class="sb-btn" type="button" data-d="up" aria-label="Up">▲</button>
+    <div class="sb-row">
+      <button class="sb-btn" type="button" data-d="left" aria-label="Left">◀</button>
+      <button class="sb-btn" type="button" data-d="down" aria-label="Down">▼</button>
+      <button class="sb-btn" type="button" data-d="right" aria-label="Right">▶</button>
+    </div>
+  </div>
+</div></div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Walk into a box to push it. Get every box onto a target square.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play Box Pusher</h2>
+      <p>Box Pusher is a sokoban puzzle. You control a small figure on a grid with walls, boxes and target squares. Walking into a box pushes it one square forward, but you can never pull a box, so a single careless push into a corner can make the level impossible. The undo button is there for exactly that reason. The levels are small and hand built: two boxes and a handful of walls is enough to make you stop and think about the order of your moves.</p>
+      <ol>
+        <li>Move with the arrow buttons or the arrow keys.</li>
+        <li>Walk into a box to push it.</li>
+        <li>Push every box onto a target square.</li>
+        <li>Use undo if you trap a box.</li>
+        <li>The move counter keeps score.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> tap the arrow buttons.</li>
+        <li><strong>Desktop:</strong> arrow keys or WASD.</li>
+        <li><strong>Keys:</strong> U undoes a move, R restarts the level.</li>
+      </ul>
+
+      <h3>Puzzle tips</h3>
+      <ul>
+        <li>Never push a box into a corner unless the target is in that corner.</li>
+        <li>Work backwards from the target: which square must the box come from?</li>
+        <li>Push one box at a time and check the other boxes are still reachable.</li>
+        <li>Your best move count per level is saved in this browser.</li>
+      </ul>
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="../nonogram/"><img src="../nonogram/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Picross Mini</strong><span>Numbers tell you which squares to fill. Find the picture.</span></span></a>
+        <a class="card" href="../lightsout/"><img src="../lightsout/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Lights Out</strong><span>Every tap flips a cross. Clear the board.</span></span></a>
+        <a class="card" href="../pathfinder/"><img src="../pathfinder/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>PathFinder</strong><span>Find the exit of a fresh maze</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var boardEl = document.getElementById('board');
+  var overlay = document.getElementById('overlay');
+  var levelEl = document.getElementById('level');
+  var movesEl = document.getElementById('moves');
+  var boxesEl = document.getElementById('boxes');
+  var bestEl = document.getElementById('best');
+  var liveEl = document.getElementById('live');
+  var restartBtn = document.getElementById('restart');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var KEY = 'sokoban.stats';
+  var LEVELS = [
+    { w: 5, h: 5, walls: [[0,0],[1,0],[3,0],[4,0],[0,1],[4,1],[0,3],[4,3],[0,4],[1,4],[3,4],[4,4]],
+      boxes: [[2,2]], targets: [[2,1]], player: [2,3] },
+    { w: 6, h: 5, walls: [[0,0],[5,0],[0,4],[5,4],[2,2],[3,2]],
+      boxes: [[1,1],[3,3]], targets: [[1,3],[3,1]], player: [2,3] },
+    { w: 6, h: 5, walls: [[0,0],[1,0],[4,0],[5,0],[0,1],[5,1],[0,3],[5,3],[0,4],[1,4],[4,4],[5,4],[2,2]],
+      boxes: [[2,1],[3,3]], targets: [[2,3],[3,1]], player: [2,4] }
+  ];
+  var lvl = 0, walls = [], boxes = [], targets = [], player = { r: 0, c: 0 }, moves = 0, history = [];
+  var over = false, paused = false, stats = { best: {} }, cells = [];
+
+  function load(){ try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.best) stats = s; } catch (e) {} }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch (e) {} }
+
+  function keyOf(r, c){ return r + ',' + c; }
+
+  function build(){
+    var L = LEVELS[lvl % LEVELS.length];
+    walls = L.walls.map(function(p){ return keyOf(p[0], p[1]); });
+    boxes = L.boxes.map(function(p){ return { r: p[0], c: p[1] }; });
+    targets = L.targets.map(function(p){ return keyOf(p[0], p[1]); });
+    player = { r: L.player[0], c: L.player[1] };
+    moves = 0; history = []; over = false; paused = false;
+    cells = [];
+    boardEl.style.gridTemplateColumns = 'repeat(' + L.w + ', 1fr)';
+    boardEl.innerHTML = '';
+    for (var r = 0; r < L.h; r++){
+      for (var c = 0; c < L.w; c++){
+        var d = document.createElement('div');
+        d.className = 'sb-cell';
+        d.dataset.r = String(r); d.dataset.c = String(c);
+        boardEl.appendChild(d);
+        cells.push(d);
+      }
+    }
+    hideOverlay(); pauseBtn.textContent = 'Pause';
+    paint();
+    liveEl.textContent = 'Level ' + (lvl % LEVELS.length + 1) + '. Push every box onto a target.';
+  }
+
+  function paint(){
+    var W = LEVELS[lvl % LEVELS.length].w;
+    for (var i = 0; i < cells.length; i++){
+      var r = parseInt(cells[i].dataset.r, 10), c = parseInt(cells[i].dataset.c, 10);
+      var k = keyOf(r, c);
+      var isWall = walls.indexOf(k) !== -1;
+      var isTarget = targets.indexOf(k) !== -1;
+      var box = null;
+      for (var b = 0; b < boxes.length; b++) if (boxes[b].r === r && boxes[b].c === c) box = boxes[b];
+      var cls = 'sb-cell';
+      if (isWall) cls += ' wall';
+      if (isTarget) cls += ' target';
+      if (box) cls += ' box' + (isTarget ? ' on' : '');
+      if (player.r === r && player.c === c) cls += ' player';
+      cells[i].className = cls;
+      cells[i].textContent = (player.r === r && player.c === c) ? '@' : box ? '▣' : '';
+    }
+    var on = 0;
+    for (var j = 0; j < boxes.length; j++) if (targets.indexOf(keyOf(boxes[j].r, boxes[j].c)) !== -1) on++;
+    boxesEl.textContent = on + '/' + boxes.length;
+    movesEl.textContent = moves;
+    levelEl.textContent = (lvl % LEVELS.length) + 1;
+    var best = stats.best[lvl % LEVELS.length];
+    bestEl.textContent = best ? best : '-';
+    return on === boxes.length;
+  }
+
+  function move(dr, dc){
+    if (over || paused) return;
+    var L = LEVELS[lvl % LEVELS.length];
+    var nr = player.r + dr, nc = player.c + dc;
+    if (nr < 0 || nr >= L.h || nc < 0 || nc >= L.w) return;
+    if (walls.indexOf(keyOf(nr, nc)) !== -1) return;
+    var box = null;
+    for (var b = 0; b < boxes.length; b++) if (boxes[b].r === nr && boxes[b].c === nc) box = boxes[b];
+    if (box){
+      var br = nr + dr, bc = nc + dc;
+      if (br < 0 || br >= L.h || bc < 0 || bc >= L.w) return;
+      if (walls.indexOf(keyOf(br, bc)) !== -1) return;
+      for (var b2 = 0; b2 < boxes.length; b2++) if (boxes[b2].r === br && boxes[b2].c === bc) return;
+      history.push({ player: { r: player.r, c: player.c }, box: box, br: box.r, bc: box.c });
+      box.r = br; box.c = bc;
+    } else {
+      history.push({ player: { r: player.r, c: player.c }, box: null });
+    }
+    player.r = nr; player.c = nc;
+    moves++;
+    if (paint()) win();
+  }
+
+  function undo(){
+    if (over || paused || !history.length) return;
+    var h = history.pop();
+    player = { r: h.player.r, c: h.player.c };
+    if (h.box){ h.box.r = h.br; h.box.c = h.bc; }
+    moves = Math.max(0, moves - 1);
+    paint();
+    liveEl.textContent = 'Move undone.';
+  }
+
+  function win(){
+    over = true;
+    var idx = lvl % LEVELS.length;
+    var best = stats.best[idx];
+    if (!best || moves < best){ stats.best[idx] = moves; save(); }
+    paint();
+    overlay.innerHTML = '<p class="ov-title">Level ' + (idx + 1) + ' done</p><p class="ov-sub">' + moves + ' moves. Best ' + stats.best[idx] + '.</p><button class="btn primary" id="againBtn" type="button">Next level</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('againBtn'); if (b) b.addEventListener('click', next);
+    liveEl.textContent = 'Level solved in ' + moves + ' moves.';
+  }
+
+  function next(){ lvl++; build(); }
+
+  function showPaused(){
+    overlay.innerHTML = '<p class="ov-title">Paused</p><p class="ov-sub">The level waited while the tab was hidden.</p><button class="btn primary" id="resumeBtn" type="button">Resume</button>';
+    overlay.classList.add('show');
+    var b = document.getElementById('resumeBtn'); if (b) b.addEventListener('click', resume);
+    pauseBtn.textContent = 'Resume';
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML = ''; }
+  function resume(){ paused = false; hideOverlay(); pauseBtn.textContent = 'Pause'; }
+
+  var pad = document.querySelector('.sb-pad');
+  pad.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('.sb-btn') : null;
+    if (!t) return;
+    e.preventDefault();
+    var d = t.dataset.d;
+    if (d === 'up') move(-1, 0);
+    else if (d === 'down') move(1, 0);
+    else if (d === 'left') move(0, -1);
+    else move(0, 1);
+  });
+
+  window.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowUp' || k === 'w' || k === 'W'){ e.preventDefault(); move(-1, 0); return; }
+    if (k === 'ArrowDown' || k === 's' || k === 'S'){ e.preventDefault(); move(1, 0); return; }
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A'){ e.preventDefault(); move(0, -1); return; }
+    if (k === 'ArrowRight' || k === 'd' || k === 'D'){ e.preventDefault(); move(0, 1); return; }
+    if (k === 'u' || k === 'U'){ undo(); return; }
+    if (k === 'r' || k === 'R'){ build(); return; }
+    if (k === 'p' || k === 'P'){ if (paused) resume(); else { paused = true; showPaused(); } }
+  });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && !paused && !over){ paused = true; showPaused(); } });
+  pauseBtn.addEventListener('click', function(){ if (paused) resume(); else { paused = true; showPaused(); } });
+  restartBtn.addEventListener('click', build);
+
+  load(); build();
+
+  window.__game = {
+    state: function(){ return { player: { r: player.r, c: player.c }, boxes: boxes.map(function(b){ return { r: b.r, c: b.c }; }), targets: targets.slice(), moves: moves, level: lvl % LEVELS.length, over: over, paused: paused, best: stats.best }; },
+    move: move, undo: undo
+  };
+})();
+</script>
+</body>
+</html>

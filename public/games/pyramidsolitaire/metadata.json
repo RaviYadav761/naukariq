@@ -1,0 +1,51 @@
+{
+  "name": "Pyramid Solitaire",
+  "category": "Cards",
+  "title": "Pyramid Solitaire - Free Card Game Online, No Download",
+  "h1": "Pyramid Solitaire - Clear the Pyramid",
+  "tagline": "Pair cards that add up to thirteen and clear the pyramid.",
+  "metaDescription": "Play Pyramid Solitaire free in your browser. Pair cards that add to 13, clear all seven rows and win. पिरामिड सॉलिटेयर मुफ़्त खेलें।",
+  "keywords": [
+    "pyramid solitaire",
+    "free solitaire game",
+    "card game online",
+    "patience game",
+    "solitaire no download",
+    "सॉलिटेयर",
+    "कार्ड गेम",
+    "पिरामिड गेम"
+  ],
+  "related": [
+    "mastermind",
+    "sudoku",
+    "plinko"
+  ],
+  "controls": {
+    "mobile": "Tap a card, then its partner. Tap the deck to draw.",
+    "desktop": "Click cards and the deck.",
+    "keyboard": "R deals a new pyramid."
+  },
+  "howToPlay": [
+    "The cards are laid out in a pyramid of seven rows.",
+    "A card is free when nothing is resting on it.",
+    "Tap two free cards whose values add up to thirteen to remove them.",
+    "A king is worth thirteen and clears on its own.",
+    "Clear every card to win the deal."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "pyramid.stats"
+  },
+  "features": [
+    "full 52 card deal",
+    "free card rules",
+    "draw pile",
+    "auto-pause on tab hide"
+  ],
+  "slug": "pyramidsolitaire",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

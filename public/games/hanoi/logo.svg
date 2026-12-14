@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Tower of Hanoi logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <path d="M16 54V16M32 54V16M48 54V16" stroke="#2f3d59" stroke-width="3" stroke-linecap="round"/>
+  <rect x="10" y="44" width="12" height="6" rx="2" fill="#6ee7ff"/>
+  <rect x="8" y="36" width="16" height="6" rx="2" fill="#ffd166"/>
+  <rect x="6" y="28" width="20" height="6" rx="2" fill="#4ade80"/>
+  <rect x="26" y="44" width="12" height="6" rx="2" fill="#ff7a7a"/>
+</svg>

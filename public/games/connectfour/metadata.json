@@ -1,0 +1,51 @@
+{
+  "name": "Connect Four",
+  "category": "Strategy",
+  "title": "Connect Four - Free Four in a Row Game Against the Computer",
+  "h1": "Connect Four - Four in a Row",
+  "tagline": "Drop a disc. Line up four before the bot does.",
+  "metaDescription": "Play Connect Four against a computer opponent. Drop discs, line up four in a row, free in your browser. कनेक्ट फोर मुफ़्त खेलें, कंप्यूटर के साथ।",
+  "keywords": [
+    "connect four",
+    "four in a row",
+    "drop disc game",
+    "strategy game online",
+    "free board game",
+    "कनेक्ट फोर",
+    "चार कतार",
+    "फ्री गेम"
+  ],
+  "related": [
+    "tictactoe",
+    "chainreaction",
+    "trigrid"
+  ],
+  "controls": {
+    "mobile": "Tap a column button.",
+    "desktop": "Click a column, or press 1 to 7.",
+    "keyboard": "1-7 drop in that column, R restarts."
+  },
+  "howToPlay": [
+    "You are yellow and you move first.",
+    "Tap one of the seven columns to drop a disc.",
+    "The disc falls to the lowest empty slot.",
+    "The bot answers with a red disc.",
+    "Four of your colour in a row, column or diagonal wins."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "connectfour.stats"
+  },
+  "features": [
+    "bot opponent",
+    "seven columns",
+    "win draw and loss record",
+    "auto-pause on tab hide"
+  ],
+  "slug": "connectfour",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

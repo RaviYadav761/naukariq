@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Word Search logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <g fill="#1b2437" stroke="#2f3d59" stroke-width="1.2">
+    <rect x="9" y="9" width="11" height="11" rx="2.5"/><rect x="22" y="9" width="11" height="11" rx="2.5"/><rect x="35" y="9" width="11" height="11" rx="2.5"/><rect x="48" y="9" width="7" height="11" rx="2.5"/>
+    <rect x="9" y="22" width="11" height="11" rx="2.5"/><rect x="35" y="22" width="11" height="11" rx="2.5"/><rect x="48" y="22" width="7" height="11" rx="2.5"/>
+    <rect x="9" y="35" width="11" height="11" rx="2.5"/><rect x="22" y="35" width="11" height="11" rx="2.5"/><rect x="48" y="35" width="7" height="11" rx="2.5"/>
+    <rect x="9" y="48" width="11" height="7" rx="2.5"/><rect x="22" y="48" width="11" height="7" rx="2.5"/><rect x="35" y="48" width="11" height="7" rx="2.5"/><rect x="48" y="48" width="7" height="7" rx="2.5"/>
+  </g>
+  <rect x="22" y="22" width="11" height="11" rx="2.5" fill="#2dd4bf"/>
+  <rect x="35" y="35" width="11" height="11" rx="2.5" fill="#2dd4bf"/>
+  <rect x="22" y="48" width="11" height="7" rx="2.5" fill="#2dd4bf"/>
+</svg>

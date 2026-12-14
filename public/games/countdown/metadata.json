@@ -1,0 +1,52 @@
+{
+  "name": "Countdown Numbers",
+  "category": "Logic",
+  "title": "Countdown Numbers Game - Free Maths Puzzle with Six Numbers",
+  "h1": "Countdown Numbers - Hit the Target",
+  "tagline": "Six numbers, one target, any sum you like.",
+  "metaDescription": "Play the Countdown numbers game free: six numbers and a three digit target. Add, subtract, multiply and divide to reach it exactly. नंबर गेम खेलें।",
+  "keywords": [
+    "countdown numbers game",
+    "numbers puzzle",
+    "maths puzzle game",
+    "target number game",
+    "free brain game",
+    "नंबर पहेली",
+    "गणित पहेली",
+    "maths game online"
+  ],
+  "related": [
+    "speedmath",
+    "mathsprint",
+    "mastermind"
+  ],
+  "controls": {
+    "mobile": "Tap a number, tap a second number, then tap an operation.",
+    "desktop": "Click two numbers, then an operation.",
+    "keyboard": "N for a new puzzle, R to reset this one."
+  },
+  "howToPlay": [
+    "Six numbers are dealt and a target is shown.",
+    "Tap one number, then a second number.",
+    "Tap an operation to combine them into a new number.",
+    "Keep combining until one number equals the target.",
+    "You may not use a number twice, and division must be exact."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "countdown.stats"
+  },
+  "features": [
+    "fresh target every puzzle",
+    "undo and reset",
+    "exact-hit scoring",
+    "closest-gap tracking",
+    "auto-pause on tab hide"
+  ],
+  "slug": "countdown",
+  "entry": "index.html",
+  "logo": "/games/countdown/logo.svg",
+  "screenshot": "/games/countdown/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

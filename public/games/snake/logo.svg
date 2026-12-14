@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Snake logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#6ee7ff" stroke-opacity=".25" stroke-width="2"/>
+  <rect x="12" y="14" width="11" height="11" rx="3.5" fill="#4ade80"/>
+  <rect x="24" y="14" width="11" height="11" rx="3.5" fill="#4ade80"/>
+  <rect x="24" y="26" width="11" height="11" rx="3.5" fill="#4ade80"/>
+  <rect x="36" y="26" width="11" height="11" rx="3.5" fill="#7dfba8"/>
+  <circle cx="41" cy="29" r="1.6" fill="#06301a"/>
+  <circle cx="41" cy="34" r="1.6" fill="#06301a"/>
+  <circle cx="18" cy="45" r="4.5" fill="#ff6b6b"/>
+</svg>

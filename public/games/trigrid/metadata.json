@@ -1,0 +1,51 @@
+{
+  "name": "TriGrid",
+  "category": "Logic",
+  "title": "TriGrid - Free Tic Tac Toe Game Against the Computer, No Download",
+  "h1": "TriGrid - Tic Tac Toe vs AI",
+  "tagline": "Three in a row against a computer that does not make mistakes.",
+  "metaDescription": "Play TriGrid free online: tic tac toe against a hard AI. You are X, the computer is O, and a draw is a real result. Tap a square on mobile or click on desktop. टिक टैक टो मुफ़्त खेलें, कंप्यूटर के साथ।",
+  "keywords": [
+    "tic tac toe",
+    "tic tac toe against computer",
+    "free tic tac toe",
+    "noughts and crosses",
+    "logic game online",
+    "टिक टैक टो",
+    "क्रॉस गेम",
+    "फ्री गेम"
+  ],
+  "related": [
+    "mindmatch",
+    "minefield",
+    "blockfall"
+  ],
+  "controls": {
+    "mobile": "Tap an empty square to play X.",
+    "desktop": "Click a square, or tab to it and press Enter.",
+    "keyboard": "Tab and Enter play, N starts a new round, R resets the score."
+  },
+  "howToPlay": [
+    "You are X and you move first on a 3 by 3 grid.",
+    "The computer answers with O. First to three in a row wins.",
+    "The AI plays perfectly, so a draw is the best result you can force.",
+    "Wins, draws and losses are counted for as long as you stay on the page."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "trigrid.best"
+  },
+  "features": [
+    "unbeatable AI",
+    "keyboard play",
+    "score tracking",
+    "best streak saved",
+    "auto-pause on tab hide"
+  ],
+  "slug": "trigrid",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Darts",
+  "category": "Aim",
+  "title": "Darts - Free Online Darts Game With Bullseye Scoring",
+  "h1": "Darts - Aim, Release, Score",
+  "tagline": "Fifteen darts. Find the treble twenty.",
+  "metaDescription": "Play darts free in your browser. Line up the throw, hit the treble ring and score as high as you can in fifteen darts. डार्ट्स गेम मुफ़्त खेलें।",
+  "keywords": [
+    "darts game",
+    "online darts",
+    "bullseye game",
+    "free aim game",
+    "darts scoring",
+    "डार्ट्स गेम",
+    "बुल्सआई",
+    "फ्री गेम"
+  ],
+  "related": [
+    "hoopshot",
+    "carrom-club",
+    "airhockey"
+  ],
+  "controls": {
+    "mobile": "Tap the board twice: once for the line, once for the height.",
+    "desktop": "Click twice, or press Space twice.",
+    "keyboard": "Space throws, R restarts."
+  },
+  "howToPlay": [
+    "A line sweeps across the board and a second one sweeps down it.",
+    "Tap once to lock the side to side position.",
+    "Tap again to lock the height and throw.",
+    "The rings double and treble your score, and the bullseye is fifty.",
+    "Fifteen darts in total."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "darts.best"
+  },
+  "features": [
+    "double and treble rings",
+    "bullseye",
+    "two tap aiming",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "darts",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

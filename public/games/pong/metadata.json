@@ -1,0 +1,52 @@
+{
+  "name": "Pong",
+  "category": "Arcade",
+  "title": "Pong - Free Paddle Ball Game Online, Play Against the Computer",
+  "h1": "Pong - Paddle Duel",
+  "tagline": "First to seven. The ball gets faster every time you touch it.",
+  "metaDescription": "Play Pong free online: the classic paddle duel against the computer. Keep the ball in play, win the rally, and reach seven points first. Drag on mobile, arrow keys on desktop. पोंग गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।",
+  "keywords": [
+    "pong game",
+    "pong online",
+    "paddle ball game",
+    "classic arcade game",
+    "free pong",
+    "table tennis game online",
+    "पोंग गेम",
+    "फ्री आर्केड गेम",
+    "टेबल टेनिस गेम"
+  ],
+  "related": [
+    "brickblast",
+    "snake",
+    "cricket"
+  ],
+  "controls": {
+    "mobile": "Drag a finger up or down on the board to move your paddle.",
+    "desktop": "Move the mouse over the board, or use the up and down arrow keys.",
+    "keyboard": "Up and Down arrows, P pauses, R restarts."
+  },
+  "howToPlay": [
+    "You are the left paddle, the computer is on the right.",
+    "Keep the ball in play. Miss it and the computer scores.",
+    "Every time the ball hits a paddle it speeds up a little.",
+    "First to seven points wins the match."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "pong.best"
+  },
+  "features": [
+    "touch + keyboard",
+    "speed ramps every rally",
+    "first to seven",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "pong",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

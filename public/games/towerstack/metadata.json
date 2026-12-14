@@ -1,0 +1,51 @@
+{
+  "name": "TowerStack",
+  "category": "Skill",
+  "title": "TowerStack - Free Stacking Tower Game Online, No Download",
+  "h1": "TowerStack - Stack It Higher",
+  "tagline": "Blocks slide across. Tap to drop, line them up, build the tower.",
+  "metaDescription": "Play TowerStack free online: a timing and stacking game. Tap to drop each sliding block on the one below, keep the tower narrow and build it as high as you can. Tap on mobile, Space on desktop. स्टैक गेम मुफ़्त खेलें।",
+  "keywords": [
+    "stack game",
+    "tower game",
+    "stacking game online",
+    "free timing game",
+    "block stack game",
+    "स्टैक गेम",
+    "टावर गेम",
+    "फ्री गेम"
+  ],
+  "related": [
+    "skyhop",
+    "blockfall",
+    "bubblepop"
+  ],
+  "controls": {
+    "mobile": "Tap anywhere to drop the sliding block.",
+    "desktop": "Click or press Space to drop.",
+    "keyboard": "Space drops, R restarts, P pauses."
+  },
+  "howToPlay": [
+    "A block slides across the top of the tower.",
+    "Tap to drop it. Whatever hangs over the edge is cut off.",
+    "Line it up exactly for a perfect drop, which keeps the full width.",
+    "Miss the tower completely and the run ends."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "towerstack.best"
+  },
+  "features": [
+    "timing based stacking",
+    "perfect drop combos",
+    "speed ramps with height",
+    "touch + keyboard",
+    "local best score"
+  ],
+  "slug": "towerstack",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

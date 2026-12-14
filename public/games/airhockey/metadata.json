@@ -1,0 +1,52 @@
+{
+  "name": "Air Hockey",
+  "category": "Arcade",
+  "title": "Air Hockey - Free Table Hockey Game Against the Computer",
+  "h1": "Air Hockey - First to Seven",
+  "tagline": "Drag your paddle. Beat the computer to seven goals.",
+  "metaDescription": "Play air hockey free in your browser against the computer. Drag your paddle, smash the puck and score seven goals. एयर हॉकी गेम मुफ़्त खेलें।",
+  "keywords": [
+    "air hockey game",
+    "table hockey",
+    "free arcade game",
+    "play against computer",
+    "sports game online",
+    "एयर हॉकी",
+    "टेबल हॉकी",
+    "फ्री गेम"
+  ],
+  "related": [
+    "pong",
+    "darts",
+    "penaltykick"
+  ],
+  "controls": {
+    "mobile": "Drag your paddle with your finger.",
+    "desktop": "Move the mouse, or drag.",
+    "keyboard": "R starts a new match."
+  },
+  "howToPlay": [
+    "You defend the bottom goal, the computer defends the top.",
+    "Drag your paddle into the puck to hit it.",
+    "Score by putting the puck in the top goal.",
+    "The computer tries the same at your end.",
+    "First to seven goals wins the match."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "airhockey.stats"
+  },
+  "features": [
+    "paddle physics",
+    "bot opponent",
+    "first to seven",
+    "win record",
+    "auto-pause on tab hide"
+  ],
+  "slug": "airhockey",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Bubble Shooter",
+  "category": "Arcade",
+  "title": "Bubble Shooter - Free Classic Bubble Pop Game Online",
+  "h1": "Bubble Shooter - Aim, Match, Clear",
+  "tagline": "Aim at the wall of bubbles and match three.",
+  "metaDescription": "Play Bubble Shooter free: aim, fire and match three or more bubbles of the same colour to clear the board before it reaches the bottom. बबल शूटर खेलें।",
+  "keywords": [
+    "bubble shooter",
+    "bubble pop game",
+    "free arcade game",
+    "match 3 bubbles",
+    "bubble game online",
+    "बबल शूटर",
+    "बबल गेम",
+    "arcade game free"
+  ],
+  "related": [
+    "bubblepop",
+    "starshooter",
+    "fruitmerge"
+  ],
+  "controls": {
+    "mobile": "Tap where you want the bubble to fly.",
+    "desktop": "Click to aim and fire, or use the arrow keys and space.",
+    "keyboard": "Left and right aim, space fires, R restarts."
+  },
+  "howToPlay": [
+    "A wall of coloured bubbles hangs at the top.",
+    "Tap where you want to shoot your bubble.",
+    "Three or more of the same colour pop together.",
+    "Bubbles left hanging with nothing above them fall too.",
+    "Clear the wall before it reaches the bottom line."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "bubbleshooter.stats"
+  },
+  "features": [
+    "aim with a tap",
+    "match three to pop",
+    "floating bubbles drop",
+    "new row every few shots",
+    "best score saved"
+  ],
+  "slug": "bubbleshooter",
+  "entry": "index.html",
+  "logo": "/games/bubbleshooter/logo.svg",
+  "screenshot": "/games/bubbleshooter/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

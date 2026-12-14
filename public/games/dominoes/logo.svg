@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Dominoes logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <rect x="10" y="22" width="18" height="20" rx="3" fill="#f6f1e3"/>
+  <rect x="29" y="22" width="18" height="20" rx="3" fill="#f6f1e3"/>
+  <circle cx="16" cy="32" r="2.4" fill="#12140f"/>
+  <circle cx="22" cy="32" r="2.4" fill="#12140f"/>
+  <circle cx="35" cy="28" r="2.4" fill="#12140f"/>
+  <circle cx="41" cy="36" r="2.4" fill="#12140f"/>
+  <rect x="47" y="40" width="8" height="12" rx="2" fill="#6ee7ff" fill-opacity=".7"/>
+</svg>

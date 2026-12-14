@@ -1,0 +1,52 @@
+{
+  "name": "Checkers",
+  "category": "Strategy",
+  "title": "Checkers - Free Draughts Game Against the Computer Online",
+  "h1": "Checkers - Play the Computer",
+  "tagline": "Jump, capture, crown a king.",
+  "metaDescription": "Play checkers free against the computer. Jump your opponent's pieces, reach the last row and crown a king. चेकर्स गेम मुफ़्त खेलें, कंप्यूटर के साथ।",
+  "keywords": [
+    "checkers game",
+    "draughts online",
+    "free board game",
+    "play against computer",
+    "classic strategy game",
+    "चेकर्स",
+    "ड्राफ्ट्स",
+    "फ्री बोर्ड गेम"
+  ],
+  "related": [
+    "chessmate",
+    "tictactoe",
+    "connectfour"
+  ],
+  "controls": {
+    "mobile": "Tap a piece, then a highlighted square.",
+    "desktop": "Click a piece, then a square.",
+    "keyboard": "R starts a new game."
+  },
+  "howToPlay": [
+    "You play white and move first.",
+    "Pieces move one square diagonally forward.",
+    "Jump over an opponent piece to capture it.",
+    "Reach the far row to crown a king that moves both ways.",
+    "Take every computer piece to win."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "checkers.stats"
+  },
+  "features": [
+    "bot opponent",
+    "compulsory captures",
+    "multi jump chains",
+    "kings",
+    "auto-pause on tab hide"
+  ],
+  "slug": "checkers",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

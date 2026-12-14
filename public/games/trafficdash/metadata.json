@@ -1,0 +1,52 @@
+{
+  "name": "Traffic Dash",
+  "category": "Reflex",
+  "title": "Traffic Dash - Free Highway Dodging Car Game Online",
+  "h1": "Traffic Dash - Dodge the Highway",
+  "tagline": "Three lanes, rising speed, no brakes.",
+  "metaDescription": "Traffic Dash is a free highway dodging game. Switch lanes, survive the traffic and chase your distance record. हाईवे कार गेम मुफ़्त खेलें।",
+  "keywords": [
+    "car game",
+    "traffic dodge game",
+    "highway game",
+    "free racing game",
+    "reflex game online",
+    "कार गेम",
+    "ट्रैफिक गेम",
+    "फ्री गेम"
+  ],
+  "related": [
+    "dodgerun",
+    "skyhop",
+    "reactiontap"
+  ],
+  "controls": {
+    "mobile": "Tap the left or right half of the road.",
+    "desktop": "Arrow keys left and right.",
+    "keyboard": "Left and right arrows steer, R restarts."
+  },
+  "howToPlay": [
+    "Your car sits at the bottom of a three lane highway.",
+    "Traffic comes down towards you.",
+    "Switch lanes to dodge it.",
+    "Every car you pass adds distance and speed.",
+    "One crash ends the run."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "trafficdash.best"
+  },
+  "features": [
+    "three lanes",
+    "speed rises with distance",
+    "tap or arrow keys",
+    "local distance record",
+    "auto-pause on tab hide"
+  ],
+  "slug": "trafficdash",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

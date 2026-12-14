@@ -1,0 +1,50 @@
+{
+  "name": "Tic Tac Toe",
+  "category": "Strategy",
+  "title": "Tic Tac Toe - Free Game Against the Computer Online",
+  "h1": "Tic Tac Toe - Beat the Computer",
+  "tagline": "Three in a row. The bot blocks, you plan.",
+  "metaDescription": "Play tic tac toe against a computer opponent in your browser. Free, fast and ad free. टिक टैक टो ऑनलाइन मुफ़्त खेलें, कंप्यूटर के साथ।",
+  "keywords": [
+    "tic tac toe",
+    "noughts and crosses",
+    "play against computer",
+    "free board game",
+    "टिक टैक टो",
+    "क्रॉस गेम",
+    "फ्री गेम"
+  ],
+  "related": [
+    "connectfour",
+    "chainreaction",
+    "chessmate"
+  ],
+  "controls": {
+    "mobile": "Tap an empty square.",
+    "desktop": "Click an empty square.",
+    "keyboard": "R starts a new game."
+  },
+  "howToPlay": [
+    "You play X and always move first.",
+    "Tap any empty square.",
+    "The bot answers with an O.",
+    "Line up three in a row to win.",
+    "If every square fills with no line, it is a draw."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "tictactoe.streak"
+  },
+  "features": [
+    "bot opponent",
+    "win draw and loss record",
+    "win streak",
+    "auto-pause on tab hide"
+  ],
+  "slug": "tictactoe",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

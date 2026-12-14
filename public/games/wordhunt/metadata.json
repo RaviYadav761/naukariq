@@ -1,0 +1,51 @@
+{
+  "name": "WordHunt",
+  "category": "Puzzle",
+  "title": "WordHunt - Free Word Search Game Online, No Download",
+  "h1": "WordHunt - Find the Hidden Words",
+  "tagline": "Six words, one grid, four directions. Tap the first letter and the last.",
+  "metaDescription": "Play WordHunt free online: a word search puzzle. Six words are hidden in a letter grid, across, down or diagonally. Tap the first letter and the last to claim a word. वर्ड सर्च गेम मुफ़्त खेलें, कोई डाउनलोड नहीं।",
+  "keywords": [
+    "word search",
+    "word search game",
+    "free word puzzle",
+    "find the words game",
+    "word game online",
+    "वर्ड सर्च",
+    "शब्द खोज गेम",
+    "फ्री वर्ड गेम"
+  ],
+  "related": [
+    "typerush",
+    "speedmath",
+    "minefield"
+  ],
+  "controls": {
+    "mobile": "Tap the first letter, then the last letter of the word.",
+    "desktop": "Click the first letter, then the last letter.",
+    "keyboard": "R starts a new grid, P pauses."
+  },
+  "howToPlay": [
+    "Six words are hidden in a grid of letters.",
+    "Tap the first letter of a word, then its last letter.",
+    "Words run left to right, top to bottom, or diagonally in either direction.",
+    "Find all six as fast as you can. Your best time is saved."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "wordhunt.best"
+  },
+  "features": [
+    "fresh grid every round",
+    "four directions",
+    "timer and best time",
+    "touch + mouse",
+    "auto-pause on tab hide"
+  ],
+  "slug": "wordhunt",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

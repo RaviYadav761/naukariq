@@ -1,0 +1,51 @@
+{
+  "name": "ReactionTap",
+  "category": "Reflex",
+  "title": "ReactionTap - Free Reaction Time Test Online, Milliseconds",
+  "h1": "ReactionTap - How Fast Are You?",
+  "tagline": "Five tries. Tap the moment the screen turns green.",
+  "metaDescription": "Take a free reaction time test. Tap as soon as the screen turns green and ReactionTap measures your reaction time in milliseconds over five tries. रिएक्शन टाइम टेस्ट मुफ़्त, मिलीसेकंड में।",
+  "keywords": [
+    "reaction time test",
+    "reaction test online",
+    "how fast are you",
+    "reflex test",
+    "milliseconds reaction",
+    "रिएक्शन टेस्ट",
+    "रिफ्लेक्स टेस्ट",
+    "फ्री गेम"
+  ],
+  "related": [
+    "moletap",
+    "huerush",
+    "bubblepop"
+  ],
+  "controls": {
+    "mobile": "Tap the big panel when it turns green.",
+    "desktop": "Click the panel, or press Space, when it turns green.",
+    "keyboard": "Space taps, R restarts."
+  },
+  "howToPlay": [
+    "The panel starts red. Wait for it to turn green.",
+    "The moment it turns green, tap it.",
+    "Your reaction time is measured in milliseconds.",
+    "Five tries, then you get your average and your best."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "reactiontap.best"
+  },
+  "features": [
+    "five measured tries",
+    "average and best",
+    "early tap detection",
+    "local best average",
+    "auto-pause on tab hide"
+  ],
+  "slug": "reactiontap",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

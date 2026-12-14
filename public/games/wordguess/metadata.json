@@ -1,0 +1,52 @@
+{
+  "name": "WordGuess",
+  "category": "Word",
+  "title": "WordGuess - Free 5 Letter Word Game Online, Guess in 6 Tries",
+  "h1": "WordGuess - Five Letters, Six Tries",
+  "tagline": "Guess the hidden five-letter word in six tries.",
+  "metaDescription": "WordGuess is a free five-letter word game. Six tries, green and yellow hints after every guess, no signup. पाँच अक्षर का शब्द सुलझाएँ, मुफ़्त वर्ड गेम।",
+  "keywords": [
+    "word guess game",
+    "5 letter word game",
+    "wordle style game",
+    "free word puzzle",
+    "daily word game",
+    "शब्द खेल",
+    "पाँच अक्षर वाला शब्द",
+    "वर्ड गेम"
+  ],
+  "related": [
+    "wordhunt",
+    "wordscramble",
+    "hangman"
+  ],
+  "controls": {
+    "mobile": "Tap the on-screen letters, then Enter.",
+    "desktop": "Type on your keyboard, Enter to submit.",
+    "keyboard": "A to Z types, Backspace deletes, Enter submits, R restarts."
+  },
+  "howToPlay": [
+    "A secret five-letter word is chosen.",
+    "Type any five-letter word from the list and press Enter.",
+    "Green means the letter is correct and in the right place.",
+    "Yellow means the letter is in the word but in a different place.",
+    "Grey means the letter is not in the word. Six tries total."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "wordguess.best"
+  },
+  "features": [
+    "green yellow grey feedback",
+    "on-screen keyboard",
+    "six tries",
+    "fewest-tries record",
+    "auto-pause on tab hide"
+  ],
+  "slug": "wordguess",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,51 @@
+{
+  "name": "Fifteen",
+  "category": "Puzzle",
+  "title": "Fifteen - Free 15 Puzzle Sliding Tile Game Online, No Download",
+  "h1": "Fifteen - Sliding Tile Puzzle",
+  "tagline": "Fifteen tiles, one gap. Slide them back into order.",
+  "metaDescription": "Play the classic 15 puzzle free online. Slide the numbered tiles into order using the one empty square, and do it in fewer moves than your best. नंबर स्लाइडिंग पजल मुफ़्त खेलें।",
+  "keywords": [
+    "15 puzzle",
+    "sliding puzzle",
+    "fifteen puzzle",
+    "number slide game",
+    "free puzzle game online",
+    "स्लाइडिंग पजल",
+    "नंबर पजल",
+    "फ्री पजल गेम"
+  ],
+  "related": [
+    "2048",
+    "blockburst",
+    "pathfinder"
+  ],
+  "controls": {
+    "mobile": "Tap a tile that touches the empty square.",
+    "desktop": "Click a tile, or use the arrow keys to slide the neighbouring tile in.",
+    "keyboard": "Arrow keys slide, R reshuffles, P pauses."
+  },
+  "howToPlay": [
+    "Sixteen squares hold the numbers 1 to 15 and one gap.",
+    "Slide a tile into the gap. Only tiles next to the gap can move.",
+    "Put the numbers back in order, 1 top left to 15 just before the gap.",
+    "Fewer moves is a better score. The timer runs while you think."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "fifteen.best"
+  },
+  "features": [
+    "always solvable shuffles",
+    "move counter and timer",
+    "keyboard play",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "fifteen",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Quiz Rush",
+  "category": "Knowledge",
+  "title": "Quiz Rush - Free General Knowledge Quiz Game Online",
+  "h1": "Quiz Rush - Twelve Questions, Fifteen Seconds Each",
+  "tagline": "Twelve quick questions. Answer fast, score more.",
+  "metaDescription": "Quiz Rush is a free general knowledge quiz game. Twelve questions, four options, fifteen seconds each. Score points for speed. मुफ़्त जीके क्विज़ गेम हिंदी में खेलें।",
+  "keywords": [
+    "gk quiz game",
+    "general knowledge quiz",
+    "free quiz game",
+    "speed quiz",
+    "trivia game online",
+    "जीके क्विज़",
+    "सामान्य ज्ञान",
+    "क्विज़ गेम"
+  ],
+  "related": [
+    "speedmath",
+    "mastermind",
+    "chessmate"
+  ],
+  "controls": {
+    "mobile": "Tap an answer option.",
+    "desktop": "Click an option, or press 1 to 4.",
+    "keyboard": "1-4 answer, R restarts."
+  },
+  "howToPlay": [
+    "You get twelve questions picked from a mixed general knowledge bank.",
+    "Each question has four options and fifteen seconds on the clock.",
+    "A correct answer scores 100 points plus up to 50 for the time left.",
+    "A wrong answer or a timeout scores nothing and shows the right option.",
+    "Your best run is saved in this browser."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "quizrush.best"
+  },
+  "features": [
+    "twelve questions",
+    "speed scoring",
+    "fifteen second clock",
+    "local best score",
+    "auto-pause on tab hide"
+  ],
+  "slug": "quizrush",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

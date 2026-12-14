@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Mini Golf logo">
+  <rect width="64" height="64" rx="16" fill="#0b0f1a"/>
+  <ellipse cx="40" cy="44" rx="10" ry="6" fill="#0e1a12"/>
+  <path d="M24 10v34" stroke="#cdd6e8" stroke-width="3"/>
+  <path d="M24 12l16 6-16 6z" fill="#ff7a7a"/>
+  <circle cx="30" cy="48" r="4" fill="#f6f1e3"/>
+</svg>

@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Snake - Classic Snake Game Free Online, No Download</title>
+<meta name="description" content="Play the classic Snake game free online. Steer the snake, eat the food, grow longer, and do not hit the wall or your own tail. Swipe on mobile, arrow keys on desktop. स्नेक गेम मुफ़्त खेलें - कोई डाउनलोड नहीं, कोई लॉगिन नहीं।" />
+<meta name="keywords" content="snake game, snake, classic snake, play snake online, snake game free, nokia snake, snake no download, स्नेक गेम, सांप का खेल, फ्री गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/snake/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Snake - Classic Snake Game, Free in Browser" />
+<meta property="og:description" content="Steer, eat, grow. Classic snake game for mobile and desktop." />
+<meta property="og:url" content="https://naukriq.me/games/snake/" />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f1a'/%3E%3Crect x='5' y='9' width='6' height='6' rx='2' fill='%234ade80'/%3E%3Crect x='13' y='9' width='6' height='6' rx='2' fill='%234ade80'/%3E%3Crect x='21' y='9' width='6' height='6' rx='2' fill='%2338bdf8'/%3E%3Ccircle cx='24' cy='22' r='3.5' fill='%23ff6b6b'/%3E%3C/svg%3E" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:flex;gap:10px;margin-bottom:10px}
+  .stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .stat .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.86);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#4ade80,#16a34a);border-color:transparent;color:#04220f}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .card strong{display:block;font-size:15px}
+  .card span{color:var(--muted);font-size:13px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Snake",
+  "alternateName":"Classic Snake Game",
+  "description":"Snake is a free browser game. Steer a growing snake around a square grid, eat the food to score and grow, and avoid the walls and your own tail. The snake speeds up as you score. Playable with swipe on mobile and arrow keys on desktop.",
+  "url":"https://naukriq.me/games/snake/",
+  "genre":["Arcade","Casual","Retro"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":1},
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Snake","item":"https://naukriq.me/games/snake/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="../">naukriq games</a>
+    <a class="back" href="../">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Snake - Classic Snake Game</h1>
+  <p class="tagline">Eat, grow, survive. The arcade classic, free in your browser.</p>
+
+  <div class="hud">
+    <div class="stat"><div class="k">Score</div><div class="v" id="score" aria-live="polite">0</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div>
+    <div class="stat"><div class="k">Length</div><div class="v" id="len">3</div></div>
+  </div>
+
+  <div class="board-shell">
+    <canvas id="board" width="360" height="360" role="img" aria-label="Snake game board: a grid where the snake moves and eats food"></canvas>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Swipe on the board or use arrow keys. Space pauses, R restarts.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+
+    </div>
+  <main>
+    <section>
+      <h2>How to play Snake</h2>
+      <p>The snake starts as three blocks in the middle of the board and keeps moving in one direction until you change it. One piece of food sits on the grid at a time. When the snake's head reaches the food, the snake grows by one block, the score goes up by ten, and a new piece of food appears in a random empty square. Hitting the wall or your own tail ends the run, so the longer you grow, the less room you have for mistakes.</p>
+      <ol>
+        <li>Steer with a swipe on the board, or with arrow keys on a keyboard.</li>
+        <li>Eat the food to grow and score. Every food is worth 10 points.</li>
+        <li>The snake speeds up as your score climbs.</li>
+        <li>Do not touch the wall and do not turn back into your own body.</li>
+        <li>The run ends on a crash. Your best score stays saved in this browser.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> swipe up, down, left or right anywhere on the board.</li>
+        <li><strong>Desktop:</strong> arrow keys or W A S D.</li>
+        <li><strong>Pause:</strong> Space or the Pause button. The game also pauses by itself when you switch tabs.</li>
+        <li><strong>Restart:</strong> R or the Restart button.</li>
+      </ul>
+
+      <h3>Tips to survive longer</h3>
+      <ul>
+        <li>Move in long, deliberate lines. Small zigzags are how the tail traps you.</li>
+        <li>Keep the snake near the edges early and work the middle when you are long.</li>
+        <li>Chase food only when the path is open. A safe 10 points beats a risky one.</li>
+        <li>When you are long, think about the exit before you enter a corner.</li>
+        <li>Turn early. The snake moves one cell per tick and it does not stop for you.</li>
+      </ul>
+
+      <h3>More free games</h3>
+      <div class="games">
+        <a class="card" href="../blockburst/"><strong>BlockBurst</strong><span>8x8 block puzzle with combos</span></a>
+        <a class="card" href="../2048/"><strong>2048</strong><span>Slide and merge number tiles</span></a>
+      
+        <a class="card" href="../blockfall/"><strong>BlockFall</strong><span>Falling blocks, clear lines</span></a>
+        <a class="card" href="../brickblast/"><strong>BrickBlast</strong><span>Break every brick</span></a></div>
+      <p>Everything runs in one page with no install and no account. Your score is saved locally on your device, so nothing about your play leaves this browser.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var N = 20;
+  var canvas = document.getElementById('board');
+  var ctx = canvas.getContext('2d');
+  var overlay = document.getElementById('overlay');
+  var scoreEl = document.getElementById('score');
+  var bestEl = document.getElementById('best');
+  var lenEl = document.getElementById('len');
+  var liveEl = document.getElementById('live');
+  var restartBtn = document.getElementById('restart');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var BEST_KEY = 'snake.best';
+  var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduceMotion = mq.matches;
+  if (mq.addEventListener) mq.addEventListener('change', function(e){ reduceMotion = e.matches; });
+
+  var snake, dir, queue, food, score, best, alive, paused, started, stepMs, acc, lastT;
+  var cell = 16, pad = 6, W = 0, H = 0;
+
+  function layout(){
+    var shell = canvas.parentElement;
+    var avail = Math.min(shell.clientWidth - 16, 440);
+    cell = Math.floor((avail - pad * 2) / N);
+    if (cell < 10) cell = 10;
+    W = cell * N + pad * 2;
+    H = W;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function reset(){
+    snake = [{ x: 9, y: 10 }, { x: 8, y: 10 }, { x: 7, y: 10 }];
+    dir = { x: 1, y: 0 };
+    queue = [];
+    score = 0;
+    alive = true;
+    paused = false;
+    started = false;
+    stepMs = 140;
+    acc = 0;
+    lastT = 0;
+    placeFood();
+    hideOverlay();
+    pauseBtn.textContent = 'Pause';
+    updateHud();
+  }
+
+  function placeFood(){
+    var free = [], x, y, i, taken;
+    for (x = 0; x < N; x++){
+      for (y = 0; y < N; y++){
+        taken = false;
+        for (i = 0; i < snake.length; i++) if (snake[i].x === x && snake[i].y === y){ taken = true; break; }
+        if (!taken) free.push({ x: x, y: y });
+      }
+    }
+    food = free.length ? free[Math.floor(Math.random() * free.length)] : null;
+  }
+
+  function updateHud(){
+    scoreEl.textContent = String(score);
+    bestEl.textContent = String(best);
+    lenEl.textContent = String(snake.length);
+  }
+
+  function tick(){
+    if (!alive || paused) return;
+    if (queue.length){
+      var next = queue.shift();
+      if (next.x !== -dir.x || next.y !== -dir.y) dir = next;
+    }
+    var head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+    if (head.x < 0 || head.y < 0 || head.x >= N || head.y >= N){ die(); return; }
+    var willEat = food && head.x === food.x && head.y === food.y;
+    var limit = willEat ? snake.length : snake.length - 1;
+    for (var i = 0; i < limit; i++){
+      if (snake[i].x === head.x && snake[i].y === head.y){ die(); return; }
+    }
+    snake.unshift(head);
+    if (willEat){
+      score += 10;
+      if (score > best){
+        best = score;
+        try { localStorage.setItem(BEST_KEY, String(best)); } catch (err) {}
+      }
+      stepMs = Math.max(80, 140 - Math.floor(score / 50) * 8);
+      placeFood();
+      liveEl.textContent = 'Ate food. Score ' + score + '.';
+      updateHud();
+    } else {
+      snake.pop();
+    }
+  }
+
+  function die(){
+    alive = false;
+    showOverlay('over');
+    liveEl.textContent = 'Game over. Score ' + score + '.';
+  }
+
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+    var x, y;
+    for (x = 0; x < N; x++){
+      for (y = 0; y < N; y++){
+        ctx.fillStyle = (x + y) % 2 === 0 ? 'rgba(255,255,255,.035)' : 'rgba(255,255,255,.015)';
+        ctx.fillRect(pad + x * cell, pad + y * cell, cell, cell);
+      }
+    }
+
+    if (food){
+      var t = (window.performance && performance.now ? performance.now() : Date.now()) / 1000;
+      var pulse = reduceMotion ? 0 : Math.sin(t * 3) * 1.2;
+      ctx.fillStyle = '#ff6b6b';
+      ctx.beginPath();
+      ctx.arc(pad + food.x * cell + cell / 2, pad + food.y * cell + cell / 2, Math.max(2, cell * 0.32 + pulse), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (var i = snake.length - 1; i >= 0; i--){
+      var s = snake[i];
+      var g = i === 0 ? '#7dfba8' : '#4ade80';
+      ctx.fillStyle = g;
+      var inset = Math.max(1, Math.round(cell * 0.06));
+      var r = Math.max(2, Math.round(cell * 0.22));
+      var px = pad + s.x * cell + inset;
+      var py = pad + s.y * cell + inset;
+      var sz = cell - inset * 2;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(px, py, sz, sz, r);
+      else ctx.rect(px, py, sz, sz);
+      ctx.fill();
+    }
+
+    if (!started && alive){
+      ctx.fillStyle = 'rgba(233,238,251,.86)';
+      ctx.font = '600 ' + Math.max(12, Math.round(W * 0.042)) + 'px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Swipe or press an arrow key to start', W / 2, H / 2 - cell * 2);
+    }
+
+    if (snake.length){
+      var h = snake[0];
+      var cx = pad + h.x * cell + cell / 2;
+      var cy = pad + h.y * cell + cell / 2;
+      var eo = cell * 0.16;
+      ctx.fillStyle = '#06301a';
+      var ex1 = cx + (dir.x !== 0 ? dir.x * eo : -eo * 0.8);
+      var ey1 = cy + (dir.y !== 0 ? dir.y * eo : -eo * 0.8);
+      var ex2 = cx + (dir.x !== 0 ? dir.x * eo : eo * 0.8);
+      var ey2 = cy + (dir.y !== 0 ? dir.y * eo : eo * 0.8);
+      if (dir.x !== 0){ ex1 = cx + dir.x * eo; ey1 = cy - eo * 0.8; ex2 = cx + dir.x * eo; ey2 = cy + eo * 0.8; }
+      else { ex1 = cx - eo * 0.8; ey1 = cy + dir.y * eo; ex2 = cx + eo * 0.8; ey2 = cy + dir.y * eo; }
+      ctx.beginPath(); ctx.arc(ex1, ey1, Math.max(1, cell * 0.09), 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ex2, ey2, Math.max(1, cell * 0.09), 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function loop(t){
+    if (!lastT) lastT = t;
+    var dt = Math.min(100, t - lastT);
+    lastT = t;
+    if (alive && !paused && started){
+      acc += dt;
+      var guard = 0;
+      while (acc >= stepMs && guard < 5){ acc -= stepMs; tick(); guard++; }
+    }
+    draw();
+    window.requestAnimationFrame(loop);
+  }
+
+  function showOverlay(kind){
+    if (kind === 'paused'){
+      overlay.innerHTML = '<p class="ov-title">Paused</p><p class="ov-sub">The tab was hidden, so the snake waited.</p><button class="btn primary" id="resumeBtn" type="button">Resume</button>';
+      var rb = document.getElementById('resumeBtn');
+      if (rb) rb.addEventListener('click', resume);
+    } else {
+      overlay.innerHTML = '<p class="ov-title">Game over</p><p class="ov-sub">Score <strong>' + score + '</strong> · Best <strong>' + best + '</strong></p><button class="btn primary" id="againBtn" type="button">Play again</button>';
+      var ab = document.getElementById('againBtn');
+      if (ab) ab.addEventListener('click', reset);
+    }
+    overlay.classList.add('show');
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML = ''; }
+
+  function resume(){
+    paused = false;
+    hideOverlay();
+    pauseBtn.textContent = 'Pause';
+    lastT = 0;
+  }
+
+  function setDir(nx, ny){
+    if (!alive) return;
+    if (!started){ started = true; lastT = 0; }
+    var ref = queue.length ? queue[queue.length - 1] : dir;
+    if (nx === -ref.x && ny === -ref.y) return;
+    if (nx === ref.x && ny === ref.y) return;
+    if (queue.length < 2) queue.push({ x: nx, y: ny });
+  }
+
+  var startPt = null;
+  canvas.addEventListener('pointerdown', function(e){
+    startPt = { x: e.clientX, y: e.clientY };
+    if (e.pointerType === 'touch' && e.preventDefault) e.preventDefault();
+  });
+  canvas.addEventListener('pointerup', function(e){
+    if (!startPt) return;
+    var dx = e.clientX - startPt.x, dy = e.clientY - startPt.y;
+    startPt = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+    if (Math.abs(dx) > Math.abs(dy)) setDir(dx > 0 ? 1 : -1, 0);
+    else setDir(0, dy > 0 ? 1 : -1);
+  });
+  canvas.addEventListener('pointercancel', function(){ startPt = null; });
+
+  window.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'r' || k === 'R'){ reset(); return; }
+    if (k === ' ' || k === 'p' || k === 'P'){
+      e.preventDefault();
+      if (alive){ if (paused) resume(); else { paused = true; showOverlay('paused'); pauseBtn.textContent = 'Resume'; } }
+      return;
+    }
+    if (paused || !alive) return;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A'){ setDir(-1, 0); e.preventDefault(); }
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D'){ setDir(1, 0); e.preventDefault(); }
+    else if (k === 'ArrowUp' || k === 'w' || k === 'W'){ setDir(0, -1); e.preventDefault(); }
+    else if (k === 'ArrowDown' || k === 's' || k === 'S'){ setDir(0, 1); e.preventDefault(); }
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && alive && !paused){
+      paused = true;
+      showOverlay('paused');
+      pauseBtn.textContent = 'Resume';
+    }
+  });
+
+  pauseBtn.addEventListener('click', function(){
+    if (!alive) return;
+    if (paused) resume();
+    else { paused = true; showOverlay('paused'); pauseBtn.textContent = 'Resume'; }
+  });
+  restartBtn.addEventListener('click', reset);
+
+  var resizeTimer = null;
+  window.addEventListener('resize', function(){
+    if (resizeTimer) window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(layout, 120);
+  });
+
+  try { best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch (err) { best = 0; }
+
+  layout();
+  reset();
+  window.requestAnimationFrame(loop);
+
+  window.__g = {
+    state: function(){
+      return {
+        snake: snake.map(function(s){ return { x: s.x, y: s.y }; }),
+        food: food ? { x: food.x, y: food.y } : null,
+        dir: { x: dir.x, y: dir.y },
+        score: score, best: best, alive: alive, paused: paused, started: started,
+        stepMs: stepMs, grid: N
+      };
+    },
+    geom: function(){ return { cell: cell, pad: pad, W: W, H: H }; },
+    cellCenter: function(x, y){
+      var b = canvas.getBoundingClientRect();
+      return { x: b.left + pad + x * cell + cell / 2, y: b.top + pad + y * cell + cell / 2 };
+    }
+  };
+})();
+</script>
+</body>
+</html>

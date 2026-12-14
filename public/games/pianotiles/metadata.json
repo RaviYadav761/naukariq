@@ -1,0 +1,52 @@
+{
+  "name": "Piano Tiles",
+  "category": "Timing",
+  "title": "Piano Tiles - Free Online Tap the Tiles Rhythm Game",
+  "h1": "Piano Tiles - Tap on the Beat",
+  "tagline": "Four lanes, falling tiles, three lives.",
+  "metaDescription": "Play Piano Tiles free: tap each black tile as it reaches the line, keep the combo alive and beat your best score. पियानो टाइल्स गेम मुफ़्त खेलें।",
+  "keywords": [
+    "piano tiles",
+    "tap tiles game",
+    "rhythm game online",
+    "free timing game",
+    "music tap game",
+    "पियानो टाइल्स",
+    "टैप गेम",
+    "timing game"
+  ],
+  "related": [
+    "reactiontap",
+    "huerush",
+    "pong"
+  ],
+  "controls": {
+    "mobile": "Tap the lane under the tile.",
+    "desktop": "Click the lane, or press D, F, J, K.",
+    "keyboard": "D F J K for the four lanes, R to restart."
+  },
+  "howToPlay": [
+    "Tiles fall down four lanes.",
+    "Tap a lane when its tile reaches the line near the bottom.",
+    "A clean hit scores and builds your combo.",
+    "A tile that falls past the line costs a life.",
+    "You have three lives, and the tiles speed up as you score."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "pianotiles.stats"
+  },
+  "features": [
+    "four lane tapping",
+    "combo scoring",
+    "three lives",
+    "keyboard support",
+    "auto-pause on tab hide"
+  ],
+  "slug": "pianotiles",
+  "entry": "index.html",
+  "logo": "/games/pianotiles/logo.svg",
+  "screenshot": "/games/pianotiles/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}

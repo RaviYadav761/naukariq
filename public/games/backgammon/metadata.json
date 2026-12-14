@@ -1,0 +1,52 @@
+{
+  "name": "Backgammon",
+  "category": "Strategy",
+  "title": "Backgammon - Free Online Backgammon Game Against the Computer",
+  "h1": "Backgammon - Roll, Move, Bear Off",
+  "tagline": "Twenty four points, two dice, one race home.",
+  "metaDescription": "Play backgammon free against the computer. Roll the dice, hit blots, re-enter from the bar and bear off all fifteen checkers first. बैकगैमन गेम मुफ़्त खेलें।",
+  "keywords": [
+    "backgammon",
+    "backgammon online",
+    "free backgammon game",
+    "backgammon against computer",
+    "board game online",
+    "बैकगैमन",
+    "बोर्ड गेम",
+    "dice board game"
+  ],
+  "related": [
+    "checkers",
+    "dominoes",
+    "ludo-dash"
+  ],
+  "controls": {
+    "mobile": "Tap Roll, then tap a checker and a point to move it.",
+    "desktop": "Click Roll, then click a checker and a point.",
+    "keyboard": "R rolls, N starts a new game."
+  },
+  "howToPlay": [
+    "You play white and move from 24 towards 1.",
+    "Roll two dice and move one checker per die.",
+    "A point holding one enemy checker is a blot: land on it and it goes to the bar.",
+    "A checker on the bar must re-enter before anything else moves.",
+    "Once all fifteen are in your home board, bear them off to win."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "backgammon.stats"
+  },
+  "features": [
+    "full bar and blot rules",
+    "doubles move four times",
+    "bearing off",
+    "computer opponent",
+    "win count saved"
+  ],
+  "slug": "backgammon",
+  "entry": "index.html",
+  "logo": "/games/backgammon/logo.svg",
+  "screenshot": "/games/backgammon/screenshot-1.png",
+  "dependencies": [],
+  "offline": true
+}
