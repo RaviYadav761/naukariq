@@ -230,8 +230,10 @@ function compress(src, out, meta) {
   return true;
 }
 
-function makeThumb(src, out) {
-  const r = spawnSync('ffmpeg', ['-y', '-v', 'error', '-ss', '1', '-i', src, '-frames:v', '1',
+function makeThumb(src, out, dur = 0) {
+  // a frame from the middle of the clip shows the moment, not the first second
+  const at = dur > 4 ? Math.min(dur * 0.4, dur - 1) : 1;
+  const r = spawnSync('ffmpeg', ['-y', '-v', 'error', '-ss', at.toFixed(2), '-i', src, '-frames:v', '1',
     '-vf', "scale=w='min(480,iw)':h=-2", '-q:v', '4', out], { stdio: 'pipe', timeout: 120000 });
   return r.status === 0 && fs.existsSync(out);
 }
@@ -357,7 +359,7 @@ async function main() {
     const thumbName = `${base}.jpg`;
     const thumbOut = path.join(THUMB_DIR, thumbName);
     fs.mkdirSync(THUMB_DIR, { recursive: true });
-    const thumbOk = makeThumb(small, thumbOut);
+    const thumbOk = makeThumb(small, thumbOut, meta.dur);
 
     let video;
     let assetId = null;

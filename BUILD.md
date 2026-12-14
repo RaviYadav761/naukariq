@@ -66,8 +66,12 @@ kept out of the sitemap, and never linked from the site navigation. The owner ke
   savedock.pro API), compresses to a small mp4, uploads it as an asset on the `clips` GitHub
   release, appends the row, and deletes anything older than 7 days (asset + thumbnail + row).
   A run that downloads nothing exits 0, so the page keeps its current clips.
-- `.github/workflows/clips-publish.yml` - the cron (21:00 and 08:30 IST) plus manual dispatch.
+- `scripts/clips-publish.workflow.yml` - the cron job (21:00 and 08:30 IST) plus manual dispatch.
   It commits `data/clips.json` and `public/clips/thumbs/`, which is what triggers the Vercel rebuild.
+  It is kept out of `.github/workflows/` because the fine-grained token used to push here does not
+  carry the **Workflows** permission; copy it to `.github/workflows/clips-publish.yml` once a token
+  with Workflows: Read and write is available. Until then the feed is refreshed by a daily run that
+  executes `scripts/clips-sync.mjs` and commits the result.
 
 Video files are release assets, not repo files, so the repo and the deployment stay small. The one
 exception is the first seed clip under `public/clips/videos/`, committed by hand so the page was not

@@ -1,0 +1,45 @@
+name: clips-feed
+
+on:
+  schedule:
+    - cron: '30 15 * * *'   # 21:00 IST - the evening batch
+    - cron: '0 3 * * *'     # 08:30 IST - the morning top-up
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clips-feed
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install yt-dlp (best effort)
+        run: python3 -m pip install --quiet --upgrade yt-dlp || echo "yt-dlp not installed, savedock fallback will be used"
+
+      - name: Sync the clips feed
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/clips-sync.mjs
+
+      - name: Commit the feed
+        run: |
+          if git diff --quiet -- data/clips.json data/clips-queue.json public/clips; then
+            echo "No new clips this run."
+            exit 0
+          fi
+          git config user.name "naukriq-clips"
+          git config user.email "bot@naukriq.me"
+          git add data/clips.json data/clips-queue.json public/clips
+          git commit -m "clips: feed update $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
