@@ -356,6 +356,8 @@ async function main() {
     if (!compress(raw, small, meta)) { log(`skipped (compress failed): ${c.title}`); continue; }
 
     const sizeMb = +(fs.statSync(small).size / 1048576).toFixed(2);
+    // a still image or a broken stream can pass the duration check and land as a 10 KB "clip"
+    if (sizeMb < 0.3 || !meta.w || !meta.h) { log(`skipped (not a real video, ${sizeMb} MB): ${c.title}`); fs.rmSync(raw, { force: true }); continue; }
     const thumbName = `${base}.jpg`;
     const thumbOut = path.join(THUMB_DIR, thumbName);
     fs.mkdirSync(THUMB_DIR, { recursive: true });
