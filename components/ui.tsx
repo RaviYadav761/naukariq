@@ -10,6 +10,7 @@ import {
 export const NAV_LINKS: [string, string][] = [
   ['/this-week/', 'This week'],
   ['/latest/', 'Latest'],
+  ['/play/', 'Games'],
   ['/games/', 'Gaming apps'],
   ['/apis/', 'Free APIs'],
   ['/tiers/', 'Tiers'],
@@ -81,6 +82,7 @@ export function Foot() {
         {[
           ['/this-week/', 'This week'],
           ['/latest/', 'Latest'],
+          ['/play/', 'Games'],
           ['/games/', 'Gaming apps'],
           ['/tools/', 'Tools'],
           ['/apis/', 'Free APIs'],
@@ -124,7 +126,7 @@ export function Foot() {
 export function BottomNav() {
   const items: [string, string][] = [
     ['/', 'Home'],
-    ['/games/', 'Gaming'],
+    ['/play/', 'Games'],
     ['/top/', 'Top'],
     ['/apis/', 'APIs'],
     ['/tools/', 'Tools'],

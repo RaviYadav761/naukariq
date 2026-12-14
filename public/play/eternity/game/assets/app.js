@@ -1,0 +1,7363 @@
+/* Project Eternity v0.11.0 build koi-chala-gaya */
+/* ===== util.js ===== */
+/* Project Eternity - util.js
+ * Small deterministic helpers, clock formatting, storage adapter.
+ * Everything hangs off window.PE so the built file stays a single classic script.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  function mulberry32(a) {
+    a = a >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), 1 | t);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  var U = {
+    mulberry32: mulberry32,
+
+    clamp: function (v, a, b) { return v < a ? a : (v > b ? b : v); },
+    lerp: function (a, b, t) { return a + (b - a) * t; },
+    smooth: function (t) { return t * t * (3 - 2 * t); },
+    rand: function (rnd, a, b) { return a + (b - a) * rnd(); },
+    randInt: function (rnd, a, b) { return Math.floor(a + (b - a + 1) * rnd()); },
+    chance: function (rnd, p) { return rnd() < p; },
+
+    pick: function (rnd, arr) {
+      if (!arr || !arr.length) return null;
+      return arr[Math.min(arr.length - 1, Math.floor(rnd() * arr.length))];
+    },
+
+    // pick avoiding recently used entries (anti-repetition)
+    pickFresh: function (rnd, arr, used, tries) {
+      if (!arr || !arr.length) return null;
+      tries = tries || 8;
+      var best = null, bestScore = -1;
+      for (var i = 0; i < tries; i++) {
+        var c = arr[Math.floor(rnd() * arr.length)];
+        if (used && used.indexOf(c) !== -1) { if (best === null) best = c; continue; }
+        return c;
+      }
+      return best;
+    },
+
+    shuffle: function (rnd, arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(rnd() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    },
+
+    dist: function (ax, az, bx, bz) {
+      var dx = ax - bx, dz = az - bz;
+      return Math.sqrt(dx * dx + dz * dz);
+    },
+
+    // shortest signed angle difference
+    angDiff: function (a, b) {
+      var d = (b - a) % (Math.PI * 2);
+      if (d > Math.PI) d -= Math.PI * 2;
+      if (d < -Math.PI) d += Math.PI * 2;
+      return d;
+    },
+
+    // minutes 0..1440 -> "06:30"
+    fmtClock: function (minutes) {
+      minutes = Math.floor(((minutes % 1440) + 1440) % 1440);
+      var h = Math.floor(minutes / 60), m = minutes % 60;
+      return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+    },
+
+    fmtHM: function (mins) {
+      var h = Math.floor(mins / 60), m = Math.floor(mins % 60);
+      if (h <= 0) return m + ' min';
+      return h + ' ghante' + (m > 4 ? ' ' + m + ' min' : '');
+    },
+
+    phaseOf: function (minutes) {
+      var h = minutes / 60;
+      if (h < 5) return 'raat';
+      if (h < 11) return 'subah';
+      if (h < 16) return 'dopahar';
+      if (h < 19.5) return 'shaam';
+      if (h < 22) return 'raat';
+      return 'raat';
+    },
+
+    phaseLabel: function (phase) {
+      return { subah: 'Subah', dopahar: 'Dopahar', shaam: 'Shaam', raat: 'Raat' }[phase] || '';
+    },
+
+    dayLabel: function (day) { return 'Din ' + day; },
+
+    // "2 ghante pehle" style relative label from sim minutes
+    agoLabel: function (deltaMin) {
+      if (deltaMin < 1) return 'abhi';
+      if (deltaMin < 60) return Math.round(deltaMin) + ' min pehle';
+      var h = deltaMin / 60;
+      if (h < 24) return Math.round(h) + ' ghante pehle';
+      var d = Math.round(h / 24);
+      return d === 1 ? 'kal' : (d + ' din pehle');
+    },
+
+    now: function () { return Date.now(); },
+
+    idgen: (function () { var n = 0; return function (p) { n++; return (p || 'x') + '-' + n; }; })(),
+
+    esc: function (s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+      });
+    },
+
+    // stable hash for string keys
+    hash: function (s) {
+      var h = 2166136261;
+      for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return h >>> 0;
+    }
+  };
+
+  PE.util = U;
+
+  /* ---------- storage adapter: IndexedDB -> localStorage -> memory ---------- */
+  var DB_NAME = 'project-eternity';
+  var STORE = 'kv';
+
+  var Store = {
+    mode: 'memory',
+    _mem: {},
+    _db: null,
+
+    init: function () {
+      var self = this;
+      return new Promise(function (resolve) {
+        var settled = false;
+        function fallback() {
+          if (settled) return; settled = true;
+          try {
+            localStorage.setItem('__pe_probe', '1');
+            localStorage.removeItem('__pe_probe');
+            self.mode = 'local';
+          } catch (e) {
+            self.mode = 'memory';
+          }
+          resolve(self.mode);
+        }
+        if (typeof indexedDB === 'undefined' || !indexedDB) return fallback();
+        var req;
+        try { req = indexedDB.open(DB_NAME, 1); } catch (e) { return fallback(); }
+        req.onupgradeneeded = function () {
+          try { req.result.createObjectStore(STORE); } catch (e) { }
+        };
+        req.onsuccess = function () {
+          if (settled) return;
+          settled = true;
+          self._db = req.result;
+          self.mode = 'idb';
+          resolve(self.mode);
+        };
+        req.onerror = function () { fallback(); };
+        req.onblocked = function () { fallback(); };
+        setTimeout(function () { if (!settled) fallback(); }, 1500);
+      });
+    },
+
+    get: function (key) {
+      var self = this;
+      if (self.mode === 'idb' && self._db) {
+        return new Promise(function (resolve) {
+          try {
+            var tx = self._db.transaction(STORE, 'readonly');
+            var r = tx.objectStore(STORE).get(key);
+            r.onsuccess = function () { resolve(r.result === undefined ? null : r.result); };
+            r.onerror = function () { resolve(null); };
+          } catch (e) { resolve(null); }
+        });
+      }
+      if (self.mode === 'local') {
+        try {
+          var raw = localStorage.getItem('pe:' + key);
+          return Promise.resolve(raw ? JSON.parse(raw) : null);
+        } catch (e) { return Promise.resolve(null); }
+      }
+      return Promise.resolve(self._mem[key] === undefined ? null : self._mem[key]);
+    },
+
+    set: function (key, val) {
+      var self = this;
+      if (self.mode === 'idb' && self._db) {
+        return new Promise(function (resolve) {
+          try {
+            var tx = self._db.transaction(STORE, 'readwrite');
+            tx.objectStore(STORE).put(val, key);
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { resolve(false); };
+          } catch (e) { resolve(false); }
+        });
+      }
+      if (self.mode === 'local') {
+        try { localStorage.setItem('pe:' + key, JSON.stringify(val)); return Promise.resolve(true); }
+        catch (e) {
+          // quota: keep playing, flag it
+          self.mode = 'memory'; self._mem[key] = val; return Promise.resolve(false);
+        }
+      }
+      self._mem[key] = val;
+      return Promise.resolve(true);
+    },
+
+    // jab app localStorage par chal raha ho, tab bhi IndexedDB me pada purana
+    // save padha ja sake (ek baar ka migration) - warna purana kasba gayab lagta hai
+    legacyGet: function (key) {
+      var self = this;
+      if (typeof indexedDB === 'undefined' || !indexedDB) return Promise.resolve(null);
+      if (self.mode === 'idb' && self._db) return self.get(key);
+      return new Promise(function (resolve) {
+        var done = false;
+        function finish(v) { if (!done) { done = true; resolve(v); } }
+        var req;
+        try { req = indexedDB.open(DB_NAME, 1); } catch (e) { return finish(null); }
+        req.onupgradeneeded = function () { try { req.result.createObjectStore(STORE); } catch (e) { } };
+        req.onerror = function () { finish(null); };
+        req.onblocked = function () { finish(null); };
+        req.onsuccess = function () {
+          var db = req.result;
+          try {
+            var tx = db.transaction(STORE, 'readonly');
+            var r = tx.objectStore(STORE).get(key);
+            r.onsuccess = function () { finish(r.result === undefined ? null : r.result); };
+            r.onerror = function () { finish(null); };
+          } catch (e) { finish(null); }
+        };
+        setTimeout(function () { finish(null); }, 2500);
+      });
+    },
+
+    del: function (key) {
+      var self = this;
+      if (self.mode === 'idb' && self._db) {
+        return new Promise(function (resolve) {
+          try {
+            var tx = self._db.transaction(STORE, 'readwrite');
+            tx.objectStore(STORE).delete(key);
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { resolve(false); };
+          } catch (e) { resolve(false); }
+        });
+      }
+      if (self.mode === 'local') { try { localStorage.removeItem('pe:' + key); } catch (e) { } return Promise.resolve(true); }
+      delete self._mem[key];
+      return Promise.resolve(true);
+    }
+  };
+
+  PE.store = Store;
+})(window.PE);
+
+/* ===== data.js ===== */
+/* Project Eternity - data.js
+ * Town layout, the 8 inhabitants, dialogue pools. All content is original Hinglish.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var HOUSES = [
+    { id: 'home_ramesh', x: -32, z: -28, color: 0xe0b26a, roof: 0x8d3b2e, owner: 'ramesh' },
+    { id: 'home_sunita', x: -20, z: -34, color: 0xd7c6a8, roof: 0x5b4a8a, owner: 'sunita' },
+    { id: 'home_aarav', x: 22, z: -34, color: 0xc8d3a0, roof: 0x3f6b4a, owner: 'aarav' },
+    { id: 'home_meera', x: 36, z: -20, color: 0xe8e0d0, roof: 0x2f5d7a, owner: 'meera' },
+    { id: 'home_vikram', x: 38, z: 22, color: 0xd9a07a, roof: 0x6b3a2a, owner: 'vikram' },
+    { id: 'home_chhoti', x: 22, z: 34, color: 0xe6c98f, roof: 0x8a5a2b, owner: 'chhoti' },
+    { id: 'home_dashrath', x: -24, z: 34, color: 0xded2b8, roof: 0x7a4a2a, owner: 'dashrath' },
+    { id: 'home_fatima', x: -38, z: 20, color: 0xd8c8c0, roof: 0x4a4a6a, owner: 'fatima' },
+    { id: 'home_ganesh', x: 2, z: -42, color: 0xd6c48a, roof: 0x6a3a2a, owner: 'ganesh' },
+    { id: 'home_anil', x: 42, z: 2, color: 0xc0c8d0, roof: 0x3a4a5a, owner: 'anil' },
+    { id: 'home_kamla', x: 4, z: 42, color: 0xe0c8a0, roof: 0x7a4a3a, owner: 'kamla' },
+    { id: 'home_rohit', x: -42, z: 0, color: 0xc8d0b0, roof: 0x4a6a3a, owner: 'rohit' }
+  ];
+
+  var BUILDINGS = [
+    // bazaar shops
+    { id: 'dukaan_ramesh', label: 'Mithai ki dukaan', x: -17, z: -15, w: 8, d: 6, h: 3.4, color: 0xd9a441, roof: 0x8c3b2f, kind: 'shop' },
+    { id: 'dukaan_fatima', label: 'Darzi ki dukaan', x: -18, z: -4, w: 6.5, d: 5, h: 3.0, color: 0xc9b49a, roof: 0x4a5a7a, kind: 'shop' },
+    { id: 'dukaan_kirana', label: 'Kirana store', x: -18, z: 8, w: 6.5, d: 5, h: 3.0, color: 0xcfc0a0, roof: 0x6a4a2a, kind: 'shop' },
+    // school
+    { id: 'school', label: 'Prathmik Vidyalaya', x: 18, z: -18, w: 14, d: 9, h: 4.2, color: 0xe4dcc8, roof: 0x5a5a8a, kind: 'school' },
+    // hospital
+    { id: 'hospital', label: 'Mini Hospital', x: -18, z: 18, w: 10, d: 8, h: 4.0, color: 0xf0eee8, roof: 0x2f7a6a, kind: 'hospital' },
+    // temple
+    { id: 'mandir', label: 'Shiv Mandir', x: 8, z: -16, w: 5, d: 5, h: 3.2, color: 0xe8ddc0, roof: 0xb4572e, kind: 'temple' },
+    // water tank / panchayat
+    { id: 'panchayat', label: 'Panchayat Bhawan', x: 20, z: 2, w: 8, d: 6, h: 3.4, color: 0xdcd0b4, roof: 0x7a6a4a, kind: 'hall' },
+    { id: 'bus_adda', label: 'Bus Adda', x: -8, z: 30, w: 9, d: 6, h: 3.6, color: 0xd8d0b8, roof: 0x4a5a6a, kind: 'shop' },
+    { id: 'workshop', label: 'Cycle Workshop', x: 30, z: -8, w: 7, d: 6, h: 3.2, color: 0xc4b8a0, roof: 0x5a4a3a, kind: 'shop' }
+  ];
+
+  var STALLS = [
+    { id: 'stall_sabzi', label: 'Sabzi', x: -12, z: -8, color: 0x4a7a3a },
+    { id: 'stall_chai', label: 'Chai', x: -12, z: -2, color: 0x8a4a2a },
+    { id: 'stall_kapda', label: 'Kapde', x: -12, z: 4, color: 0x4a4a8a },
+    { id: 'stall_phool', label: 'Phool', x: -12, z: 10, color: 0x9a3a5a }
+  ];
+
+  // walkable named anchors. radius = how close counts as "at" the place
+  var LOCATIONS = [
+    { id: 'plaza', name: 'Plaza', x: 0, z: 0, r: 9, kind: 'open' },
+    { id: 'bazaar', name: 'Bazaar', x: -12, z: 0, r: 8, kind: 'market' },
+    { id: 'school_maidan', name: 'School ka maidan', x: 14, z: -8, r: 7, kind: 'yard' },
+    { id: 'hospital_front', name: 'Hospital ke bahar', x: -14, z: 22, r: 6, kind: 'yard' },
+    { id: 'khet', name: 'Khet', x: 26, z: 16, r: 10, kind: 'field' },
+    { id: 'maidan', name: 'Khel ka maidan', x: -28, z: 16, r: 10, kind: 'ground' },
+    { id: 'well', name: 'Kuan', x: 4, z: 4, r: 4, kind: 'open' },
+    { id: 'mandir', name: 'Mandir', x: 8, z: -11, r: 4, kind: 'temple' },
+    { id: 'panchayat', name: 'Panchayat Bhawan', x: 20, z: 8, r: 5, kind: 'hall' }
+  ];
+  HOUSES.forEach(function (h) {
+    LOCATIONS.push({ id: h.id, name: h.id.replace('home_', 'Ghar: '), x: h.x, z: h.z + 5.5, r: 5, kind: 'home' });
+  });
+
+  var AGENTS = [
+    {
+      id: 'ramesh', name: 'Ramesh Yadav', short: 'Ramesh', gender: 'm', age: 52,
+      job: 'mithai wala', jobPlace: 'dukaan_ramesh',
+      homeId: 'home_ramesh',
+      traits: { ambitious: 0.72, creative: 0.5, introvert: 0.2, friendly: 0.92, difficult: 0.12 },
+      personality: 'friendly',
+      color: 0xe8b04b, accent: 0xfff0c0,
+      story: 'Pachchis saal pehle pita ki mithai ki dukaan sambhali thi. Kasbe ka har baccha uski jalebi khaa ke bada hua hai. Bete ko shehar bhejna chahta hai par paisa jod raha hai.',
+      likes: ['mehmaan', 'cricket', 'chai'], dislikes: ['udhaar', 'jaldi karna', 'gandagi'],
+      money: 4200, wake: 5, workStart: 6.5, lunch: 13, workEnd: 20, sleep: 22.5,
+      eveningSpot: 'plaza', voice: { pitch: 0.85, rate: 0.95 }
+    },
+    {
+      id: 'sunita', name: 'Sunita Devi', short: 'Sunita', gender: 'f', age: 38,
+      job: 'school teacher', jobPlace: 'school',
+      homeId: 'home_sunita',
+      traits: { ambitious: 0.6, creative: 0.85, introvert: 0.35, friendly: 0.8, difficult: 0.25 },
+      personality: 'creative',
+      color: 0x8a6fd0, accent: 0xe0d0ff,
+      story: 'Shehar ki naukri chhod ke gaon ke school me padhane aayi. Kavita likhti hai aur bacchon ko gaana sikhati hai. Uski ek diary hai jise kisi ko nahi dikhati.',
+      likes: ['kitaabein', 'kavita', 'baaris'], dislikes: ['shor', 'jhooth', 'der se aana'],
+      money: 3100, wake: 5.5, workStart: 7.5, lunch: 13, workEnd: 16.5, sleep: 22,
+      eveningSpot: 'mandir', voice: { pitch: 1.15, rate: 1.0 }
+    },
+    {
+      id: 'aarav', name: 'Aarav Patel', short: 'Aarav', gender: 'm', age: 24,
+      job: 'kisaan', jobPlace: 'khet',
+      homeId: 'home_aarav',
+      traits: { ambitious: 0.88, creative: 0.4, introvert: 0.62, friendly: 0.45, difficult: 0.2 },
+      personality: 'ambitious',
+      color: 0x4a9a5a, accent: 0xc0ffd0,
+      story: 'BTEch chhod ke wapas gaon aaya. Drip irrigation aur naye beej ka sapna dekhta hai. Pita ko lagta hai ye pagal hai, wo kehta hai mitti hi uski asli jagah hai.',
+      likes: ['nayi technique', 'barish', 'tractor'], dislikes: ['sasta daam', 'sifarish', 'susti'],
+      money: 1800, wake: 5, workStart: 6, lunch: 12.5, workEnd: 19, sleep: 21.5,
+      eveningSpot: 'well', voice: { pitch: 1.0, rate: 1.02 }
+    },
+    {
+      id: 'meera', name: 'Meera Joshi', short: 'Meera', gender: 'f', age: 29,
+      job: 'nurse', jobPlace: 'hospital',
+      homeId: 'home_meera',
+      traits: { ambitious: 0.65, creative: 0.55, introvert: 0.3, friendly: 0.88, difficult: 0.18 },
+      personality: 'friendly',
+      color: 0xe87a9a, accent: 0xffd0e0,
+      story: 'Nursing ki padhai ke baad kasbe me hi ruki, kyunki yahan ek nurse ka hona hi bahut hai. Raat ki duty ke baad bhi muskurati hai. Sharma ke rishte se bach rahi hai.',
+      likes: ['chai', 'bachche', 'safai'], dislikes: ['jhooth', 'afwah', 'bekaar dawa'],
+      money: 3600, wake: 6, workStart: 7, lunch: 13.5, workEnd: 19.5, sleep: 22.5,
+      eveningSpot: 'plaza', voice: { pitch: 1.2, rate: 1.0 }
+    },
+    {
+      id: 'vikram', name: 'Vikram Singh', short: 'Vikram', gender: 'm', age: 45,
+      job: 'thekedar', jobPlace: 'panchayat',
+      homeId: 'home_vikram',
+      traits: { ambitious: 0.85, creative: 0.25, introvert: 0.2, friendly: 0.35, difficult: 0.78 },
+      personality: 'difficult',
+      color: 0xb04a3a, accent: 0xffc0b0,
+      story: 'Kasbe ka sabse bada thekedar. Sabse dosti rakhta hai, par hisaab me ek rupya idhar udhar nahi. Pehle pradhan ke saath jhagda hua tha, ab khud chunav ladna chahta hai.',
+      likes: ['hisaab', 'tameez', 'gaadi'], dislikes: ['bewakoofi', 'udhaar', 'sifarish'],
+      money: 6800, wake: 6, workStart: 8, lunch: 13, workEnd: 18, sleep: 23,
+      eveningSpot: 'bazaar', voice: { pitch: 0.7, rate: 0.92 }
+    },
+    {
+      id: 'chhoti', name: 'Lakshmi Verma', short: 'Chhoti', gender: 'f', age: 11,
+      job: 'school ki chhatra', jobPlace: 'school',
+      homeId: 'home_chhoti',
+      traits: { ambitious: 0.5, creative: 0.95, introvert: 0.25, friendly: 0.95, difficult: 0.3 },
+      personality: 'creative',
+      color: 0xf0c05a, accent: 0xfff4c0,
+      story: 'Gali me sabse tez bhaagne wali. Chalk se deewar pe gaon ke nakshhe banati hai. Sab usse Chhoti bulate hain, apna naam pasand nahi hai. Badi ho ke engineer banegi, ye usne pakka kar liya hai.',
+      likes: ['chalk', 'cricket', 'jalebi'], dislikes: ['padhai ratna', 'daant', 'school uniform'],
+      money: 60, wake: 6, workStart: 8, lunch: 13, workEnd: 14.5, sleep: 21,
+      eveningSpot: 'maidan', voice: { pitch: 1.5, rate: 1.08 }
+    },
+    {
+      id: 'dashrath', name: 'Dashrath Prasad', short: 'Dashrath', gender: 'm', age: 63,
+      job: 'mandir ke pujari aur retired master', jobPlace: 'mandir',
+      homeId: 'home_dashrath',
+      traits: { ambitious: 0.3, creative: 0.7, introvert: 0.75, friendly: 0.6, difficult: 0.25 },
+      personality: 'introvert',
+      color: 0xd0a860, accent: 0xfff0c8,
+      story: 'Chalis saal masterji rahe, ab mandir me baith ke bachchon ko free me padhate hain. Kasbe ka har jhagda unke paas aata hai. Dawa karte hain ki unhone teen pradhan badle hain bina chunav ladne ke.',
+      likes: ['shant', 'shloka', 'chai'], dislikes: ['shor', 'jaldbaazi', 'jhooth'],
+      money: 1500, wake: 4.5, workStart: 6, lunch: 12, workEnd: 17, sleep: 21,
+      eveningSpot: 'mandir', voice: { pitch: 0.75, rate: 0.88 }
+    },
+    {
+      id: 'fatima', name: 'Fatima Begum', short: 'Fatima', gender: 'f', age: 34,
+      job: 'darzi', jobPlace: 'dukaan_fatima',
+      homeId: 'home_fatima',
+      traits: { ambitious: 0.55, creative: 0.8, introvert: 0.7, friendly: 0.65, difficult: 0.3 },
+      personality: 'introvert',
+      color: 0x5a9aa8, accent: 0xc0f0ff,
+      story: 'Shaadi ke baad shehar se aayi. Silai machine par kasbe ke shaadi ke kapde banti hain. Kam bolti hai par har ghar ki khabar rakhti hai. Ek beta hai jo hostel me padhta hai.',
+      likes: ['kapda', 'sannata', 'mehndi'], dislikes: ['afwah', 'shor', 'badtameezi'],
+      money: 2400, wake: 6.5, workStart: 8, lunch: 13, workEnd: 19, sleep: 22,
+      eveningSpot: 'plaza', voice: { pitch: 1.1, rate: 0.96 }
+    }    ,
+    {
+      id: 'ganesh', name: 'Ganesh Kulkarni', short: 'Ganesh', gender: 'm', age: 41,
+      job: 'bus driver', jobPlace: 'bus_adda',
+      homeId: 'home_ganesh',
+      traits: { ambitious: 0.45, creative: 0.35, introvert: 0.4, friendly: 0.75, difficult: 0.35 },
+      personality: 'friendly',
+      color: 0x6a8ab0, accent: 0xd0e4ff,
+      story: 'Roz subah 6:30 ki bus kasbe se shehar jaati hai, aur wo use chalata hai. Bees saal se wahi rasta, wahi mod. Sabke naam yaad hain usko, kisi ka kiraya nahi.',
+      likes: ['safai', 'time', 'filmein'], dislikes: ['late aana', 'bheed', 'shor'],
+      money: 3300, wake: 5, workStart: 6.5, lunch: 13, workEnd: 18.5, sleep: 22,
+      eveningSpot: 'plaza', voice: { pitch: 0.8, rate: 0.94 }
+    },
+    {
+      id: 'anil', name: 'Anil Kumar', short: 'Anil', gender: 'm', age: 31,
+      job: 'mechanic', jobPlace: 'workshop',
+      homeId: 'home_anil',
+      traits: { ambitious: 0.8, creative: 0.55, introvert: 0.45, friendly: 0.6, difficult: 0.4 },
+      personality: 'ambitious',
+      color: 0x8a6a4a, accent: 0xffd8b0,
+      story: 'Cycle aur bike dono theek karta hai. Kasbe ka har kharab engine ek baar uske haath lag chuka hai. Shehar me bada workshop kholna chahta hai, bas jagah nahi mil rahi.',
+      likes: ['auzaar', 'naya model', 'chai'], dislikes: ['sasta parts', 'udhaar', 'waada todena'],
+      money: 2600, wake: 6, workStart: 8, lunch: 13, workEnd: 19.5, sleep: 22.5,
+      eveningSpot: 'bazaar', voice: { pitch: 0.95, rate: 1.0 }
+    },
+    {
+      id: 'kamla', name: 'Kamla Devi', short: 'Kamla', gender: 'f', age: 57,
+      job: 'sabzi wali', jobPlace: 'bazaar',
+      homeId: 'home_kamla',
+      traits: { ambitious: 0.55, creative: 0.4, introvert: 0.3, friendly: 0.85, difficult: 0.45 },
+      personality: 'friendly',
+      color: 0x5a9a5a, accent: 0xd0ffd0,
+      story: 'Fajr se pehle mandi se sabzi laati hai. Teen bacchon ko isi thele se padhaya. Kasbe ki har bahu usse salah leti hai, aur har jhagde ki khabar bhi usi ke paas hoti hai.',
+      likes: ['taazi sabzi', 'bachche', 'baat'], dislikes: ['mehngai', 'jhooth', 'waste'],
+      money: 1900, wake: 4.5, workStart: 6, lunch: 13, workEnd: 17, sleep: 21,
+      eveningSpot: 'mandir', voice: { pitch: 1.05, rate: 0.92 }
+    },
+    {
+      id: 'rohit', name: 'Rohit Sharma', short: 'Rohit', gender: 'm', age: 19,
+      job: 'cricket coach', jobPlace: 'maidan',
+      homeId: 'home_rohit',
+      traits: { ambitious: 0.9, creative: 0.6, introvert: 0.25, friendly: 0.8, difficult: 0.3 },
+      personality: 'ambitious',
+      color: 0x4a9ac8, accent: 0xc0ecff,
+      story: 'District team se nikal gaya tha ek match me. Ab gaon ke bacchon ko sikha raha hai, aur khud roz shaam ko practice karta hai. Kehta hai ek din kasbe ka naam state level par jayega.',
+      likes: ['cricket', 'practice', 'jalebi'], dislikes: ['sifarish', 'aaram', 'bahane'],
+      money: 900, wake: 5.5, workStart: 7, lunch: 13, workEnd: 18, sleep: 22,
+      eveningSpot: 'maidan', voice: { pitch: 1.1, rate: 1.05 }
+    }
+  ];
+
+  var TOWN_FACTS = [
+    'Kasbe me ek hi kuan hai, subah sab wahan milte hain.',
+    'School me 90 bacche hain aur do teacher.',
+    'Hospital me doctor hafte me do din aate hain.',
+    'Khet ka paani borewell se aata hai.',
+    'Har saal Diwali pe maidan me mela lagta hai.',
+    'Panchayat chunav agle saal hone wala hai.',
+    'Bus din me sirf teen baar aati hai, station kasbe se do kilometer hai.',
+    'Bazaar me peer ke din sabse zyada bheed hoti hai.',
+    'Nayi sadak ka kaam thekedar ke paas hai, paisa abhi tak nahi mila.',
+    'Mandir ke peeche ek purana peepal hai, log kehte hain wahan se koi nahi jaata raat ko.',
+    'Subah 6:30 ki bus shehar jaati hai, wo chhut gayi to agla koi sadhan nahi.',
+    'Workshop me cycle theek karne ka 30 rupaya hai, mahine ke end me udhaar bhi chalta hai.',
+    'Sabzi thele par peer ke din daam badh jaate hain, Kamla khud kehti hai.',
+    'Maidan me shaam ko bacche cricket khelte hain, Rohit sabko sikhata hai.'
+  ];
+
+  /* ---------------- dialogue pools ----------------
+   * {slot} tokens are filled at runtime. Pools are keyed by intent.
+   * Personality pools override shared pools when present.
+   */
+  var GREET_OPENERS = {
+    friendly: [
+      'Arre {player}! Aao aao, baitho.',
+      'Namaste {player} ji!',
+      'Ho ho, {player}! Aaj to din ban gaya.',
+      '{player}! Kaise ho bhai?'
+    ],
+    introvert: [
+      '...haan. Namaste.',
+      'Oh. Tum ho.',
+      'Namaste, {player}.',
+      'Hmm. Bolo.'
+    ],
+    ambitious: [
+      'Namaste. Jaldi bolo, kaam pada hai.',
+      '{player}. Kya baat hai?',
+      'Haan haan, namaste. Bolo.'
+    ],
+    difficult: [
+      'Hmph. Kya chahiye?',
+      'Aaj phir tum? Bolo.',
+      'Haan, bolo jaldi.'
+    ],
+    creative: [
+      'Oh hello! Main abhi kuch soch raha tha, tum aa gaye.',
+      'Namaste {player}! Ek minute, main ye likh leta hoon.',
+      'Aao! Dekho main kya bana raha tha.'
+    ]
+  };
+
+  var GREET_CORES = [
+    '{timeGreet}',
+    'Kaise ho? Batao kya chal raha hai.',
+    'Aaj ka din kaisa ja raha hai?',
+    'Bolo, kya haal hai?',
+    'Kya haal chaal, sab theek?',
+    'Achha kiya tum aaye, akela lag raha tha.'
+  ];
+
+  var TIME_GREET = {
+    subah: ['Subah subah uth ke aa gaye ho, achha kiya.', 'Subah ki hawa hi alag hoti hai na.'],
+    dopahar: ['Dhoop tez hai, chhanv me baitho.', 'Dopahar me kaam se jaan nahi chhut ti.'],
+    shaam: ['Shaam ho gayi, ab thoda sukoon.', 'Shaam ka waqt kasbe me sabse achha hota hai.'],
+    raat: ['Itni raat ko? Koi baat hai kya?', 'Raat me akele ghoom rahe ho?']
+  };
+
+  var ASK_NAME = {
+    shared: [
+      'Mera naam {name} hai. Main {job} hoon.',
+      '{name}. {age} saal. Main {job} hoon, {jobPlace} par.',
+      'Naam se kya hota hai, par haan, {name} bulate hain mujhe. Main {job} hoon.'
+    ]
+  };
+
+  var ASK_AGE = {
+    shared: [
+      '{age} saal.',
+      'Umar? {age} saal.',
+      '{age} saal ho gaye, pata hi nahi chala.'
+    ]
+  };
+
+  var ASK_JOB = {
+    shared: [
+      '{jobStory}',
+      'Main {job} hoon. {jobStory}',
+      '{jobStory} Bas itna hi.'
+    ]
+  };
+
+  var ASK_HOME = {
+    shared: [
+      'Mera ghar {homeName} ki taraf hai, {homeDir}.',
+      '{homeName} wali gali me. {homeDir}',
+      'Wahan {homeName} me rehta hoon. Kabhi aana.'
+    ]
+  };
+
+  var ASK_TOWN = {
+    shared: [
+      '{townFact}',
+      'Kasba chhota hai, par yahan sab kuch hai. {townFact}',
+      'Yahan ka sabse bada sach ye hai: {townFact}',
+      'Ek baat bataun? {townFact}'
+    ]
+  };
+
+  var ASK_MEMORY = {
+    shared: [
+      '{recall}',
+      'Yaad hai mujhe. {recall}',
+      '{recall} Tum bhool gaye hoge shayad.'
+    ],
+    none: [
+      'Abhi tak to humari koi khaas baat nahi hui. Ye baat yaad rahegi ab.',
+      'Tumse milna pehli baar jaisa lag raha hai. Kya baat karni hai?'
+    ]
+  };
+
+  var ASK_FEEL = {
+    shared: [
+      '{moodLine}',
+      '{moodLine} Tum batao, tumhara kya haal?'
+    ]
+  };
+
+  var COMPLIMENT = {
+    friendly: ['Arre wah, aaj to tumhari baat dil ko lag gayi.', 'Ha ha, meethi baat. Jalebi khaa lo phir.'],
+    introvert: ['...theek hai. Zyada mat bolo.', 'Achha. Shukriya.'],
+    ambitious: ['Baat karne se kaam nahi hota, par sun ke achha laga.', 'Haan haan, theek hai. Ab kaam bhi karna hai.'],
+    difficult: ['Chaploosi mat karo. Kaam ki baat karo.', 'Hmm. Jhooth mat bolo.'],
+    creative: ['Arre, aaj to tumne dil khush kar diya.', 'Ye baat main likh lunga, sach.']
+  };
+
+  var INSULT = {
+    friendly: ['Aaj tumhara mood kharab lag raha hai. Baitho, chai pilata hoon.', 'Gussa ho? Theek hai, par gaali mat do.'],
+    introvert: ['Theek hai. Main chalta hoon.', '...aisa mat bolo.'],
+    ambitious: ['Tameez se baat karo. Main kaam pe ja raha hoon.', 'Bakwas band karo.'],
+    difficult: ['Apni aukat me raho. Ek aur baat aur nahi sununga.', 'Zubaan sambhalo, warna baat badhegi.'],
+    creative: ['Tumhara din kharab hai, mujh pe mat nikaalo.', 'Itna gussa kis baat ka?']
+  };
+
+  var HELP = {
+    shared: ['Ruko, dekhta hoon kya kar sakta hoon.', 'Madad? Bolo kya chahiye.'],
+    poor: ['Khud ki jeb khali hai bhai. Baad me dekhte hain.', 'Aaj nahi ho payega, sach bata raha hoon.'],
+    rich: ['Le lo, par hisaab rakhna. Mera paisa hawa me nahi aata.', 'Theek hai, ek baar madad kar deta hoon.']
+  };
+
+  var FAREWELL = {
+    shared: [
+      'Chalo theek hai, milte hain. {farewellTail}',
+      'Theek hai, apna khayal rakhna. {farewellTail}',
+      'Ja rahe ho? Achha, phir milte hain. {farewellTail}'
+    ]
+  };
+
+  var JOKE = {
+    shared: [
+      'Mazak? Kasbe me mazak ye hai ki nal kabhi nahi aata, par sab nal pe paani bharne jaate hain.',
+      'Pata hai, {jokeLine}',
+      'Ek baat suno: {jokeLine}'
+    ]
+  };
+
+  var JOKE_LINES = [
+    'hamare thekedar kehte hain paisa kal aayega. Wo kal kabhi nahi aata.',
+    'school ka bell bajta hai, bacche nahi bhaagte, master bhaagte hain.',
+    'kuan pe sabse zyada khabar milti hai, paani kam.',
+    'gaon me har aadmi doctor hai, jab tak khud beemar na ho.',
+    'pradhan ji kehte hain sadak ban rahi hai. Mitti wahi hai, bas naam badal gaya.'
+  ];
+
+  var FALLBACK = {
+    shared: [
+      'Hmm. Ye baat mere dimaag me ghoom rahi hai. {echo}',
+      'Sach bataun? {echo} Iske baare me main kuch aur soch nahi paya abhi.',
+      'Achha sawaal hai. {echo} Par jawab dena aasan nahi.',
+      '{echo} Ye to tum hi batao, kya sahi hai?'
+    ]
+  };
+
+  var PERSONALITY_LINES = {
+    friendly: ['Log kehte hain main zyada bolta hoon, par kisi se to baat karni hai na.', 'Yahan sab apne hain, bas thoda waqt chahiye.'],
+    introvert: ['Bheed me rehna thak deta hai. Do bol achhe lagte hain.', 'Main zyada bolta nahi, sunta hoon.'],
+    ambitious: ['Sochta hoon kasba badalna chahiye. Bas mauka chahiye.', 'Kaam karo, baaki apne aap ho jayega.'],
+    difficult: ['Sab seedhe raste nahi chalte. Kuch ko ghoom ke aana padta hai.', 'Main jhooth nahi bolta, isliye log bura maan jaate hain.'],
+    creative: ['Kuch banane me sukoon milta hai, baat karne me nahi.', 'Dimag me hamesha koi tasveer chalti rehti hai.']
+  };
+
+  var MOOD_LINES = {
+    great: ['Bahut badhiya. Aaj sab kuch theek chal raha hai.', 'Aaj dil khush hai, kya bataun.'],
+    good: ['Theek hoon. Kaam chal raha hai.', 'Thik thak. Zyada kuch nahi.'],
+    meh: ['Bas, din katt raha hai.', 'Kuch khaas nahi. Aaj thoda sust lag raha hai.'],
+    bad: ['Man nahi lag raha aaj. Kaam bhi bojh lag raha hai.', 'Thoda pareshan hoon, par theek ho jaunga.'],
+    awful: ['Bura haal hai. Kisi se baat karne ka man nahi.', 'Sab ulta chal raha hai aaj. Chhodo.']
+  };
+
+  var RELATION_WORDS = {
+    enemy: 'dushmani',
+    cold: 'thanda rishta',
+    known: 'jaan pehchan',
+    friend: 'dosti',
+    close: 'ghani dosti',
+    best: 'khaas yaar'
+  };
+
+
+  // Din 9: naye aadmi jo baad me kasbe me aate hain (bus se, kiraye par)
+  var NEWCOMERS = [
+    {
+      id: 'mohan', town: 'A', name: 'Mohan Lal', short: 'Mohan', gender: 'm', age: 42,
+      job: 'halwai', jobPlace: 'dukaan_ramesh', homeId: 'home_dashrath',
+      traits: { ambitious: 0.7, creative: 0.6, introvert: 0.35, friendly: 0.6, difficult: 0.5 },
+      personality: 'ambitious', color: 0xd08a4a, accent: 0xffe0b0,
+      story: 'Shehar ki badi mithai ki dukaan chhod kar aaya. Haath me mewa ki barfi banane ka hunar hai, jeb me sirf do mahine ka kiraya. Ramesh ke yahan kaam karta hai, apni dukaan ka sapna rakhta hai.',
+      likes: ['meva', 'safai', 'mehnat'], dislikes: ['milawat', 'udhaar', 'der'],
+      money: 420, wake: 5.5, workStart: 7, lunch: 13, workEnd: 20, sleep: 22,
+      eveningSpot: 'plaza', voice: { pitch: 0.92, rate: 0.97 },
+      arrivalLine: 'shehar se aaya hai, Ramesh ki mithai ki dukaan par kaam karega',
+      arrivalSelf: 'Main shehar se aaya hoon, Ramesh ki mithai ki dukaan par halwai ka kaam karta hoon. Barfi banane ka hunar hai, bas apni dukaan abhi nahi hai.',
+      relPlan: [['ramesh', 14], ['dashrath', 9], ['vikram', -7]]
+    },
+    {
+      id: 'rehana', town: 'A', name: 'Rehana Bano', short: 'Rehana', gender: 'f', age: 26,
+      job: 'silai karne wali', jobPlace: 'dukaan_fatima', homeId: 'home_fatima',
+      traits: { ambitious: 0.6, creative: 0.85, introvert: 0.6, friendly: 0.7, difficult: 0.35 },
+      personality: 'introvert', color: 0x9a6ab0, accent: 0xf0d8ff,
+      story: 'Shehar ki silai factory se nikli. Machine par shaadi ke kapde silna seekha hai. Fatima ke yahan reh kar kaam karti hai, aur kasbe ki auraton ke naap yaad rakhti hai.',
+      likes: ['kapda', 'design', 'chai'], dislikes: ['jaldi', 'shor', 'afwah'],
+      money: 380, wake: 6, workStart: 8.5, lunch: 13.5, workEnd: 19, sleep: 22,
+      eveningSpot: 'mandir', voice: { pitch: 1.08, rate: 0.95 },
+      arrivalLine: 'Fatima ki darzi me kaam karegi, kapde silne ka hunar laayi hai',
+      arrivalSelf: 'Main silai factory se aayi hoon, ab Fatima ke yahan kaam karti hoon. Shaadi ke kapde silna mera kaam hai.',
+      relPlan: [['fatima', 16], ['sunita', 8], ['kamla', -4]]
+    }
+  ];
+
+  var SHOPS = [
+    { id: 'mithai', label: 'Ramesh ki Mithai', owner: 'ramesh', loc: 'dukaan_ramesh', items: [
+      { id: 'jalebi', name: 'Jalebi (1 plate)', price: 20 },
+      { id: 'laddu', name: 'Laddu (4)', price: 25 },
+      { id: 'samosa', name: 'Samosa (2)', price: 15 }
+    ] },
+    { id: 'sabzi', label: 'Kamla ki Sabzi', owner: 'kamla', loc: 'bazaar', items: [
+      { id: 'tamatar', name: 'Tamatar (1 kg)', price: 20 },
+      { id: 'aloo', name: 'Aloo (1 kg)', price: 15 },
+      { id: 'pyaaz', name: 'Pyaaz (1 kg)', price: 25 }
+    ] },
+    { id: 'kirana', label: 'Kirana Store', owner: 'vikram', loc: 'dukaan_kirana', items: [
+      { id: 'aata', name: 'Aata (5 kg)', price: 40 },
+      { id: 'chai', name: 'Chai patti', price: 30 },
+      { id: 'tel', name: 'Sarson tel (1 l)', price: 60 }
+    ] },
+    { id: 'darzi', label: 'Fatima ki Darzi', owner: 'fatima', loc: 'dukaan_fatima', items: [
+      { id: 'silai', name: 'Kurta silai', price: 80 },
+      { id: 'butam', name: 'Butam lagana', price: 10 }
+    ] }
+  ];
+
+  var WORK_SPOTS = [
+    { id: 'khet_kaam', loc: 'khet', owner: 'aarav', pay: [35, 60], label: 'Khet me madad', desc: 'Aarav ke saath paani aur nirai ka kaam. Haath gande honge, paisa milega.' },
+    { id: 'workshop_kaam', loc: 'workshop', owner: 'anil', pay: [40, 70], label: 'Workshop me madad', desc: 'Anil ko cycle theek karne me haath batao.' },
+    { id: 'maidan_kaam', loc: 'maidan', owner: 'rohit', pay: [25, 45], label: 'Maidan me coaching', desc: 'Rohit ke saath bacchon ko fielding sikhao.' },
+    { id: 'school_kaam', loc: 'school', owner: 'sunita', pay: [30, 50], label: 'School me madad', desc: 'Sunita ke saath copies jaancho.' },
+    { id: 'hospital_kaam', loc: 'hospital', owner: 'meera', pay: [30, 55], label: 'Hospital me madad', desc: 'Meera ke saath dawa ki list banao.' }
+  ];
+
+  PE.DATA = {
+    SHOPS: SHOPS,
+    NEWCOMERS: NEWCOMERS,
+    WORK_SPOTS: WORK_SPOTS,
+    HOUSES: HOUSES,
+    BUILDINGS: BUILDINGS,
+    STALLS: STALLS,
+    LOCATIONS: LOCATIONS,
+    AGENTS: AGENTS,
+    TOWN_FACTS: TOWN_FACTS,
+    POOLS: {
+      GREET_OPENERS: GREET_OPENERS,
+      GREET_CORES: GREET_CORES,
+      TIME_GREET: TIME_GREET,
+      ASK_NAME: ASK_NAME,
+      ASK_AGE: ASK_AGE,
+      ASK_JOB: ASK_JOB,
+      ASK_HOME: ASK_HOME,
+      ASK_TOWN: ASK_TOWN,
+      ASK_MEMORY: ASK_MEMORY,
+      ASK_FEEL: ASK_FEEL,
+      COMPLIMENT: COMPLIMENT,
+      INSULT: INSULT,
+      HELP: HELP,
+      FAREWELL: FAREWELL,
+      JOKE: JOKE,
+      JOKE_LINES: JOKE_LINES,
+      FALLBACK: FALLBACK,
+      PERSONALITY_LINES: PERSONALITY_LINES,
+      MOOD_LINES: MOOD_LINES,
+      RELATION_WORDS: RELATION_WORDS
+    },
+    PLAYER_START: { x: 0, z: 9 }
+  };
+})(window.PE);
+
+/* ===== world.js ===== */
+/* Project Eternity - world.js
+ * Builds the kasba in three.js: terrain, paths, buildings, bazaar, school, hospital,
+ * khet, maidan, trees, lamps, well, temple, nameplates, sky and the day-night cycle.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var D = PE.DATA;
+  var U = PE.util;
+  var THREE = window.THREE;
+
+  var MAT = {};
+  function mat(color, opts) {
+    var key = color + '|' + JSON.stringify(opts || {});
+    if (MAT[key]) return MAT[key];
+    var m = new THREE.MeshLambertMaterial(Object.assign({ color: color }, opts || {}));
+    MAT[key] = m;
+    return m;
+  }
+
+  // ---------- day/night keyframes: hour, skyTop, skyBottom, sunColor, sunI, ambI ----------
+  var SKY = [
+    [0.0, 0x050a18, 0x0d1524, 0x2a3a6a, 0.08, 0.13],
+    [4.5, 0x0a1224, 0x1b2236, 0x3a4a7a, 0.10, 0.15],
+    [6.0, 0x2b3f70, 0xe8a878, 0xffb070, 0.50, 0.42],
+    [7.5, 0x4a86c8, 0xd8e8f4, 0xfff0d0, 0.95, 0.58],
+    [12.0, 0x2f7fd0, 0xc8e0f2, 0xfff8e8, 1.0, 0.58],
+    [16.0, 0x3f86c8, 0xe0dcc0, 0xfff0c0, 1.05, 0.60],
+    [18.0, 0x4a5a92, 0xe8a878, 0xffa060, 0.68, 0.55],
+    [19.4, 0x243258, 0x9a6a72, 0xc07050, 0.26, 0.28],
+    [20.6, 0x0a1226, 0x18203a, 0x30406a, 0.12, 0.16],
+    [24.0, 0x050a18, 0x0d1524, 0x2a3a6a, 0.08, 0.13]
+  ];
+
+  // small procedural texture so large surfaces are not flat blocks of colour
+  function noiseTexture(baseHex, spread, dots, size) {
+    size = size || 128;
+    var c = document.createElement('canvas');
+    c.width = c.height = size;
+    var ctx = c.getContext('2d');
+    var base = new THREE.Color(baseHex);
+    ctx.fillStyle = '#' + base.getHexString();
+    ctx.fillRect(0, 0, size, size);
+    var rnd = U.mulberry32(U.hash(String(baseHex)) || 7);
+    for (var i = 0; i < dots; i++) {
+      var l = (rnd() - 0.5) * 2 * spread;
+      var col = base.clone().offsetHSL((rnd() - 0.5) * 0.03, (rnd() - 0.5) * 0.05, l);
+      ctx.fillStyle = '#' + col.getHexString();
+      var w = 1 + rnd() * 3;
+      ctx.fillRect(rnd() * size, rnd() * size, w, w);
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function lerpColor(a, b, t) {
+    var ca = new THREE.Color(a), cb = new THREE.Color(b);
+    return ca.lerp(cb, t);
+  }
+
+  function sampleSky(hour) {
+    for (var i = 0; i < SKY.length - 1; i++) {
+      var a = SKY[i], b = SKY[i + 1];
+      if (hour >= a[0] && hour <= b[0]) {
+        var t = (hour - a[0]) / (b[0] - a[0] || 1);
+        return {
+          top: lerpColor(a[1], b[1], t),
+          bottom: lerpColor(a[2], b[2], t),
+          sun: lerpColor(a[3], b[3], t),
+          sunI: U.lerp(a[4], b[4], t),
+          ambI: U.lerp(a[5], b[5], t),
+          night: U.clamp((hour < 5.5 ? 1 : 0) + (hour > 19.6 ? 1 : 0), 0, 1)
+        };
+      }
+    }
+    return { top: lerpColor(0x050a18, 0x0e1626, 0), bottom: new THREE.Color(0x0e1626), sun: new THREE.Color(0x2a3a6a), sunI: 0.1, ambI: 0.3, night: 1 };
+  }
+
+  var World = {
+    scene: null, sun: null, moon: null, hemi: null, amb: null,
+    skyMat: null, stars: null, lamps: [], windows: [], pointLights: [],
+    labels: [], ground: null, colliders: [],
+    shadowOn: false,
+    nightLevel: 0,
+
+    init: function (scene, opts) {
+      this.scene = scene;
+      opts = opts || {};
+      // Din 5: doosra kasba - uske buildings/houses/locations/agents pehle register karo
+      if (PE.TownB) PE.TownB.apply();
+      var s = scene;
+      s.fog = new THREE.Fog(0xcfe0f0, 95, 260);
+
+      // ---- sky dome ----
+      var skyGeo = new THREE.SphereGeometry(400, 24, 16);
+      var skyMat = new THREE.ShaderMaterial({
+        uniforms: {
+          topColor: { value: new THREE.Color(0x2f7fd0) },
+          bottomColor: { value: new THREE.Color(0xc8e0f2) },
+          offset: { value: 20 },
+          exponent: { value: 0.5 }
+        },
+        vertexShader: [
+          'varying vec3 vWorldPosition;',
+          'void main() {',
+          '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+          '  vWorldPosition = wp.xyz;',
+          '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          'uniform vec3 topColor; uniform vec3 bottomColor;',
+          'uniform float offset; uniform float exponent;',
+          'varying vec3 vWorldPosition;',
+          'void main() {',
+          '  float h = normalize(vWorldPosition + vec3(0.0, offset, 0.0)).y;',
+          '  float f = pow(max(h, 0.0), exponent);',
+          '  gl_FragColor = vec4(mix(bottomColor, topColor, f), 1.0);',
+          '}'
+        ].join('\n'),
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false
+      });
+      this.skyMat = skyMat;
+      var skyDome = new THREE.Mesh(skyGeo, skyMat);
+      skyDome.userData.noShadow = true;
+      skyDome.frustumCulled = false;
+      this.skyDome = skyDome;
+      s.add(skyDome);
+
+      // ---- stars ----
+      var starGeo = new THREE.BufferGeometry();
+      var sp = new Float32Array(420 * 3);
+      for (var i = 0; i < 420; i++) {
+        var v = new THREE.Vector3().randomDirection().multiplyScalar(320);
+        v.y = Math.abs(v.y) * 0.9 + 20;
+        sp[i * 3] = v.x; sp[i * 3 + 1] = v.y; sp[i * 3 + 2] = v.z;
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+      var starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: true, transparent: true, opacity: 0, fog: false });
+      this.stars = new THREE.Points(starGeo, starMat);
+      this.stars.userData.noShadow = true;
+      this.stars.frustumCulled = false;
+      s.add(this.stars);
+
+      // ---- lights ----
+      this.hemi = new THREE.HemisphereLight(0xdfeaff, 0x6b5a42, 0.55);
+      s.add(this.hemi);
+      this.amb = new THREE.AmbientLight(0xffffff, 0.35);
+      s.add(this.amb);
+
+      this.sun = new THREE.DirectionalLight(0xfff2d0, 1.0);
+      this.sun.position.set(40, 70, 30);
+      s.add(this.sun);
+      s.add(this.sun.target);
+
+      this.moon = new THREE.DirectionalLight(0x8fa6d8, 0.0);
+      this.moon.position.set(-40, 60, -30);
+      s.add(this.moon);
+
+      // ---- ground ----
+      var gGeo = new THREE.PlaneGeometry(240, 400, 1, 1);
+      gGeo.rotateX(-Math.PI / 2);
+      var grassTex = noiseTexture(0x6d7a45, 0.09, 2600, 128);
+      grassTex.repeat.set(48, 80);
+      var gMat = new THREE.MeshLambertMaterial({ color: 0xffffff, map: grassTex });
+      this.ground = new THREE.Mesh(gGeo, gMat);
+      this.ground.position.y = 0;
+      this.ground.position.z = 80;
+      this.ground.receiveShadow = true;
+      s.add(this.ground);
+
+      this.buildPaths(s);
+      this.buildPlaza(s);
+      this.buildBuildings(s);
+      this.buildHouses(s);
+      this.buildStalls(s);
+      this.buildKhet(s);
+      this.buildMaidan(s);
+      this.buildWell(s);
+      this.buildProps(s);
+      this.buildTownB(s);
+      this.buildBus(s);
+
+      if (opts.shadows) this.setShadows(true);
+      return this;
+    },
+
+    // ---------------- geometry helpers ----------------
+    box: function (s, w, h, d, color, x, y, z, opts) {
+      var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, opts && opts.flat ? { flatShading: true } : null));
+      m.position.set(x, y, z);
+      if (opts && opts.rotY) m.rotation.y = opts.rotY;
+      if (this.shadowOn) { m.castShadow = true; m.receiveShadow = true; }
+      s.add(m);
+      return m;
+    },
+
+    buildPaths: function (s) {
+      var roadTex = noiseTexture(0x9a8a68, 0.07, 1800, 128);
+      roadTex.repeat.set(6, 6);
+      var roadMat = new THREE.MeshLambertMaterial({ color: 0xffffff, map: roadTex });
+      var mk = function (w, d, x, z) {
+        var m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), roadMat);
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(x, 0.02, z);
+        m.receiveShadow = true;
+        s.add(m);
+      };
+      mk(7, 96, 0, 0);      // north-south
+      mk(96, 7, 0, 0);      // east-west
+      // spurs
+      mk(3.2, 26, -12, -20);
+      mk(3.2, 20, 18, -14);
+      mk(3.2, 18, -18, 26);
+      mk(3.2, 18, 24, 12);
+      mk(26, 3.2, -22, 16);
+      mk(20, 3.2, 16, -26);
+    },
+
+    buildPlaza: function (s) {
+      var plaza = new THREE.Mesh(new THREE.CircleGeometry(11, 32), new THREE.MeshLambertMaterial({ color: 0xa2917a }));
+      plaza.rotation.x = -Math.PI / 2;
+      plaza.position.y = 0.03;
+      plaza.receiveShadow = true;
+      s.add(plaza);
+      var ring = new THREE.Mesh(new THREE.RingGeometry(10.6, 11.4, 32), new THREE.MeshLambertMaterial({ color: 0x8e7f60, side: THREE.DoubleSide }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.04;
+      s.add(ring);
+    },
+
+    buildBuildings: function (s) {
+      var self = this;
+      D.BUILDINGS.forEach(function (b) {
+        var g = new THREE.Group();
+        g.position.set(b.x, 0, b.z);
+        // plinth
+        self.box(g, b.w + 1.2, 0.35, b.d + 1.2, 0x9a9a90, 0, 0.17, 0);
+        // body
+        var body = self.box(g, b.w, b.h, b.d, b.color, 0, b.h / 2 + 0.3, 0);
+        // roof
+        if (b.kind === 'temple') {
+          var shikhara = new THREE.Mesh(new THREE.ConeGeometry(b.w * 0.62, b.h * 1.5, 4), mat(b.roof));
+          shikhara.position.y = b.h + b.h * 0.75 + 0.3;
+          shikhara.rotation.y = Math.PI / 4;
+          g.add(shikhara);
+          self.box(g, 0.16, 2.2, 0.16, 0x6a4a2a, 0, b.h + 2.4, 0);
+          self.box(g, 1.4, 0.9, 0.06, 0xff9a3a, 0.7, b.h + 3.1, 0);
+        } else {
+          self.box(g, b.w + 0.9, 0.5, b.d + 0.9, b.roof, 0, b.h + 0.55, 0);
+          // little parapet
+          self.box(g, b.w + 1.0, 0.22, 0.3, b.roof, 0, b.h + 0.85, b.d / 2 + 0.35);
+          self.box(g, b.w + 1.0, 0.22, 0.3, b.roof, 0, b.h + 0.85, -b.d / 2 - 0.35);
+        }
+        // door
+        self.box(g, 1.6, 2.2, 0.12, 0x5a3f2a, 0, 1.4, b.d / 2 + 0.02);
+        // windows (emissive at night)
+        var winColor = 0x2a3038;
+        var nWin = Math.max(2, Math.floor(b.w / 3));
+        for (var i = 0; i < nWin; i++) {
+          var wx = -b.w / 2 + (b.w / nWin) * (i + 0.5);
+          var wm = new THREE.MeshLambertMaterial({ color: winColor, emissive: new THREE.Color(0xffcc66), emissiveIntensity: 0 });
+          var win = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), wm);
+          win.position.set(wx, b.h * 0.62 + 0.3, b.d / 2 + 0.06);
+          g.add(win);
+          self.windows.push(wm);
+        }
+        if (b.kind === 'hospital') {
+          self.box(g, 2.6, 0.7, 0.14, 0xd83a3a, 0, b.h * 0.72 + 0.3, b.d / 2 + 0.1);
+          self.box(g, 0.7, 2.4, 0.14, 0xd83a3a, 0, b.h * 0.72 + 0.3, b.d / 2 + 0.1);
+        }
+        if (b.kind === 'school') {
+          // flag pole
+          self.box(g, 0.14, 6, 0.14, 0xcfcfcf, b.w / 2 - 1, 3.2, b.d / 2 + 2);
+          var flag = self.box(g, 2.0, 1.2, 0.06, 0xff9933, b.w / 2 - 0.1, 5.4, b.d / 2 + 2);
+          flag.userData.flag = true;
+        }
+        if (b.kind === 'shop') {
+          // chhajja: thoda jhuka hua, do patti + do khamba (seedha takhta nahi lagta)
+          var aw = b.w - 0.6, ad = 2.4, tilt = -0.24, ay = 2.92, az = b.d / 2 + 1.15;
+          var awn = self.box(g, aw, 0.14, ad, 0xcc5533, 0, ay, az);
+          awn.rotation.x = tilt;
+          var awnTop = self.box(g, aw - 0.1, 0.05, ad - 0.12, 0xf2ede0, 0, ay + 0.09, az);
+          awnTop.rotation.x = tilt;
+          var frontY = ay - Math.sin(Math.abs(tilt)) * (ad / 2) - 0.06;
+          [-1, 1].forEach(function (sgn) {
+            self.box(g, 0.14, frontY, 0.14, 0x6a5030, sgn * (aw / 2 - 0.25), frontY / 2, az + ad / 2 - 0.2);
+          });
+        }
+        s.add(g);
+        self.colliders.push({ x: b.x, z: b.z, w: b.w + 1.6, d: b.d + 1.6 });
+      });
+    },
+
+    buildHouses: function (s) {
+      var self = this;
+      D.HOUSES.forEach(function (h) {
+        var g = new THREE.Group();
+        g.position.set(h.x, 0, h.z);
+        self.box(g, 7.4, 0.3, 7.4, 0x8f8f7a, 0, 0.15, 0);
+        self.box(g, 6.4, 3.0, 6.4, h.color, 0, 1.8, 0);
+        // sloped roof (two boxes)
+        var r1 = self.box(g, 7.2, 0.35, 3.9, h.roof, 0, 3.55, -1.5);
+        r1.rotation.x = 0.32;
+        var r2 = self.box(g, 7.2, 0.35, 3.9, h.roof, 0, 3.55, 1.5);
+        r2.rotation.x = -0.32;
+        self.box(g, 1.3, 2.0, 0.1, 0x4a3020, 0, 1.3, 3.25);
+        var wm = new THREE.MeshLambertMaterial({ color: 0x2a3038, emissive: new THREE.Color(0xffd88a), emissiveIntensity: 0 });
+        var win = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), wm);
+        win.position.set(2.0, 2.0, 3.24);
+        g.add(win);
+        self.windows.push(wm);
+        // yard fence
+        self.box(g, 8.4, 0.9, 0.14, 0x8a7a5a, 0, 0.5, 3.7);
+        self.box(g, 0.14, 0.9, 8.4, 0x8a7a5a, -4.2, 0.5, 0);
+        s.add(g);
+        self.colliders.push({ x: h.x, z: h.z, w: 7.6, d: 7.6 });
+      });
+    },
+
+    buildStalls: function (s) {
+      var self = this;
+      D.STALLS.forEach(function (st) {
+        var g = new THREE.Group();
+        g.position.set(st.x, 0, st.z);
+        // counter
+        self.box(g, 4.0, 1.0, 2.4, 0x9a7a52, 0, 0.5, 0);
+        // four posts
+        [[-1.8, -1.0], [1.8, -1.0], [-1.8, 1.0], [1.8, 1.0]].forEach(function (p) {
+          self.box(g, 0.12, 2.4, 0.12, 0x6a5030, p[0], 1.2, p[1]);
+        });
+        // striped awning
+        for (var i = 0; i < 5; i++) {
+          self.box(g, 0.86, 0.1, 2.8, i % 2 === 0 ? st.color : 0xf2ede0, -1.72 + i * 0.86, 2.45, 0);
+        }
+        // goods
+        for (var k = 0; k < 4; k++) {
+          self.box(g, 0.5, 0.35, 0.5, k % 2 ? 0xd07040 : 0x70a050, -1.2 + k * 0.8, 1.18, 0.3 + (k % 2) * 0.4);
+        }
+        s.add(g);
+        self.colliders.push({ x: st.x, z: st.z, w: 4.4, d: 2.8 });
+      });
+    },
+
+    buildKhet: function (s) {
+      var field = new THREE.Mesh(new THREE.PlaneGeometry(26, 20), new THREE.MeshLambertMaterial({ color: 0x6b5a33 }));
+      field.rotation.x = -Math.PI / 2;
+      field.position.set(26, 0.02, 16);
+      s.add(field);
+      // crop rows via instancing
+      var count = 220;
+      var cropGeo = new THREE.ConeGeometry(0.28, 1.0, 5);
+      var cropMat = new THREE.MeshLambertMaterial({ color: 0x7fae3a, flatShading: true });
+      var inst = new THREE.InstancedMesh(cropGeo, cropMat, count);
+      var dummy = new THREE.Object3D();
+      var n = 0;
+      for (var r = 0; r < 10 && n < count; r++) {
+        for (var c = 0; c < 22 && n < count; c++) {
+          dummy.position.set(26 - 12 + c * 1.1 + (r % 2) * 0.3, 0.5, 16 - 9 + r * 1.9);
+          dummy.rotation.y = (r * 0.7 + c) % 3;
+          dummy.scale.set(1, 0.8 + ((r * 7 + c * 3) % 5) * 0.08, 1);
+          dummy.updateMatrix();
+          inst.setMatrixAt(n, dummy.matrix);
+          var col = new THREE.Color(0x7fae3a).offsetHSL(((r * 13 + c) % 7) * 0.008, 0, ((r + c) % 5) * 0.02);
+          inst.setColorAt(n, col);
+          n++;
+        }
+      }
+      inst.instanceMatrix.needsUpdate = true;
+      s.add(inst);
+      // fence
+      var self = this;
+      [[-13, 0], [13, 0]].forEach(function (o) {
+        self.box(s, 0.15, 1.1, 20, 0x8a7a5a, 26 + o[0], 0.55, 16);
+      });
+      this.box(s, 26, 1.1, 0.15, 0x8a7a5a, 26, 0.55, 6);
+    },
+
+    buildMaidan: function (s) {
+      var g = new THREE.Group();
+      g.position.set(-28, 0, 16);
+      var turf = new THREE.Mesh(new THREE.PlaneGeometry(22, 18), new THREE.MeshLambertMaterial({ color: 0x6f8f3f }));
+      turf.rotation.x = -Math.PI / 2;
+      turf.position.y = 0.02;
+      g.add(turf);
+      // pitch markings
+      var lineMat = new THREE.MeshBasicMaterial({ color: 0xf0f0e0 });
+      var mid = new THREE.Mesh(new THREE.PlaneGeometry(20, 0.15), lineMat);
+      mid.rotation.x = -Math.PI / 2; mid.position.y = 0.04; g.add(mid);
+      // goal posts
+      [[-9, 0], [9, 0]].forEach(function (p) {
+        var g1 = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 2.4, 6), mat(0xf0f0f0));
+        g1.position.set(p[0], 1.2, -3.2); g.add(g1);
+        var g2 = g1.clone(); g2.position.z = 3.2; g.add(g2);
+        var bar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 6.4, 6), mat(0xf0f0f0));
+        bar.rotation.x = Math.PI / 2; bar.position.set(p[0], 2.4, 0); g.add(bar);
+      });
+      // boundary fence posts
+      for (var i = 0; i < 14; i++) {
+        var px = -11 + i * 1.7;
+        this.box(g, 0.12, 1.2, 0.12, 0x9a8a6a, px, 0.6, 9.2);
+      }
+      s.add(g);
+    },
+
+    buildWell: function (s) {
+      var g = new THREE.Group();
+      g.position.set(4, 0, 4);
+      var ring = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.6, 1.0, 12, 1, true), mat(0x8a8a82, { side: THREE.DoubleSide }));
+      ring.position.y = 0.5;
+      g.add(ring);
+      var water = new THREE.Mesh(new THREE.CircleGeometry(1.35, 14), new THREE.MeshLambertMaterial({ color: 0x2a5a7a }));
+      water.rotation.x = -Math.PI / 2; water.position.y = 0.55; g.add(water);
+      this.box(g, 0.14, 2.4, 0.14, 0x6a5030, -1.3, 1.2, 0);
+      this.box(g, 0.14, 2.4, 0.14, 0x6a5030, 1.3, 1.2, 0);
+      this.box(g, 3.0, 0.16, 0.16, 0x6a5030, 0, 2.4, 0);
+      this.box(g, 3.4, 0.2, 2.0, 0x8c3b2f, 0, 2.6, 0);
+      s.add(g);
+      this.colliders.push({ x: 4, z: 4, w: 3.4, d: 3.4 });
+    },
+
+    buildProps: function (s) {
+      var self = this;
+      // trees (instanced trunk + foliage)
+      var rnd = U.mulberry32(1337);
+      var spots = [];
+      var inRect = function (x, z, x0, x1, z0, z1) { return x > x0 && x < x1 && z > z0 && z < z1; };
+      for (var i = 0; i < 46; i++) {
+        var a = rnd() * Math.PI * 2, r = 16 + rnd() * 40;
+        var x = Math.cos(a) * r, z = Math.sin(a) * r;
+        // keep out of the roads, the plaza, the playing field and the crop field
+        if (Math.abs(x) < 8 && Math.abs(z) < 8) continue;
+        if (Math.abs(x) < 14 && Math.abs(z) < 14) continue;              // plaza + bazaar edge
+        if (inRect(x, z, -41, -15, 4, 28)) continue;                     // maidan
+        if (inRect(x, z, 11, 41, 4, 28)) continue;                       // khet
+        if (inRect(x, z, -26, -10, 12, 24)) continue;                    // hospital
+        if (inRect(x, z, 9, 27, -25, -11)) continue;                     // school
+        if (this.isBlocked(x, z)) continue;
+        spots.push([x, z, 0.8 + rnd() * 0.7]);
+      }
+      this.treeSpots = spots.map(function (p) { return { x: p[0], z: p[1], r: p[2] }; });
+      // the foliage ball is much wider than the trunk: camera must not sit inside it
+      this.canopies = spots.map(function (p) {
+        var sc = p[2];
+        return { x: p[0], z: p[1], r: 2.25 * sc, y0: 0.6 * sc, y1: 4.7 * sc + 0.6 };
+      });
+      var trunkGeo = new THREE.CylinderGeometry(0.22, 0.32, 2.2, 6);
+      var trunkInst = new THREE.InstancedMesh(trunkGeo, new THREE.MeshLambertMaterial({ color: 0x6b4a2f }), spots.length);
+      var leafGeo = new THREE.IcosahedronGeometry(1.7, 0);
+      var leafInst = new THREE.InstancedMesh(leafGeo, new THREE.MeshLambertMaterial({ color: 0x3f7a3a, flatShading: true }), spots.length);
+      var dummy = new THREE.Object3D();
+      spots.forEach(function (p, idx) {
+        var sc = p[2];
+        dummy.position.set(p[0], 1.1 * sc, p[1]);
+        dummy.scale.set(sc, sc, sc);
+        dummy.rotation.set(0, rnd() * 3, 0);
+        dummy.updateMatrix();
+        trunkInst.setMatrixAt(idx, dummy.matrix);
+        dummy.position.set(p[0], 2.6 * sc + 0.6, p[1]);
+        dummy.scale.set(sc * (0.9 + rnd() * 0.4), sc * (0.9 + rnd() * 0.3), sc * (0.9 + rnd() * 0.4));
+        dummy.rotation.set(rnd() * 0.3, rnd() * 3, rnd() * 0.3);
+        dummy.updateMatrix();
+        leafInst.setMatrixAt(idx, dummy.matrix);
+        leafInst.setColorAt(idx, new THREE.Color(0x3f7a3a).offsetHSL(rnd() * 0.06 - 0.03, 0, rnd() * 0.08));
+      });
+      s.add(trunkInst); s.add(leafInst);
+
+      // street lamps
+      var lampSpots = [[-8, -8], [8, -8], [-8, 8], [8, 8], [-12, -14], [14, 6], [-14, 20], [24, 4], [-30, 8], [30, -8]];
+      lampSpots.forEach(function (p, idx) {
+        var g = new THREE.Group();
+        g.position.set(p[0], 0, p[1]);
+        self.box(g, 0.16, 4.2, 0.16, 0x4a4a4a, 0, 2.1, 0);
+        var bulbMat = new THREE.MeshLambertMaterial({ color: 0xfff0c0, emissive: new THREE.Color(0xffcc66), emissiveIntensity: 0 });
+        var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 6), bulbMat);
+        bulb.position.y = 4.18;
+        g.add(bulb);
+        self.box(g, 0.52, 0.1, 0.52, 0x3a3a3a, 0, 4.42, 0);
+        self.box(g, 0.1, 0.28, 0.1, 0x3a3a3a, 0, 4.3, 0);
+        s.add(g);
+        self.lamps.push(bulbMat);
+        if (idx < 3) {
+          var pl = new THREE.PointLight(0xffcc88, 0, 16, 2);
+          pl.position.set(p[0], 4.2, p[1]);
+          s.add(pl);
+          self.pointLights.push(pl);
+        }
+        self.colliders.push({ x: p[0], z: p[1], w: 0.6, d: 0.6 });
+      });
+
+      // benches around plaza
+      for (var b = 0; b < 6; b++) {
+        var ang = (b / 6) * Math.PI * 2 + 0.4;
+        var bx = Math.cos(ang) * 8.2, bz = Math.sin(ang) * 8.2;
+        var bg = new THREE.Group();
+        bg.position.set(bx, 0, bz);
+        bg.rotation.y = -ang + Math.PI / 2;
+        self.box(bg, 2.4, 0.14, 0.6, 0x8a6a42, 0, 0.55, 0);
+        self.box(bg, 0.16, 0.55, 0.5, 0x6a4a2a, -1.0, 0.28, 0);
+        self.box(bg, 0.16, 0.55, 0.5, 0x6a4a2a, 1.0, 0.28, 0);
+        s.add(bg);
+      }
+    },
+
+    /* ---------------- Din 5: doosra kasba, rasta, bus ---------------- */
+    buildTownB: function (s) {
+      var self = this;
+      var OZ = (PE.TownB && PE.TownB.OZ) || 160;
+      var roadTex = noiseTexture(0x9a8a68, 0.07, 1800, 128);
+      roadTex.repeat.set(6, 40);
+      var roadMat = new THREE.MeshLambertMaterial({ color: 0xffffff, map: roadTex });
+      var mk = function (w, d, x, z) {
+        var m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), roadMat);
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(x, 0.02, z);
+        m.receiveShadow = true;
+        s.add(m);
+      };
+      // do kasbon ke beech ki sadak (north-south) + naye kasbe ka chowk rasta
+      mk(7, 176, 0, 108);
+      mk(66, 7, 0, OZ + 10);
+      mk(3.2, 16, -14, OZ - 14);
+      mk(3.2, 16, 14, OZ - 14);
+      // naya chowk
+      var plaza = new THREE.Mesh(new THREE.CircleGeometry(9, 28), new THREE.MeshLambertMaterial({ color: 0xa2917a }));
+      plaza.rotation.x = -Math.PI / 2;
+      plaza.position.set(0, 0.03, OZ + 10);
+      plaza.receiveShadow = true;
+      s.add(plaza);
+
+      // raste ke kinare ke ped (camera unse bhi bachta hai)
+      var sideTrees = [[-12, 52], [12, 64], [-13, 86], [13, 104], [-12, 132], [14, 148], [-22, OZ + 8], [22, OZ + 14], [-20, OZ + 30], [20, OZ + 34]];
+      var trunkGeo = new THREE.CylinderGeometry(0.22, 0.32, 2.2, 6);
+      var leafGeo = new THREE.IcosahedronGeometry(1.7, 0);
+      sideTrees.forEach(function (p, i) {
+        var sc = 0.9 + (i % 3) * 0.18;
+        var g = new THREE.Group();
+        g.position.set(p[0], 0, p[1]);
+        var trunk = new THREE.Mesh(trunkGeo, mat(0x6b4a2f));
+        trunk.position.y = 1.1 * sc;
+        trunk.scale.set(sc, sc, sc);
+        g.add(trunk);
+        var leaf = new THREE.Mesh(leafGeo, mat(0x3f7a3a, { flatShading: true }));
+        leaf.position.y = 2.6 * sc + 0.6;
+        leaf.scale.set(sc * 1.1, sc, sc * 1.1);
+        g.add(leaf);
+        s.add(g);
+        self.treeSpots.push({ x: p[0], z: p[1], r: sc });
+        self.canopies.push({ x: p[0], z: p[1], r: 2.25 * sc, y0: 0.6 * sc, y1: 4.7 * sc + 0.6 });
+        self.colliders.push({ x: p[0], z: p[1], w: 1.0, d: 1.0 });
+      });
+
+      // raste ke kinare chhote chhote nishaan: milestone aur chhappar
+      [[5.2, 58], [5.2, 100], [5.2, 142]].forEach(function (p) {
+        self.box(s, 0.9, 0.14, 0.5, 0xf0e8d0, p[0], 0.9, p[1]);
+        self.box(s, 0.16, 0.9, 0.16, 0xb0a48a, p[0], 0.45, p[1]);
+      });
+      [[-9, 70], [10, 96], [-11, 124]].forEach(function (p, i) {
+        var g = new THREE.Group();
+        g.position.set(p[0], 0, p[1]);
+        self.box(g, 4.2, 0.12, 3.4, i % 2 ? 0x8a6a42 : 0x9a7a52, 0, 2.3, 0);
+        [[-1.8, -1.4], [1.8, -1.4], [-1.8, 1.4], [1.8, 1.4]].forEach(function (q) {
+          self.box(g, 0.14, 2.3, 0.14, 0x6a5030, q[0], 1.15, q[1]);
+        });
+        s.add(g);
+        self.colliders.push({ x: p[0], z: p[1], w: 4.4, d: 3.6 });
+        self.canopies.push({ x: p[0], z: p[1], r: 2.6, y0: 2.0, y1: 2.7 });
+      });
+      // naye kasbe me do street lamp
+      [[-6, OZ + 4], [6, OZ + 20]].forEach(function (p) {
+        var g = new THREE.Group();
+        g.position.set(p[0], 0, p[1]);
+        self.box(g, 0.16, 4.2, 0.16, 0x4a4a4a, 0, 2.1, 0);
+        var bulbMat = new THREE.MeshLambertMaterial({ color: 0xfff0c0, emissive: new THREE.Color(0xffcc66), emissiveIntensity: 0 });
+        var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 6), bulbMat);
+        bulb.position.y = 4.18;
+        g.add(bulb);
+        s.add(g);
+        self.lamps.push(bulbMat);
+        self.colliders.push({ x: p[0], z: p[1], w: 0.6, d: 0.6 });
+      });
+    },
+
+    // bus adda (dono kasbe) + khud bus
+    buildBus: function (s) {
+      var self = this;
+      var OZ = (PE.TownB && PE.TownB.OZ) || 160;
+      var stops = [{ x: 5.6, z: 28 }, { x: 8.5, z: OZ + 6 }];
+      stops.forEach(function (st, i) {
+        var g = new THREE.Group();
+        g.position.set(st.x, 0, st.z);
+        self.box(g, 3.8, 0.16, 2.4, i ? 0x4a6a8a : 0x8a5a3a, 0, 2.75, 0);
+        [[-1.7, -1.0], [1.7, -1.0], [-1.7, 1.0], [1.7, 1.0]].forEach(function (q) {
+          self.box(g, 0.12, 2.75, 0.12, 0x5a5a5a, q[0], 1.37, q[1]);
+        });
+        self.box(g, 2.6, 0.12, 0.55, 0x9a7a52, 0, 0.55, -0.5);
+        self.box(g, 0.14, 0.55, 0.45, 0x6a4a2a, -1.1, 0.27, -0.5);
+        self.box(g, 0.14, 0.55, 0.45, 0x6a4a2a, 1.1, 0.27, -0.5);
+        self.box(g, 0.1, 2.5, 0.1, 0x4a4a4a, 1.9, 1.25, 1.0);
+        self.box(g, 1.5, 0.7, 0.08, 0xe8c34a, 1.9, 2.4, 1.0);
+        s.add(g);
+        self.colliders.push({ x: st.x, z: st.z, w: 4.2, d: 2.8 });
+        self.canopies.push({ x: st.x, z: st.z, r: 2.4, y0: 2.3, y1: 3.1 });
+      });
+
+      // bus: 2.6 x 2.5 x 8, sadak par khadi
+      var bus = new THREE.Group();
+      self.box(bus, 2.6, 1.9, 8.0, 0x3f6f9a, 0, 1.55, 0);
+      self.box(bus, 2.5, 0.7, 7.6, 0xdfe8f0, 0, 2.62, 0);
+      self.box(bus, 2.62, 0.5, 7.0, 0x2a3f52, 0, 1.9, 0);
+      self.box(bus, 2.2, 0.12, 7.4, 0x6a7a88, 0, 3.0, 0);
+      self.box(bus, 2.3, 1.0, 0.12, 0x1a2630, 0, 2.3, 4.02);
+      self.box(bus, 2.3, 1.0, 0.12, 0x1a2630, 0, 2.3, -4.02);
+      self.box(bus, 0.4, 0.3, 0.1, 0xfff2c0, -0.85, 1.1, 4.03);
+      self.box(bus, 0.4, 0.3, 0.1, 0xfff2c0, 0.85, 1.1, 4.03);
+      self.box(bus, 0.35, 0.25, 0.1, 0xd83a3a, -0.9, 1.1, -4.03);
+      self.box(bus, 0.35, 0.25, 0.1, 0xd83a3a, 0.9, 1.1, -4.03);
+      var wheels = [];
+      [[-1.35, 2.6], [1.35, 2.6], [-1.35, -2.6], [1.35, -2.6]].forEach(function (p) {
+        var w = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.32, 10), mat(0x1a1a1e));
+        w.rotation.z = Math.PI / 2;
+        w.position.set(p[0], 0.55, p[1]);
+        bus.add(w);
+        wheels.push(w);
+      });
+      bus.userData.wheels = wheels;
+      bus.position.set(0, 0, 34);
+      s.add(bus);
+      this.bus = bus;
+
+      var busCol = { x: 0, z: 34, w: 3.4, d: 9.2 };
+      this.colliders.push(busCol);
+      this.busCol = busCol;
+      var busCan = { x: 0, z: 34, r: 3.4, y0: 0.2, y1: 3.2 };
+      this.canopies.push(busCan);
+      this.busCanopy = busCan;
+      if (PE.Travel) { PE.Travel.bus = bus; PE.Travel.busCanopy = busCan; PE.Travel.busAt = 'A'; }
+    },
+
+    // ---------------- nameplates ----------------
+    makeLabel: function (text, colorHex, sub) {
+      var c = document.createElement('canvas');
+      c.width = 256; c.height = 96;
+      var ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 256, 96);
+      // rounded pill
+      var w = 236, h = sub ? 82 : 56, x = 10, y = sub ? 6 : 20, r = 18;
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(12,16,24,0.72)';
+      ctx.fill();
+      ctx.strokeStyle = colorHex;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 34px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 128, sub ? 36 : 48, 220);
+      if (sub) {
+        ctx.fillStyle = colorHex;
+        ctx.font = '22px system-ui, sans-serif';
+        ctx.fillText(sub, 128, 66, 220);
+      }
+      var tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      var sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
+      sprite.scale.set(3.2, 1.2, 1);
+      sprite.renderOrder = 10;
+      return sprite;
+    },
+
+    // ---------------- per-frame ----------------
+    update: function (simMinutes, dt) {
+      var hour = (simMinutes / 60) % 24;
+      var k = sampleSky(hour);
+      this.skyMat.uniforms.topColor.value.copy(k.top);
+      this.skyMat.uniforms.bottomColor.value.copy(k.bottom);
+      this.scene.fog.color.copy(k.bottom).lerp(k.top, 0.25);
+
+      // sun orbit: 6am east horizon -> 6pm west horizon
+      var sunAngle = ((hour - 6) / 24) * Math.PI * 2;
+      var elev = Math.sin(sunAngle);
+      this.sun.position.set(Math.cos(sunAngle) * 70, Math.max(-20, elev * 80), 30);
+      this.sun.color.copy(k.sun);
+      this.sun.intensity = Math.max(0, k.sunI);
+      this.moon.intensity = k.night * 0.28;
+      this.amb.intensity = k.ambI;
+      this.hemi.intensity = U.lerp(0.10, 0.58, 1 - k.night);
+
+      var night = U.clamp((1 - elev) * 1.2 - 0.15, 0, 1);
+      this.nightLevel = night;
+      this.stars.material.opacity = U.clamp((night - 0.45) * 1.9, 0, 0.95);
+
+      var winOn = U.clamp((night - 0.35) * 2.2, 0, 1);
+      for (var i = 0; i < this.windows.length; i++) this.windows[i].emissiveIntensity = winOn * 0.85;
+      for (var j = 0; j < this.lamps.length; j++) this.lamps[j].emissiveIntensity = winOn * 1.1;
+      for (var p = 0; p < this.pointLights.length; p++) this.pointLights[p].intensity = winOn * 1.5;
+    },
+
+    setShadows: function (on) {
+      this.shadowOn = on;
+      if (!this.renderer) return;
+      this.renderer.shadowMap.enabled = on;
+      this.sun.castShadow = on;
+      if (on) {
+        var mob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+        var msz = mob ? 1024 : 2048;
+        this.sun.shadow.mapSize.width = msz;
+        this.sun.shadow.mapSize.height = msz;
+        this.sun.shadow.camera.left = -60;
+        this.sun.shadow.camera.right = 60;
+        this.sun.shadow.camera.top = 60;
+        this.sun.shadow.camera.bottom = -60;
+        this.sun.shadow.camera.far = 220;
+        this.sun.shadow.bias = -0.0012;
+      }
+      this.scene.traverse(function (o) {
+        if (o.userData && o.userData.noShadow) { o.castShadow = false; o.receiveShadow = false; return; }
+        if (o.isMesh && o.geometry && o.geometry.type !== 'PlaneGeometry') {
+          o.castShadow = on; o.receiveShadow = on;
+        }
+        if (o.isMesh && o.geometry && o.geometry.type === 'PlaneGeometry') o.receiveShadow = on;
+      });
+    },
+
+    // walls, stalls and mela props with extra breathing room for the camera
+    isBlockedPad: function (x, z, pad) {
+      for (var i = 0; i < this.colliders.length; i++) {
+        var c = this.colliders[i];
+        if (Math.abs(x - c.x) < c.w / 2 + pad && Math.abs(z - c.z) < c.d / 2 + pad) return true;
+      }
+      return false;
+    },
+
+    // hard rule: the camera must never sit inside a wall, a prop, a trunk or foliage
+    blockedHard: function (x, y, z) {
+      if (this.isBlocked(x, z)) return true;
+      var trees = this.treeSpots || [];
+      for (var i = 0; i < trees.length; i++) {
+        var t = trees[i], rr = 0.35 * t.r + 0.35;
+        var dx = x - t.x, dz = z - t.z;
+        if (dx * dx + dz * dz < rr * rr) return true;
+      }
+      var cs = this.canopies || [];
+      for (var j = 0; j < cs.length; j++) {
+        var c = cs[j];
+        if (y <= c.y0 || y >= c.y1) continue;
+        var cx = x - c.x, cz = z - c.z;
+        if (cx * cx + cz * cz < c.r * c.r) return true;
+      }
+      return false;
+    },
+
+    // full camera blocker: walls, stalls, mela props, trunks and tree foliage (height aware)
+    blocked3: function (x, y, z) {
+      if (this.isBlockedPad(x, z, 1.1)) return true;
+      var trees = this.treeSpots || [];
+      for (var i = 0; i < trees.length; i++) {
+        var t = trees[i], rr = 0.35 * t.r + 0.35;
+        var dx = x - t.x, dz = z - t.z;
+        if (dx * dx + dz * dz < rr * rr) return true;
+      }
+      if (this.strictCamera === false) return false;
+      var cs = this.canopies || [];
+      for (var j = 0; j < cs.length; j++) {
+        var c = cs[j];
+        // padded in every direction: a camera just above or beside foliage still fills a corner
+        if (y <= c.y0 - 2.0 || y >= c.y1 + 2.0) continue;
+        var cx = x - c.x, cz = z - c.z, rr2 = c.r + 2.2;
+        if (cx * cx + cz * cz < rr2 * rr2) return true;
+      }
+      return false;
+    },
+
+    // trees and buildings both block the camera
+    cameraBlocked: function (x, z) {
+      if (this.isBlocked(x, z)) return true;
+      var trees = this.treeSpots || [];
+      for (var i = 0; i < trees.length; i++) {
+        var t = trees[i];
+        var r = 1.25 * t.r + 0.5;
+        var dx = x - t.x, dz = z - t.z;
+        if (dx * dx + dz * dz < r * r) return true;
+      }
+      return false;
+    },
+
+    isBlocked: function (x, z) {
+      for (var i = 0; i < this.colliders.length; i++) {
+        var c = this.colliders[i];
+        if (Math.abs(x - c.x) < c.w / 2 && Math.abs(z - c.z) < c.d / 2) return true;
+      }
+      return false;
+    },
+
+    // ---------- mela props: swings, jalebi carts, flags ----------
+    showMela: function () {
+      if (this.melaGroup) return;
+      var self = this, L = D.LOCATIONS, m = null;
+      for (var i = 0; i < L.length; i++) if (L[i].id === 'maidan') m = L[i];
+      if (!m) return;
+      var cx = m.x, cz = m.z, g = new THREE.Group(), cols = [], spots = {};
+      function addCol(x, z, w, d) { var c = { x: x, z: z, w: w, d: d }; self.colliders.push(c); cols.push(c); }
+      // two wooden swings at the maidan edge
+      [[-7, -6.5], [6.5, -7]].forEach(function (p, i) {
+        var s = new THREE.Group(); s.position.set(cx + p[0], 0, cz + p[1]);
+        [[-1.7, -1.0], [1.7, -1.0], [-1.7, 1.0], [1.7, 1.0]].forEach(function (q) {
+          self.box(s, 0.18, 3.6, 0.18, 0x8a6a42, q[0], 1.8, q[1]);
+        });
+        self.box(s, 3.9, 0.2, 0.2, 0x7a5c38, 0, 3.6, 0);
+        self.box(s, 0.07, 1.9, 0.07, 0xe0d6b8, -0.75, 2.6, 0);
+        self.box(s, 0.07, 1.9, 0.07, 0xe0d6b8, 0.75, 2.6, 0);
+        self.box(s, 1.8, 0.14, 0.55, 0xc79a52, 0, 1.62, 0);
+        self.box(s, 3.9, 0.12, 1.7, i ? 0x3f8fd0 : 0xd8556a, 0, 3.78, 0);
+        self.box(s, 0.16, 0.5, 0.16, 0xe8c34a, -1.9, 3.2, 0);
+        g.add(s);
+        addCol(cx + p[0], cz + p[1], 4.2, 2.4);
+        self.canopies.push({ x: cx + p[0], z: cz + p[1], r: 2.4, y0: 3.1, y1: 4.3 });
+        spots['mela_jhula' + (i + 1)] = { x: cx + p[0], z: cz + p[1] + 2.7 };
+      });
+      // two jalebi carts with kadhai
+      [[-2, 7.5], [5.5, 6]].forEach(function (p, i) {
+        var s = new THREE.Group(); s.position.set(cx + p[0], 0, cz + p[1]);
+        self.box(s, 2.4, 0.9, 1.3, 0x9a7a52, 0, 0.45, 0);
+        self.box(s, 1.05, 0.14, 1.05, 0x2b2b2b, 0, 0.95, 0.1);
+        self.box(s, 0.92, 0.1, 0.92, 0xd8a13a, 0, 1.04, 0.1);
+        self.box(s, 1.1, 0.06, 0.7, 0xc8c8c8, 0, 0.94, -0.6);
+        self.box(s, 0.12, 2.1, 0.12, 0x6a5030, -1.0, 1.05, -0.55);
+        self.box(s, 0.12, 2.1, 0.12, 0x6a5030, 1.0, 1.05, -0.55);
+        self.box(s, 2.9, 0.1, 1.8, i ? 0x2f9e6a : 0xe0a83c, 0, 2.15, -0.1);
+        g.add(s);
+        addCol(cx + p[0], cz + p[1], 2.8, 1.7);
+        self.canopies.push({ x: cx + p[0], z: cz + p[1], r: 1.9, y0: 1.6, y1: 2.6 });
+        spots['mela_rehri' + (i + 1)] = { x: cx + p[0], z: cz + p[1] - 2.3 };
+      });
+      // flags all round the maidan
+      for (var f = 0; f < 10; f++) {
+        var a = f / 10 * Math.PI * 2, fx = cx + Math.cos(a) * (m.r - 0.9), fz = cz + Math.sin(a) * (m.r - 0.9);
+        self.box(g, 0.09, 2.7, 0.09, 0x8a6a42, fx, 1.35, fz);
+        self.box(g, 0.95, 0.62, 0.06, f % 2 ? 0xe0533f : 0x2f9e6a, fx + 0.48, 2.3, fz);
+      }
+      this.scene.add(g);
+      this.melaGroup = g; this.melaColliders = cols; this.melaSpots = spots;
+      this.melaCanopyFrom = (this.canopies || []).length - 4;
+      // four people stand by the swings and the carts instead of an empty field
+      var ids = ['ramesh', 'kamla', 'chhoti', 'anil'], keys = ['mela_jhula1', 'mela_jhula2', 'mela_rehri1', 'mela_rehri2'];
+      this.melaRoutine = [];
+      for (var k = 0; k < ids.length; k++) {
+        var sp = spots[keys[k]]; if (!sp) continue;
+        var ag = null;
+        for (var j = 0; j < PE.Sim.agents.length; j++) if (PE.Sim.agents[j].id === ids[k]) ag = PE.Sim.agents[j];
+        if (!ag || !ag.def) continue;
+        var locId = keys[k] + '_spot';
+        L.push({ id: locId, name: 'Mela', x: sp.x, z: sp.z, r: 2.0, kind: 'mela' });
+        this.melaRoutine.push({ agent: ag, old: ag.def.eveningSpot });
+        ag.def.eveningSpot = locId;
+      }
+    },
+
+    hideMela: function () {
+      if (!this.melaGroup) return;
+      var self = this;
+      this.scene.remove(this.melaGroup);
+      this.melaGroup = null;
+      if (this.melaColliders) {
+        this.melaColliders.forEach(function (c) { var i = self.colliders.indexOf(c); if (i >= 0) self.colliders.splice(i, 1); });
+        this.melaColliders = null;
+      }
+      if (this.canopies && this.melaCanopyFrom >= 0) this.canopies.length = this.melaCanopyFrom;
+      this.melaCanopyFrom = -1;
+      (this.melaRoutine || []).forEach(function (r) { if (r.agent.def) r.agent.def.eveningSpot = r.old; });
+      this.melaRoutine = null;
+      var keep = [];
+      for (var i = 0; i < D.LOCATIONS.length; i++) if (D.LOCATIONS[i].kind !== 'mela') keep.push(D.LOCATIONS[i]);
+      D.LOCATIONS.length = 0;
+      for (var j = 0; j < keep.length; j++) D.LOCATIONS.push(keep[j]);
+      this.melaSpots = null;
+    },
+
+    // aasman ka gumbad camera ke saath chalta hai, warna doosre kasbe me
+    // camera ke far plane se bahar nikal ke aasman me kaale dhabbe pad jaate hain
+    followSky: function (cam) {
+      if (!cam) return;
+      var x = cam.position.x, z = cam.position.z;
+      if (this.skyDome) { this.skyDome.position.x = x; this.skyDome.position.z = z; }
+      if (this.stars) { this.stars.position.x = x; this.stars.position.z = z; }
+    },
+
+    locPos: function (id) {
+      for (var i = 0; i < D.LOCATIONS.length; i++) if (D.LOCATIONS[i].id === id) return D.LOCATIONS[i];
+      // workplaces live in BUILDINGS: walk up to the door, not into the wall
+      for (var b = 0; b < D.BUILDINGS.length; b++) {
+        if (D.BUILDINGS[b].id === id) {
+          var bd = D.BUILDINGS[b];
+          return { id: bd.id, name: bd.label, x: bd.x, z: bd.z + bd.d / 2 + 2.4, r: 4, kind: 'work' };
+        }
+      }
+      return D.LOCATIONS[0];
+    }
+  };
+
+  PE.World = World;
+})(window.PE);
+
+/* ===== travel.js ===== */
+/* Project Eternity - travel.js
+ * Din 5: doosra kasba (Naya Kasba), bus ka safar, dono kasbon ke log, rishte aur khabar.
+ * Town B data is local-friendly: every coordinate below is already absolute (local + OZ).
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var U = PE.util;
+  var D = PE.DATA;
+
+  var OZ = 160;   // Naya Kasba sits this far north (z) of the first kasba
+
+  /* ------------------------------ town B data ------------------------------ */
+  var B_BUILDINGS = [
+    { id: 'b_chai', label: 'Chai aur Paratha', x: -14, z: OZ - 8, w: 7, d: 5, h: 3.0, color: 0xd9a441, roof: 0x7a3a2a, kind: 'shop' },
+    { id: 'b_kirana', label: 'Naya Kirana', x: 14, z: OZ - 8, w: 6.5, d: 5, h: 3.0, color: 0xcfc0a0, roof: 0x5a4a2a, kind: 'shop' },
+    { id: 'b_school', label: 'Naya Vidyalaya', x: 18, z: OZ + 16, w: 12, d: 8, h: 4.0, color: 0xe4dcc8, roof: 0x4a5a8a, kind: 'school' },
+    { id: 'b_clinic', label: 'Chhoti Clinic', x: -16, z: OZ + 16, w: 9, d: 7, h: 3.6, color: 0xf0eee8, roof: 0x2f7a6a, kind: 'hospital' },
+    { id: 'b_panchayat', label: 'Naya Panchayat', x: 0, z: OZ + 36, w: 8, d: 6, h: 3.4, color: 0xdcd0b4, roof: 0x6a6a4a, kind: 'hall' },
+    { id: 'b_workshop', label: 'Tractor Repair', x: 28, z: OZ + 2, w: 7, d: 6, h: 3.2, color: 0xc4b8a0, roof: 0x4a3a2a, kind: 'shop' }
+  ];
+
+  var B_HOUSES = [
+    { id: 'b_home_saleem', x: -26, z: OZ + 2, color: 0xd8c8a0, roof: 0x7a4a2a, owner: 'saleem' },
+    { id: 'b_home_kavita', x: 24, z: OZ - 6, color: 0xe0d0c0, roof: 0x5a4a8a, owner: 'kavita' },
+    { id: 'b_home_jaggu', x: -26, z: OZ + 24, color: 0xd0c0a8, roof: 0x4a5a6a, owner: 'jaggu' },
+    { id: 'b_home_prem', x: 26, z: OZ + 28, color: 0xd9c090, roof: 0x6a3a2a, owner: 'prem' },
+    { id: 'b_home_naseem', x: -8, z: OZ + 26, color: 0xd8c8c0, roof: 0x4a4a6a, owner: 'naseem' },
+    { id: 'b_home_bittu', x: 10, z: OZ + 26, color: 0xe6c98f, roof: 0x8a5a2b, owner: 'bittu' }
+  ];
+
+  var B_LOCATIONS = [
+    { id: 'b_plaza', name: 'Naya Chowk', x: 0, z: OZ + 10, r: 8, kind: 'open' },
+    { id: 'b_bazaar', name: 'Naya Bazaar', x: -12, z: OZ + 2, r: 7, kind: 'market' },
+    { id: 'b_maidan', name: 'Naya Maidan', x: -24, z: OZ + 18, r: 8, kind: 'ground' },
+    { id: 'b_busstop', name: 'Bus Adda (Naya Kasba)', x: 8.5, z: OZ + 6, r: 5, kind: 'bus' },
+    { id: 'b_school_maidan', name: 'Naya school ka maidan', x: 16, z: OZ + 24, r: 6, kind: 'yard' },
+    { id: 'b_clinic_front', name: 'Clinic ke bahar', x: -14, z: OZ + 22, r: 5, kind: 'yard' }
+  ];
+  B_HOUSES.forEach(function (h) {
+    B_LOCATIONS.push({ id: h.id, name: h.id.replace('b_home_', 'Ghar: '), x: h.x, z: h.z + 5.5, r: 5, kind: 'home' });
+  });
+
+  var B_AGENTS = [
+    {
+      id: 'saleem', town: 'B', name: 'Saleem Khan', short: 'Saleem', gender: 'm', age: 44,
+      job: 'chai wala', jobPlace: 'b_chai', homeId: 'b_home_saleem',
+      traits: { ambitious: 0.6, creative: 0.45, introvert: 0.25, friendly: 0.9, difficult: 0.15 },
+      personality: 'friendly',
+      color: 0xe0954b, accent: 0xffe0b0,
+      story: 'Purane kasbe me bada hua, bees saal pehle Naya Kasba aa gaya. Chai ke saath har aadmi ka haal batata hai. Ramesh uska bachpan ka dost hai, dono mahine me ek baar milte hain.',
+      likes: ['chai', 'cricket', 'mehmaan'], dislikes: ['jaldi karna', 'jhooth', 'gandagi'],
+      money: 2900, wake: 5, workStart: 6, lunch: 13, workEnd: 20, sleep: 22.5,
+      eveningSpot: 'b_plaza', voice: { pitch: 0.9, rate: 0.96 }
+    },
+    {
+      id: 'kavita', town: 'B', name: 'Kavita Rao', short: 'Kavita', gender: 'f', age: 33,
+      job: 'teacher', jobPlace: 'b_school', homeId: 'b_home_kavita',
+      traits: { ambitious: 0.7, creative: 0.9, introvert: 0.35, friendly: 0.75, difficult: 0.2 },
+      personality: 'creative',
+      color: 0x9a6fd0, accent: 0xe8d8ff,
+      story: 'Sunita ki college friend hai. Dono ne mil ke bacchon ke liye kitaabein mangwayi thi. Kavita natak likhti hai aur school me bachchon se usi ka abhinay karwati hai.',
+      likes: ['kitaabein', 'natak', 'baaris'], dislikes: ['shor', 'jhooth', 'susti'],
+      money: 2700, wake: 5.5, workStart: 7.5, lunch: 13, workEnd: 16.5, sleep: 22,
+      eveningSpot: 'b_plaza', voice: { pitch: 1.18, rate: 1.0 }
+    },
+    {
+      id: 'jaggu', town: 'B', name: 'Jaggu Yadav', short: 'Jaggu', gender: 'm', age: 38,
+      job: 'bus conductor', jobPlace: 'b_busstop', homeId: 'b_home_jaggu',
+      traits: { ambitious: 0.4, creative: 0.35, introvert: 0.3, friendly: 0.82, difficult: 0.3 },
+      personality: 'friendly',
+      color: 0x5a8ab0, accent: 0xd0e8ff,
+      story: 'Ganesh ke saath bees saal se usi bus par. Ticket ki machine uski jaan hai. Do kasbon ke beech ki har khabar pehle uske kaan tak aati hai, phir kasbe tak.',
+      likes: ['time', 'khabar', 'filmein'], dislikes: ['late aana', 'bheed', 'jhooth'],
+      money: 2400, wake: 5, workStart: 6, lunch: 13, workEnd: 19, sleep: 22,
+      eveningSpot: 'b_bazaar', voice: { pitch: 0.88, rate: 1.0 }
+    },
+    {
+      id: 'prem', town: 'B', name: 'Prem Kumar', short: 'Prem', gender: 'm', age: 27,
+      job: 'tractor mechanic', jobPlace: 'b_workshop', homeId: 'b_home_prem',
+      traits: { ambitious: 0.85, creative: 0.5, introvert: 0.4, friendly: 0.55, difficult: 0.45 },
+      personality: 'ambitious',
+      color: 0x8a7a4a, accent: 0xffe0a8,
+      story: 'Anil ka cousin hai, cycle se tractor tak ka safar kiya hai. Naya Kasba me uski workshop chhoti hai par haath bade. Shehar jane ka sapna abhi bhi zinda hai.',
+      likes: ['auzaar', 'naya model', 'chai'], dislikes: ['sasta parts', 'udhaar', 'waada todena'],
+      money: 3100, wake: 6, workStart: 8, lunch: 13, workEnd: 19.5, sleep: 22.5,
+      eveningSpot: 'b_plaza', voice: { pitch: 0.95, rate: 1.02 }
+    },
+    {
+      id: 'naseem', town: 'B', name: 'Naseem Ara', short: 'Naseem', gender: 'f', age: 41,
+      job: 'compounder', jobPlace: 'b_clinic', homeId: 'b_home_naseem',
+      traits: { ambitious: 0.5, creative: 0.45, introvert: 0.7, friendly: 0.6, difficult: 0.3 },
+      personality: 'introvert',
+      color: 0x5a9aa8, accent: 0xc8f0ff,
+      story: 'Meera ki senior hai, dono ne ek saath training ki thi. Clinic me doctor hafte me do din aata hai, baaki waqt wo hi kaam sambhalti hai. Kam bolti hai, dawa sahi deti hai.',
+      likes: ['sannata', 'safai', 'chai'], dislikes: ['afwah', 'jhooth', 'badtameezi'],
+      money: 2500, wake: 6, workStart: 7, lunch: 13.5, workEnd: 19, sleep: 22,
+      eveningSpot: 'b_maidan', voice: { pitch: 1.12, rate: 0.96 }
+    },
+    {
+      id: 'bittu', town: 'B', name: 'Bittu Verma', short: 'Bittu', gender: 'm', age: 12,
+      job: 'school ka chhatra', jobPlace: 'b_school', homeId: 'b_home_bittu',
+      traits: { ambitious: 0.55, creative: 0.9, introvert: 0.2, friendly: 0.95, difficult: 0.35 },
+      personality: 'creative',
+      color: 0xf0b85a, accent: 0xfff0c0,
+      story: 'Chhoti ka cousin, mausi ka beta. Dono milte hain to poora din patang aur cricket. Naya Kasba me usse tez patang koi nahi kaatta, ye wo khud kehta hai.',
+      likes: ['patang', 'cricket', 'jalebi'], dislikes: ['padhai ratna', 'daant', 'school uniform'],
+      money: 45, wake: 6, workStart: 8, lunch: 13, workEnd: 14.5, sleep: 21,
+      eveningSpot: 'b_maidan', voice: { pitch: 1.5, rate: 1.08 }
+    }
+  ];
+
+  var B_SHOPS = [
+    { id: 'b_chai_shop', label: 'Saleem ki Chai', owner: 'saleem', loc: 'b_chai', items: [
+      { id: 'chai_cup', name: 'Chai (1 cup)', price: 10 },
+      { id: 'paratha', name: 'Paratha (2)', price: 20 },
+      { id: 'samosa_b', name: 'Samosa (2)', price: 15 }
+    ] },
+    { id: 'b_parts', label: 'Prem ke Parts', owner: 'prem', loc: 'b_bazaar', items: [
+      { id: 'socket', name: 'Socket set', price: 45 },
+      { id: 'taar', name: 'Taar (5 m)', price: 25 },
+      { id: 'engine_oil', name: 'Engine oil (1 l)', price: 70 }
+    ] }
+  ];
+
+  var B_WORKS = [
+    { id: 'b_school_kaam', loc: 'b_school', owner: 'kavita', pay: [30, 50], label: 'Naya Vidyalaya me madad', desc: 'Kavita ke saath 140 bachchon ki copies jaancho.' },
+    { id: 'b_workshop_kaam', loc: 'b_workshop', owner: 'prem', pay: [45, 75], label: 'Tractor theek karo', desc: 'Prem ke saath tractor ka engine kholo.' },
+    { id: 'b_clinic_kaam', loc: 'b_clinic', owner: 'naseem', pay: [35, 60], label: 'Clinic me madad', desc: 'Naseem ke saath dawa ki list aur patti banao.' }
+  ];
+
+  var B_FACTS = [
+    'Naya Kasba do raston ka gaon hai, bazaar chhota par sab kuch milta hai.',
+    'Yahan ki bus din me teen baar aati hai, Purane kasbe se seedha rasta hai.',
+    'Clinic me doctor hafte me do din aate hain, baaki Naseem dekhti hai.',
+    'Naya Vidyalaya me 140 bacche hain, ek hi teacher Kavita.',
+    'Naya chowk par har shaam chai ki theli lagti hai, Saleem ki.',
+    'Purane kasbe ka mela yahan tak sunai deta hai, log bus se jaate hain.',
+    'Yahan ki mitti retili hai, khet kam aur mistri kaam zyada.',
+    'Bus ka conductor Jaggu dono kasbon ki har khabar jaanta hai.'
+  ];
+
+  // dono kasbon ke log jo ek doosre ko jaante hain (rishta + wajah)
+  var CROSS_REL = [
+    { a: 'ramesh', b: 'saleem', v: 34, why: 'bachpan ke dost, ek hi gali me bade hue' },
+    { a: 'sunita', b: 'kavita', v: 38, why: 'college ki dost, kitaabein saath mangwayi thi' },
+    { a: 'ganesh', b: 'jaggu', v: 30, why: 'ek hi bus par driver aur conductor' },
+    { a: 'anil', b: 'prem', v: 26, why: 'cousin bhai, dono haath se kaam karte hain' },
+    { a: 'meera', b: 'naseem', v: 28, why: 'saath training ki thi' },
+    { a: 'chhoti', b: 'bittu', v: 32, why: 'cousin, milte hi patang ki baat' },
+    { a: 'kamla', b: 'saleem', v: 18, why: 'sabzi Purane kasbe se jaati hai' },
+    { a: 'dashrath', b: 'kavita', v: 20, why: 'kavita ko shloka sikhaye the' }
+  ];
+
+  var TownB = {
+    OZ: OZ,
+    BUILDINGS: B_BUILDINGS,
+    HOUSES: B_HOUSES,
+    LOCATIONS: B_LOCATIONS,
+    AGENTS: B_AGENTS,
+    SHOPS: B_SHOPS,
+    WORKS: B_WORKS,
+    FACTS: B_FACTS,
+    CROSS_REL: CROSS_REL,
+    applied: false,
+
+    apply: function () {
+      if (this.applied) return;
+      this.applied = true;
+      B_BUILDINGS.forEach(function (b) { D.BUILDINGS.push(b); });
+      B_HOUSES.forEach(function (h) { D.HOUSES.push(h); });
+      B_LOCATIONS.forEach(function (l) { D.LOCATIONS.push(l); });
+      B_AGENTS.forEach(function (a) { D.AGENTS.push(a); });
+      B_SHOPS.forEach(function (s) { D.SHOPS.push(s); });
+      B_WORKS.forEach(function (w) { D.WORK_SPOTS.push(w); });
+    },
+
+    // dono taraf rishta: dono agents ke rel map me value + wajah
+    seedCross: function () {
+      var by = {};
+      PE.Sim.agents.forEach(function (a) { by[a.id] = a; });
+      CROSS_REL.forEach(function (r) {
+        if (!by[r.a] || !by[r.b]) return;
+        by[r.a].rel[r.b] = r.v;
+        by[r.b].rel[r.a] = r.v;
+      });
+    },
+
+    crossReason: function (a, b) {
+      for (var i = 0; i < CROSS_REL.length; i++) {
+        var r = CROSS_REL[i];
+        if ((r.a === a && r.b === b) || (r.b === a && r.a === b)) return r.why;
+      }
+      return null;
+    },
+
+    factFor: function (agent) {
+      return U.pick(agent.rnd, B_FACTS);
+    }
+  };
+
+  /* ------------------------------ bus + safar ------------------------------ */
+  var Travel = {
+    FARE: 20,
+    MINUTES: 18,          // game ke waqt me safar kitna lamba hai
+    TRAVEL_MIN: 18,
+    // din me 6 trip: 6:00 (Purana se), 9:00 (Naya se), 12:00, 15:00, 18:00, 21:00
+    DEPARTURES: [6 * 60, 9 * 60, 12 * 60, 15 * 60, 18 * 60, 21 * 60],
+    DUR: 11,              // asli seconds me bus ka safar (dikhne ke liye)
+    mode: 'idle',
+    t: 0,
+    from: null,
+    to: null,
+    targetTown: 'B',
+    bus: null,
+    busCanopy: null,
+    visits: { A: 0, B: 0 },
+    lastArrive: null,
+
+    stops: function () {
+      return {
+        A: { x: 0, z: 34, town: 'A', name: 'Bus Adda, Purana Kasba' },
+        B: { x: 0, z: OZ + 8, town: 'B', name: 'Bus Adda, Naya Kasba' }
+      };
+    },
+
+    otherTown: function (t) { return t === 'B' ? 'A' : 'B'; },
+
+    townName: function (t) { return t === 'B' ? 'Naya Kasba' : 'Purana Kasba'; },
+
+    townShort: function (t) { return t === 'B' ? 'Naya' : 'Purana'; },
+
+    townOfZ: function (z) { return z > 100 ? 'B' : 'A'; },
+
+    // sim ke kis minute par bus kahan hai
+    scheduleState: function (minuteOfDay) {
+      var t = (minuteOfDay === undefined) ? PE.Sim.clock.minuteOfDay : minuteOfDay;
+      var dep = this.DEPARTURES, n = dep.length;
+      if (t < dep[0]) {
+        return { busAt: 'A', onRoad: false, nextDep: dep[0], nextFrom: 'A', nextTo: 'B', wait: dep[0] - t, lastGone: false, pct: 0 };
+      }
+      var k = -1;
+      for (var i = 0; i < n; i++) if (dep[i] <= t) k = i;
+      var from = (k % 2 === 0) ? 'A' : 'B';
+      var to = (from === 'A') ? 'B' : 'A';
+      if (t < dep[k] + this.TRAVEL_MIN) {
+        return { busAt: null, onRoad: true, nextDep: null, nextFrom: from, nextTo: to, wait: 0, lastGone: false, pct: (t - dep[k]) / this.TRAVEL_MIN };
+      }
+      if (k + 1 < n) {
+        var nf = ((k + 1) % 2 === 0) ? 'A' : 'B';
+        return { busAt: to, onRoad: false, nextDep: dep[k + 1], nextFrom: nf, nextTo: (nf === 'A' ? 'B' : 'A'), wait: dep[k + 1] - t, lastGone: false, pct: 0 };
+      }
+      return { busAt: to, onRoad: false, nextDep: dep[0] + 1440, nextFrom: 'A', nextTo: 'B', wait: (1440 - t) + dep[0], lastGone: true, pct: 0 };
+    },
+
+    // bus ka mesh ghadi ke hisaab se sahi jagah rakho (khadi ya raste me)
+    syncBusToClock: function () {
+      if (this.mode !== 'idle' || !this.bus) return;
+      var s = this.scheduleState();
+      var stops = this.stops();
+      var x, z;
+      if (s.onRoad) {
+        var a = stops[s.nextFrom], b = stops[s.nextTo];
+        x = U.lerp(a.x, b.x, s.pct);
+        z = U.lerp(a.z, b.z, s.pct);
+      } else {
+        var st = stops[s.busAt || 'A'];
+        x = st.x; z = st.z;
+      }
+      this.bus.position.set(x, 0, z);
+      if (this.busCanopy) { this.busCanopy.x = x; this.busCanopy.z = z; }
+      if (PE.World.busCol) { PE.World.busCol.x = x; PE.World.busCol.z = z; }
+    },
+
+    status: function () {
+      var g = PE.Game;
+      var town = g.town || 'A';
+      var dest = this.otherTown(town);
+      var s = this.scheduleState();
+      var here = (!s.onRoad && s.busAt === town);
+      var can = true, why = null;
+      if (this.mode !== 'idle') { can = false; why = 'Bus chal rahi hai'; }
+      else if (!here) {
+        can = false;
+        why = s.onRoad
+          ? ('Bus raste me hai, ' + this.townName(s.nextTo) + ' ki taraf')
+          : ('Bus abhi ' + this.townName(s.busAt) + ' ke adde par hai');
+      } else if (g.player.money < this.FARE) {
+        can = false; why = 'Kiraya ₹' + this.FARE + ' hai, jeb me kam hai';
+      }
+      var depLabel = (s.nextDep != null)
+        ? ((s.lastGone ? 'kal ' : '') + U.fmtClock(s.nextDep % 1440))
+        : 'kal ' + U.fmtClock(this.DEPARTURES[0]);
+      return {
+        town: town, dest: dest,
+        fromName: this.townName(town), toName: this.townName(dest),
+        fare: this.FARE, minutes: this.TRAVEL_MIN,
+        can: can, why: why, busHere: here, onRoad: s.onRoad, busAt: s.busAt,
+        nextDep: s.nextDep, nextDepLabel: depLabel, wait: s.wait, lastGone: s.lastGone,
+        departures: this.DEPARTURES, now: PE.Sim.clock.minuteOfDay,
+        visits: this.visits
+      };
+    },
+
+    // bus ke raste ka halat, panel me dikhane ke liye
+    busLine: function (st) {
+      if (st.onRoad) return 'Bus raste me hai, ' + this.townName(st.town === 'A' ? 'B' : 'A') + ' ki taraf';
+      if (st.busAt) return 'Bus ' + this.townName(st.busAt) + ' ke adde par khadi hai';
+      return 'Bus ka pata nahi';
+    },
+
+    // bus ko us kasbe ke adde par khada karo jahan player hai
+    parkBus: function (town) {
+      if (!this.bus) return;
+      var st = this.stops()[town || 'A'];
+      this.bus.position.set(st.x, 0, st.z);
+      this.bus.rotation.y = 0;
+      if (this.busCanopy) { this.busCanopy.x = st.x; this.busCanopy.z = st.z; }
+      if (PE.World.busCol) { PE.World.busCol.x = st.x; PE.World.busCol.z = st.z; }
+      this.busAt = town || 'A';
+      this.syncBusToClock();
+    },
+
+    start: function () {
+      var g = PE.Game;
+      var st = this.status();
+      if (!st.can) { PE.UI.toast(st.why || 'Abhi bus nahi le sakte'); return { ok: false, msg: st.why }; }
+      if (this.mode !== 'idle') return { ok: false, msg: 'Bus pehle se chal rahi hai' };
+      // timetable: bus apne waqt par chalti hai, to pehle adde par intezaar
+      var wait = Math.max(0, Math.round(st.wait || 0));
+      if (wait > 0) {
+        PE.Sim.tick(wait);
+        PE.UI.toast('Adde par ' + wait + ' minute intezaar, bus ' + st.nextDepLabel + ' par chali');
+      }
+      var stops = this.stops();
+      this.from = stops[st.town];
+      this.to = stops[st.dest];
+      this.targetTown = st.dest;
+      this.t = 0;
+      this.mode = 'ride';
+      g.player.money -= this.FARE;
+      PE.UI.refreshMoney();
+      if (this.bus) { this.bus.position.set(this.from.x, 0, this.from.z); this.bus.rotation.y = 0; }
+      if (g.playerMesh) g.playerMesh.visible = false;
+      if (g.playerLabel) g.playerLabel.visible = false;
+      if (PE.UI.closeModal) PE.UI.closeModal();
+      if (PE.UI.hideBanner) PE.UI.hideBanner();
+      PE.UI.showTravel(true, this.townName(st.town), this.townName(st.dest));
+      PE.Sim.pushEvent({ kind: 'bus', text: g.player.name + ' bus se ' + this.townName(st.dest) + ' nikla', icon: 'walk' });
+      PE.Sim.tick(2);
+      return { ok: true, fare: this.FARE, minutes: this.MINUTES };
+    },
+
+    update: function (dt) {
+      if (this.mode !== 'ride') return false;
+      var g = PE.Game;
+      this.t += dt;
+      var p = U.clamp(this.t / this.DUR, 0, 1);
+      var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      var x = U.lerp(this.from.x, this.to.x, e);
+      var z = U.lerp(this.from.z, this.to.z, e);
+      if (this.bus) {
+        this.bus.position.set(x, 0, z);
+        if (this.bus.userData.wheels) {
+          var spin = this.t * 9;
+          this.bus.userData.wheels.forEach(function (w) { w.rotation.x = spin; });
+        }
+      }
+      if (this.busCanopy) { this.busCanopy.x = x; this.busCanopy.z = z; }
+      // player bus ke andar hai: position bus ke saath chalti hai
+      g.player.pos.x = x;
+      g.player.pos.z = z;
+      if (PE.UI.setTravelProgress) PE.UI.setTravelProgress(Math.round(e * 100));
+      if (p >= 1) this.arrive();
+      return true;
+    },
+
+    // bus ke peeche se cinematic camera
+    camera: function (cam, dt) {
+      if (this.mode !== 'ride' || !this.bus) return false;
+      var b = this.bus.position;
+      var px = b.x + 3.4, py = 4.4, pz = b.z - 8.8;
+      cam.position.x = U.lerp(cam.position.x, px, U.clamp(dt * 6, 0, 1));
+      cam.position.y = U.lerp(cam.position.y, py, U.clamp(dt * 6, 0, 1));
+      cam.position.z = U.lerp(cam.position.z, pz, U.clamp(dt * 6, 0, 1));
+      cam.lookAt(b.x, 1.9, b.z + 4.5);
+      return true;
+    },
+
+    arrive: function () {
+      var g = PE.Game;
+      this.mode = 'idle';
+      this.t = 0;
+      var town = this.targetTown;
+      var stop = this.stops()[town];
+      g.town = town;
+      g.player.pos.x = stop.x + 4.6;
+      g.player.pos.z = stop.z + 2.4;
+      g.player.facing = Math.PI;
+      if (g.playerMesh) {
+        g.playerMesh.visible = true;
+        g.playerMesh.position.set(g.player.pos.x, 0, g.player.pos.z);
+      }
+      if (g.playerLabel) g.playerLabel.visible = true;
+      this.visits[town] = (this.visits[town] || 0) + 1;
+      this.parkBus(town);
+      PE.UI.showTravel(false);
+      PE.Sim.tick(this.TRAVEL_MIN);
+      var news = this.shareNews(town);
+      this.lastArrive = { town: town, day: PE.Sim.clock.day, minute: PE.Sim.clock.minuteOfDay, news: news };
+      PE.Sim.pushEvent({ kind: 'bus', text: g.player.name + ' ' + this.townName(town) + ' pahunch gaya', icon: 'walk' });
+      PE.UI.showBanner(this.townName(town) + ' pahunch gaye · ' + U.fmtClock(PE.Sim.clock.minuteOfDay) + (news ? ' · ' + news.short : ''), 'good');
+      PE.UI.setTown(town);
+      PE.Save.saveNow(g, true);
+      return this.lastArrive;
+    },
+
+    /* dono kasbon ke beech khabar: pahunchne par logon ko pata chalta hai */
+    shareNews: function (destTown) {
+      var sim = PE.Sim;
+      var origin = this.otherTown(destTown);
+      var pick = null;
+      for (var i = sim.log.length - 1; i >= 0 && i > sim.log.length - 90; i--) {
+        var ev = sim.log[i];
+        if (!ev || ev.minor || !ev.text) continue;
+        if (ev.kind === 'arrive' || ev.kind === 'day' || ev.kind === 'bus') continue;
+        pick = ev;
+        break;
+      }
+      var text = pick ? pick.text : (origin === 'B' ? 'Naya Kasba me sab theek chal raha hai.' : 'Purane kasbe me sab theek chal raha hai.');
+      var short = pick ? pick.text.split('(')[0].trim() : 'khabar aayi';
+      if (short.length > 62) short = short.slice(0, 60) + '…';
+      var item = { about: origin, town: destTown, text: text, day: sim.clock.day, short: short };
+      sim.news.push(item);
+      if (sim.news.length > 14) sim.news.shift();
+      var self = this;
+      sim.agents.forEach(function (a) {
+        if ((a.town || 'A') !== destTown) return;
+        if (!U.chance(a.rnd, 0.75)) return;
+        a.remember('Doosre kasbe se khabar: ' + text, 'news', 0, 2.5, sim.clock);
+      });
+      // origin ke log bhi jaante hain ki player gaya
+      sim.agents.forEach(function (a) {
+        if ((a.town || 'A') === destTown) return;
+        if (!U.chance(a.rnd, 0.35)) return;
+        a.remember(PE.Game.player.name + ' doosre kasbe gaya', 'event', 0, 1.5, sim.clock);
+      });
+      return item;
+    },
+
+    newsFor: function (town) {
+      var out = null;
+      for (var i = PE.Sim.news.length - 1; i >= 0; i--) {
+        if (PE.Sim.news[i].town === town) { out = PE.Sim.news[i]; break; }
+      }
+      return out;
+    },
+
+    /* ------------------------------ bus adda panel ------------------------------ */
+    openPanel: function () {
+      var g = PE.Game;
+      var st = this.status();
+      var modal = document.getElementById('modal');
+      if (!modal) return;
+      if (PE.UI.hideBanner) PE.UI.hideBanner();
+      modal.classList.remove('hidden');
+      modal.innerHTML = '';
+      var U2 = PE.util;
+      var sheet = document.createElement('div');
+      sheet.className = 'sheet';
+      var head = document.createElement('div');
+      head.innerHTML =
+        '<div class="brand">Bus Adda</div>' +
+        '<h1 class="title" style="font-size:21px">' + U2.esc(st.fromName) + '</h1>' +
+        '<div class="sub">' + (this.mode === 'ride' ? 'Bus chal rahi hai.' : 'Bus se seedha doosre kasbe jao. Safar ka waqt bhi game me ginte hai.') + '</div>';
+      sheet.appendChild(head);
+
+      var card = document.createElement('div');
+      card.className = 'card';
+      var depList = this.DEPARTURES.map(function (m) { return U2.fmtClock(m); }).join(' · ');
+      var waitLine = st.lastGone
+        ? 'Aaj ki bus chhoot gayi · agli bus kal ' + U2.fmtClock(this.DEPARTURES[0])
+        : (st.nextDepLabel + ' (' + Math.round(st.wait) + ' minute baaki)');
+      card.innerHTML =
+        '<div class="kv"><span>Tum abhi</span><b>' + U2.esc(st.fromName) + '</b></div>' +
+        '<div class="kv"><span>Jaana hai</span><b>' + U2.esc(st.toName) + '</b></div>' +
+        '<div class="kv"><span>Kiraya</span><b>₹' + st.fare + '</b></div>' +
+        '<div class="kv"><span>Safar</span><b>' + st.minutes + ' minute (game ka waqt)</b></div>' +
+        '<div class="kv"><span>Bus ka waqt</span><b>' + depList + '</b></div>' +
+        '<div class="kv"><span>Abhi</span><b>' + U2.fmtClock(st.now) + '</b></div>' +
+        '<div class="kv"><span>Bus kahan hai</span><b>' + U2.esc(this.busLine(st)) + '</b></div>' +
+        '<div class="kv"><span>Agli bus</span><b>' + U2.esc(waitLine) + '</b></div>' +
+        '<div class="kv"><span>Purana → Naya</span><b>' + (st.visits.B || 0) + ' baar</b></div>' +
+        '<div class="kv"><span>Naya → Purana</span><b>' + (st.visits.A || 0) + ' baar</b></div>';
+      sheet.appendChild(card);
+
+      var note = document.createElement('div');
+      note.className = 'muted note';
+      note.style.cssText = 'font-size:12px;margin:10px 0 0;line-height:1.45';
+      note.textContent = 'Bus apne waqt par chalti hai (din me 6 trip). Adde par bus khadi ho to baithe rahoge, rasta khud dikhega. Pahunchne par doosre kasbe ke log milenge aur wahan ki khabar bhi milegi. Bus chhoot jaye to agli bus ka waqt isi panel me dikhega.';
+      sheet.appendChild(note);
+
+      var row = document.createElement('div');
+      row.className = 'btnrow';
+      row.style.marginTop = '12px';
+      var go = document.createElement('button');
+      go.className = 'btn primary grow';
+      go.textContent = st.can ? ('Bus me baitho · ₹' + st.fare) : (st.why || 'Abhi nahi');
+      go.disabled = !st.can;
+      go.addEventListener('click', function () { PE.Travel.start(); });
+      row.appendChild(go);
+      var close = document.createElement('button');
+      close.className = 'btn';
+      close.textContent = 'Band karo';
+      close.addEventListener('click', function () { if (PE.UI.closeModal) PE.UI.closeModal(); });
+      row.appendChild(close);
+      sheet.appendChild(row);
+
+      modal.appendChild(sheet);
+    },
+
+    /* ------------------------------ save hooks ------------------------------ */
+    serialize: function () {
+      return { visits: { A: this.visits.A || 0, B: this.visits.B || 0 }, busAt: this.busAt || 'A' };
+    },
+
+    applyState: function (data, town) {
+      this.mode = 'idle';
+      this.t = 0;
+      this.visits = { A: 0, B: 0 };
+      if (data && data.visits) {
+        this.visits.A = data.visits.A || 0;
+        this.visits.B = data.visits.B || 0;
+      }
+      this.parkBus(town || 'A');
+    }
+  };
+
+  PE.TownB = TownB;
+  PE.Travel = Travel;
+})(window.PE);
+
+/* ===== agents.js ===== */
+/* Project Eternity - agents.js
+ * Navigation grid + A*, the Agent class (routine, movement, mood, money, memory, relationships),
+ * and the low-poly character mesh.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var U = PE.util;
+  var D = PE.DATA;
+  var THREE = window.THREE;
+
+  /* ------------------------------ navigation ------------------------------ */
+  var Nav = {
+    cell: 3,
+    min: -72,
+    size: 96, // 96 cells => -72..216, dono kasbe + rasta
+    grid: null,
+
+    build: function (isBlocked) {
+      var n = this.size, g = new Uint8Array(n * n);
+      for (var j = 0; j < n; j++) {
+        for (var i = 0; i < n; i++) {
+          var x = this.min + (i + 0.5) * this.cell;
+          var z = this.min + (j + 0.5) * this.cell;
+          var blocked = isBlocked(x, z);
+          // keep a margin from the world edge (both kasbe are inside this box)
+          if (x < -58 || x > 58 || z < -58 || z > 208) blocked = true;
+          g[j * n + i] = blocked ? 1 : 0;
+        }
+      }
+      this.grid = g;
+    },
+
+    toCell: function (x, z) {
+      return {
+        i: U.clamp(Math.floor((x - this.min) / this.cell), 0, this.size - 1),
+        j: U.clamp(Math.floor((z - this.min) / this.cell), 0, this.size - 1)
+      };
+    },
+    toWorld: function (i, j) {
+      return { x: this.min + (i + 0.5) * this.cell, z: this.min + (j + 0.5) * this.cell };
+    },
+    walkable: function (i, j) {
+      if (i < 0 || j < 0 || i >= this.size || j >= this.size) return false;
+      return this.grid[j * this.size + i] === 0;
+    },
+
+    // A* on the grid; returns array of world points (excluding start)
+    findPath: function (from, to) {
+      var n = this.size, grid = this.grid;
+      var s = this.toCell(from.x, from.z), e = this.toCell(to.x, to.z);
+      // if the target cell is blocked, snap to nearest free cell
+      if (!this.walkable(e.i, e.j)) {
+        var best = null, bd = 1e9;
+        for (var dj = -2; dj <= 2; dj++) for (var di = -2; di <= 2; di++) {
+          if (this.walkable(e.i + di, e.j + dj)) {
+            var d = di * di + dj * dj;
+            if (d < bd) { bd = d; best = { i: e.i + di, j: e.j + dj }; }
+          }
+        }
+        if (best) e = best;
+      }
+      if (!this.walkable(s.i, s.j)) {
+        var b2 = null, bd2 = 1e9;
+        for (var dj2 = -2; dj2 <= 2; dj2++) for (var di2 = -2; di2 <= 2; di2++) {
+          if (this.walkable(s.i + di2, s.j + dj2)) {
+            var d2 = di2 * di2 + dj2 * dj2;
+            if (d2 < bd2) { bd2 = d2; b2 = { i: s.i + di2, j: s.j + dj2 }; }
+          }
+        }
+        if (b2) s = b2;
+      }
+
+      var startIdx = s.j * n + s.i, goalIdx = e.j * n + e.i;
+      if (startIdx === goalIdx) return [{ x: to.x, z: to.z }];
+
+      var open = [startIdx];
+      var came = new Int32Array(n * n).fill(-1);
+      var gScore = new Float32Array(n * n).fill(1e9);
+      var fScore = new Float32Array(n * n).fill(1e9);
+      var inOpen = new Uint8Array(n * n);
+      gScore[startIdx] = 0;
+      fScore[startIdx] = 0;
+      inOpen[startIdx] = 1;
+      var guard = 0;
+      var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+
+      while (open.length && guard++ < 8000) {
+        // pick lowest f
+        var bi = 0;
+        for (var k = 1; k < open.length; k++) if (fScore[open[k]] < fScore[open[bi]]) bi = k;
+        var cur = open.splice(bi, 1)[0];
+        inOpen[cur] = 0;
+        if (cur === goalIdx) break;
+        var ci = cur % n, cj = (cur - ci) / n;
+        for (var d = 0; d < dirs.length; d++) {
+          var ni = ci + dirs[d][0], nj = cj + dirs[d][1];
+          if (!this.walkable(ni, nj)) continue;
+          // no corner cutting on diagonals
+          if (dirs[d][0] !== 0 && dirs[d][1] !== 0) {
+            if (!this.walkable(ci + dirs[d][0], cj) || !this.walkable(ci, cj + dirs[d][1])) continue;
+          }
+          var nIdx = nj * n + ni;
+          var step = (dirs[d][0] !== 0 && dirs[d][1] !== 0) ? 1.414 : 1;
+          var tentative = gScore[cur] + step;
+          if (tentative < gScore[nIdx]) {
+            came[nIdx] = cur;
+            gScore[nIdx] = tentative;
+            var hx = Math.abs(ni - e.i), hy = Math.abs(nj - e.j);
+            fScore[nIdx] = tentative + (hx + hy) + (1.414 - 2) * Math.min(hx, hy);
+            if (!inOpen[nIdx]) { open.push(nIdx); inOpen[nIdx] = 1; }
+          }
+        }
+      }
+      if (came[goalIdx] === -1 && goalIdx !== startIdx) return null;
+      var path = [];
+      var node = goalIdx;
+      var safety = 0;
+      while (node !== startIdx && node >= 0 && safety++ < 4000) {
+        var ii = node % n, jj = (node - ii) / n;
+        path.push(this.toWorld(ii, jj));
+        node = came[node];
+      }
+      path.reverse();
+      // finish at the exact requested point
+      path.push({ x: to.x, z: to.z });
+      return this.smooth(path);
+    },
+
+    // drop waypoints that are reachable in a straight line
+    smooth: function (path) {
+      if (path.length < 3) return path;
+      var out = [path[0]];
+      var i = 0;
+      while (i < path.length - 1) {
+        var j = Math.min(path.length - 1, i + 6);
+        var advanced = false;
+        for (; j > i + 1; j--) {
+          if (this.clearLine(path[i], path[j])) { out.push(path[j]); i = j; advanced = true; break; }
+        }
+        if (!advanced) { out.push(path[i + 1]); i = i + 1; }
+      }
+      if (out[out.length - 1] !== path[path.length - 1]) out.push(path[path.length - 1]);
+      return out;
+    },
+
+    clearLine: function (a, b) {
+      var d = U.dist(a.x, a.z, b.x, b.z);
+      var steps = Math.ceil(d / (this.cell * 0.5));
+      for (var s = 1; s < steps; s++) {
+        var t = s / steps;
+        var x = U.lerp(a.x, b.x, t), z = U.lerp(a.z, b.z, t);
+        var c = this.toCell(x, z);
+        if (!this.walkable(c.i, c.j)) return false;
+      }
+      return true;
+    }
+  };
+
+  /* ------------------------------ character mesh ------------------------------ */
+  function buildBody(agent) {
+    var g = new THREE.Group();
+    var skin = new THREE.MeshLambertMaterial({ color: 0xc98d5a, flatShading: true });
+    var cloth = new THREE.MeshLambertMaterial({ color: agent.color, flatShading: true });
+    var dark = new THREE.MeshLambertMaterial({ color: 0x2a2a33, flatShading: true });
+
+    var legs = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.85, 0.34), dark);
+    legs.position.y = 0.45;
+    g.add(legs);
+
+    var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.85, 7), cloth);
+    torso.position.y = 1.28;
+    g.add(torso);
+
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), skin);
+    head.position.y = 1.92;
+    g.add(head);
+
+    var hair = new THREE.Mesh(new THREE.SphereGeometry(0.29, 10, 8, 0, Math.PI * 2, 0, Math.PI / 1.9), new THREE.MeshLambertMaterial({ color: 0x201814 }));
+    hair.position.y = 1.95;
+    g.add(hair);
+
+    var arms = new THREE.Group();
+    [-1, 1].forEach(function (sx) {
+      var arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.7, 0.16), cloth);
+      arm.position.set(sx * 0.38, 1.32, 0);
+      arms.add(arm);
+    });
+    g.add(arms);
+
+    // job prop
+    var prop = null;
+    if (agent.id === 'ramesh') {
+      prop = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.3, 0.18, 10), new THREE.MeshLambertMaterial({ color: 0xe0d0a0 }));
+      prop.position.set(0, 0.5, 0.42);
+    } else if (agent.id === 'sunita' || agent.id === 'chhoti') {
+      prop = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.06, 0.26), new THREE.MeshLambertMaterial({ color: 0xf0e0b0 }));
+      prop.position.set(0, 1.3, 0.34);
+    } else if (agent.id === 'aarav') {
+      prop = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.5, 5), new THREE.MeshLambertMaterial({ color: 0x7a5a30 }));
+      prop.position.set(0.42, 1.0, 0.2);
+      prop.rotation.z = 0.3;
+    } else if (agent.id === 'dashrath') {
+      prop = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.08), new THREE.MeshLambertMaterial({ color: 0xd8a03a }));
+      prop.position.set(0, 1.35, 0.36);
+    } else if (agent.id === 'meera') {
+      prop = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.24, 0.12), new THREE.MeshLambertMaterial({ color: 0xf0f0f0 }));
+      prop.position.set(0, 1.3, 0.34);
+    } else if (agent.id === 'vikram') {
+      prop = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.06), new THREE.MeshLambertMaterial({ color: 0xd8c070 }));
+      prop.position.set(0, 1.32, 0.34);
+    } else if (agent.id === 'fatima') {
+      prop = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.24), new THREE.MeshLambertMaterial({ color: 0x9a5a8a }));
+      prop.position.set(0, 1.3, 0.34);
+    }
+    if (prop) g.add(prop);
+
+    g.userData.legs = legs;
+    g.userData.arms = arms;
+    g.userData.head = head;
+    return g;
+  }
+
+  /* ------------------------------ Agent ------------------------------ */
+  function Agent(def, rnd) {
+    this.def = def;
+    this.town = def.town || 'A';
+    this.id = def.id;
+    this.name = def.name;
+    this.short = def.short;
+    this.age = def.age;
+    this.job = def.job;
+    this.traits = def.traits;
+    this.personality = def.personality;
+    this.story = def.story;
+    this.likes = def.likes || [];
+    this.dislikes = def.dislikes || [];
+    this.homeId = def.homeId;
+    this.jobPlace = def.jobPlace;
+    this.color = def.color;
+
+    this.rnd = rnd;
+
+    this.pos = { x: 0, z: 0 };
+    this.facing = 0;
+    this.path = null;
+    this.pathIdx = 0;
+    this.speed = 1.6 + rnd() * 0.6;
+    this.locId = def.homeId;
+    this.activity = 'so raha';
+    this.activitySince = 0;
+    this.stuckTimer = 0;
+
+    this.mood = 55 + rnd() * 25;
+    this.energy = 70 + rnd() * 25;
+    this.money = def.money;
+    this.awake = true;
+
+    // memory: short (recent, decays) and long (consolidated)
+    this.shortMem = [];
+    this.longMem = [];
+    this.rel = { player: 0 };
+    this.talkedToday = false;
+    this.lastPlayerTalk = -1e9;
+    this.lastSeenPlayer = null;
+    this.usedLines = [];
+
+    this.mesh = null;
+    this.label = null;
+  }
+
+  Agent.prototype.bazaarLoc = function () {
+    return this.town === 'B' ? 'b_bazaar' : 'bazaar';
+  };
+
+  Agent.prototype.moodWord = function () {
+    if (this.mood > 82) return 'great';
+    if (this.mood > 62) return 'good';
+    if (this.mood > 42) return 'meh';
+    if (this.mood > 22) return 'bad';
+    return 'awful';
+  };
+
+  Agent.prototype.relTier = function (v) {
+    if (v === undefined) v = this.rel.player || 0;
+    if (v <= -40) return 'enemy';
+    if (v < -8) return 'cold';
+    if (v < 12) return 'known';
+    if (v < 38) return 'friend';
+    if (v < 68) return 'close';
+    return 'best';
+  };
+
+  // player ko dikhane ke liye tier ka desi shabd ('known' jaisa english nahi)
+  Agent.prototype.relWord = function (v) {
+    var tier = this.relTier(v);
+    var w = (PE.DATA && (PE.DATA.RELATION_WORDS || (PE.DATA.POOLS && PE.DATA.POOLS.RELATION_WORDS))) || {};
+    return w[tier] || tier;
+  };
+
+  Agent.prototype.remember = function (text, kind, sentiment, salience, clock) {
+    var rec = {
+      t: text, k: kind || 'event', s: sentiment || 0,
+      sal: salience || 1, ts: clock ? clock.totalMinutes : 0,
+      day: clock ? clock.day : 1, id: U.idgen('m'), n: 1
+    };
+    // merge near-duplicate topic memories instead of piling up
+    for (var i = 0; i < this.shortMem.length; i++) {
+      var m = this.shortMem[i];
+      if (m.k === rec.k && m.t === rec.t) {
+        m.n++; m.ts = rec.ts; m.day = rec.day;
+        m.sal = Math.min(5, m.sal + 0.5);
+        if (m.n >= 3 && !m.long) { m.long = true; this.longMem.push(m); }
+        return m;
+      }
+    }
+    this.shortMem.push(rec);
+    if (this.shortMem.length > 14) this.shortMem.shift();
+    return rec;
+  };
+
+  // best memory matching a topic, by recency + salience + keyword overlap
+  Agent.prototype.recall = function (keywords, clock) {
+    var all = this.shortMem.concat(this.longMem);
+    var best = null, bestScore = 0;
+    var nowT = clock ? clock.totalMinutes : 0;
+    for (var i = 0; i < all.length; i++) {
+      var m = all[i];
+      var kw = 0;
+      if (keywords && keywords.length) {
+        var low = m.t.toLowerCase();
+        for (var k = 0; k < keywords.length; k++) {
+          if (keywords[k] && low.indexOf(keywords[k].toLowerCase()) !== -1) kw += 1;
+        }
+      }
+      var recency = U.clamp(1 - (nowT - m.ts) / (60 * 24 * 3), 0, 1);
+      var score = kw * 1.6 + m.sal * 0.35 + recency * 0.8 + Math.abs(m.s) * 0.15 + (m.long ? 0.5 : 0);
+      if (score > bestScore) { bestScore = score; best = m; }
+    }
+    return bestScore > 0.5 ? best : null;
+  };
+
+  Agent.prototype.moodShift = function (delta, reason, clock) {
+    var old = this.mood;
+    var mod = 1;
+    if (delta < 0 && this.traits.difficult > 0.6) mod = 0.75;   // thick skinned
+    if (delta < 0 && this.traits.introvert > 0.6) mod = 1.3;    // takes it to heart
+    if (delta > 0 && this.traits.friendly > 0.7) mod = 1.25;
+    this.mood = U.clamp(this.mood + delta * mod, 0, 100);
+    return this.mood - old;
+  };
+
+  Agent.prototype.relShift = function (who, delta, clock) {
+    if (who === 'player') {
+      var before = this.rel.player;
+      var mod = 1;
+      if (delta > 0) mod = 0.6 + this.traits.friendly * 0.8 - this.traits.difficult * 0.3;
+      else mod = 0.7 + this.traits.difficult * 0.6;
+      this.rel.player = U.clamp(before + delta * mod, -100, 100);
+      return this.rel.player - before;
+    }
+    this.rel[who] = U.clamp((this.rel[who] || 0) + delta, -100, 100);
+    return delta;
+  };
+
+  // ---------------- routine ----------------
+  Agent.prototype.scheduleAt = function (minuteOfDay) {
+    var d = this.def;
+    var h = minuteOfDay / 60;
+    var evening = d.eveningSpot || (this.town === 'B' ? 'b_plaza' : 'plaza');
+    if (this.traits.introvert > 0.65 && h >= d.workEnd && h < d.sleep) evening = this.homeId;
+    if (h < d.wake || h >= d.sleep) return { loc: this.homeId, act: 'so raha' };
+    if (h < d.wake + 0.8) return { loc: this.homeId, act: 'uth raha' };
+    if (h >= d.workStart && h < d.lunch) return { loc: this.jobPlace, act: 'kaam' };
+    if (h >= d.lunch && h < d.lunch + 1) return { loc: this.bazaarLoc(), act: 'khana' };
+    if (h >= d.lunch + 1 && h < d.workEnd) return { loc: this.jobPlace, act: 'kaam' };
+    if (h >= d.workEnd && h < d.workEnd + 0.8) return { loc: evening, act: 'ghoom raha' };
+    if (h >= d.workEnd + 0.8 && h < d.sleep - 0.5) return { loc: evening, act: 'baith raha' };
+    return { loc: this.homeId, act: 'aaram' };
+  };
+
+  Agent.prototype.activityLabel = function () {
+    var map = {
+      'so raha': 'so raha hai', 'uth raha': 'uth raha hai', 'kaam': 'kaam kar raha hai',
+      'khana': 'khana kha raha hai', 'ghoom raha': 'ghoom raha hai', 'baith raha': 'baith ke baat kar raha hai',
+      'aaram': 'aaram kar raha hai', 'raasta': 'raaste me hai', 'baat': 'baat kar raha hai',
+      'bimar': 'bimar hai', 'mela': 'mela dekh raha hai', 'chunav': 'chunav me hai'
+    };
+    return map[this.activity] || this.activity;
+  };
+
+  Agent.prototype.goTo = function (locId, sim) {
+    var loc = PE.World.locPos(locId);
+    if (!loc) return false;
+    // small scatter so agents do not stand inside each other
+    var ang = this.rnd() * Math.PI * 2;
+    var rad = loc.r ? loc.r * 0.45 * this.rnd() : 1;
+    var tx = loc.x + Math.cos(ang) * rad;
+    var tz = loc.z + Math.sin(ang) * rad;
+    if (PE.World.isBlocked(tx, tz)) { tx = loc.x; tz = loc.z; }
+    var p = Nav.findPath(this.pos, { x: tx, z: tz });
+    if (!p || !p.length) {
+      this.path = null;
+      this.pos.x = tx; this.pos.z = tz; // teleport fallback so nobody freezes forever
+      this.locId = locId;
+      return false;
+    }
+    this.path = p;
+    this.pathIdx = 0;
+    this.targetLoc = locId;
+    this.stuckTimer = 0;
+    return true;
+  };
+
+  Agent.prototype.updateMovement = function (dtSim) {
+    if (!this.path) return false;
+    var wp = this.path[this.pathIdx];
+    if (!wp) { this.path = null; return true; }
+    var dx = wp.x - this.pos.x, dz = wp.z - this.pos.z;
+    var d = Math.sqrt(dx * dx + dz * dz);
+    var stepLen = this.speed * dtSim * 60 / 60; // dtSim in minutes -> rough metres
+    // dtSim is in sim-minutes; convert so a walking agent covers ~4.5 km/h in sim time
+    stepLen = this.speed * dtSim * 0.5;
+    if (d <= stepLen || d < 0.12) {
+      this.pos.x = wp.x; this.pos.z = wp.z;
+      this.pathIdx++;
+      if (this.pathIdx >= this.path.length) {
+        this.path = null;
+        if (this.targetLoc) { this.locId = this.targetLoc; }
+        return true;
+      }
+    } else {
+      var nx = dx / d, nz = dz / d;
+      this.pos.x += nx * stepLen;
+      this.pos.z += nz * stepLen;
+      this.facing = Math.atan2(nx, nz);
+    }
+    return false;
+  };
+
+  Agent.prototype.setMesh = function (scene, showLabels) {
+    this.mesh = buildBody(this.def);
+    this.mesh.position.set(this.pos.x, 0, this.pos.z);
+    scene.add(this.mesh);
+    this.label = PE.World.makeLabel(this.short, '#' + new THREE.Color(this.color).getHexString());
+    this.label.position.set(this.pos.x, 3.0, this.pos.z);
+    this.label.visible = showLabels !== false;
+    scene.add(this.label);
+  };
+
+  Agent.prototype.syncMesh = function (dtReal, talking) {
+    if (!this.mesh) return;
+    var m = this.mesh;
+    m.position.x = U.lerp(m.position.x, this.pos.x, U.clamp(dtReal * 12, 0, 1));
+    m.position.z = U.lerp(m.position.z, this.pos.z, U.clamp(dtReal * 12, 0, 1));
+    var targetRot = this.facing;
+    m.rotation.y += U.angDiff(m.rotation.y, targetRot) * U.clamp(dtReal * 8, 0, 1);
+    var moving = !!this.path;
+    var t = performance.now() / 1000;
+    if (moving) {
+      m.userData.legs.rotation.x = Math.sin(t * 9) * 0.5;
+      m.userData.arms.rotation.x = Math.sin(t * 9 + Math.PI) * 0.35;
+    } else if (this.activity === 'so raha') {
+      m.rotation.z = U.lerp(m.rotation.z, 1.35, 0.1);
+      m.position.y = U.lerp(m.position.y, 0.35, 0.1);
+      m.userData.legs.rotation.x = 0;
+      m.userData.arms.rotation.x = 0;
+    } else {
+      m.rotation.z = U.lerp(m.rotation.z, 0, 0.15);
+      m.position.y = U.lerp(m.position.y, 0, 0.15);
+      m.userData.legs.rotation.x = U.lerp(m.userData.legs.rotation.x, 0, 0.2);
+      m.userData.arms.rotation.x = U.lerp(m.userData.arms.rotation.x, talking ? Math.sin(t * 3) * 0.12 : 0, 0.2);
+    }
+    if (this.label) this.label.position.set(m.position.x, 3.0 + m.position.y, m.position.z);
+  };
+
+  PE.Nav = Nav;
+  PE.Agent = Agent;
+  PE.buildBody = buildBody;
+})(window.PE);
+
+/* ===== dialogue.js ===== */
+/* Project Eternity - dialogue.js
+ * Local, client-side dialogue engine. No API, no key, no network.
+ * Pipeline: classify intent -> retrieve memory -> compose (recognition + core + tail)
+ * shaped by personality, mood, relationship, time of day, and what the agent remembers.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var U = PE.util;
+  var D = PE.DATA;
+  var P = D.POOLS;
+
+  /* ------------------------------- intents ------------------------------- */
+  var RULES = [
+    { id: 'insult', w: ['bewakoof', 'bewaqoof', 'bura', 'ganda', 'chup', 'nikal', 'stupid', 'idiot', 'bakwas', 'saala', 'pagal', 'kamina', 'chutiya', 'harami', 'faltu', 'wahiyat', 'shut up', 'hate', 'nafrat', 'matlab'] },
+    { id: 'compliment', w: ['accha', 'achha', 'badhiya', 'shandar', 'sundar', 'smart', 'mast', 'pyara', 'best', 'zabardast', 'wah', 'kamaal', 'nice', 'great', 'shabaash', 'shabash', 'acha'] },
+    { id: 'help', w: ['madad', 'help', 'paise', 'paisa', 'chahiye', 'de do', 'gift', 'udhaar', 'udhar', 'money', 'rupaye'] },
+    { id: 'farewell', w: ['bye', 'alvida', 'chalte hain', 'phir milenge', 'milte hain', 'chalta hoon', 'chalo bye', 'good night', 'shubh ratri', 'see you'] },
+    { id: 'ask_memory', w: ['yaad', 'kal', 'pichhli baar', 'pichhle', 'remember', 'bhool', 'pehle mile', 'mila tha'] },
+    { id: 'ask_name', w: ['naam', 'name', 'kaun ho', 'kon ho', 'kaun hai', 'tum kaun', 'aap kaun'] },
+    { id: 'ask_age', w: ['umar', 'age', 'kitne saal', 'saal ka', 'saal ki'] },
+    { id: 'ask_job', w: ['kaam', 'kaam karte', 'naukri', 'job', 'kya karte', 'dhandha', 'dhanda'] },
+    { id: 'ask_home', w: ['ghar', 'rehte', 'rehta', 'kahan reh'] },
+    { id: 'ask_feel', w: ['khush', 'udaas', 'mood', 'feel', 'kaisa lag', 'tension', 'pareshan', 'dukhi', 'thak'] },
+    { id: 'ask_doing', w: ['kya kar rahe', 'kya kar rahi', 'kya kar raha', 'busy', 'abhi kya'] },
+    { id: 'ask_event', w: ['mela', 'chunav', 'vote', 'pradhan', 'bimari', 'bimar', 'bukhar', 'dawa', 'ilaaj', 'event', 'jhula'] },
+    { id: 'ask_charcha', w: ['khabar', 'news', 'charcha', 'afwah', 'gossip', 'kya ho raha', 'naya kya', 'kasbe me kya', 'kasba me kya', 'kaun ameer', 'kaun garib', 'dukaan band', 'kiski dukaan', 'ameer', 'garib'] },
+    { id: 'ask_news', w: ['doosra kasba', 'doosre kasbe', 'dusre kasbe', 'naya kasba', 'purana kasba', 'bus', 'safar', 'raste'] },
+    { id: 'ask_town', w: ['kasba', 'gaon', 'town', 'yahan', 'jagah'] },
+    { id: 'joke', w: ['joke', 'hasao', 'mazak', 'mazaak', 'funny', 'hasi', 'hansao'] },
+    { id: 'advice', w: ['salah', 'advice', 'kya karun', 'kya karu', 'guide'] },
+    { id: 'greet', w: ['namaste', 'namaskar', 'hi', 'hello', 'hey', 'salaam', 'ram ram', 'kya haal', 'kaise ho', 'kaise hai', 'suprabhat', 'good morning', 'good evening'] }
+  ];
+
+  function words(text) {
+    return String(text || '').toLowerCase().replace(/[^a-z0-9\u0900-\u097F\s]/g, ' ').split(/\s+/).filter(Boolean);
+  }
+
+  function classify(text, state) {
+    var low = ' ' + String(text || '').toLowerCase().trim() + ' ';
+    var toks = words(text);
+
+    // jo chala gaya uske naam se bhi sawaal ho sakta hai
+    if (state && state.self && PE.Sim && PE.Sim.gone) {
+      var goneList = PE.Sim.goneList();
+      for (var gi = 0; gi < goneList.length; gi++) {
+        var gn = goneList[gi];
+        if (toks.indexOf(gn.short.toLowerCase()) !== -1 || low.indexOf(String(gn.name).toLowerCase()) !== -1) {
+          return { id: 'ask_gone', gone: gn.id };
+        }
+      }
+    }
+    if (state && state.agents && state.self) {
+      for (var i = 0; i < state.agents.length; i++) {
+        var a = state.agents[i];
+        if (a.id === state.self.id) continue;
+        var sh = a.short.toLowerCase();
+        if (toks.indexOf(sh) !== -1 || low.indexOf(a.name.toLowerCase()) !== -1) {
+          return { id: 'ask_other', other: a.id };
+        }
+      }
+    }
+
+    for (var r = 0; r < RULES.length; r++) {
+      var rule = RULES[r];
+      for (var w = 0; w < rule.w.length; w++) {
+        var kw = rule.w[w];
+        if (kw.indexOf(' ') !== -1) {
+          if (low.indexOf(' ' + kw) !== -1) return { id: rule.id };
+        } else if (toks.indexOf(kw) !== -1) {
+          return { id: rule.id };
+        }
+      }
+    }
+    if (low.indexOf('?') !== -1 || /\b(kya|kaise|kyun|kyu|kab|kahan|kaun|batao)\b/.test(low)) return { id: 'question' };
+    return { id: 'freeform' };
+  }
+
+  /* ------------------------------ slot filling ------------------------------ */
+  function homeDir(agent) {
+    var h = null;
+    for (var i = 0; i < D.HOUSES.length; i++) if (D.HOUSES[i].id === agent.homeId) h = D.HOUSES[i];
+    if (!h) return 'kasbe me kahin';
+    var ax = Math.abs(h.x), az = Math.abs(h.z);
+    var dir = ax > az ? (h.x > 0 ? 'purv' : 'pashchim') : (h.z > 0 ? 'dakshin' : 'uttar');
+    return 'plaza se ' + dir + ' ki taraf, ' + Math.round(U.dist(0, 0, h.x, h.z)) + ' kadam';
+  }
+
+  function homeName(agent) {
+    var h = null;
+    for (var i = 0; i < D.HOUSES.length; i++) if (D.HOUSES[i].id === agent.homeId) h = D.HOUSES[i];
+    if (!h) return 'kasbe me';
+    var dir = Math.abs(h.x) > Math.abs(h.z) ? (h.x > 0 ? 'purv' : 'pashchim') : (h.z > 0 ? 'dakshin' : 'uttar');
+    return dir + ' wali gali ke ghar me';
+  }
+
+  function placeLabel(agent) {
+    for (var i = 0; i < D.BUILDINGS.length; i++) if (D.BUILDINGS[i].id === agent.jobPlace) return D.BUILDINGS[i].label;
+    return 'kaam par';
+  }
+
+  function jobStory(agent) {
+    var d = agent.def;
+    var place = placeLabel(agent);
+    var lines = [
+      'Main ' + agent.job + ' hoon. Subah ' + Math.floor(d.wake) + ' baje uth ke ' + place + ' chala jaata hoon, shaam tak wahi kaam.',
+      agent.job.charAt(0).toUpperCase() + agent.job.slice(1) + '. ' + place + ' par roz. Wahi kaam, phir bhi bore nahi hota.',
+      'Din bhar ' + place + ' par rehta hoon. Kaam khatam ho to ghar, aur kuch nahi.'
+    ];
+    return U.pick(agent.rnd, lines);
+  }
+
+  function ageComment(agent) {
+    if (agent.age < 18) return 'Badi ho ke dekhna, main kya banungi.';
+    if (agent.age < 30) return 'Abhi to shuruat hai.';
+    if (agent.age < 50) return 'Umar se zyada tajurba hai, ye pakka.';
+    return 'Dekha bahut hai is kasbe me.';
+  }
+
+  function relationWord(v) {
+    if (v <= -40) return 'dushmani';
+    if (v < -8) return 'thanda rishta';
+    if (v < 12) return 'jaan pehchan';
+    if (v < 38) return 'dosti';
+    if (v < 68) return 'ghani dosti';
+    return 'khaas yaar';
+  }
+
+  function fill(tpl, agent, ctx) {
+    var player = ctx.player || { name: 'tum' };
+    var phase = U.phaseOf(ctx.clock.minuteOfDay);
+    var slots = {
+      player: player.name || 'tum',
+      name: agent.name,
+      short: agent.short,
+      age: String(agent.age),
+      job: agent.job,
+      jobPlace: placeLabel(agent),
+      homeName: homeName(agent),
+      homeDir: homeDir(agent),
+      jobStory: jobStory(agent),
+      ageComment: ageComment(agent),
+      townFact: (agent.town === 'B' && PE.TownB) ? PE.TownB.factFor(agent) : U.pick(agent.rnd, D.TOWN_FACTS),
+      otherTown: (agent.town === 'B' ? 'Purana Kasba' : 'Naya Kasba'),
+      moodLine: U.pick(agent.rnd, P.MOOD_LINES[agent.moodWord()] || P.MOOD_LINES.meh),
+      personalityLine: U.pick(agent.rnd, P.PERSONALITY_LINES[agent.personality] || P.PERSONALITY_LINES.friendly),
+      timeGreet: U.pick(agent.rnd, P.TIME_GREET[phase] || P.TIME_GREET.dopahar),
+      phase: phase,
+      relWord: relationWord(agent.rel.player),
+      jokeLine: U.pick(agent.rnd, P.JOKE_LINES),
+      clock: U.fmtClock(ctx.clock.minuteOfDay)
+    };
+    return String(tpl).replace(/\{(\w+)\}/g, function (m, k) {
+      return slots[k] !== undefined ? slots[k] : '';
+    });
+  }
+
+  /* ------------------------------ selection ------------------------------ */
+  function choose(agent, pool) {
+    if (!pool || !pool.length) return '';
+    if (!agent.usedTemplates) agent.usedTemplates = [];
+    var tpl = U.pickFresh(agent.rnd, pool, agent.usedTemplates, 12) || pool[0];
+    agent.usedTemplates.push(tpl);
+    if (agent.usedTemplates.length > 12) agent.usedTemplates.shift();
+    return tpl;
+  }
+
+  function say(agent, pool, ctx) {
+    var t = choose(agent, pool);
+    return t ? fill(t, agent, ctx) : '';
+  }
+
+  function lowerFirst(s) {
+    if (!s) return s;
+    return s.charAt(0).toLowerCase() + s.slice(1);
+  }
+
+  // recognition phrase: what this agent actually remembers about the player
+  function recognition(agent, ctx) {
+    var all = agent.shortMem.concat(agent.longMem);
+    var best = null, bestScore = -1;
+    for (var i = 0; i < all.length; i++) {
+      var m = all[i];
+      var isPlayer = (m.k === 'player' || m.k === 'help' || m.k === 'gift');
+      var age = ctx.clock.totalMinutes - m.ts;
+      if (age < 12) continue; // something said a minute ago is not a memory yet
+      var score = (isPlayer ? 3 : 0) + m.sal + Math.abs(m.s) * 0.4 - age / 20000;
+      if (score > bestScore) { bestScore = score; best = m; }
+    }
+    if (!best || bestScore < 0.4) return null;
+    var ago = U.agoLabel(ctx.clock.totalMinutes - best.ts);
+    var p = ctx.player.name || 'tum';
+    var mem = lowerFirst(best.t);
+    if (ago === 'abhi') return 'Arre ' + p + '! Abhi to baat hui thi: ' + mem + '.';
+    return 'Arre ' + p + '! Yaad hai mujhe, ' + ago + ': ' + mem + '.';
+  }
+
+  /* ------------------------------ responder ------------------------------ */
+  var Dialogue = {
+    classify: classify,
+
+    respond: function (agent, text, ctx) {
+      var intent = classify(text, { agents: ctx.agents, self: agent });
+      var clock = ctx.clock;
+      var effects = { mood: 0, rel: 0, money: 0, memory: null, endTalk: false };
+      var parts = [];
+      var rnd = agent.rnd;
+
+      var asleep = agent.activity === 'so raha';
+      var busy = agent.activity === 'kaam' && U.chance(rnd, 0.35);
+      var walking = !!agent.path;
+
+      var keywords = words(text).filter(function (w) { return w.length > 3; });
+      var rec = agent.recall(keywords, clock);
+      agent._lastRecall = rec;
+      var known = (agent.rel.player > 4) || agent.shortMem.some(function (m) { return m.k === 'player' || m.k === 'help'; });
+
+      switch (intent.id) {
+        case 'greet': {
+          var recog = known ? recognition(agent, ctx) : null;
+          if (recog && U.chance(rnd, 0.85)) {
+            parts.push(recog);
+            parts.push(say(agent, P.GREET_CORES, ctx));
+          } else {
+            parts.push(say(agent, P.GREET_OPENERS[agent.personality] || P.GREET_OPENERS.friendly, ctx));
+            parts.push(say(agent, P.GREET_CORES, ctx));
+          }
+          effects.mood += 1.5; effects.rel += 0.8;
+          break;
+        }
+        case 'ask_name': {
+          parts.push(say(agent, P.ASK_NAME.shared, ctx));
+          if (U.chance(rnd, 0.5)) parts.push(say(agent, P.PERSONALITY_LINES[agent.personality] || P.PERSONALITY_LINES.friendly, ctx));
+          effects.rel += 0.6;
+          break;
+        }
+        case 'ask_age': {
+          parts.push(say(agent, P.ASK_AGE.shared, ctx));
+          parts.push(ageComment(agent));
+          effects.rel += 0.4;
+          break;
+        }
+        case 'ask_job': {
+          parts.push(say(agent, P.ASK_JOB.shared, ctx));
+          if (U.chance(rnd, 0.4)) parts.push(say(agent, P.TOWN_FACTS, ctx));
+          effects.rel += 0.5;
+          break;
+        }
+        case 'ask_home': {
+          parts.push(say(agent, P.ASK_HOME.shared, ctx));
+          effects.rel += 0.4;
+          break;
+        }
+        case 'ask_doing': {
+          parts.push('Abhi ' + agent.activityLabel() + '.');
+          var loc = PE.World.locPos(agent.locId);
+          if (loc && loc.kind !== 'home') parts.push(loc.name + ' par hoon.');
+          if (U.chance(rnd, 0.4)) parts.push(say(agent, P.PERSONALITY_LINES[agent.personality] || P.PERSONALITY_LINES.friendly, ctx));
+          break;
+        }
+        case 'ask_event': {
+          if (PE.Events) parts.push(PE.Events.talkAbout(agent));
+          else parts.push('Kasbe me abhi kuch khaas nahi chal raha.');
+          if (U.chance(rnd, 0.4)) parts.push(say(agent, P.PERSONALITY_LINES[agent.personality] || P.PERSONALITY_LINES.friendly, ctx));
+          effects.rel += 0.4;
+          break;
+        }
+        case 'ask_gone': {
+          var g1 = PE.Sim.gone[intent.gone];
+          if (g1) {
+            parts.push(g1.short + ' to chala gaya, Din ' + g1.day + ' ko. ' + U.pick(rnd, [
+              'Uska ghar khaali pada hai ab.',
+              'Koi khabar nahi aayi uski.',
+              'Kasba chhota hai, aane-jaane ka silsila chalta rehta hai.'
+            ]));
+            effects.rel += 0.5;
+          } else {
+            parts.push('Kise pooch rahe ho?');
+          }
+          break;
+        }
+        case 'ask_charcha': {
+          var Dr = PE.Drift;
+          var own = Dr ? Dr.forAgent(agent.id, 3) : [];
+          var pickK = own.length ? U.pick(rnd, own) : (Dr ? Dr.latest(1)[0] : null);
+          if (pickK) {
+            if (pickK.agentId === agent.id && pickK.kind === 'aagantuk') {
+              // apni hi khabar - pehle purush me
+              parts.push(agent.def && agent.def.arrivalSelf ? agent.def.arrivalSelf : ('Main naya aaya hoon, ' + agent.job + ' ka kaam karta hoon.'));
+            } else {
+              parts.push('Suna? ' + pickK.text + '.');
+            }
+            parts.push(U.pick(rnd, [
+              'Din ' + pickK.day + ' ki baat hai, tab se yahi charcha hai.',
+              'Kasbe me yahi charcha chal rahi hai.',
+              'Sab isi ki baat kar rahe hain, main bhi abhi sun kar aaya.'
+            ]));
+            effects.rel += 0.7;
+            agent.remember('Kasbe ki khabar: ' + pickK.text, 'khabar', 1, 1.6, clock);
+          } else {
+            parts.push('Kasba me abhi kuch khaas nahi hua. Sab apne kaam par hain.');
+            effects.rel += 0.3;
+          }
+          var nwK = (PE.Travel ? PE.Travel.newsFor(agent.town || 'A') : null);
+          if (nwK) parts.push('Doosre kasbe se bhi suna: ' + nwK.text);
+          break;
+        }
+        case 'ask_news': {
+          var nw = (PE.Travel ? PE.Travel.newsFor(agent.town || 'A') : null);
+          if (nw) {
+            parts.push('Haan, khabar aayi hai. ' + nw.text);
+            parts.push(U.pick(rnd, [
+              'Bus wale Jaggu ne bataya tha, wo dono kasbon me aata jaata hai.',
+              'Doosre kasbe se koi aaya to pata chalta hai, warna yahan khabar dheere aati hai.',
+              'Sach hai ya nahi, ye to pata nahi. Par suna zaroor hai.'
+            ]));
+            effects.rel += 0.6;
+          } else {
+            parts.push('Doosre kasbe ki koi khaas khabar nahi aayi. Bus se log aate jaate rehte hain, kabhi kuch suna nahi.');
+            parts.push(agent.town === 'B'
+              ? 'Purana kasba wahan se ek ghante ka rasta hai. Mela ho to zaroor jaana.'
+              : 'Naya Kasba chhota hai, wahan chai aur tractor ka kaam zyada hai.');
+            effects.rel += 0.4;
+          }
+          break;
+        }
+        case 'ask_town': {
+          parts.push(say(agent, P.ASK_TOWN.shared, ctx));
+          if (agent.town === 'B') parts.push('Yahan ke log doosre kasbe se aate jaate rehte hain, bus din me teen baar.');
+          if (U.chance(rnd, 0.5)) {
+            parts.push(agent.personality === 'difficult'
+              ? 'Yahan sab theek hai, bas log kaam nahi karte.'
+              : 'Tum bhi kuch din ruko, samajh jaoge.');
+          }
+          effects.rel += 0.3;
+          break;
+        }
+        case 'ask_feel': {
+          parts.push(say(agent, P.ASK_FEEL.shared, ctx));
+          if (agent.mood < 35 && U.chance(rnd, 0.5)) parts.push('Tumse baat kar ke thoda halka laga, sach.');
+          break;
+        }
+        case 'ask_memory': {
+          var recog2 = recognition(agent, ctx);
+          if (recog2) {
+            parts.push(recog2);
+            if (U.chance(rnd, 0.6)) parts.push('Tumhari baatein main bhoolta nahi.');
+            effects.rel += 1.2;
+          } else if (rec) {
+            parts.push('Yaad hai: ' + lowerFirst(rec.t) + '.');
+          } else {
+            parts.push(say(agent, P.ASK_MEMORY.none, ctx));
+          }
+          break;
+        }
+        case 'ask_other': {
+          var other = null;
+          for (var i = 0; i < ctx.agents.length; i++) if (ctx.agents[i].id === intent.other) other = ctx.agents[i];
+          if (other) {
+            var r = agent.rel[other.id] || 0;
+            var line;
+            var crossTown = (other.town || 'A') !== (agent.town || 'A');
+            var why = (PE.TownB && crossTown) ? PE.TownB.crossReason(agent.id, other.id) : null;
+            if (crossTown) {
+              if (r > 20) line = other.short + ' doosre kasbe me rehta hai, ' + (why ? why + '. ' : '') + 'Mahine me ek baar bus se milne aata hai.';
+              else line = other.short + '? Wo doosre kasbe ka hai. Kabhi bus me mil jaata hai, bas.';
+              parts.push(line);
+              var cm = agent.recall([other.short.toLowerCase()], clock);
+              if (cm) parts.push('Yaad hai, ' + lowerFirst(cm.t) + '.');
+              effects.rel += 0.4;
+              break;
+            }
+            if (r > 30) line = other.short + ' achha aadmi hai. Uske saath kaam karna aasan hota hai.';
+            else if (r > 0) line = other.short + '? Theek hai. Zyada baat nahi hoti par bura nahi hai.';
+            else if (r > -25) line = other.short + ' se zyada matlab nahi rakhta main. Apna kaam dekhta hoon.';
+            else line = other.short + '? Uski baat mat karo. Ek din hisaab hoga.';
+            parts.push(line);
+            var om = agent.recall([other.short.toLowerCase()], clock);
+            if (om && om.t.toLowerCase().indexOf(other.short.toLowerCase()) !== -1) {
+              parts.push('Yaad hai, ' + lowerFirst(om.t) + '.');
+            }
+            effects.rel += 0.4;
+          }
+          break;
+        }
+        case 'compliment': {
+          parts.push(say(agent, P.COMPLIMENT[agent.personality] || P.COMPLIMENT.friendly, ctx));
+          effects.mood += 5; effects.rel += 3;
+          if (agent.mood > 70 && U.chance(rnd, 0.4)) parts.push('Aaj tumhari wajah se mood achha ho gaya.');
+          break;
+        }
+        case 'insult': {
+          parts.push(say(agent, P.INSULT[agent.personality] || P.INSULT.friendly, ctx));
+          effects.mood -= 9; effects.rel -= 7;
+          if (agent.personality === 'difficult') effects.rel -= 3;
+          break;
+        }
+        case 'help': {
+          var wantsMoney = /pais|rupay|rupee|money|udhaar|udhar/.test(String(text).toLowerCase());
+          if (wantsMoney) {
+            if (agent.money > 400 && agent.rel.player > 0) {
+              var amt = 50 + Math.floor(rnd() * 3) * 50;
+              agent.money -= amt;
+              effects.money += amt;
+              parts.push(say(agent, P.HELP.shared, ctx));
+              parts.push('Ye lo ' + amt + ' rupaye. Jaldi wapas karna, kisi ko batana nahi.');
+              effects.rel += 4; effects.mood -= 1;
+              effects.memory = { t: 'Maine tumhe ' + amt + ' rupaye diye', k: 'help', s: 1, sal: 3.5 };
+            } else {
+              parts.push(say(agent, P.HELP.poor, ctx));
+              effects.rel -= 0.5;
+              effects.memory = { t: 'Tumne paise maange, main de nahi paya', k: 'help', s: -1, sal: 2 };
+            }
+          } else {
+            parts.push(say(agent, P.HELP.shared, ctx));
+            parts.push('Kaho, kya kaam hai. Main dekh sakta hoon to dekhta hoon.');
+            effects.rel += 1.5;
+            effects.memory = { t: 'Tumne madad maangi', k: 'help', s: 1, sal: 2 };
+          }
+          break;
+        }
+        case 'joke': {
+          parts.push(say(agent, P.JOKE.shared, ctx));
+          if (agent.personality === 'difficult' && U.chance(rnd, 0.4)) parts.push('Zyada hasi mat, kaam bhi hai.');
+          else parts.push(U.pick(rnd, ['Haan haan, thoda hasi aa gayi.', 'Bura nahi tha. Agli baar aur sunao.', 'Tum mazak bhi karte ho, ye naya hai.']));
+          effects.mood += 4; effects.rel += 1.5;
+          break;
+        }
+        case 'advice': {
+          parts.push({
+            friendly: 'Meri salah: jaldi mat karo. Yahan dheere chalne wale hi poora din kaam karte hain.',
+            introvert: 'Ek baat kahunga: sabse mat poocho. Do logon se poocho, kaam ho jayega.',
+            ambitious: 'Kaam me lag jao. Mauka ek baar aata hai, baat baad me karte hain.',
+            difficult: 'Sahi raste pe chalo, kisi ke aage peeche mat raho. Bas itna.',
+            creative: 'Kuch banao. Dimag me jo hai use bahar nikaalo, raasta apne aap mil jayega.'
+          }[agent.personality]);
+          effects.rel += 1.5;
+          break;
+        }
+        case 'farewell': {
+          var tail = agent.mood > 60 ? 'Phir aana.' : (agent.mood < 30 ? 'Haan, chalo.' : 'Theek hai, chalte hain.');
+          parts.push(say(agent, P.FAREWELL.shared, ctx));
+          parts.push(tail);
+          effects.endTalk = true;
+          effects.rel += 0.5;
+          break;
+        }
+        case 'question':
+        case 'freeform':
+        default: {
+          parts.push(U.pick(rnd, [
+            'Tumne jo kaha, wo sochne wali baat hai.',
+            'Is baat ka seedha jawab mere paas nahi.',
+            'Maine suna, par iske baare me kabhi socha nahi.',
+            'Ye baat mere dimag me baithi nahi abhi.',
+            'Hmm. Is par mujhe sochna padega.'
+          ]));
+          if (U.chance(rnd, 0.75)) parts.push(say(agent, P.PERSONALITY_LINES[agent.personality] || P.PERSONALITY_LINES.friendly, ctx));
+          if (rec && U.chance(rnd, 0.45)) parts.push('Waise, ' + lowerFirst(rec.t) + '.');
+          effects.rel += 0.2;
+          break;
+        }
+      }
+
+      // context flavour
+      if (asleep) {
+        parts.unshift('Zzz... arre, ' + (ctx.player.name || 'tum') + '? Main so raha hoon. ' + U.fmtClock(clock.minuteOfDay) + ' baje hain.');
+        effects.mood -= 1;
+      } else if (walking && U.chance(rnd, 0.55)) {
+        parts.push('Chalte chalte sun raha hoon, kaam par ja raha hoon.');
+      } else if (busy) {
+        parts.push('Ek minute, haath me kaam hai. Par tum bolo.');
+      }
+      if (PE.Standing) {
+        if (PE.Standing.knowsWell() && U.chance(rnd, 0.45)) {
+          parts.push(U.pick(rnd, [
+            'Tumse koi baat chhupani nahi - kasba tumhe apna aadmi maanta hai.',
+            'Tum jo bhi poocho, seedha jawab dunga. Tum par bharosa hai.',
+            'Kasbe me tumhara naam accha hai, ye main sun chuka hoon.'
+          ]));
+        } else if (PE.Standing.distrusted() && U.chance(rnd, 0.35)) {
+          parts.push(U.pick(rnd, [
+            'Tumhe abhi kuch din hue hain, sab kuch thodi bata dun.',
+            'Pehle thoda waqt guzar lo yahan, phir baat karenge.',
+            'Kasba me naye ho, isliye zyada nahi bolunga.'
+          ]));
+        }
+      }
+      if (agent.mood < 20 && U.chance(rnd, 0.35)) parts.push('Aaj man nahi hai baat karne ka, sach.');
+      if (agent.rel.player < -30 && U.chance(rnd, 0.45)) parts.push('Ab zyada mat bolo, mood kharab hota hai.');
+
+      var out = parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+      if (!out) out = 'Hmm.';
+
+      // avoid repeating the exact same opening twice in a row
+      var prev = agent._lastSaid || '';
+      if (prev && out.slice(0, 20) === prev.slice(0, 20)) {
+        var alt = out.split('. ').slice(1).join('. ');
+        if (alt.length > 14) out = alt;
+      }
+      agent._lastSaid = out;
+
+      if (!effects.memory) effects.memory = memoryForIntent(intent.id, agent, ctx);
+
+      return { text: out, intent: intent.id, effects: effects };
+    }
+  };
+
+  function memoryForIntent(intentId, agent, ctx) {
+    var pn = 'Tum';
+    var map = {
+      greet: { t: pn + 'ne mujhe salaam kiya', k: 'player', s: 1, sal: 1 },
+      ask_name: { t: pn + 'ne mera naam poocha', k: 'player', s: 1, sal: 1 },
+      ask_age: { t: pn + 'ne meri umar poochi', k: 'player', s: 0, sal: 1 },
+      ask_job: { t: pn + 'ne mera kaam poocha', k: 'player', s: 1, sal: 1 },
+      ask_home: { t: pn + 'ne mera ghar poocha', k: 'player', s: 1, sal: 1 },
+      ask_town: { t: pn + ' se kasbe ki baat hui', k: 'player', s: 1, sal: 1 },
+      ask_news: { t: pn + ' ne doosre kasbe ki khabar poochi', k: 'player', s: 1, sal: 1 },
+      ask_feel: { t: pn + 'ne poocha main kaisa hoon', k: 'player', s: 1, sal: 2 },
+      ask_doing: { t: pn + 'ne dekha main kaam kar raha tha', k: 'player', s: 0, sal: 1 },
+      ask_memory: { t: pn + 'ne purani baat yaad dilaayi', k: 'player', s: 1, sal: 2 },
+      compliment: { t: pn + 'ne meri tareef ki', k: 'player', s: 2, sal: 3 },
+      insult: { t: pn + 'ne mujhe gaali di', k: 'player', s: -3, sal: 4 },
+      help: { t: 'Tumne madad maangi', k: 'player', s: 1, sal: 2 },
+      joke: { t: pn + 'ne mazak sunaya', k: 'player', s: 2, sal: 2 },
+      advice: { t: pn + 'ne mujhse salah li', k: 'player', s: 1, sal: 2 },
+      farewell: { t: pn + 'ne alvida kaha', k: 'player', s: 0, sal: 1 },
+      ask_other: { t: pn + 'ne dusre logon ki baat ki', k: 'player', s: 0, sal: 1 },
+      question: { t: pn + 'ne kuch poocha jo main samajh nahi paya', k: 'player', s: 0, sal: 1 },
+      freeform: { t: pn + ' se ajeeb si baat hui', k: 'player', s: 0, sal: 1 }
+    };
+    return map[intentId] || map.freeform;
+  }
+
+  PE.Dialogue = Dialogue;
+})(window.PE);
+
+/* ===== sim.js ===== */
+/* Project Eternity - sim.js
+ * Simulation clock, agent ticks, routine dispatch, town events, NPC social life,
+ * and offline fast-forward.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var U = PE.util;
+  var D = PE.DATA;
+
+  var Sim = {
+    clock: { day: 1, minuteOfDay: 6 * 60 + 30, totalMinutes: 0 },
+    agents: [],
+    rnd: null,
+    seed: 20261214,
+    log: [],
+    news: [],            // doosre kasbe ki khabar (Din 5)
+    gone: {},            // Din 11: jo log kasba chhod kar chale gaye
+    player: null,
+    running: true,
+    speed: 1,            // 0 = paused, 1 = normal, 3, 10
+    minutesPerSecond: 2, // real second -> sim minutes at speed 1
+    onEvent: null,       // callback(event)
+    world: null,
+
+    init: function (seed, world) {
+      this.seed = seed || this.seed;
+      this.rnd = U.mulberry32(this.seed);
+      this.world = world;
+      this.clock = { day: 1, minuteOfDay: 7 * 60 + 40, totalMinutes: 7 * 60 + 40 };
+      this.log = [];
+      this.agents = [];
+      var self = this;
+      D.AGENTS.forEach(function (def, i) {
+        var a = new PE.Agent(def, U.mulberry32(self.seed + i * 7919));
+        self.agents.push(a);
+      });
+      // start everyone at home
+      this.agents.forEach(function (a) {
+        var home = world.locPos(a.homeId);
+        a.pos.x = home.x + (a.rnd() - 0.5) * 3;
+        a.pos.z = home.z + (a.rnd() - 0.5) * 3;
+        a.locId = a.homeId;
+      });
+      // seed some pre-existing relationships so the town is not a blank slate
+      this.seedRelationships();
+      this.news = [];
+      this.gone = {};
+      return this;
+    },
+
+    seedRelationships: function () {
+      var rel = [
+        ['ramesh', 'sunita', 25], ['ramesh', 'chhoti', 40], ['ramesh', 'vikram', -18],
+        ['sunita', 'chhoti', 35], ['sunita', 'dashrath', 20], ['sunita', 'meera', 30],
+        ['aarav', 'vikram', -25], ['aarav', 'ramesh', 15], ['meera', 'fatima', 22],
+        ['fatima', 'vikram', -10], ['dashrath', 'vikram', -22], ['chhoti', 'meera', 30],
+        ['aarav', 'meera', 18], ['ramesh', 'fatima', 20], ['sunita', 'fatima', 25],
+        ['ganesh', 'ramesh', 22], ['ganesh', 'kamla', 18], ['ganesh', 'vikram', -12],
+        ['anil', 'vikram', -8], ['anil', 'aarav', 24], ['anil', 'rohit', 20],
+        ['kamla', 'sunita', 26], ['kamla', 'meera', 15], ['kamla', 'fatima', 18],
+        ['rohit', 'chhoti', 28], ['rohit', 'aarav', 16], ['rohit', 'vikram', -15],
+        ['ganesh', 'meera', 14], ['anil', 'ganesh', 20], ['kamla', 'dashrath', 22]
+      ];
+      var by = {};
+      this.agents.forEach(function (a) { by[a.id] = a; });
+      rel.forEach(function (r) {
+        if (by[r[0]] && by[r[1]]) {
+          by[r[0]].rel[r[1]] = r[2];
+          by[r[1]].rel[r[0]] = r[2];
+        }
+      });
+      // a couple of starter memories so the first talks already have texture
+      var self = this;
+      var starter = [
+        ['ramesh', 'Vikram ne kal paise ka hisaab maanga', -1, 2],
+        ['sunita', 'Aarav ne khet me naya pump lagaya', 1, 2],
+        ['aarav', 'Pita se tractor ke paise par baat hui', -1, 2],
+        ['meera', 'Raat ki duty me ek bacche ko bukhar tha', -1, 3],
+        ['vikram', 'Panchayat ka tender kal khulega', 1, 3],
+        ['chhoti', 'Chalk se maidan me gaon ka naksha banaya', 2, 3],
+        ['dashrath', 'Mandir me subah sirf teen log aaye', 0, 1],
+        ['fatima', 'Ek shaadi ka order mila, teen kapde silne hain', 2, 3],
+        ['ganesh', 'Subah ki bus me ek bacche ka ticket nahi tha, chhod diya', 1, 2],
+        ['anil', 'Vikram ki gaadi ka brake theek kiya, paisa nahi mila', -2, 3],
+        ['kamla', 'Mandi me tamatar ka bhaav dugna tha', -1, 2],
+        ['rohit', 'Ek bacche ko straight drive sikhaayi, ab theek khelta hai', 2, 3]
+      ];
+      starter.forEach(function (s) {
+        var a = by[s[0]];
+        if (a) a.remember(s[1], 'event', s[2], s[3], self.clock);
+      });
+      // Din 5: dono kasbon ke beech rishte, aur naye kasbe ke logon ki apni yaadein
+      if (PE.TownB) PE.TownB.seedCross();
+      var starterB = [
+        ['saleem', 'Purane kasbe se Ramesh ki jalebi ki khushbu yaad hai', 2, 3],
+        ['kavita', 'Sunita ne kitaabon ki list bheji thi, ab jawab dena hai', 1, 2],
+        ['jaggu', 'Kal bus me Purane kasbe ka ek aadmi mila, mela ki baat kar raha tha', 1, 2],
+        ['prem', 'Anil ne naya socket bheja hai, paisa baaki hai', 0, 2],
+        ['naseem', 'Meera ne raat ki duty ka tareeka bataya', 1, 2],
+        ['bittu', 'Chhoti se patang ki baazi har baar haarta hoon', 1, 3]
+      ];
+      starterB.forEach(function (s) {
+        var a = by[s[0]];
+        if (a) a.remember(s[1], 'event', s[2], s[3], self.clock);
+      });
+    },
+
+    minuteOfDay: function () { return this.clock.minuteOfDay; },
+    timeLabel: function () { return 'Din ' + this.clock.day + ' · ' + U.fmtClock(this.clock.minuteOfDay); },
+
+    pushEvent: function (ev) {
+      ev.id = U.idgen('ev');
+      ev.day = this.clock.day;
+      ev.t = this.clock.minuteOfDay;
+      ev.ts = this.clock.totalMinutes;
+      this.log.push(ev);
+      if (this.log.length > 260) this.log.shift();
+      if (this.onEvent) this.onEvent(ev);
+      return ev;
+    },
+
+    // advance the clock by dtSim minutes
+    tick: function (dtSim) {
+      if (dtSim <= 0) return;
+      var steps = Math.ceil(dtSim / 5);
+      var step = dtSim / steps;
+      for (var s = 0; s < steps; s++) this.step(step);
+    },
+
+    step: function (dtSim) {
+      var c = this.clock;
+      var prevMinute = c.minuteOfDay;
+      c.totalMinutes += dtSim;
+      c.minuteOfDay += dtSim;
+      while (c.minuteOfDay >= 1440) { c.minuteOfDay -= 1440; c.day++; this.onNewDay(); }
+
+      var self = this;
+      this.agents.forEach(function (a) { self.tickAgent(a, dtSim, prevMinute); });
+      this.socialPass(dtSim);
+      if (PE.Events) PE.Events.tick();
+    },
+
+    // Din 9: naye aadmi ka aana (pehla Din 4, uske baad har 5we din)
+    checkArrivals: function (day) {
+      var self = this, list = (PE.DATA.NEWCOMERS || []);
+      list.forEach(function (def, i) {
+        if (day < 4 + i * 5) return;
+        if (self.agents.some(function (a) { return a.id === def.id; })) return;
+        if (self.gone && self.gone[def.id]) return;      // jo chala gaya wo wapas nahi aata
+        self.arriveNewcomer(def, false);
+      });
+    },
+
+    arriveNewcomer: function (def, quiet) {
+      var rnd = U.mulberry32((this.seed + 1234 + this.agents.length * 977) >>> 0);
+      var a = new PE.Agent(def, rnd);
+      var stop = (PE.Travel && PE.Travel.stops) ? PE.Travel.stops()['A'] : null;
+      var home = PE.World.locPos(def.homeId);
+      a.pos.x = stop ? stop.x + 1.6 : home.x;
+      a.pos.z = stop ? stop.z + 1.6 : home.z;
+      a.locId = stop ? 'bus_adda' : def.homeId;
+      a.activity = 'ghoom raha';
+      a.isNewcomer = true;
+      a.arrivedOn = this.clock.day;
+      if (PE.Game && PE.Game.scene) a.setMesh(PE.Game.scene, PE.Game.settings.labels);
+      // purane logon se rishte: kuch dost, ek se shak
+      (def.relPlan || []).forEach(function (r) {
+        var other = null;
+        PE.Sim.agents.forEach(function (x) { if (x.id === r[0]) other = x; });
+        if (other) {
+          a.rel[r[0]] = r[1];
+          other.rel[def.id] = r[1];
+        }
+      });
+      this.agents.push(a);
+      if (!quiet && PE.Drift) {
+        PE.Drift.add('Naya aadmi kasbe me aaya: ' + def.short + ' (' + def.job + ') - ' + def.arrivalLine, 'aagantuk', a.id, 9 * 60 + 40);
+      }
+      if (!quiet && PE.UI) {
+        if (PE.UI.showBanner) PE.UI.showBanner('Naya aadmi: ' + def.name + ' · ' + def.job, 'good');
+        if (PE.UI.toast) PE.UI.toast('Bus se naya aadmi aaya: ' + def.name, 4200);
+      }
+      return a;
+    },
+
+    // Din 11: koi kasba chhod kar chala jata hai
+    departAgent: function (a, reason) {
+      if (!a) return null;
+      var self = this;
+      var close = Object.keys(a.rel || {}).filter(function (k) { return k !== 'player' && a.rel[k] > 15; });
+      var playerKnew = (a.rel && a.rel.player || 0) > 15;
+      if (a.mesh && a.mesh.parent) a.mesh.parent.remove(a.mesh);
+      if (a.label && a.label.parent) a.label.parent.remove(a.label);
+      this.agents = this.agents.filter(function (x) { return x.id !== a.id; });
+      this.agents.forEach(function (o) { if (o.rel) delete o.rel[a.id]; });
+      close.forEach(function (id) {
+        var other = self.agents.filter(function (o) { return o.id === id; })[0];
+        if (other && other.remember) other.remember(a.short + ' kasba chhod kar chala gaya', 'khabar', 1.5, 2.5, self.clock);
+      });
+      this.gone[a.id] = { id: a.id, name: a.name, short: a.short, job: a.job, day: this.clock.day, reason: reason || 'yahan kaam nahi mila', playerKnew: playerKnew };
+      return this.gone[a.id];
+    },
+
+    isGone: function (id) { return !!this.gone[id]; },
+    goneList: function () {
+      var self = this;
+      return Object.keys(this.gone).map(function (k) { return self.gone[k]; })
+        .sort(function (a, b) { return b.day - a.day; });
+    },
+
+    onNewDay: function () {
+      this.pushEvent({ kind: 'day', text: 'Din ' + this.clock.day + ' shuru hua.', icon: 'sun' });
+      if (PE.Econ && PE.Econ.restock) PE.Econ.restock();
+      if (PE.Events) PE.Events.onDay();
+      if (PE.Drift) PE.Drift.onNewDay(this.clock.day);
+      this.agents.forEach(function (a) {
+        a.talkedToday = false;
+        // consolidate strong memories into long term, then let weak ones fade
+        a.shortMem.forEach(function (m) {
+          if (m.sal >= 2.5 && !m.long) { m.long = true; a.longMem.push(m); }
+        });
+        a.shortMem = a.shortMem.filter(function (m) { return m.long || m.sal >= 1.2; });
+        if (a.shortMem.length > 8) a.shortMem = a.shortMem.slice(-8);
+        if (a.longMem.length > 12) a.longMem = a.longMem.slice(-12);
+      });
+    },
+
+    tickAgent: function (a, dtSim, prevMinute) {
+      // schedule -> destination
+      var sched = a.scheduleAt(this.clock.minuteOfDay);
+      if (PE.Events) {
+        if (PE.Events.isSick(a)) sched = { loc: a.homeId, act: 'bimar' };
+        else {
+          var forced = PE.Events.forceLoc(a);
+          if (forced) sched = { loc: forced, act: forced === 'maidan' ? 'mela' : 'chunav' };
+        }
+      }
+      var destLoc = PE.World.locPos(sched.loc);
+      var farFromDest = destLoc && U.dist(a.pos.x, a.pos.z, destLoc.x, destLoc.z) > (destLoc.r || 4) + 5;
+      if ((sched.loc !== a.targetLoc || farFromDest) && !a.path) {
+        a.goTo(sched.loc, this);
+        if (sched.act !== a.activity) {
+          a.activity = sched.act;
+          if (this.isNoteworthyActivity(a, sched.act, prevMinute)) {
+            this.pushEvent({ kind: 'routine', who: a.id, text: a.short + ' ' + a.activityLabel() + ' (' + this.locName(sched.loc) + ')', icon: 'walk' });
+          }
+        }
+      }
+      if (a.path) {
+        var arrived = a.updateMovement(dtSim);
+        if (arrived) {
+          a.activity = sched.act;
+          this.pushEvent({ kind: 'arrive', who: a.id, text: a.short + ' ' + this.locName(a.locId) + ' pahunch gaya', icon: 'walk', minor: true });
+        }
+      } else {
+        a.activity = sched.act;
+      }
+
+      // mood / energy drift
+      var moodDrift = 0;
+      if (a.activity === 'kaam') moodDrift = a.traits.ambitious > 0.6 ? 0.012 : -0.004;
+      else if (a.activity === 'so raha') moodDrift = 0.02;
+      else if (a.activity === 'khana') moodDrift = 0.03;
+      else if (a.activity === 'ghoom raha' || a.activity === 'baith raha') moodDrift = a.traits.introvert > 0.6 ? 0.005 : 0.02;
+      if (a.activity === 'so raha') a.energy = U.clamp(a.energy + 0.06 * dtSim, 0, 100);
+      else a.energy = U.clamp(a.energy - 0.004 * dtSim, 0, 100);
+      a.mood = U.clamp(a.mood + moodDrift * dtSim + (a.energy < 25 ? -0.01 * dtSim : 0), 0, 100);
+
+      // income at end of work block (bacche kamate nahi - jeb kharchi ghar se)
+      var isStudent = /chhatra|student|school ka|school ki/i.test(a.job || '');
+      if (a.activity === 'kaam' && !isStudent && U.chance(a.rnd, 0.0016 * dtSim)) {
+        var earn = 40 + Math.floor(a.rnd() * 60);
+        a.money += earn;
+        if (U.chance(a.rnd, 0.25)) {
+          this.pushEvent({ kind: 'money', who: a.id, text: a.short + ' ne ' + earn + ' rupaye kamaye', icon: 'coin', minor: true });
+        }
+      }
+
+      // eating costs money: the bazaar economy
+      if (a.activity === 'khana' && U.chance(a.rnd, 0.02 * dtSim)) {
+        var cost = 10 + Math.floor(a.rnd() * 3) * 5;
+        if (PE.Econ && PE.Econ.agentSpend) PE.Econ.agentSpend(a, cost, 'Khane pe ' + cost + ' rupaye kharch kiye');
+      }
+
+      // spontaneous thoughts become memories
+      if (U.chance(a.rnd, 0.0009 * dtSim)) {
+        var thought = this.spontaneousThought(a);
+        if (thought) a.remember(thought, 'event', 0, 1, this.clock);
+      }
+    },
+
+    isNoteworthyActivity: function (a, act, prevMinute) {
+      var prevPhase = U.phaseOf(prevMinute), nowPhase = U.phaseOf(this.clock.minuteOfDay);
+      if (prevPhase !== nowPhase) return true;
+      return act === 'kaam' && U.chance(a.rnd, 0.3);
+    },
+
+    locName: function (id) {
+      for (var i = 0; i < D.LOCATIONS.length; i++) if (D.LOCATIONS[i].id === id) {
+        var n = D.LOCATIONS[i].name;
+        return n.replace('Ghar: ', '');
+      }
+      for (var b = 0; b < D.BUILDINGS.length; b++) if (D.BUILDINGS[b].id === id) return D.BUILDINGS[b].label;
+      return 'kahin';
+    },
+
+    spontaneousThought: function (a) {
+      var pool = {
+        friendly: ['Aaj kisi se baat nahi hui, ajeeb lag raha hai', 'Chai banani chahiye aaj', 'Bazaar me mehngai badh gayi lagti hai'],
+        introvert: ['Shant din tha, achha laga', 'Kal kisi se jhagda ho gaya, sochta rehta hoon', 'Akela waqt chahiye aaj'],
+        ambitious: ['Is kaam me paisa kam hai, kuch sochna padega', 'Agar yahi chal raha to agle saal tak kuch nahi badlega', 'Nayi yojana banani chahiye'],
+        difficult: ['Log kaam nahi karte, bas baatein karte hain', 'Aaj kisi ne phir mera hisaab poocha', 'Sabko tameez sikhaani padegi'],
+        creative: ['Ek tasveer dimag me hai, use banana hai', 'Kal ek kavita likhi thi, aaj dobara padhunga', 'Kuch naya banane ka mann hai']
+      };
+      return U.pick(a.rnd, pool[a.personality] || pool.friendly);
+    },
+
+    /* -------- NPC <-> NPC social life: help, chat, quarrel -------- */
+    socialPass: function (dtSim) {
+      if (U.chance(this.rnd, 0.02 * dtSim)) {
+        var awake = this.agents.filter(function (a) { return a.activity !== 'so raha' && !a.path; });
+        if (awake.length < 2) return;
+        var a = U.pick(this.rnd, awake);
+        // find someone nearby
+        var near = null, bestD = 1e9;
+        for (var i = 0; i < awake.length; i++) {
+          if (awake[i] === a) continue;
+          var d = U.dist(a.pos.x, a.pos.z, awake[i].pos.x, awake[i].pos.z);
+          if (d < 8 && d < bestD) { bestD = d; near = awake[i]; }
+        }
+        if (!near) return;
+        var rel = a.rel[near.id] || 0;
+        var roll = this.rnd();
+        var kind, dA = 0, text;
+        if (rel > 15 && roll < 0.5) {
+          kind = 'chat';
+          dA = 2 + this.rnd() * 3;
+          text = a.short + ' aur ' + near.short + ' baat karte dikhe';
+          a.remember(near.short + ' se dosti ki baat hui', 'npc', 1, 1.5, this.clock);
+          near.remember(a.short + ' se dosti ki baat hui', 'npc', 1, 1.5, this.clock);
+        } else if (rel > -10 && roll < 0.72) {
+          kind = 'help';
+          dA = 3;
+          text = a.short + ' ne ' + near.short + ' ki madad ki';
+          a.remember(near.short + ' ki madad ki', 'npc', 2, 2, this.clock);
+          near.remember(a.short + ' ne meri madad ki', 'npc', 2, 2.5, this.clock);
+        } else {
+          kind = 'quarrel';
+          dA = -6 - this.rnd() * 6;
+          text = a.short + ' aur ' + near.short + ' me jhagda hua';
+          a.remember(near.short + ' se jhagda hua', 'npc', -2, 3, this.clock);
+          near.remember(a.short + ' se jhagda hua', 'npc', -2, 3, this.clock);
+        }
+        a.relShift(near.id, dA);
+        near.relShift(a.id, dA);
+        a.moodShift(kind === 'quarrel' ? -6 : 4);
+        near.moodShift(kind === 'quarrel' ? -6 : 4);
+        this.pushEvent({ kind: kind, who: a.id, text: text, icon: kind === 'quarrel' ? 'angry' : 'chat' });
+      }
+
+      // gossip: occasionally a memory hops to a neighbour
+      if (U.chance(this.rnd, 0.008 * dtSim)) {
+        var src = U.pick(this.rnd, this.agents);
+        var dst = U.pick(this.rnd, this.agents);
+        if (src && dst && src !== dst && src.town === dst.town && src.shortMem.length) {
+          var m = U.pick(this.rnd, src.shortMem);
+          if (m && m.sal >= 2) {
+            dst.remember(src.short + ' ne bataya: ' + m.t, 'gossip', m.s * 0.5, 1.5, this.clock);
+          }
+        }
+      }
+    },
+
+    /* -------- offline fast forward -------- */
+    fastForward: function (elapsedMs, capDays) {
+      capDays = capDays || 3;
+      // offline time runs at half the live rate: the kasba lives on, but not at fast-forward speed
+      var simMinutes = (elapsedMs / 1000) * this.minutesPerSecond * 0.5;
+      var maxMinutes = capDays * 1440;
+      var capped = simMinutes > maxMinutes;
+      if (capped) simMinutes = maxMinutes;
+      if (simMinutes < 5) return { skipped: true };
+      var startDay = this.clock.day, startMin = this.clock.minuteOfDay;
+      var startRel = {};
+      this.agents.forEach(function (a) { startRel[a.id] = a.rel.player || 0; });
+
+      // run quietly: no event callbacks while fast-forwarding
+      var keepCb = this.onEvent;
+      this.onEvent = null;
+      var before = this.log.length;
+      var guard = 0;
+      while (simMinutes > 0 && guard++ < 4000) {
+        var chunk = Math.min(simMinutes, 30);
+        this.tick(chunk);
+        simMinutes -= chunk;
+      }
+      this.onEvent = keepCb;
+
+      var newEvents = this.log.slice(before);
+      var important = newEvents.filter(function (e) { return !e.minor; });
+      var pick = important.slice(-14);
+      var relChanges = [];
+      var self = this;
+      this.agents.forEach(function (a) {
+        var delta = (a.rel.player || 0) - startRel[a.id];
+        if (Math.abs(delta) > 0.5) relChanges.push({ id: a.id, name: a.short, delta: delta });
+      });
+      return {
+        skipped: false,
+        capped: capped,
+        realMinutes: elapsedMs / 60000,
+        simMinutes: (this.clock.day - startDay) * 1440 + (this.clock.minuteOfDay - startMin),
+        from: { day: startDay, minute: startMin },
+        to: { day: this.clock.day, minute: this.clock.minuteOfDay },
+        events: pick,
+        eventCount: newEvents.length,
+        relChanges: relChanges
+      };
+    }
+  };
+
+  PE.Sim = Sim;
+})(window.PE);
+
+/* ===== economy.js ===== */
+/* Project Eternity - economy.js
+ * Shops with stock and prices, the player buying and working for money,
+ * and the inhabitants spending on their own meals.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var U = PE.util;
+  var D = PE.DATA;
+
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt !== undefined) e.textContent = txt;
+    return e;
+  }
+
+  var Econ = {
+    shops: [],
+    game: null,
+    stats: { playerBuys: 0, workDone: 0, agentSpends: 0, agentSpendTotal: 0, workTotal: 0 },
+
+    init: function (game) {
+      this.game = game;
+      this.shops = D.SHOPS.map(function (s, i) {
+        var stock = {};
+        s.items.forEach(function (it) { stock[it.id] = 8 + Math.floor((i * 3 + it.price) % 5); });
+        return { id: s.id, label: s.label, owner: s.owner, loc: s.loc, items: s.items, stock: stock, closedUntil: 0 };
+      });
+      if (game.player.inventory === undefined) game.player.inventory = {};
+      if (!game.player.lastWork) game.player.lastWork = {};
+      return this;
+    },
+
+    // Din 8: dukaan do din ke liye band ho sakti hai
+    isClosed: function (shop) {
+      return !!shop && !!shop.closedUntil && shop.closedUntil > PE.Sim.clock.day;
+    },
+
+    closedMsg: function (shop) {
+      return 'Dukaan band hai (Din ' + shop.closedUntil + ' se khulegi)';
+    },
+
+    shopById: function (id) {
+      for (var i = 0; i < this.shops.length; i++) if (this.shops[i].id === id) return this.shops[i];
+      return null;
+    },
+
+    // nearest shop the player is standing at
+    shopNear: function (px, pz) {
+      var best = null, bd = 1e9;
+      for (var i = 0; i < this.shops.length; i++) {
+        var s = this.shops[i];
+        var loc = PE.World.locPos(s.loc);
+        var d = U.dist(px, pz, loc.x, loc.z);
+        if (d < 5 && d < bd) { bd = d; best = s; }
+      }
+      return best;
+    },
+
+    workNear: function (px, pz) {
+      var best = null, bd = 1e9;
+      for (var i = 0; i < D.WORK_SPOTS.length; i++) {
+        var w = D.WORK_SPOTS[i];
+        var loc = PE.World.locPos(w.loc);
+        var d = U.dist(px, pz, loc.x, loc.z);
+        if (d < 8 && d < bd) { bd = d; best = w; }
+      }
+      return best;
+    },
+
+    ownerOf: function (id) {
+      var found = null;
+      PE.Sim.agents.forEach(function (a) { if (a.id === id) found = a; });
+      return found;
+    },
+
+    buy: function (shopId, itemId) {
+      var g = this.game;
+      var shop = this.shopById(shopId);
+      if (!shop) return { ok: false, msg: 'Dukaan nahi mili' };
+      var item = null;
+      shop.items.forEach(function (it) { if (it.id === itemId) item = it; });
+      if (!item) return { ok: false, msg: 'Ye cheez nahi hai' };
+      if (this.isClosed(shop)) return { ok: false, msg: this.closedMsg(shop) };
+      if ((shop.stock[itemId] || 0) <= 0) return { ok: false, msg: 'Stock khatam ho gaya' };
+      var mul = (PE.Events ? PE.Events.priceMul() : 1) * (PE.Standing ? PE.Standing.priceMul() : 1);
+      var price = Math.round(item.price * mul);
+      var debt = 0;
+      if (g.player.money < price) {
+        // izzat ho to dukandaar chhoti udhaar de deta hai
+        var lim = PE.Standing ? PE.Standing.creditLimit() : 0;
+        var cur = g.player.debt || 0;
+        if (lim > 0 && (cur + price) <= lim) {
+          debt = price;
+        } else {
+          return { ok: false, msg: 'Paise kam hain (' + price + ' chahiye)' + (lim > 0 ? ' - udhaar ki hadd ' + lim + ' rupaye' : '') };
+        }
+      }
+
+      if (debt) {
+        g.player.debt = (g.player.debt || 0) + debt;
+      } else {
+        g.player.money -= price;
+      }
+      if (PE.Standing) PE.Standing.note('buys');
+      shop.stock[itemId] -= 1;
+      g.player.inventory[itemId] = (g.player.inventory[itemId] || 0) + 1;
+
+      this.stats.playerBuys++;
+      var lg = this.ledgerOf(shop);
+      lg.sold += 1; lg.soldRupees += price;
+      lg.items[itemId] = (lg.items[itemId] || 0) + 1;
+      var owner = this.ownerOf(shop.owner);
+      if (owner) {
+        owner.money += price;
+        owner.relShift('player', 1.6);
+        owner.moodShift(2);
+        owner.remember('Tumne meri dukaan se ' + item.name + ' kharida (' + price + ' rupaye)', 'player', 1, 2.5, PE.Sim.clock);
+      }
+      PE.Sim.pushEvent({ kind: 'money', text: g.player.name + ' ne ' + item.name + ' kharida (' + price + ' rupaye)', icon: 'coin', minor: true });
+      PE.UI.refreshMoney();
+      return { ok: true, price: price, debt: debt, msg: item.name + ' mil gaya, ' + price + ' rupaye diye' + (debt ? ' (udhaar)' : '') };
+    },
+
+    /* ---------------- bech-na aur dukandaar ka hisaab (Din 7) ---------------- */
+    SELL_MUL: 0.6,
+
+    // aaj ka hisaab: dukaan ne kya becha, kya wapas kharida
+    ledgerOf: function (shop) {
+      var day = PE.Sim.clock.day;
+      if (!shop.ledger || shop.ledger.day !== day) {
+        shop.ledger = { day: day, sold: 0, soldRupees: 0, bought: 0, boughtRupees: 0, meals: 0, items: {} };
+      }
+      return shop.ledger;
+    },
+
+    sellPriceOf: function (item) {
+      var mul = PE.Events ? PE.Events.priceMul() : 1;
+      var st = PE.Standing ? (2 - PE.Standing.priceMul()) : 1;   // izzat wale ko bechne par bhi behtar daam
+      return Math.max(1, Math.round(item.price * mul * this.SELL_MUL * st));
+    },
+
+    // player apna saaman dukandaar ko wapas bechta hai
+    sell: function (shopId, itemId) {
+      var g = this.game;
+      var shop = this.shopById(shopId);
+      if (!shop) return { ok: false, msg: 'Dukaan nahi mili' };
+      var item = null;
+      shop.items.forEach(function (it) { if (it.id === itemId) item = it; });
+      if (!item) return { ok: false, msg: 'Ye dukaan ye cheez nahi kharidti' };
+      if (this.isClosed(shop)) return { ok: false, msg: this.closedMsg(shop) };
+      if ((g.player.inventory[itemId] || 0) <= 0) return { ok: false, msg: 'Tumhare paas ye nahi hai' };
+      var price = this.sellPriceOf(item);
+      var owner = this.ownerOf(shop.owner);
+      if (owner && owner.money < price) {
+        return { ok: false, msg: 'Dukandaar ke paas paise kam hain (' + price + ' chahiye)' };
+      }
+      g.player.money += price;
+      g.player.inventory[itemId] -= 1;
+      if (g.player.inventory[itemId] <= 0) delete g.player.inventory[itemId];
+      shop.stock[itemId] = Math.min(14, (shop.stock[itemId] || 0) + 1);
+      if (owner) {
+        owner.money -= price;
+        owner.relShift('player', 1.0);
+        owner.remember('Tumne mujhe ' + item.name + ' wapas becha (' + price + ' rupaye)', 'player', 0.6, 2, PE.Sim.clock);
+      }
+      if (PE.Standing) PE.Standing.note('sells');
+      var lg = this.ledgerOf(shop);
+      lg.bought += 1;
+      lg.boughtRupees += price;
+      this.stats.playerSells = (this.stats.playerSells || 0) + 1;
+      PE.Sim.pushEvent({ kind: 'money', text: g.player.name + ' ne ' + item.name + ' ' + shop.label + ' ko becha (' + price + ' rupaye)', icon: 'coin', minor: true });
+      PE.UI.refreshMoney();
+      return { ok: true, price: price, msg: item.name + ' bech diya, ' + price + ' rupaye mile' };
+    },
+
+    // work for an hour at a place, get paid, the owner remembers
+    work: function (spot) {
+      var g = this.game;
+      var day = PE.Sim.clock.day;
+      if (g.player.lastWork[spot.id] === day) {
+        return { ok: false, msg: 'Aaj yahan kaam kar liya. Kal aana.' };
+      }
+      var pay = U.randInt(PE.Sim.rnd, spot.pay[0], spot.pay[1]);
+      PE.Sim.tick(45);
+      g.player.money += pay;
+      if (PE.Standing) PE.Standing.note('work');
+      // izzat ki udhaar pehle chukti hai
+      if (g.player.debt && g.player.debt > 0) {
+        var payBack = Math.min(g.player.debt, g.player.money);
+        if (payBack > 0) {
+          g.player.money -= payBack;
+          g.player.debt -= payBack;
+          if (g.player.debt <= 0) { g.player.debt = 0; }
+          PE.Sim.pushEvent({ kind: 'money', text: g.player.name + ' ne ' + payBack + ' rupaye udhaar chukaye', icon: 'coin' });
+          PE.UI.toast('Udhaar chuka diya: ₹' + payBack, 3200);
+        }
+      }
+      g.player.lastWork[spot.id] = day;
+      this.stats.workDone++;
+      this.stats.workTotal += pay;
+      var owner = this.ownerOf(spot.owner);
+      if (owner) {
+        owner.relShift('player', 2.5);
+        owner.moodShift(3);
+        owner.remember('Tumne ' + spot.label + ' me meri madad ki', 'help', 2, 3, PE.Sim.clock);
+      }
+      PE.Sim.pushEvent({ kind: 'money', text: g.player.name + ' ne ' + spot.label + ' me kaam kiya aur ' + pay + ' rupaye kamaye', icon: 'coin' });
+      PE.UI.refreshMoney();
+      return { ok: true, pay: pay, msg: spot.label + ' me 45 minute kaam kiya, ' + pay + ' rupaye mile' };
+    },
+
+    // called from the game loop
+    updateContext: function (g) {
+      if (g.talkingTo) { PE.UI.setContextAction(null); return; }
+      if (PE.Travel && PE.Travel.mode === 'ride') { PE.UI.setContextAction(null); return; }
+      var px = g.player.pos.x, pz = g.player.pos.z;
+      // bus adda: paas khade ho to bus ka button pehle
+      if (PE.Travel) {
+        var stB = PE.Travel.stops()[g.town || 'A'];
+        if (U.dist(px, pz, stB.x, stB.z) < 7.5) {
+          var tst = PE.Travel.status();
+          PE.UI.setContextAction({ kind: 'bus', label: tst.can ? ('Bus · ₹' + tst.fare) : 'Bus (band)', data: tst, disabled: false });
+          return;
+        }
+      }
+      var shop = this.shopNear(px, pz);
+      var spot = this.workNear(px, pz);
+      // whichever is closer wins, so a shop never hides the work in front of you
+      var shopD = shop ? U.dist(px, pz, PE.World.locPos(shop.loc).x, PE.World.locPos(shop.loc).z) : 1e9;
+      var spotD = spot ? U.dist(px, pz, PE.World.locPos(spot.loc).x, PE.World.locPos(spot.loc).z) : 1e9;
+      if (shop && shopD <= spotD) {
+        PE.UI.setContextAction({ kind: 'shop', label: shop.label, data: shop });
+        return;
+      }
+      if (spot) {
+        var done = g.player.lastWork[spot.id] === PE.Sim.clock.day;
+        PE.UI.setContextAction({ kind: 'work', label: done ? 'Kaam ho gaya' : 'Kaam karo', data: spot, disabled: done });
+        return;
+      }
+      PE.UI.setContextAction(null);
+    },
+
+    // us kasbe ki dukanein (Din 6: har kasbe ka apna paisa)
+    shopsInTown: function (town) {
+      var t = town || 'A';
+      var out = [];
+      for (var i = 0; i < this.shops.length; i++) {
+        var s = this.shops[i];
+        if (PE.Travel && PE.Travel.townOfZ(PE.World.locPos(s.loc).z) !== t) continue;
+        out.push(s);
+      }
+      return out.length ? out : this.shops;
+    },
+
+    // agent spending: they eat at the bazaar and pay a shop owner in their own kasba
+    agentSpend: function (agent, amount, reason) {
+      if (agent.money < amount) return false;
+      agent.money -= amount;
+      var shops = this.shopsInTown(agent.town || 'A');
+      var target = shops[Math.floor(agent.rnd() * shops.length)];
+      var owner = target ? this.ownerOf(target.owner) : null;
+      if (owner && owner !== agent) owner.money += Math.round(amount * 0.8);
+      if (target) {
+        var lg2 = this.ledgerOf(target);
+        lg2.meals += 1;
+        lg2.sold += 1;
+        lg2.soldRupees += Math.round(amount * 0.8);
+      }
+      this.stats.agentSpends++;
+      this.stats.agentSpendTotal += amount;
+      agent.remember((reason || 'Khane pe ' + amount + ' rupaye kharch kiye'), 'event', -0.3, 1, PE.Sim.clock);
+      return true;
+    },
+
+    restock: function () {
+      var rnd = PE.Sim.rnd;
+      this.shops.forEach(function (s) {
+        s.items.forEach(function (it) {
+          s.stock[it.id] = Math.min(14, (s.stock[it.id] || 0) + 4 + Math.floor(rnd() * 4));
+        });
+      });
+    },
+
+    /* ---------------- shop sheet ---------------- */
+    openShop: function (shop, msg) {
+      var self = this, g = this.game;
+      var pn = document.getElementById('panel');
+      if (pn) pn.classList.add('hidden');        // panel khula ho to band karo
+      var modal = document.getElementById('modal');
+      modal.classList.remove('hidden');
+      modal.innerHTML = '';
+      var sheet = el('div', 'sheet');
+      var head = el('div');
+      var closed = self.isClosed(shop);
+      var shutMsg = closed ? self.closedMsg(shop) : null;
+      var stLabel = PE.Standing ? PE.Standing.discountLabel() : null;
+      var debtNow = Math.round(g.player.debt || 0);
+      if (msg === shutMsg) msg = null;           // ek hi baat do baar na dikhe
+      head.innerHTML = '<div class="brand">Dukaan</div><h1 class="title" style="font-size:21px">' + U.esc(shop.label) + '</h1>' +
+        '<div class="sub" id="shopMoney">Tumhare paas ₹' + Math.round(g.player.money) +
+        (shutMsg ? ' · <b class="warn">' + U.esc(shutMsg) + '</b>' : '') +
+        (msg ? ' · <b class="warn">' + U.esc(msg) + '</b>' : '') +
+        (stLabel ? ' · <b style="color:#58c8a0">' + U.esc(stLabel) + '</b>' : '') +
+        (debtNow > 0 ? ' · <b class="warn">udhaar ₹' + debtNow + '</b>' : '') + '</div>';
+      sheet.appendChild(head);
+      var list = el('div');
+      shop.items.forEach(function (it) {
+        var stock = shop.stock[it.id] || 0;
+        var have = g.player.inventory[it.id] || 0;
+        var row = el('div', 'card');
+        row.style.marginBottom = '8px';
+        row.innerHTML = '<div class="row"><div class="grow"><b>' + U.esc(it.name) + '</b>' +
+          '<div class="muted">₹' + Math.round(it.price * (PE.Events ? PE.Events.priceMul() : 1) * (PE.Standing ? PE.Standing.priceMul() : 1)) +
+          (PE.Events && PE.Events.isMela() ? ' (mela ke daam)' : '') + ' · stock ' + stock +
+          (have ? ' · tumhare paas ' + have : '') + '</div></div></div>';
+        var acts = el('div', 'acts');
+        var btn = el('button', closed ? 'btn' : 'btn primary', closed ? 'Band' : (stock > 0 ? 'Kharido' : 'Khatam'));
+        var priceNow = Math.round(it.price * (PE.Events ? PE.Events.priceMul() : 1) * (PE.Standing ? PE.Standing.priceMul() : 1));
+        var canCredit = PE.Standing && PE.Standing.creditLimit() > 0 && ((g.player.debt || 0) + priceNow) <= PE.Standing.creditLimit();
+        btn.disabled = closed || stock <= 0 || (g.player.money < priceNow && !canCredit);
+        btn.addEventListener('click', function () {
+          var r = self.buy(shop.id, it.id);
+          PE.UI.toast(r.msg);
+          if (r.ok) { modal.classList.add('hidden'); self.openShop(shop); }
+        });
+        acts.appendChild(btn);
+        if (have > 0) {
+          var sp = self.sellPriceOf(it);
+          var sbtn = el('button', 'btn', 'Becho ₹' + sp);
+          if (closed) sbtn.disabled = true;
+          sbtn.addEventListener('click', function () {
+            var r = self.sell(shop.id, it.id);
+            PE.UI.toast(r.msg, 3200);
+            modal.classList.add('hidden');
+            self.openShop(shop, r.ok ? null : r.msg);   // wajah panel me hi dikhe
+          });
+          acts.appendChild(sbtn);
+        }
+        row.appendChild(acts);
+        list.appendChild(row);
+      });
+      sheet.appendChild(list);
+      var inv = el('div', 'card');
+      var names = {};
+      PE.DATA.SHOPS.forEach(function (s) { s.items.forEach(function (it) { names[it.id] = it.name; }); });
+      var invText = Object.keys(g.player.inventory).filter(function (k) { return g.player.inventory[k] > 0; })
+        .map(function (k) { return (names[k] || k) + ' x' + g.player.inventory[k]; }).join(', ');
+      inv.innerHTML = '<b>Tumhara saaman</b><div class="muted">' + (invText || 'kuch nahi') + '</div>';
+      sheet.appendChild(inv);
+      var foot = el('div', 'acts');
+      var led = el('button', 'btn', 'Hisaab dekho');
+      led.addEventListener('click', function () { self.openLedger(shop); });
+      var close = el('button', 'btn', 'Band karo');
+      close.addEventListener('click', function () { modal.classList.add('hidden'); });
+      foot.appendChild(led);
+      foot.appendChild(close);
+      sheet.appendChild(foot);
+      modal.appendChild(sheet);
+    },
+
+    // dukandaar ka hisaab: aaj kya bika, kya wapas kharida, net kamai
+    openLedger: function (shop) {
+      var modal = document.getElementById('modal');
+      modal.classList.remove('hidden');
+      modal.innerHTML = '';
+      var lg = this.ledgerOf(shop);
+      var owner = this.ownerOf(shop.owner);
+      var net = lg.soldRupees - lg.boughtRupees;
+      var sheet = el('div', 'sheet');
+      var best = null, bestN = 0;
+      Object.keys(lg.items).forEach(function (k) { if (lg.items[k] > bestN) { bestN = lg.items[k]; best = k; } });
+      var bestName = 'kuch nahi';
+      if (best) shop.items.forEach(function (it) { if (it.id === best) bestName = it.name; });
+      sheet.innerHTML = '<div class="brand">Dukandaar ka hisaab</div>' +
+        '<h1 class="title" style="font-size:21px">' + U.esc(shop.label) + '</h1>' +
+        '<div class="sub">Din ' + PE.Sim.clock.day + ' ka hisaab · ' + (owner ? U.esc(owner.short) : 'dukandaar') + ' ki dukaan</div>';
+      var card = el('div', 'card');
+      card.innerHTML =
+        '<div class="kv"><span>Aaj becha</span><b>' + lg.sold + ' saaman · ₹' + lg.soldRupees + '</b></div>' +
+        '<div class="kv"><span>Wapas kharida</span><b>' + lg.bought + ' saaman · ₹' + lg.boughtRupees + '</b></div>' +
+        '<div class="kv"><span>Net kamai</span><b>' + (net >= 0 ? '₹' + net : '-₹' + Math.abs(net)) + '</b></div>' +
+        '<div class="kv"><span>Sabse zyada bika</span><b>' + U.esc(bestName) + '</b></div>' +
+        '<div class="kv"><span>Dukandaar ke paas</span><b>₹' + Math.round(owner ? owner.money : 0) + '</b></div>';
+      sheet.appendChild(card);
+      var stock = el('div', 'card');
+      stock.innerHTML = '<b>Stock</b><div class="muted">' + shop.items.map(function (it) {
+        return U.esc(it.name) + ' ' + (shop.stock[it.id] || 0);
+      }).join(' · ') + '</div>';
+      sheet.appendChild(stock);
+      var ok = el('button', 'btn wide', 'Theek hai');
+      ok.style.marginTop = '8px';
+      ok.addEventListener('click', function () { modal.classList.add('hidden'); });
+      sheet.appendChild(ok);
+      modal.appendChild(sheet);
+    },
+
+    openWork: function (spot) {
+      var self = this, g = this.game;
+      var modal = document.getElementById('modal');
+      modal.classList.remove('hidden');
+      modal.innerHTML = '';
+      var sheet = el('div', 'sheet');
+      sheet.innerHTML = '<div class="brand">Kaam</div><h1 class="title" style="font-size:21px">' + U.esc(spot.label) + '</h1>' +
+        '<div class="sub">' + U.esc(spot.desc) + '<br>45 minute lagega, ' + spot.pay[0] + '-' + spot.pay[1] + ' rupaye milenge.</div>';
+      var go = el('button', 'btn primary wide', 'Kaam shuru karo');
+      go.addEventListener('click', function () {
+        var r = self.work(spot);
+        PE.UI.toast(r.msg, 3200);
+        modal.classList.add('hidden');
+        if (r.ok) {
+          var m = document.getElementById('modal');
+          m.classList.remove('hidden');
+          m.innerHTML = '';
+          var s2 = el('div', 'sheet');
+          s2.innerHTML = '<div class="brand">Kaam ho gaya</div><h1 class="title" style="font-size:21px">+' + r.pay + ' rupaye</h1>' +
+            '<div class="sub">' + U.esc(spot.label) + ' me 45 minute kaam kiya. Log tumhe ab pehchante hain.</div>' +
+            '<button class="btn primary wide" id="workOk">Theek hai</button>';
+          m.appendChild(s2);
+          s2.querySelector('#workOk').addEventListener('click', function () { m.classList.add('hidden'); });
+        }
+      });
+      sheet.appendChild(go);
+      var close = el('button', 'btn wide', 'Nahi, abhi nahi');
+      close.style.marginTop = '8px';
+      close.addEventListener('click', function () { modal.classList.add('hidden'); });
+      sheet.appendChild(close);
+      modal.appendChild(sheet);
+    },
+
+    contextAction: function (g) {
+      var px = g.player.pos.x, pz = g.player.pos.z;
+      // bus adda par khade ho to seedha bus panel
+      if (PE.Travel) {
+        var bStop = PE.Travel.stops()[g.town || 'A'];
+        if (U.dist(px, pz, bStop.x, bStop.z) < 7.5) { PE.Travel.openPanel(); return; }
+      }
+      var shop = this.shopNear(px, pz);
+      var spot = this.workNear(px, pz);
+      var shopD = shop ? U.dist(px, pz, PE.World.locPos(shop.loc).x, PE.World.locPos(shop.loc).z) : 1e9;
+      var spotD = spot ? U.dist(px, pz, PE.World.locPos(spot.loc).x, PE.World.locPos(spot.loc).z) : 1e9;
+      if (shop && shopD <= spotD) { this.openShop(shop); return; }
+      if (spot) { this.openWork(spot); return; }
+      PE.UI.toast('Paas me koi dukaan ya kaam nahi hai', 2200);
+    }
+  };
+
+  PE.Econ = Econ;
+})(window.PE);
+
+/* ===== standing.js ===== */
+/* Project Eternity - standing.js
+ * Din 10: kasba tumhe kaise dekhta hai. Har rishta alag hota hai, par poora
+ * kasba ek samajh banata hai - "izzat" (standing). Wo rishton, kaam,
+ * kharid-bech, madad aur khabar se banti hai, aur usse daam, udhaar aur
+ * logon ki baat badalti hai.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var U = PE.util;
+
+  var TIERS = [
+    { id: 'shak', upto: 22, label: 'shak ke ghere me', color: '#e2604d',
+      blurb: 'Log tumhe abhi nahi jaante. Daam thoda zyada lagta hai, baat adhoori rehti hai.' },
+    { id: 'naya', upto: 40, label: 'naya chehra', color: '#e8b04b',
+      blurb: 'Chehra pehchana ja raha hai. Thodi mehnat aur baat se izzat badhegi.' },
+    { id: 'pehchan', upto: 62, label: 'jaan-pehchan', color: '#e8b04b',
+      blurb: 'Kasba tumhe jaanta hai. Dukandaar baat karke daam theek karta hai.' },
+    { id: 'bharosa', upto: 82, label: 'bharosa', color: '#58c8a0',
+      blurb: 'Log tum par bharosa karte hain. Daam me chhoot, aur chhoti udhaar bhi milti hai.' },
+    { id: 'izzatdar', upto: 101, label: 'kasbe ka izzatdar', color: '#58c8a0',
+      blurb: 'Kasba tumhe apna aadmi maanta hai. Log apni asli baat batate hain, dukaan par sabse kam daam.' }
+  ];
+
+  var Standing = {
+    state: { work: 0, buys: 0, sells: 0, helps: 0, talks: 0, votes: 0, gossipGood: 0, gossipBad: 0 },
+
+    reset: function () {
+      this.state = { work: 0, buys: 0, sells: 0, helps: 0, talks: 0, votes: 0, gossipGood: 0, gossipBad: 0 };
+      return this;
+    },
+
+    note: function (kind, n) {
+      var v = (typeof n === 'number') ? n : 1;
+      if (this.state[kind] === undefined) this.state[kind] = 0;
+      this.state[kind] += v;
+    },
+
+    avgRel: function () {
+      if (!PE.Sim || !PE.Sim.agents.length) return 0;
+      var sum = 0;
+      PE.Sim.agents.forEach(function (a) { sum += (a.rel.player || 0); });
+      return sum / PE.Sim.agents.length;
+    },
+
+    // 0..100 - poore kasbe ka samajh
+    score: function () {
+      var s = this.state;
+      var v = 50 + this.avgRel() * 0.45;
+      v += Math.min(12, (s.work || 0) * 1.2);
+      v += Math.min(10, (s.helps || 0) * 4);
+      v += Math.min(6, (s.talks || 0) * 0.15);
+      v += Math.min(6, ((s.buys || 0) + (s.sells || 0)) * 0.25);
+      v += Math.min(6, (s.votes || 0) * 3);
+      v += Math.min(6, (s.gossipGood || 0) * 1.5);
+      v -= Math.min(12, (s.gossipBad || 0) * 3);
+      return Math.max(0, Math.min(100, Math.round(v)));
+    },
+
+    tier: function () {
+      var sc = this.score();
+      for (var i = 0; i < TIERS.length; i++) if (sc < TIERS[i].upto) return TIERS[i];
+      return TIERS[TIERS.length - 1];
+    },
+
+    // dukaan ka daam: kam izzat par mehnga, zyada izzat par sasta
+    priceMul: function () {
+      var sc = this.score();
+      if (sc >= 82) return 0.92;
+      if (sc >= 62) return 0.95;
+      if (sc < 22) return 1.08;
+      if (sc < 40) return 1.04;
+      return 1;
+    },
+
+    discountLabel: function () {
+      var m = this.priceMul();
+      if (m < 1) return 'Izzat ki chhoot ' + Math.round((1 - m) * 100) + '%';
+      if (m > 1) return 'Naye aadmi ka daam ' + Math.round((m - 1) * 100) + '% zyada';
+      return null;
+    },
+
+    // izzat wale ko chhoti udhaar milti hai
+    creditLimit: function () {
+      var sc = this.score();
+      if (sc >= 82) return 60;
+      if (sc >= 62) return 40;
+      return 0;
+    },
+
+    knowsWell: function () { return this.score() >= 62; },
+    distrusted: function () { return this.score() < 22; },
+
+    // khabar panel / menu ke liye line
+    khabar: function () {
+      var t = this.tier(), sc = this.score();
+      return {
+        score: sc,
+        tier: t,
+        text: 'Kasba tumhe "' + t.label + '" samajhta hai (izzat ' + sc + '/100)',
+        detail: t.blurb
+      };
+    },
+
+    serialize: function () {
+      return { state: this.state, score: this.score() };
+    },
+
+    // purane save me standing nahi hoti - rel se hi shuru ho jaati hai
+    apply: function (data) {
+      this.reset();
+      if (data && data.state) {
+        var d = data.state;
+        Object.keys(this.state).forEach(function (k) {
+          if (typeof d[k] === 'number') this.state[k] = d[k];
+        }, this);
+      }
+      return true;
+    }
+  };
+
+  PE.Standing = Standing;
+})(window.PE);
+
+/* ===== drift.js ===== */
+/* Project Eternity - drift.js
+ * Din 8: kasba tumhare bina bhi badalta hai.
+ * Har naye din logon ka paisa kamata-kharchta hai, koi ameer hota hai koi
+ * dabta hai, koi dukaan band hoti hai aur phir khulti hai. Har badlav ek
+ * khabar banta hai, jise tum log se sun sakte ho aur panel me padh sakte ho.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var U = PE.util;
+
+  // roz ka kamai-kharcha ka andaza, kaam ki jagah se (rupaye/din)
+  var WAGE = {
+    dukaan_ramesh: [85, 135],
+    dukaan_fatima: [70, 115],
+    dukaan_kirana: [80, 125],
+    bazaar: [55, 95],
+    workshop: [70, 110],
+    school: [65, 100],
+    hospital: [70, 110],
+    bus_adda: [75, 120],
+    khet: [55, 95],
+    maidan: [45, 80],
+    mandir: [40, 70],
+    panchayat: [60, 95]
+  };
+  var WAGE_DEFAULT = [50, 90];
+
+  var TIERS = [
+    { id: 'garib', upto: 1200, label: 'garib' },
+    { id: 'aam', upto: 3400, label: 'aam' },
+    { id: 'sampann', upto: Infinity, label: 'sampann' }
+  ];
+
+  var Drift = {
+    khabar: [],          // {day, minute, text, kind, agentId}
+    ranks: {},           // agentId -> kal ki paise ki rank (1 = sabse ameer)
+    poorDays: {},        // agentId -> lagatar kitne din paisa kam raha
+    lowDays: {},         // agentId -> lagatar kitne din guzara mushkil raha
+    lastDeparture: 0,    // Din 11: aakhri baar koi kab chala gaya
+    lastDay: 0,
+    MAX: 40,
+    stats: { days: 0, total: 0, band: 0, khuli: 0, up: 0, down: 0 },
+
+    reset: function () {
+      this.khabar = [];
+      this.ranks = {};
+      this.poorDays = {};
+      this.lowDays = {};
+      this.lastDeparture = 0;
+      this.lastDay = 0;
+      this.stats = { days: 0, total: 0, band: 0, khuli: 0, up: 0, down: 0 };
+      return this;
+    },
+
+    tierOf: function (money) {
+      for (var i = 0; i < TIERS.length; i++) if (money < TIERS[i].upto) return TIERS[i].id;
+      return 'aam';
+    },
+
+    add: function (text, kind, agentId, minute) {
+      var c = PE.Sim.clock;
+      var min = (typeof minute === 'number') ? minute : Math.round(c.minuteOfDay);
+      var item = { day: c.day, minute: min, text: text, kind: kind || 'aam', agentId: agentId || null };
+      this.khabar.push(item);
+      if (this.khabar.length > this.MAX) this.khabar = this.khabar.slice(-this.MAX);
+      this.stats.total++;
+      if (kind === 'dukaan' || kind === 'aagantuk' || kind === 'gaya') {
+        PE.Sim.pushEvent({ kind: 'khabar', text: text, icon: 'news' });
+      } else {
+        PE.Sim.pushEvent({ kind: 'khabar', text: text, icon: 'news', minor: true });
+      }
+      return item;
+    },
+
+    // nayi sabse pehle; naye aadmi ki khabar hamesha sabse upar
+    latest: function (n) {
+      var k = this.khabar.slice().sort(function (a, b) {
+        var ta = a.day * 1440 + a.minute, tb = b.day * 1440 + b.minute;
+        return tb - ta;
+      });
+      var guests = k.filter(function (x) { return x.kind === 'aagantuk' || x.kind === 'gaya'; });
+      var rest = k.filter(function (x) { return x.kind !== 'aagantuk' && x.kind !== 'gaya'; });
+      return guests.concat(rest).slice(0, n || 1);
+    },
+
+    forAgent: function (agentId, n) {
+      var out = [];
+      for (var i = this.khabar.length - 1; i >= 0 && out.length < (n || 3); i--) {
+        if (this.khabar[i].agentId === agentId) out.push(this.khabar[i]);
+      }
+      return out;
+    },
+
+    // naye din par ek hi baar chalta hai
+    onNewDay: function (day) {
+      if (this.lastDay === day) return false;
+      this.lastDay = day;
+      this.rollDay(day);
+      return true;
+    },
+
+    rollDay: function (day) {
+      if (!PE.Sim || !PE.Sim.agents.length || !PE.Econ) return;
+      var rnd = U.mulberry32((PE.Sim.seed + day * 7919) >>> 0);
+      var self = this;
+      this.stats.days++;
+
+      // 1) kamai aur kharcha, aur tier (ameer / aam / garib) badalna
+      var flavor = 0;      // ek din me zyada se zyada 2 hi aam khabar
+      PE.Sim.agents.forEach(function (a) {
+        // bacche kamate nahi - unki jeb kharchi ghar se aati hai
+        var isKid = /chhatra|student|school ka|school ki/i.test(a.job || '');
+        var w = isKid ? [5, 22] : (WAGE[a.jobPlace] || WAGE_DEFAULT);
+        var income = w[0] + rnd() * (w[1] - w[0]);
+        // bacche ghar ka kharcha nahi uthate - unki jeb kharchi chhoti hoti hai
+        var kharcha = isKid ? (2 + rnd() * 9) : (45 + rnd() * 80 + (a.traits && a.traits.ambitious > 0.7 ? 12 : 0));
+        var net = Math.round(income - kharcha);
+        var before = self.tierOf(a.money);
+        var wasPoor = a.money < 40;
+        a.money = Math.max(0, Math.round(a.money + net));
+        // paisa khatam? padosi udhaar deta hai - koi 0 par atak kar bebas nahi rehta
+        if (a.money < 40) {
+          a.money = 80 + Math.round(rnd() * 80);
+          if (!isKid) self.poorDays[a.id] = (self.poorDays[a.id] || 0) + 1;   // roz udhaar = guzara nahi
+          if (!wasPoor && !isKid) {
+            self.add(a.short + ' ke paas paisa khatam ho gaya tha, padosi ne udhaar diya', 'paisa', a.id, 7 * 60 + Math.floor(rnd() * 120));
+          }
+        }
+        var after = self.tierOf(a.money);
+        if (before !== after) {
+          var mMorning = 5 * 60 + 30 + Math.floor(rnd() * 90);
+          if (after === 'garib') {
+            self.stats.down++;
+            self.add(a.short + ' par udhaar chadh gaya, ghar ka kharcha nahi nikla', 'paisa', a.id, mMorning);
+          } else if (after === 'sampann') {
+            self.stats.up++;
+            self.add(a.short + ' ke paas paisa badh gaya, ab kasbe ke sampann logon me ginta hai', 'paisa', a.id, mMorning);
+          } else if (before === 'garib') {
+            self.add(a.short + ' ne udhaar utaar diya, ab phir theek hai', 'paisa', a.id, mMorning);
+          } else {
+            self.add(a.short + ' ka dhandha dheela pad gaya', 'paisa', a.id, mMorning);
+          }
+        } else if (a.money > 250) {
+          self.poorDays[a.id] = 0;
+        }
+        if (net > 45 && flavor < 2 && U.chance(rnd, 0.35)) {
+          flavor++;
+          self.add(U.pick(rnd, [
+            a.short + ' ne aaj achha kamaya (' + net + ' rupaye bache)',
+            a.short + ' ke haath khush hain, aaj ' + net + ' rupaye bache',
+            a.short + ' ne aaj mandi me accha daam paaya'
+          ]), 'paisa', a.id, 6 * 60 + Math.floor(rnd() * 120));
+        } else if (net < -25 && flavor < 2 && U.chance(rnd, 0.3)) {
+          flavor++;
+          self.add(U.pick(rnd, [
+            a.short + ' ke ghar me tighti hai, mahine ka hisaab nahi mil raha',
+            a.short + ' ka kharcha badh gaya, udhaar lena pad raha hai',
+            a.short + ' ne kaha mahina mushkil se kat raha hai'
+          ]), 'paisa', a.id, 19 * 60 + Math.floor(rnd() * 120));
+        }
+      });
+
+      // 2) kaun kasbe me upar chadh raha hai, kaun neeche gir raha hai
+      var sorted = PE.Sim.agents.slice().sort(function (x, y) { return y.money - x.money; });
+      var ranks = {}, bestJump = null;
+      sorted.forEach(function (a, i) {
+        ranks[a.id] = i + 1;
+        var was = self.ranks[a.id];
+        if (!was) return;
+        var jump = was - (i + 1);          // + = upar chadha
+        if (Math.abs(jump) >= 4 && (!bestJump || Math.abs(jump) > Math.abs(bestJump.jump))) {
+          bestJump = { a: a, jump: jump };
+        }
+      });
+      if (bestJump) {
+        var bj = bestJump;
+        if (bj.jump > 0) {
+          self.add(bj.a.short + ' kasbe me upar chadh raha hai - paise ke hisaab se ' + (bj.jump) + ' jagah aage', 'paisa', bj.a.id, 8 * 60 + Math.floor(rnd() * 180));
+        } else {
+          self.add(bj.a.short + ' ' + (-bj.jump) + ' jagah neeche khisak gaya, ghar ka kharcha badh gaya', 'paisa', bj.a.id, 18 * 60 + Math.floor(rnd() * 180));
+        }
+      }
+      this.ranks = ranks;
+
+      // 3) har 5we din kisi ke saath kuch bada hota hai
+      if (day % 5 === 0) {
+        // bade logon me se hi koi, bacchon ko jameen ka paisa nahi milta
+        var agents2 = PE.Sim.agents.filter(function (a) { return !/chhatra|student|school ka|school ki/i.test(a.job || ''); });
+        if (!agents2.length) agents2 = PE.Sim.agents;
+        var lucky = agents2[Math.floor(rnd() * agents2.length)];
+        var amount = 150 + Math.round(rnd() * 280);
+        if (U.chance(rnd, 0.5)) {
+          lucky.money += amount;
+          self.add(lucky.short + ' ko purani jameen bechne ka paisa mila (' + amount + ' rupaye)', 'paisa', lucky.id, 9 * 60 + Math.floor(rnd() * 180));
+        } else {
+          lucky.money = Math.max(0, lucky.money - amount);
+          self.add(lucky.short + ' ka bada nuksan hua, dawa aur marammat par ' + amount + ' rupaye gaye', 'paisa', lucky.id, 20 * 60 + Math.floor(rnd() * 120));
+        }
+      }
+
+      // 4) Din 11: koi kasba chhod kar chala jata hai
+      if (PE.Sim.agents.length > 14 && day >= 5 && (!this.lastDeparture || (day - this.lastDeparture) >= 7)) {
+        var shops11 = PE.Econ.shops || [];
+        var eligible = [];
+        PE.Sim.agents.forEach(function (a) {
+          var isKid = /chhatra|student|school ka|school ki/i.test(a.job || '');
+          if (isKid) { self.poorDays[a.id] = 0; self.lowDays[a.id] = 0; return; }   // bacche ghar nahi chhodte
+          if (shops11.some(function (sh) { return sh.owner === a.id; })) return;     // dukaan wale nahi jaate
+          var cameOn = (typeof a.arrivedOn === 'number') ? a.arrivedOn : day;
+          if (a.isNewcomer && (day - cameOn) < 6) return;                            // naya aadmi thoda ruk kar jaye
+          var rels = Object.keys(a.rel || {}).filter(function (k) { return k !== 'player'; }).map(function (k) { return a.rel[k]; });
+          var worst = rels.length ? Math.min.apply(null, rels) : 99;
+          var best = rels.length ? Math.max.apply(null, rels) : 0;
+          var lonely = day >= 8 && worst < -35 && best < 10;                         // koi dost hi nahi
+          var low = (a.money || 0) < 500;
+          self.lowDays[a.id] = low ? (self.lowDays[a.id] || 0) + 1 : 0;
+          eligible.push({ a: a, lonely: lonely, low: self.lowDays[a.id] >= 5, poor: (self.poorDays[a.id] || 0) >= 3 });
+        });
+        var pick11 = eligible.filter(function (e) { return e.poor || e.low || e.lonely; })[0] || null;
+        // kabhi shehar se naukri ka bulawa aa jata hai
+        if (!pick11 && U.chance(rnd, 0.1)) {
+          var pool11 = eligible.filter(function (e) {
+            return (e.a.traits && e.a.traits.ambitious > 0.55) && (e.a.money || 0) < 1400;
+          });
+          if (pool11.length) pick11 = { a: U.pick(rnd, pool11).a, why: 'shehar se naukri ka bulawa aaya' };
+        }
+        if (pick11) {
+          var why11 = pick11.why || (pick11.poor ? 'yahan ghar ka kharcha nahi nikal raha tha'
+            : (pick11.low ? 'yahan guzara mushkil ho gaya tha' : 'kisi se banti nahi thi'));
+          var gone = PE.Sim.departAgent(pick11.a, why11);
+          this.lastDeparture = day;
+          this.add(pick11.a.short + ' kasba chhod kar chala gaya - ' + why11, 'gaya', pick11.a.id, 7 * 60 + Math.floor(rnd() * 90));
+          if (gone && gone.playerKnew) {
+            this.add(pick11.a.short + ' jaate waqt tumhara naam le raha tha', 'gaya', pick11.a.id, 8 * 60 + Math.floor(rnd() * 60));
+            if (PE.UI && PE.UI.showBanner) PE.UI.showBanner(pick11.a.name + ' kasba chhod kar chala gaya', 'bad');
+          }
+        }
+      }
+
+      // 5) naya aadmi kasbe me aata hai
+      if (PE.Sim.checkArrivals) PE.Sim.checkArrivals(day);
+
+      // 5b) har din kam se kam ek khabar (khaali din na ho)
+      var todayCount = 0;
+      for (var ki = this.khabar.length - 1; ki >= 0; ki--) {
+        if (this.khabar[ki].day === day) todayCount++;
+      }
+      if (!todayCount && PE.Sim.agents.length) {
+        var richest = PE.Sim.agents.slice().sort(function (x, y) { return y.money - x.money; })[0];
+        this.add(richest.short + ' abhi kasbe me sabse ameer hai (₹' + Math.round(richest.money) + ')', 'paisa', richest.id, 7 * 60 + Math.floor(rnd() * 60));
+      }
+
+      // 6) dukaan band aur khulti hui dukaan
+      var shops = PE.Econ.shops || [];
+      shops.forEach(function (s) {
+        if (s.closedUntil && day >= s.closedUntil) {
+          s.closedUntil = 0;
+          self.stats.khuli++;
+          self.add(s.label + ' phir khul gayi. Dukandaar ne shuttered utaar diya', 'dukaan', s.owner, 8 * 60 + Math.floor(rnd() * 60));
+        }
+      });
+      // ek waqt me ek hi dukaan band - warna aadha bazaar hi band milta hai
+      if (this.closedShops().length === 0 && U.chance(rnd, 0.4)) {
+        var open = shops.filter(function (s) { return !s.closedUntil; });
+        if (open.length > 1) {
+          var pickShop = open[Math.floor(rnd() * open.length)];
+          var owner = PE.Econ.ownerOf(pickShop.owner);
+          pickShop.closedUntil = day + 2;
+          self.stats.band++;
+          if (owner) owner.money = Math.max(0, owner.money - 40);
+          self.add(pickShop.label + ' do din ke liye band. Dukandaar ka hisaab bigad gaya', 'dukaan', pickShop.owner, 10 * 60 + Math.floor(rnd() * 8 * 60));
+        }
+      }
+    },
+
+    closedShops: function () {
+      return (PE.Econ && PE.Econ.shops ? PE.Econ.shops : []).filter(function (s) { return !!s.closedUntil; });
+    },
+
+    // panel ka upar wala hissa
+    summary: function () {
+      var agents = PE.Sim.agents;
+      var richest = null, poorest = null;
+      agents.forEach(function (a) {
+        if (!richest || a.money > richest.money) richest = a;
+        if (!poorest || a.money < poorest.money) poorest = a;
+      });
+      var tierCount = { garib: 0, aam: 0, sampann: 0 };
+      agents.forEach(function (a) { tierCount[this.tierOf(a.money)]++; }, this);
+      return {
+        days: this.stats.days,
+        khabar: this.khabar.length,
+        closed: this.closedShops().length,
+        richest: richest, poorest: poorest,
+        tierCount: tierCount
+      };
+    },
+
+    serialize: function () {
+      return {
+        khabar: this.khabar.slice(-this.MAX),
+        ranks: this.ranks,
+        poorDays: this.poorDays,
+        lowDays: this.lowDays,
+        lastDeparture: this.lastDeparture,
+        lastDay: this.lastDay,
+        stats: this.stats
+      };
+    },
+
+    // purane save me drift block hi nahi hota - khaali se shuru, kuch tootta nahi
+    apply: function (data, day) {
+      this.reset();
+      if (!data) return false;
+      if (Array.isArray(data.khabar)) this.khabar = data.khabar.slice(-this.MAX);
+      if (data.ranks && typeof data.ranks === 'object') this.ranks = data.ranks;
+      if (data.poorDays && typeof data.poorDays === 'object') this.poorDays = data.poorDays;
+      if (data.lowDays && typeof data.lowDays === 'object') this.lowDays = data.lowDays;
+      if (typeof data.lastDeparture === 'number') this.lastDeparture = data.lastDeparture;
+      this.lastDay = typeof data.lastDay === 'number' ? data.lastDay : (day || 0);
+      if (data.stats) {
+        var s = data.stats;
+        this.stats = {
+          days: s.days || 0, total: s.total || 0, band: s.band || 0,
+          khuli: s.khuli || 0, up: s.up || 0, down: s.down || 0
+        };
+      }
+      return true;
+    }
+  };
+
+  PE.Drift = Drift;
+})(window.PE);
+
+/* ===== events.js ===== */
+/* Project Eternity - events.js
+ * Town level events: mela (fair), panchayat chunav (election), bimari (illness).
+ * Each one changes routine, mood, money and relationships, and the inhabitants talk about it.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var U = PE.util;
+  var D = PE.DATA;
+
+  var DEFS = {
+    mela: {
+      id: 'mela', name: 'Mela', place: 'maidan',
+      startHour: 15, endHour: 21, every: 3,
+      blurb: 'Maidan me mela laga hai. Jalebi, jhula, bheed aur mehngai.'
+    },
+    chunav: {
+      id: 'chunav', name: 'Panchayat Chunav', place: 'panchayat',
+      startHour: 10, endHour: 17, every: 5,
+      blurb: 'Aaj panchayat ka chunav hai. Do naam, poori kasba baant rahi hai.'
+    },
+    bimari: {
+      id: 'bimari', name: 'Bimari', place: 'home',
+      startHour: 7, endHour: 22, every: 0,
+      blurb: 'Kasbe me kisi ko bukhar hai. Kaam chhoot raha hai, paisa ilaaj me ja raha hai.'
+    }
+  };
+
+  var Events = {
+    game: null,
+    state: {
+      active: null,
+      last: { mela: -99, chunav: -99 },
+      sick: {},
+      votes: {},
+      pradhan: null,
+      history: []
+    },
+    onBanner: null,
+
+    init: function (game) {
+      this.game = game;
+      if (!this.state) this.reset();
+      return this;
+    },
+
+    reset: function () {
+      this.state = { active: null, last: { mela: -99, chunav: -99 }, sick: {}, votes: {}, pradhan: null, history: [] };
+    },
+
+    day: function () { return PE.Sim.clock.day; },
+    minute: function () { return PE.Sim.clock.minuteOfDay; },
+
+    candidateNames: function () {
+      var names = {};
+      PE.Sim.agents.forEach(function (a) { names[a.id] = a.short; });
+      return names;
+    },
+
+    candidates: function () { return ['vikram', 'sunita']; },
+
+    agent: function (id) {
+      var found = null;
+      PE.Sim.agents.forEach(function (a) { if (a.id === id) found = a; });
+      return found;
+    },
+
+    // ---------- what is running / what is next ----------
+    activeType: function () { return this.state.active ? this.state.active.type : null; },
+
+    isMela: function () { return this.activeType() === 'mela'; },
+    isChunav: function () { return this.activeType() === 'chunav'; },
+    isBimari: function () { return this.activeType() === 'bimari'; },
+
+    priceMul: function () { return this.isMela() ? 1.3 : 1; },
+
+    isSick: function (agent) {
+      var until = this.state.sick[agent.id];
+      return !!until && this.day() <= until;
+    },
+
+    forceLoc: function (agent) {
+      if (this.isMela() && agent.activity !== 'so raha' && this.minute() > 9 * 60) return 'maidan';
+      if (this.isChunav() && this.minute() > 9 * 60) return 'panchayat';
+      return null;
+    },
+
+    nextEvent: function () {
+      var day = this.day();
+      var out = [];
+      for (var k in DEFS) {
+        var def = DEFS[k];
+        if (def.id === 'bimari') continue;
+        var lastDay = this.state.last[def.id] || -99;
+        var nextDay = Math.max(day, lastDay + def.every);
+        if (lastDay === -99) nextDay = day + 1;
+        out.push({ id: def.id, name: def.name, day: nextDay, hour: def.startHour, blurb: def.blurb });
+      }
+      out.sort(function (a, b) { return a.day - b.day; });
+      return out[0];
+    },
+
+    // ---------- lifecycle ----------
+    onDay: function () {
+      var day = this.day();
+      // clear cured sickness
+      var sick = this.state.sick, changed = false;
+      for (var id in sick) { if (day > sick[id]) { delete sick[id]; changed = true; } }
+      if (changed && !this.state.active) this.announce('Sab log ab theek hain. Bimari ka daur khatam.', 'good');
+
+      // scheduled events
+      var self = this;
+      ['mela', 'chunav'].forEach(function (k) {
+        var def = DEFS[k];
+        var last = self.state.last[k] === -99 ? day - def.every : self.state.last[k];
+        if (day - last >= def.every) self.start(k);
+      });
+
+      // illness can hit on any day
+      if (!this.state.active && PE.Sim.rnd() < 0.16) this.start('bimari');
+    },
+
+    start: function (type) {
+      var self = this;
+      var def = DEFS[type];
+      if (!def) return;
+      var day = this.day();
+      this.state.active = {
+        type: type, day: day, startMin: def.startHour * 60, endMin: def.endHour * 60, data: {}
+      };
+
+      if (type === 'mela') {
+        this.state.last.mela = day;
+        PE.Sim.agents.forEach(function (a) { a.moodShift(4); });
+        this.announce('Mela shuru: maidan me jalebi, jhula aur bheed. Daam 30% zyada.', 'mela');
+        PE.Sim.pushEvent({ kind: 'event', text: 'Mela laga - maidan me bheed, daam 30% badhe', icon: 'event' });
+      }
+
+      if (type === 'chunav') {
+        this.state.last.chunav = day;
+        this.state.votes = {};
+        var cands = this.candidates();
+        PE.Sim.agents.forEach(function (a) {
+          if (cands.indexOf(a.id) !== -1) return;
+          var vik = a.rel[cands[0]] || 0, sun = a.rel[cands[1]] || 0;
+          // relationships matter, but personality, money and plain mood swings decide close calls
+          var lean = (vik - sun) * 0.6;
+          if (a.personality === 'ambitious' || a.personality === 'difficult') lean += 18;
+          if (a.personality === 'creative' || a.personality === 'introvert') lean -= 12;
+          if (a.money > 3000) lean += 8;           // thekedar ka paisa bolta hai
+          if (a.mood < 40) lean += 10;             // naraz log badlav chahte hain
+          if (a.age < 18) lean -= 8;
+          lean += (a.rnd() - 0.5) * 55;
+          self.state.votes[a.id] = lean >= 0 ? cands[0] : cands[1];
+        });
+        this.announce('Chunav shuru: Vikram aur Sunita me muqabla. Shaam 5 baje result.', 'chunav');
+        PE.Sim.pushEvent({ kind: 'event', text: 'Panchayat chunav shuru - Vikram vs Sunita', icon: 'event' });
+      }
+
+      if (type === 'bimari') {
+        var pool = PE.Sim.agents.filter(function (a) { return !self.isSick(a) && a.age > 8; });
+        if (!pool.length) { this.state.active = null; return; }
+        var victim = U.pick(PE.Sim.rnd, pool);
+        this.state.sick[victim.id] = day + 1;
+        this.state.active.data.sickId = victim.id;
+        victim.moodShift(-20);
+        victim.remember('Mujhe bukhar hai, kaam chhoot raha hai', 'event', -2, 3, PE.Sim.clock);
+        this.announce(victim.short + ' ko bukhar hai. Kaam chhoot raha hai, ilaaj par kharch hoga.', 'bimari');
+        PE.Sim.pushEvent({ kind: 'event', text: victim.short + ' bimar pad gaya - kaam chhoot raha hai', icon: 'event' });
+        // the nurse notices
+        var meera = this.agent('meera');
+        if (meera && meera !== victim) meera.remember(victim.short + ' ko bukhar hai, dawa deni hai', 'event', -1, 2.5, PE.Sim.clock);
+      }
+    },
+
+    end: function () {
+      var act = this.state.active;
+      if (!act) return;
+      var type = act.type;
+
+      if (type === 'chunav') {
+        var tally = { vikram: 0, sunita: 0 };
+        var self = this;
+        Object.keys(this.state.votes).forEach(function (id) { tally[self.state.votes[id]] = (tally[self.state.votes[id]] || 0) + 1; });
+        var winner = tally.vikram >= tally.sunita ? 'vikram' : 'sunita';
+        this.state.pradhan = winner;
+        var w = this.agent(winner);
+        var loserId = winner === 'vikram' ? 'sunita' : 'vikram';
+        var l = this.agent(loserId);
+        if (w) { w.moodShift(18); w.remember('Main pradhan chun liya gaya', 'event', 3, 4, PE.Sim.clock); }
+        if (l) { l.moodShift(-12); l.remember('Chunav haar gaya', 'event', -3, 4, PE.Sim.clock); }
+        PE.Sim.agents.forEach(function (a) {
+          if (a === w || a === l) return;
+          var side = self.state.votes[a.id];
+          a.moodShift(side === winner ? 6 : -4);
+          a.remember('Chunav me ' + (w ? w.short : '?') + ' jeeta', 'event', side === winner ? 1 : -1, 2.5, PE.Sim.clock);
+        });
+        this.announce('Chunav result: ' + (w ? w.short : winner) + ' naya pradhan. ' + tally.vikram + '-' + tally.sunita, 'chunav');
+        PE.Sim.pushEvent({ kind: 'event', text: 'Chunav khatam: ' + (w ? w.short : winner) + ' pradhan chuna gaya (' + tally.vikram + '-' + tally.sunita + ')', icon: 'event' });
+        this.state.history.push({ type: 'chunav', day: act.day, winner: winner, tally: tally });
+      }
+
+      if (type === 'mela') {
+        PE.Sim.agents.forEach(function (a) { a.moodShift(2); });
+        PE.Sim.pushEvent({ kind: 'event', text: 'Mela khatam ho gaya, log ghar laut rahe hain', icon: 'event' });
+      }
+
+      if (type === 'bimari') {
+        var sid = act.data.sickId;
+        if (sid && !this.state.sick[sid]) {
+          var a2 = this.agent(sid);
+          if (a2) { a2.moodShift(8); a2.remember('Bimari ke baad ab theek hoon', 'event', 1, 2, PE.Sim.clock); }
+        }
+        PE.Sim.pushEvent({ kind: 'event', text: 'Bimari ka asar kam hua', icon: 'event' });
+      }
+
+      this.state.history.push({ type: type, day: act.day });
+      if (this.state.history.length > 20) this.state.history.shift();
+      this.state.active = null;
+    },
+
+    // ---------- player actions ----------
+    support: function (candidateId) {
+      var g = this.game;
+      if (!this.isChunav()) return { ok: false, msg: 'Abhi chunav nahi chal raha' };
+      if (g.player.supported) return { ok: false, msg: 'Tumne pehle hi ' + (this.agent(g.player.supported) || {}).short + ' ko support kar diya' };
+      var cand = this.agent(candidateId);
+      if (!cand) return { ok: false, msg: 'Aisa koi ummeedwar nahi' };
+      g.player.supported = candidateId;
+      var self = this;
+      PE.Sim.agents.forEach(function (a) {
+        var side = self.state.votes[a.id];
+        if (!side) return;
+        if (side === candidateId) { a.relShift('player', 3); a.moodShift(2); }
+        else { a.relShift('player', -2); }
+        // your word can swing a few votes
+        if (side !== candidateId && a.rel.player > 20 && a.rnd() < 0.4) {
+          self.state.votes[a.id] = candidateId;
+          a.remember('Tumhare kehne par maine ' + cand.short + ' ko vote diya', 'player', 1, 2.5, PE.Sim.clock);
+        }
+      });
+      cand.relShift('player', 8);
+      cand.moodShift(6);
+      cand.remember('Tumne chunav me mera saath diya', 'player', 3, 4, PE.Sim.clock);
+      PE.Sim.pushEvent({ kind: 'event', text: g.player.name + ' ne ' + cand.short + ' ko support kiya', icon: 'event' });
+      return { ok: true, msg: cand.short + ' ko support kar diya. Logon ne dekha.' };
+    },
+
+    cure: function () {
+      if (PE.Standing) PE.Standing.note('helps');
+      var g = this.game;
+      if (!this.isBimari()) return { ok: false, msg: 'Koi bimar nahi hai' };
+      var sid = this.state.active.data.sickId;
+      var a = this.agent(sid);
+      if (!a) return { ok: false, msg: 'Koi bimar nahi hai' };
+      var cost = 40;
+      if (g.player.money < cost) return { ok: false, msg: 'Dawa ke ' + cost + ' rupaye nahi hain' };
+      g.player.money -= cost;
+      delete this.state.sick[sid];
+      a.moodShift(16);
+      a.relShift('player', 8);
+      a.remember('Tumne meri dawa ki, main theek ho gaya', 'help', 3, 4.5, PE.Sim.clock);
+      PE.Sim.pushEvent({ kind: 'event', text: g.player.name + ' ne ' + a.short + ' ko dawa di (' + cost + ' rupaye)', icon: 'event' });
+      if (PE.UI && PE.UI.refreshMoney) PE.UI.refreshMoney();
+      return { ok: true, msg: a.short + ' ko dawa mil gayi. Wo ab theek hai.' };
+    },
+
+    // ---------- per tick ----------
+    tick: function () {
+      // mela props follow the event state, including after a save load
+      if (PE.World) {
+        if (this.isMela() && !PE.World.melaGroup) PE.World.showMela();
+        else if (!this.isMela() && PE.World.melaGroup) PE.World.hideMela();
+      }
+      var act = this.state.active;
+      var min = this.minute();
+      if (act && min >= act.endMin && act.day === this.day()) { this.end(); return; }
+      if (act && this.day() > act.day) { this.end(); return; }
+    },
+
+    announce: function (text, kind) {
+      PE.Sim.pushEvent({ kind: 'event', text: text, icon: 'event' });
+      if (this.onBanner) this.onBanner(text, kind);
+    },
+
+    // ---------- what the inhabitants say about it ----------
+    talkAbout: function (agent) {
+      var st = this.state;
+      if (this.isMela()) {
+        return U.pick(agent.rnd, [
+          'Mela laga hai maidan me! Jalebi ki khushbu door tak hai. Thoda mehnga hai par ek baar jaana banta hai.',
+          'Maidan me bheed hai. Jhula bhi laga hai. Main shaam ko jaunga, kaam se fursat mile to.',
+          'Mela hai to daam bhi badh gaye hain. Dukaan wale maza le rahe hain.'
+        ]);
+      }
+      if (this.isChunav()) {
+        var side = st.votes[agent.id];
+        var cands = this.candidates();
+        if (cands.indexOf(agent.id) !== -1) {
+          return 'Main khud khada hoon chunav me. Vote kisi ko bhi do, par soch samajh ke dena.';
+        }
+        var other = side === cands[0] ? cands[1] : cands[0];
+        var sName = (this.agent(side) || {}).short || '?';
+        var oName = (this.agent(other) || {}).short || '?';
+        return U.pick(agent.rnd, [
+          'Maine ' + sName + ' ko vote diya hai. ' + oName + ' bhi bura nahi, par abhi ' + sName + ' hi theek hai.',
+          'Chunav me ' + sName + ' ko support kiya. Baaki logon ki baat mat poocho, sab apna hisaab rakhte hain.',
+          sName + ' ko vote diya. Jeeta to kasbe me kuch to badlega.'
+        ]);
+      }
+      if (this.isBimari()) {
+        var sid = st.active.data.sickId;
+        var sick = this.agent(sid);
+        var nm = sick ? sick.short : 'koi';
+        if (agent.id === sid) return 'Bukhar hai, sar bhaari lag raha hai. Kaam chhoot gaya, dawa bhi mehngi hai.';
+        return U.pick(agent.rnd, [
+          nm + ' ko bukhar hai. Meera kehti hai do din aaram karo.',
+          nm + ' bimar hai. Uski jagah kaam kaun karega, ye sochne wali baat hai.',
+          'Bimari ka mausam hai. ' + nm + ' ko bhi bukhar hai. Sab apna khayal rakho.'
+        ]);
+      }
+      if (st.pradhan) {
+        var p = this.agent(st.pradhan);
+        return 'Pradhan ' + (p ? p.short : st.pradhan) + ' hai ab. Dekhte hain kya karta hai.';
+      }
+      return 'Abhi koi khaas event nahi chal raha. Kasba apne hisaab se chal raha hai.';
+    }
+  };
+
+  PE.Events = Events;
+  PE.EVENT_DEFS = DEFS;
+})(window.PE);
+
+/* ===== save.js ===== */
+/* Project Eternity - save.js
+ * Serialise / restore the whole world, autosave, JSON export & import.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var U = PE.util;
+  var D = PE.DATA;
+  var VERSION = '0.11.0';
+
+  var Save = {
+    KEY: 'slot1',
+    VERSION: VERSION,
+    lastSaveAt: 0,
+    _busy: false,
+
+    serialize: function (game) {
+      var sim = PE.Sim;
+      return {
+        v: VERSION,
+        savedAt: Date.now(),
+        seed: sim.seed,
+        clock: { day: sim.clock.day, minuteOfDay: sim.clock.minuteOfDay, totalMinutes: sim.clock.totalMinutes },
+        town: game.town || 'A',
+        travel: (PE.Travel ? PE.Travel.serialize() : null),
+        news: (PE.Sim.news || []).slice(-14),
+        player: {
+          name: game.player.name,
+          money: game.player.money,
+          x: game.player.pos.x,
+          z: game.player.pos.z,
+          yaw: game.player.facing,
+          inventory: game.player.inventory || {},
+          lastWork: game.player.lastWork || {},
+          supported: game.player.supported || null,
+          debt: game.player.debt || 0
+        },
+        shops: (PE.Econ ? PE.Econ.shops.map(function (s) { return { id: s.id, stock: s.stock, ledger: s.ledger || null, closedUntil: s.closedUntil || 0 }; }) : []),
+        drift: (PE.Drift ? PE.Drift.serialize() : null),
+        standing: (PE.Standing ? PE.Standing.serialize() : null),
+        gone: (PE.Sim.gone || {}),
+        events: (PE.Events ? JSON.parse(JSON.stringify(PE.Events.state)) : null),
+        agents: sim.agents.map(function (a) {
+          return {
+            id: a.id,
+            pos: { x: a.pos.x, z: a.pos.z },
+            locId: a.locId,
+            activity: a.activity,
+            mood: a.mood,
+            energy: a.energy,
+            money: a.money,
+            rel: a.rel,
+            town: a.town || 'A',
+            shortMem: a.shortMem,
+            longMem: a.longMem,
+            lastSeenPlayer: a.lastSeenPlayer
+          };
+        }),
+        log: sim.log.slice(-160),
+        settings: game.settings,
+        talkHistory: game.talkHistory ? game.talkHistory.slice(-60) : []
+      };
+    },
+
+    saveNow: function (game, silent) {
+      var self = this;
+      if (self._busy) return Promise.resolve(false);
+      self._busy = true;
+      var data = this.serialize(game);
+      return PE.store.set(this.KEY, data).then(function (ok) {
+        self._busy = false;
+        self.lastSaveAt = Date.now();
+        if (game && game.ui) game.ui.setSaveState(ok ? 'saved' : 'save-failed');
+        return ok;
+      }).catch(function () { self._busy = false; return false; });
+    },
+
+    load: function () { return PE.store.get(this.KEY).then(function (d) { return d || null; }); },
+
+    // doosre backend me pada purana save (IndexedDB <-> localStorage) ek baar utha lo
+    loadAnywhere: function () {
+      var self = this, K = self.KEY;
+      function fromLocal() {
+        try { var raw = localStorage.getItem('pe:' + K); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+      }
+      return PE.store.get(K).then(function (d) {
+        if (d) return d;
+        var loc = fromLocal();
+        if (PE.store.mode !== 'local' && loc) {
+          // pehle localStorage par chal raha tha, ab IndexedDB chal raha hai -> migrate
+          return PE.store.set(K, loc).then(function () { return loc; });
+        }
+        if (PE.store.mode === 'local') {
+          // purana save IndexedDB me pada ho to use localStorage me le aao
+          return PE.store.legacyGet(K).then(function (old) {
+            if (!old) return null;
+            return PE.store.set(K, old).then(function () { return old; });
+          });
+        }
+        return null;
+      });
+    },
+
+    apply: function (game, data) {
+      if (!data || !data.clock) return false;
+      var sim = PE.Sim;
+      sim.clock.day = data.clock.day;
+      sim.clock.minuteOfDay = data.clock.minuteOfDay;
+      sim.clock.totalMinutes = data.clock.totalMinutes;
+      if (data.seed) { sim.seed = data.seed; }
+
+      // Din 5: purane save (v0.4.x) me town/travel/news nahi hote -> default
+      game.town = (data.town === 'B' || data.town === 'A') ? data.town : null;
+      PE.Sim.news = Array.isArray(data.news) ? data.news : [];
+      if (data.player) {
+        game.player.name = data.player.name || game.player.name;
+        game.player.money = typeof data.player.money === 'number' ? data.player.money : game.player.money;
+        game.player.pos.x = data.player.x;
+        game.player.pos.z = data.player.z;
+        game.player.inventory = data.player.inventory || {};
+        game.player.lastWork = data.player.lastWork || {};
+        game.player.supported = data.player.supported || null;
+        game.player.debt = typeof data.player.debt === 'number' ? data.player.debt : 0;
+      }
+      // older saves (v0.2 / v0.3) have no events block: start clean instead of crashing
+      if (PE.Events) {
+        if (data.events && data.events.last) {
+          PE.Events.state = {
+            active: data.events.active || null,
+            last: data.events.last || { mela: -99, chunav: -99 },
+            sick: data.events.sick || {},
+            votes: data.events.votes || {},
+            pradhan: data.events.pradhan || null,
+            history: data.events.history || []
+          };
+        } else {
+          PE.Events.reset();
+        }
+      }
+      if (data.shops && PE.Econ) {
+        data.shops.forEach(function (ss) {
+          var shop = PE.Econ.shopById(ss.id);
+          if (shop) {
+            shop.stock = ss.stock;
+            // purane save me ledger nahi tha - default (khaali) se bhar jata hai
+            shop.ledger = ss.ledger || { day: (PE.Sim && PE.Sim.clock ? PE.Sim.clock.day : 1), sold: 0, soldRupees: 0, bought: 0, boughtRupees: 0, meals: 0, items: {} };
+            // Din 8: purane save me dukaan band hone ka field nahi tha
+            shop.closedUntil = typeof ss.closedUntil === 'number' ? ss.closedUntil : 0;
+          }
+        });
+      }
+      // Din 8: khabar aur kasbe ka badlav; purane save me block nahi hota
+      if (PE.Drift) PE.Drift.apply(data.drift || null, sim.clock.day);
+      if (PE.Standing) PE.Standing.apply(data.standing || null);
+      PE.Sim.gone = (data.gone && typeof data.gone === 'object') ? data.gone : {};
+      // jo chala gaya wo boot par bane agents me se hat jaye
+      Object.keys(PE.Sim.gone).forEach(function (gid) {
+        PE.Sim.agents.filter(function (a) { return a.id === gid; }).forEach(function (a) {
+          if (a.mesh && a.mesh.parent) a.mesh.parent.remove(a.mesh);
+          if (a.label && a.label.parent) a.label.parent.remove(a.label);
+        });
+        PE.Sim.agents = PE.Sim.agents.filter(function (a) { return a.id !== gid; });
+      });
+      if (data.settings) Object.assign(game.settings, data.settings);
+
+      // Din 9: save me aise agent ho jo abhi sim me nahi (naya aadmi) to pehle use banao
+      (data.agents || []).forEach(function (s2) {
+        if (sim.agents.some(function (a) { return a.id === s2.id; })) return;
+        var def = (D.NEWCOMERS || []).filter(function (d) { return d.id === s2.id; })[0];
+        if (def) PE.Sim.arriveNewcomer(def, true);
+      });
+      var by = {};
+      sim.agents.forEach(function (a) { by[a.id] = a; });
+      (data.agents || []).forEach(function (s) {
+        var a = by[s.id];
+        if (!a) return;
+        a.pos.x = s.pos.x; a.pos.z = s.pos.z;
+        a.locId = s.locId; a.activity = s.activity;
+        a.mood = s.mood; a.energy = s.energy; a.money = s.money;
+        a.rel = s.rel || { player: 0 };
+        a.shortMem = s.shortMem || [];
+        a.longMem = s.longMem || [];
+        a.lastSeenPlayer = s.lastSeenPlayer || null;
+      });
+      if (data.log) sim.log = data.log;
+      if (data.talkHistory) game.talkHistory = data.talkHistory;
+      // town: save me na ho to player ki jagah se nikaalo (purana save = Purana Kasba)
+      if (!game.town) game.town = (PE.Travel ? PE.Travel.townOfZ(game.player.pos.z) : 'A');
+      if (PE.Travel) PE.Travel.applyState(data.travel, game.town);
+      if (PE.UI && PE.UI.setTown) PE.UI.setTown(game.town);
+      return true;
+    },
+
+    exportJson: function (game) {
+      return JSON.stringify(this.serialize(game), null, 1);
+    },
+
+    downloadExport: function (game) {
+      var json = this.exportJson(game);
+      var blob = new Blob([json], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      var stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+      a.href = url;
+      a.download = 'project-eternity-save-' + stamp + '.json';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+      return true;
+    },
+
+    importJson: function (game, jsonText) {
+      var data;
+      try { data = JSON.parse(jsonText); } catch (e) { return { ok: false, error: 'JSON padha nahi gaya' }; }
+      if (!data || !data.clock || !data.agents) return { ok: false, error: 'Ye Project Eternity ka save nahi lagta' };
+      var ok = this.apply(game, data);
+      return { ok: ok, error: ok ? null : 'Save apply nahi hua' };
+    },
+
+    reset: function () { return PE.store.del(this.KEY); }
+  };
+
+  PE.Save = Save;
+})(window.PE);
+
+/* ===== ui.js ===== */
+/* Project Eternity - ui.js
+ * DOM shell: HUD, joystick, dialogue sheet, mic (Web Speech API), TTS, panels,
+ * start screen, fullscreen + landscape lock, offline digest.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var U = PE.util;
+  var D = PE.DATA;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt !== undefined) e.textContent = txt;
+    return e;
+  }
+
+  var UI = {
+    game: null,
+    nearAgent: null,
+    listening: false,
+    rec: null,
+    voices: [],
+    ttsVoice: null,
+    toastTimers: [],
+
+    init: function (game) {
+      this.game = game;
+      this.buildStartScreen();
+      this.bindHud();
+      this.bindDialogue();
+      this.bindPanels();
+      this.initSpeech();
+      this.setSaveState('idle');
+      return this;
+    },
+
+    /* ---------------- start screen ---------------- */
+    buildStartScreen: function () {
+      var self = this;
+      var start = $('start');
+      start.innerHTML = '';
+      var sheet = el('div', 'sheet');
+      sheet.innerHTML =
+        '<div class="brand">Project Eternity</div>' +
+        '<h1 class="title">Do kasba. Athaarah zindagi.</h1>' +
+        '<div class="sub">Purana Kasba aur Naya Kasba, beech me bus ka rasta. Athaarah log apni routine jee rahe hain: baat karo, yaad rakho, bus se doosri taraf jao, aur wapas aao to duniya chalti milegi.</div>' +
+        '<div class="btnrow" style="margin-bottom:10px">' +
+        '  <button class="btn primary grow" id="btnPlay">Khelo</button>' +
+        '</div>' +
+        '<button class="btn wide hidden" id="btnContinue" style="margin-bottom:10px">Purana khel jari rakho</button>' +
+        '<div class="spec" id="startSpec"></div>' +
+        '<div class="muted" style="font-size:11px">v' + PE.Save.VERSION + ' · sab kuch offline, koi account nahi</div>';
+      start.appendChild(sheet);
+
+      var spec = sheet.querySelector('#startSpec');
+      spec.innerHTML =
+        '<div class="kv"><span>Jagah</span><b>Do kasbe, ' + PE.Sim.agents.length + ' log</b></div>' +
+        '<div class="kv"><span>Safar</span><b>Bus se doosra kasba</b></div>' +
+        '<div class="kv"><span>Waqt</span><b>Din-raat, routine</b></div>' +
+        '<div class="kv"><span>Baat</span><b>Type ya mic</b></div>' +
+        '<div class="kv"><span>Save</span><b id="storeMode">IndexedDB</b></div>';
+
+      sheet.querySelector('#btnPlay').addEventListener('click', function () {
+        self.requestImmersive();
+        self.game.startNew();
+      });
+      var cont = sheet.querySelector('#btnContinue');
+      PE.Save.loadAnywhere().then(function (data) {   // purana save doosre backend me ho to bhi mile
+        if (data && data.clock) {
+          cont.classList.remove('hidden');
+          cont.textContent = 'Jari rakho · Din ' + data.clock.day + ', ' + U.fmtClock(data.clock.minuteOfDay);
+          cont.addEventListener('click', function () {
+            self.requestImmersive();
+            self.game.startContinue(data);
+          });
+        }
+      });
+      var modeEl = $('storeMode');
+      if (modeEl) {
+        modeEl.textContent = PE.store.mode === 'idb' ? 'IndexedDB' : (PE.store.mode === 'local' ? 'localStorage' : 'memory only');
+        if (PE.store.mode === 'memory') { modeEl.style.color = '#e2604d'; }
+      }
+    },
+
+    hideStart: function () {
+      var s = $('start');
+      if (s) s.classList.add('hidden');
+    },
+
+    requestImmersive: function () {
+      var self = this;
+      var el = document.documentElement;
+      try {
+        if (el.requestFullscreen && !document.fullscreenElement) {
+          var p = el.requestFullscreen();
+          if (p && p.then) p.then(function () { self.lockLandscape(); }).catch(function () { self.lockLandscape(); });
+        } else {
+          self.lockLandscape();
+        }
+      } catch (e) { self.lockLandscape(); }
+    },
+
+    lockLandscape: function () {
+      var self = this;
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').then(function () {
+            self.hideRotate();
+          }).catch(function () {
+            self.checkOrientation();
+          });
+        } else {
+          self.checkOrientation();
+        }
+      } catch (e) { self.checkOrientation(); }
+    },
+
+    checkOrientation: function () {
+      var portrait = window.innerHeight > window.innerWidth;
+      var rot = $('rotate');
+      if (!rot) return;
+      if (portrait && this.game && this.game.running) {
+        rot.classList.remove('hidden');
+      } else {
+        rot.classList.add('hidden');
+      }
+    },
+
+    hideRotate: function () {
+      var rot = $('rotate');
+      if (rot) rot.classList.add('hidden');
+    },
+
+    buildRotateOverlay: function () {
+      var rot = $('rotate');
+      if (!rot) return;
+      rot.innerHTML = '';
+      var sheet = el('div', 'sheet');
+      sheet.style.textAlign = 'center';
+      sheet.innerHTML =
+        '<div style="font-size:44px;margin-bottom:8px">📱↻</div>' +
+        '<div style="font-size:17px;font-weight:800;margin-bottom:6px">Phone landscape me ghuma do</div>' +
+        '<div class="sub" style="margin-bottom:16px">Kasba khula maidan maangta hai. Landscape me zyada dikhta hai.</div>' +
+        '<button class="btn wide primary" id="btnRotateSkip">Aise hi khelo</button>';
+      rot.appendChild(sheet);
+      var self = this;
+      sheet.querySelector('#btnRotateSkip').addEventListener('click', function () { self.hideRotate(); });
+    },
+
+    /* ---------------- HUD ---------------- */
+    bindHud: function () {
+      var self = this;
+      $('btnMenu').addEventListener('click', function () { self.openPanel('menu'); });
+      $('btnTalk').addEventListener('click', function () { self.startTalk(); });
+      $('btnDo').addEventListener('click', function () { if (PE.Econ) PE.Econ.contextAction(self.game); });
+      $('btnMic').addEventListener('click', function () { self.toggleMic('hud'); });
+      $('btnSpeed').addEventListener('click', function () { self.cycleSpeed(); });
+      this.bindJoystick();
+      window.addEventListener('resize', function () { self.checkOrientation(); });
+      window.addEventListener('orientationchange', function () { setTimeout(function () { self.checkOrientation(); }, 250); });
+    },
+
+    bindJoystick: function () {
+      var stick = $('stick'), knob = $('knob');
+      var active = false, cx = 0, cy = 0, maxR = 40;
+      var move = this.game ? null : null;
+      var self = this;
+
+      function set(x, y) {
+        var dx = x - cx, dy = y - cy;
+        var d = Math.hypot(dx, dy);
+        if (d > maxR) { dx = dx / d * maxR; dy = dy / d * maxR; }
+        knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        self.game.input.joyX = dx / maxR;
+        self.game.input.joyY = dy / maxR;
+      }
+      function reset() {
+        knob.style.transform = 'translate(0,0)';
+        self.game.input.joyX = 0; self.game.input.joyY = 0;
+        active = false;
+      }
+      stick.addEventListener('pointerdown', function (e) {
+        var r = stick.getBoundingClientRect();
+        cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+        active = true;
+        stick.setPointerCapture(e.pointerId);
+        set(e.clientX, e.clientY);
+        e.preventDefault();
+      });
+      stick.addEventListener('pointermove', function (e) {
+        if (!active) return;
+        set(e.clientX, e.clientY);
+        e.preventDefault();
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+        stick.addEventListener(ev, function () { if (active) reset(); });
+      });
+    },
+
+    cycleSpeed: function () {
+      var speeds = [1, 3, 10, 0];
+      var idx = speeds.indexOf(PE.Sim.speed);
+      var next = speeds[(idx + 1) % speeds.length];
+      PE.Sim.speed = next;
+      $('btnSpeed').textContent = next === 0 ? '⏸' : next + 'x';
+      this.toast(next === 0 ? 'Waqt ruk gaya' : 'Waqt ' + next + 'x');
+    },
+
+    setClock: function () {
+      var c = PE.Sim.clock;
+      $('clockChip').textContent = 'Din ' + c.day + ' · ' + U.fmtClock(c.minuteOfDay);
+      var phase = U.phaseOf(c.minuteOfDay);
+      $('phaseChip').textContent = U.phaseLabel(phase);
+      $('phaseChip').style.color = { subah: '#e8b04b', dopahar: '#f0d060', shaam: '#e88a5a', raat: '#8fa6d8' }[phase];
+      var rep = PE.Standing ? PE.Standing.score() : Math.round(this.game.reputation());
+      $('repChip').textContent = 'Izzat ' + rep;
+      $('repChip').style.color = rep < 22 ? '#e2604d' : (rep >= 62 ? '#58c8a0' : '#e8b04b');
+      $('repChip').title = PE.Standing ? PE.Standing.tier().label : '';
+    },
+
+    setNear: function (agent) {
+      this.nearAgent = agent;
+      var btn = $('btnTalk');
+      var hint = $('hint');
+      if (agent) {
+        btn.disabled = false;
+        btn.textContent = agent.short + ' se baat';
+        hint.textContent = agent.short + ' · ' + agent.activityLabel() + ' · ' + agent.relWord() + ' rishta';
+        hint.style.opacity = '1';
+      } else {
+        btn.disabled = true;
+        btn.textContent = 'Baat';
+        hint.style.opacity = '0';
+      }
+    },
+
+    refreshMoney: function () {
+      var chip = $('moneyChip');
+      if (!chip || !this.game) return;
+      var m = Math.round(this.game.player.money);
+      if (this._lastMoney !== m) { chip.textContent = '₹' + m; this._lastMoney = m; }
+    },
+
+    setContextAction: function (act) {
+      var btn = $('btnDo');
+      if (!btn) return;
+      this._ctx = act;
+      if (!act) { if (btn.style.display !== 'none') btn.style.display = 'none'; return; }
+      if (btn.style.display === 'none') btn.style.display = '';
+      if (btn.textContent !== act.label) btn.textContent = act.label;
+      btn.disabled = !!act.disabled;
+    },
+
+    setTown: function (town) {
+      var chip = $('townChip');
+      if (!chip) return;
+      var short = PE.Travel ? PE.Travel.townShort(town) : town;
+      chip.textContent = '📍 ' + short;
+      chip.style.color = town === 'B' ? '#7fd0ff' : '#e8b04b';
+    },
+
+    showTravel: function (on, from, to) {
+      var t = $('travel');
+      if (t) { if (on) t.classList.remove('hidden'); else t.classList.add('hidden'); }
+      document.body.classList.toggle('traveling', !!on);
+      if (on) {
+        var r = $('troute');
+        if (r) r.textContent = (from || '') + ' → ' + (to || '');
+        this.setTravelProgress(0);
+      }
+    },
+
+    setTravelProgress: function (pct) {
+      var f = $('tfill'), m = $('tmeta');
+      if (f) f.style.width = U.clamp(pct, 0, 100) + '%';
+      if (m) m.textContent = pct + '% · rasta chal raha hai';
+    },
+
+    closeModal: function () {
+      var m = $('modal');
+      if (m) { m.classList.add('hidden'); m.innerHTML = ''; }
+    },
+
+    showBanner: function (text, kind) {
+      var b = $('banner');
+      if (!b) return;
+      b.className = kind || 'mela';
+      b.textContent = text;
+      b.classList.remove('hidden');
+      if (this._bannerT) clearTimeout(this._bannerT);
+      var self = this;
+      this._bannerT = setTimeout(function () { b.classList.add('hidden'); }, 5600);
+    },
+
+    hideBanner: function () {
+      var b = $('banner');
+      if (this._bannerT) { clearTimeout(this._bannerT); this._bannerT = null; }
+      if (b) b.classList.add('hidden');
+    },
+
+    toast: function (text, ms) {
+      var wrap = $('toasts');
+      var t = el('div', 'toast', text);
+      wrap.appendChild(t);
+      while (wrap.children.length > 3) wrap.removeChild(wrap.firstChild);
+      var self = this;
+      setTimeout(function () {
+        t.classList.add('out');
+        setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 400);
+      }, ms || 2600);
+    },
+
+    setSaveState: function (state) {
+      var chip = $('saveChip');
+      if (!chip) return;
+      if (state === 'saving') { chip.textContent = 'saving'; chip.style.color = '#9aa7b8'; }
+      else if (state === 'saved') { chip.textContent = 'saved'; chip.style.color = '#58c8a0'; }
+      else if (state === 'save-failed') { chip.textContent = 'save fail'; chip.style.color = '#e2604d'; }
+      else { chip.textContent = 'ready'; chip.style.color = '#9aa7b8'; }
+    },
+
+    /* ---------------- dialogue ---------------- */
+    bindDialogue: function () {
+      var self = this;
+      $('dlgClose').addEventListener('click', function () { self.endTalk(); });
+      $('dlgSend').addEventListener('click', function () { self.sendFromInput(); });
+      $('dlgInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); self.sendFromInput(); }
+      });
+      $('dlgMic').addEventListener('click', function () { self.toggleMic('dlg'); });
+    },
+
+    startTalk: function () {
+      var agent = this.nearAgent;
+      if (!agent) return;
+      var g = this.game;
+      g.talkingTo = agent;
+      g.player.facing = Math.atan2(agent.pos.x - g.player.pos.x, agent.pos.z - g.player.pos.z);
+      agent.facing = Math.atan2(g.player.pos.x - agent.pos.x, g.player.pos.z - agent.pos.z);
+      var dlg = $('dialogue');
+      dlg.classList.remove('hidden');
+      var av = $('dlgAvatar');
+      av.textContent = agent.short.charAt(0);
+      av.style.background = '#' + new THREE.Color(agent.color).getHexString();
+      $('dlgName').textContent = agent.short + ' · ' + agent.age + ' saal';
+      $('dlgMeta').textContent = agent.job + ' · ' + agent.activityLabel() + ' · ' + U.fmtClock(PE.Sim.clock.minuteOfDay);
+      this.updateRelBar(agent);
+      $('dlgBody').innerHTML = '';
+
+      // greeting / recognition line
+      var ctx = g.dialogueCtx(agent);
+      var greet = PE.Dialogue.respond(agent, 'namaste', ctx);
+      this.addMsg('them', greet.text);
+      this.applyEffects(agent, greet, true);
+      if (!agent.talkedToday) {
+        agent.talkedToday = true;
+        var metBefore = agent.shortMem.some(function (m) { return m.k === 'player' || m.k === 'help'; });
+        if (!metBefore) this.addMsg('sys', 'Pehli baar mil rahe ho. Rishta: ' + agent.relWord());
+      }
+      agent.lastSeenPlayer = { day: PE.Sim.clock.day, minute: PE.Sim.clock.minuteOfDay };
+      $('dlgInput').focus();
+      this.scrollDialogue();
+    },
+
+    updateRelBar: function (agent) {
+      var v = U.clamp(agent.rel.player, -100, 100);
+      var pct = (v + 100) / 2;
+      var fill = $('relFill');
+      fill.style.width = pct + '%';
+      fill.style.background = v < -8 ? '#e2604d' : (v > 38 ? '#58c8a0' : '#e8b04b');
+      $('dlgMeta').textContent = agent.job + ' · ' + agent.activityLabel() + ' · rishta: ' + agent.relWord() + ' (' + Math.round(v) + ')';
+    },
+
+    addMsg: function (who, text) {
+      var body = $('dlgBody');
+      var row = el('div', 'msg ' + who);
+      row.appendChild(el('div', 'bubble', text));
+      body.appendChild(row);
+      while (body.children.length > 40) body.removeChild(body.firstChild);
+    },
+
+    scrollDialogue: function () {
+      var body = $('dlgBody');
+      body.scrollTop = body.scrollHeight;
+    },
+
+    sendFromInput: function () {
+      var input = $('dlgInput');
+      var text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      this.send(text);
+    },
+
+    send: function (text) {
+      var agent = this.game.talkingTo;
+      if (!agent) return;
+      this.addMsg('me', text);
+      var ctx = this.game.dialogueCtx(agent);
+      var res = PE.Dialogue.respond(agent, text, ctx);
+      var self = this;
+      // small "typing" beat so the reply does not snap in
+      var typing = el('div', 'msg them');
+      typing.appendChild(el('div', 'bubble', '…'));
+      $('dlgBody').appendChild(typing);
+      this.scrollDialogue();
+      setTimeout(function () {
+        if (typing.parentNode) typing.parentNode.removeChild(typing);
+        self.addMsg('them', res.text);
+        self.applyEffects(agent, res, false);
+        self.scrollDialogue();
+        self.speak(agent, res.text);
+        if (res.effects.endTalk) setTimeout(function () { self.endTalk(); }, 900);
+      }, 260 + Math.min(700, res.text.length * 9));
+      return res;
+    },
+
+    applyEffects: function (agent, res, quiet) {
+      var g = this.game;
+      var e = res.effects || {};
+      if (e.money) { g.player.money += e.money; this.refreshMoney(); this.toast('+' + e.money + ' rupaye'); }
+      var relDelta = e.rel ? agent.relShift('player', e.rel) : 0;
+      if (e.mood) agent.moodShift(e.mood);
+      if (e.memory) {
+        var m = e.memory;
+        agent.remember(m.t, m.k, m.s, m.sal, PE.Sim.clock);
+      }
+      agent.lastSeenPlayer = { day: PE.Sim.clock.day, minute: PE.Sim.clock.minuteOfDay };
+      this.updateRelBar(agent);
+      if (!quiet) {
+        if (relDelta >= 1.5) this.toast(agent.short + ': rishta behtar hua (+' + relDelta.toFixed(1) + ')');
+        else if (relDelta <= -1.5) this.toast(agent.short + ': rishta kharab hua (' + relDelta.toFixed(1) + ')');
+      }
+      g.logTalk(agent, res);
+    },
+
+    endTalk: function () {
+      var agent = this.game.talkingTo;
+      if (agent) {
+        agent.lastSeenPlayer = { day: PE.Sim.clock.day, minute: PE.Sim.clock.minuteOfDay };
+      }
+      this.game.talkingTo = null;
+      $('dialogue').classList.add('hidden');
+      this.stopListening();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      this.setNear(this.nearAgent);
+    },
+
+    /* ---------------- speech ---------------- */
+    initSpeech: function () {
+      var self = this;
+      if (window.speechSynthesis) {
+        var load = function () {
+          self.voices = window.speechSynthesis.getVoices() || [];
+          self.ttsVoice = self.pickVoice();
+        };
+        load();
+        window.speechSynthesis.onvoiceschanged = load;
+      }
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SR) {
+        try {
+          var r = new SR();
+          r.lang = 'hi-IN';
+          r.continuous = false;
+          r.interimResults = false;
+          r.maxAlternatives = 1;
+          r.onresult = function (ev) {
+            var txt = '';
+            for (var i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+            self.onSpeech(txt.trim());
+          };
+          r.onerror = function (ev) {
+            self.listening = false;
+            self.markMic(false);
+            var code = ev.error || '';
+            if (code === 'not-allowed' || code === 'service-not-allowed') {
+              self.toast('Mic ki permission nahi mili. Type karke baat karo.', 3600);
+            } else if (code === 'no-speech') {
+              self.toast('Kuch sunai nahi diya, phir se bolo.', 2200);
+            } else if (code === 'network') {
+              self.toast('Mic ko internet chahiye (browser ka rule). Type kar lo.', 3600);
+            } else {
+              self.toast('Mic kaam nahi kiya (' + code + '). Type karo.', 3000);
+            }
+          };
+          r.onend = function () {
+            self.listening = false;
+            self.markMic(false);
+          };
+          this.rec = r;
+        } catch (e) { this.rec = null; }
+      }
+    },
+
+    pickVoice: function () {
+      var vs = this.voices || [];
+      var hi = vs.filter(function (v) { return /^hi/i.test(v.lang); });
+      if (hi.length) return hi[0];
+      var enIn = vs.filter(function (v) { return /^en[-_]IN/i.test(v.lang); });
+      if (enIn.length) return enIn[0];
+      var en = vs.filter(function (v) { return /^en/i.test(v.lang); });
+      return en.length ? en[0] : (vs[0] || null);
+    },
+
+    toggleMic: function (where) {
+      if (!this.rec) {
+        this.toast('Is browser me mic support nahi hai. Type karke baat karo.', 3200);
+        return;
+      }
+      if (this.listening) { this.stopListening(); return; }
+      try {
+        this.rec.start();
+        this.listening = true;
+        this.markMic(true);
+        this.toast('Bol raha hoon... sun raha hoon', 1600);
+      } catch (e) {
+        this.listening = false;
+        this.markMic(false);
+        this.toast('Mic shuru nahi hua. Dobara try karo.', 2600);
+      }
+    },
+
+    stopListening: function () {
+      this.listening = false;
+      this.markMic(false);
+      if (this.rec) { try { this.rec.stop(); } catch (e) { } }
+    },
+
+    markMic: function (on) {
+      var b1 = $('btnMic'), b2 = $('dlgMic');
+      if (b1) b1.classList.toggle('listening', !!on);
+      if (b2) b2.classList.toggle('listening', !!on);
+    },
+
+    onSpeech: function (text) {
+      if (!text) return;
+      if (this.game.talkingTo) {
+        $('dlgInput').value = text;
+        this.send(text);
+      } else if (this.nearAgent) {
+        this.startTalk();
+        setTimeout(this.send.bind(this, text), 420);
+      } else {
+        this.toast('Suna: "' + text + '". Kisi ke paas jao pehle.', 3000);
+      }
+    },
+
+    speak: function (agent, text) {
+      if (!this.game.settings.tts) return;
+      if (!window.speechSynthesis) return;
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(String(text).replace(/\{.*?\}/g, ''));
+        if (this.ttsVoice) u.voice = this.ttsVoice;
+        u.lang = this.ttsVoice ? this.ttsVoice.lang : 'hi-IN';
+        u.pitch = (agent.def.voice && agent.def.voice.pitch) || 1;
+        u.rate = (agent.def.voice && agent.def.voice.rate) || 1;
+        u.volume = 0.95;
+        window.speechSynthesis.speak(u);
+      } catch (e) { }
+    },
+
+    /* ---------------- panels ---------------- */
+    bindPanels: function () {
+      var self = this;
+      $('panelClose').addEventListener('click', function () { self.closePanel(); });
+    },
+
+    openPanel: function (which) {
+      var p = $('panel');
+      p.classList.remove('hidden');
+      var title = $('panelTitle'), body = $('panelBody');
+      body.innerHTML = '';
+      body.classList.remove('scrollfade');
+      var self = this;
+      var g = this.game;
+
+      if (which === 'menu') {
+        title.textContent = 'Menu';
+        var items = [
+          ['Log (' + PE.Sim.agents.length + ')', function () { self.openPanel('people'); }],
+          ['Kya chal raha hai (log)', function () { self.openPanel('log'); }],
+          ['Kasba ka haal (mela, chunav, bimari)', function () { self.openPanel('kasba'); }],
+          ['Khabar (kasba ki charcha)', function () { self.openPanel('khabar'); }],
+          ['Paisa aur saaman', function () { self.openPanel('money'); }],
+          ['Save / Export / Import', function () { self.openPanel('save'); }],
+          ['Settings', function () { self.openPanel('settings'); }],
+          ['Is build me kya hai', function () { self.openPanel('about'); }]
+        ];
+        items.forEach(function (it) {
+          var b = el('button', 'btn wide', it[0]);
+          b.style.marginBottom = '8px';
+          b.style.textAlign = 'left';
+          b.addEventListener('click', it[1]);
+          body.appendChild(b);
+        });
+        var stat = el('div', 'card');
+        stat.innerHTML =
+          '<div class="kv"><span>Waqt</span><b>' + PE.Sim.timeLabel() + '</b></div>' +
+          '<div class="kv"><span>Tumhare paise</span><b>₹' + Math.round(g.player.money) + '</b></div>' +
+          '<div class="kv"><span>Izzat</span><b>' + (PE.Standing ? PE.Standing.score() + '/100 · ' + PE.Standing.tier().label : Math.round(g.reputation())) + '</b></div>' +
+          '<div class="kv"><span>Baatein ki</span><b>' + (g.talkHistory ? g.talkHistory.length : 0) + '</b></div>' +
+          '<div class="kv"><span>Storage</span><b>' + PE.store.mode + '</b></div>';
+        body.appendChild(stat);
+      }
+
+      if (which === 'people') {
+        title.textContent = 'Dono kasbe ke log';
+        var goneL = PE.Sim.goneList ? PE.Sim.goneList() : [];
+        if (goneL.length) {
+          var gc0 = el('div', 'card');
+          var gh = '<b>Kasba chhod kar gaye (' + goneL.length + ')</b>';
+          goneL.slice(0, 5).forEach(function (gn) {
+            gh += '<div class="kv" style="margin-top:6px"><span>' + U.esc(gn.short) + ' · ' + U.esc(gn.job) + '</span><b>Din ' + gn.day + '</b></div>';
+          });
+          gc0.innerHTML = gh;
+          body.appendChild(gc0);
+        }
+        var lastTown = null;
+        PE.Sim.agents.forEach(function (a) {
+          var at = a.town || 'A';
+          if (at !== lastTown) {
+            lastTown = at;
+            var hd = el('div', 'muted');
+            hd.style.cssText = 'font-size:11.5px;letter-spacing:0.06em;text-transform:uppercase;margin:10px 0 6px';
+            hd.textContent = (PE.Travel ? PE.Travel.townName(at) : at) + ' · ' + PE.Sim.agents.filter(function (x) { return (x.town || 'A') === at; }).length + ' log';
+            body.appendChild(hd);
+          }
+          var c = el('div', 'card');
+          var tier = a.relWord();
+          var memCount = a.shortMem.length + a.longMem.length;
+          c.innerHTML =
+            '<div class="agentcard">' +
+            '<div class="avatar" style="background:#' + new THREE.Color(a.color).getHexString() + '">' + a.short.charAt(0) + '</div>' +
+            '<div class="grow">' +
+            '<div class="row"><b class="grow">' + U.esc(a.name) + '</b><span class="tag">' + a.personality + '</span></div>' +
+            '<div class="muted">' + U.esc(a.job) + ' · ' + a.age + ' saal · ' + a.activityLabel() + '</div>' +
+            '<div class="muted" style="margin-top:3px">rishta: ' + tier + ' (' + Math.round(a.rel.player) + ') · yaadein: ' + memCount + ' · mood: ' + Math.round(a.mood) + '</div>' +
+            '</div></div>';
+          c.addEventListener('click', function () { self.openPerson(a); });
+          body.appendChild(c);
+        });
+        body.appendChild(el('p', 'muted', 'Kisi bhi card pe tap karo: poori kahani, memory aur rishta. Doosre kasbe ke log bus se milte hain.'));
+      }
+
+      if (which === 'kasba') {
+        title.textContent = 'Kasba ka haal';
+        var kb = PE.Drift ? PE.Drift.latest(2) : [];
+        if (kb.length) {
+          var kc = el('div', 'card');
+          var kh = '<b>Kasbe ki taaza khabar</b>';
+          kb.forEach(function (k) {
+            kh += '<div style="margin-top:6px"><b>Din ' + k.day + '</b><div class="muted">' + U.esc(k.text) + '</div></div>';
+          });
+          kc.innerHTML = kh;
+          var kbBtn = el('button', 'btn', 'Sab khabar dekho');
+          kbBtn.style.marginTop = '8px';
+          kbBtn.addEventListener('click', function () { self.openPanel('khabar'); });
+          kc.appendChild(kbBtn);
+          body.appendChild(kc);
+        }
+        var E = PE.Events;
+        var act = E.state.active;
+        var card = el('div', 'card evcard' + (act ? ' ' + act.type : ''));
+        if (act) {
+          var def = PE.EVENT_DEFS[act.type];
+          card.innerHTML = '<b>' + def.name + ' chal raha hai</b>' +
+            '<div class="muted" style="margin-top:4px">' + U.esc(def.blurb) + '</div>' +
+            '<div class="muted" style="margin-top:6px">' + U.fmtClock(act.startMin) + ' se ' + U.fmtClock(act.endMin) + ' tak · ' + PE.Sim.locName(def.place) + '</div>';
+        } else {
+          card.innerHTML = '<b>Abhi koi event nahi</b><div class="muted" style="margin-top:4px">Kasba apne roz ke kaam me laga hai.</div>';
+        }
+        body.appendChild(card);
+
+        if (E.isChunav()) {
+          var vc = el('div', 'card');
+          vc.innerHTML = '<b>Chunav: apna support do</b><div class="muted" style="margin-top:4px">Support karne se rishte badalte hain aur kuch vote palat sakte hain.</div>';
+          E.candidates().forEach(function (cid) {
+            var a = E.agent(cid);
+            if (!a) return;
+            var row = el('div', 'row');
+            row.style.marginTop = '8px';
+            var votes = 0;
+            Object.keys(E.state.votes).forEach(function (k) { if (E.state.votes[k] === cid) votes++; });
+            var lbl = el('div', 'grow');
+            lbl.innerHTML = '<b>' + U.esc(a.short) + '</b><div class="muted">' + U.esc(a.job) + ' · abhi ' + votes + ' vote</div>';
+            row.appendChild(lbl);
+            var btn = el('button', 'btn primary', g.player.supported === cid ? 'support kiya' : 'Support');
+            btn.disabled = !!g.player.supported;
+            btn.addEventListener('click', function () {
+              var r = E.support(cid);
+              self.toast(r.msg, 3200);
+              self.openPanel('kasba');
+            });
+            row.appendChild(btn);
+            vc.appendChild(row);
+          });
+          body.appendChild(vc);
+        }
+
+        if (E.isBimari()) {
+          var sid = E.state.active.data.sickId;
+          var sa = E.agent(sid);
+          var bc = el('div', 'card evcard bimari');
+          bc.innerHTML = '<b>' + (sa ? U.esc(sa.short) : 'Koi') + ' bimar hai</b>' +
+            '<div class="muted" style="margin-top:4px">Kaam chhoot raha hai. Dawa 40 rupaye ki hai.</div>';
+          var cure = el('button', 'btn primary', 'Dawa do (₹40)');
+          cure.style.marginTop = '10px';
+          cure.disabled = g.player.money < 40;
+          cure.addEventListener('click', function () {
+            var r = E.cure();
+            self.toast(r.msg, 3200);
+            self.openPanel('kasba');
+          });
+          bc.appendChild(cure);
+          body.appendChild(bc);
+        }
+
+        var nx = el('div', 'card');
+        var nxt = E.nextEvent();
+        var pr = E.state.pradhan ? E.agent(E.state.pradhan) : null;
+        var sickCount = Object.keys(E.state.sick).filter(function (k) { return E.state.sick[k] >= PE.Sim.clock.day; }).length;
+        nx.innerHTML = '<b>Aage kya</b>' +
+          '<div class="kv" style="margin-top:6px"><span>' + U.esc(nxt.name) + '</span><b>Din ' + nxt.day + ', ' + U.fmtClock(nxt.hour * 60) + '</b></div>' +
+          '<div class="kv"><span>Pradhan</span><b>' + (pr ? U.esc(pr.short) : 'chunav abhi nahi hua') + '</b></div>' +
+          '<div class="kv"><span>Bimar log</span><b>' + sickCount + '</b></div>';
+        body.appendChild(nx);
+
+        if (E.state.history.length) {
+          var hist = el('div', 'card');
+          var hh = '<b>Pehle kya hua</b>';
+          E.state.history.slice(-6).reverse().forEach(function (h) {
+            var nm = PE.EVENT_DEFS[h.type] ? PE.EVENT_DEFS[h.type].name : h.type;
+            hh += '<div class="kv"><span>' + nm + (h.winner ? ' (' + h.winner + ')' : '') + '</span><b>Din ' + h.day + '</b></div>';
+          });
+          hist.innerHTML = hh;
+          body.appendChild(hist);
+        }
+        body.appendChild(el('p', 'muted', 'Mela: daam 30% zyada. Chunav: shaam 5 baje result. Bimari: dawa do to rishta jud jaata hai.'));
+      }
+
+      if (which === 'khabar') {
+        title.textContent = 'Kasba ki khabar';
+        var Dr = PE.Drift;
+        var sum = Dr.summary();
+        // naya aadmi aaya ho to sabse upar uski khabar
+        var guestK = Dr.latest(6).filter(function (k) { return k.kind === 'aagantuk'; })[0];
+        var goneK = Dr.latest(6).filter(function (k) { return k.kind === 'gaya'; })[0];
+        if (goneK && PE.Sim.clock.day - goneK.day > 3) goneK = null;
+        if (goneK) {
+          var gg = PE.Sim.gone ? PE.Sim.gone[goneK.agentId] : null;
+          var gcard = el('div', 'card');
+          gcard.style.borderColor = '#e2604d';
+          gcard.innerHTML = '<b>Kasba chhoda</b>' +
+            '<div style="margin-top:4px"><b>' + U.esc(gg ? gg.name : goneK.text) + '</b>' +
+            (gg ? '<div class="muted">' + U.esc(gg.job) + ' · Din ' + gg.day + '</div><div class="muted">Wajah: ' + U.esc(gg.reason) + '</div>' : '') +
+            '</div>';
+          body.appendChild(gcard);
+        }
+        var guest = null;
+        if (guestK) {
+          PE.Sim.agents.forEach(function (a) { if (a.id === guestK.agentId) guest = a; });
+          if (!guest || PE.Sim.clock.day - guestK.day > 3) guestK = null;
+        }
+        if (guestK) {
+          var host = null;
+          if (guest) PE.Sim.agents.forEach(function (a) { if (a.homeId === guest.homeId && a.id !== guest.id) host = a; });
+          var gc = el('div', 'card');
+          gc.style.borderColor = '#e8b04b';
+          gc.innerHTML = '<b>Naya aadmi kasbe me aaya</b>' +
+            '<div style="margin-top:4px"><b>' + U.esc(guest ? guest.name : guestK.text) + '</b>' +
+            (guest ? '<div class="muted">' + U.esc(guest.age + ' saal · ' + guest.job) + '</div>' +
+              '<div class="muted">Rehta hai: ' + U.esc(host ? host.short + ' ke ghar me kiraye par' : PE.Sim.locName(guest.homeId)) +
+              ' · kaam: ' + U.esc(PE.Sim.locName(guest.jobPlace)) + '</div>' : '') +
+            '<div class="muted">Din ' + guestK.day + ', ' + U.fmtClock(guestK.minute) + ' · bus se aaya</div></div>';
+          body.appendChild(gc);
+        }
+        if (PE.Standing) {
+          var sb = PE.Standing.khabar();
+          var sc2 = el('div', 'card');
+          sc2.style.borderColor = sb.tier.color;
+          sc2.innerHTML = '<b>Kasba tumhe kaisa samajhta hai</b>' +
+            '<div style="margin-top:6px"><b style="color:' + sb.tier.color + '">' + U.esc(sb.tier.label) + '</b>' +
+            '<span class="muted"> · izzat ' + sb.score + '/100</span></div>' +
+            '<div class="muted" style="margin-top:4px">' + U.esc(sb.detail) + '</div>' +
+            '<div class="muted" style="margin-top:6px">Izzat rishton, kaam, kharid-bech, madad aur khabar se banti hai.</div>';
+          body.appendChild(sc2);
+        }
+        var c0 = el('div', 'card');
+        c0.innerHTML = '<b>Tumhare bina bhi kasba badalta hai</b>' +
+          '<div class="muted" style="margin-top:4px">Har naye din log kamate-kharchte hain, koi ameer hota hai koi dabta hai, dukaan band hoti hai aur phir khulti hai. Jo bhi bada badlav hota hai, wo yahan khabar ban kar aata hai.</div>' +
+          '<div class="kv" style="margin-top:8px"><span>Din guzre</span><b>' + sum.days + '</b></div>' +
+          '<div class="kv"><span>Khabar</span><b>' + sum.khabar + '</b></div>' +
+          '<div class="kv"><span>Dukaan band</span><b>' + sum.closed + '</b></div>' +
+          '<div class="kv"><span>Sabse ameer</span><b>' + (sum.richest ? U.esc(sum.richest.short) + ' · ₹' + Math.round(sum.richest.money) : '-') + '</b></div>' +
+          '<div class="kv"><span>Sabse garib</span><b>' + (sum.poorest ? U.esc(sum.poorest.short) + ' · ₹' + Math.round(sum.poorest.money) : '-') + '</b></div>' +
+          '<div class="kv"><span>Halat</span><b>' + sum.tierCount.sampann + ' sampann · ' + sum.tierCount.aam + ' aam · ' + sum.tierCount.garib + ' garib</b></div>';
+        body.appendChild(c0);
+
+        var list = el('div', 'card');
+        var wantK = (window.innerWidth < 500 ? 7 : 12);   // portrait me chhoti list, taaki poora fit ho
+        var items = Dr.latest(wantK).filter(function (k) { return (!guestK || k !== guestK) && (!goneK || k !== goneK); });
+        var html = '<b>Khabar, nayi sabse pehle</b>';
+        if (!items.length) {
+          html += '<div class="muted" style="margin-top:4px">Abhi koi khabar nahi. Waqt badhao (3x / 10x) - din badlega to khabar aayegi.</div>';
+        }
+        items.forEach(function (k) {
+          html += '<div style="margin-top:8px"><b>Din ' + k.day + ', ' + U.fmtClock(k.minute) + '</b>' +
+            '<div class="muted">' + U.esc(k.text) + '</div></div>';
+        });
+        var more = Dr.khabar.length - items.length - (guestK ? 1 : 0) - (goneK ? 1 : 0);
+        if (more > 0) {
+          html += '<div class="muted" style="margin-top:12px">Aur ' + more + ' purani khabar hai - neeche scroll karo.</div>';
+        }
+        html += '<div style="height:26px"></div>';        // aakhri line kinare par na kate
+        list.innerHTML = html;
+        body.appendChild(list);
+        body.appendChild(el('p', 'muted', 'Khabar log se bhi milti hai: kisi se poocho "kasbe me kya khabar hai".'));
+      }
+
+      if (which === 'money') {
+        title.textContent = 'Paisa aur saaman';
+        var mc = el('div', 'card');
+        var st = PE.Standing;
+        mc.innerHTML = '<div class="kv"><span>Tumhare paas</span><b>₹' + Math.round(g.player.money) + '</b></div>' +
+          (g.player.debt > 0 ? '<div class="kv"><span>Udhaar (chukana hai)</span><b class="warn">₹' + Math.round(g.player.debt) + '</b></div>' : '') +
+          '<div class="kv"><span>Izzat</span><b>' + (st ? st.score() + '/100 · ' + st.tier().label : Math.round(g.reputation())) + '</b></div>' +
+          (st ? '<div class="muted" style="margin-top:6px">' + U.esc(st.tier().blurb) + '</div>' : '');
+        body.appendChild(mc);
+
+        var inv = el('div', 'card');
+        var keys = Object.keys(g.player.inventory || {}).filter(function (k) { return g.player.inventory[k] > 0; });
+        var html = '<b>Saaman</b>';
+        if (!keys.length) html += '<div class="muted">Kuch nahi kharida abhi.</div>';
+        keys.forEach(function (k) { html += '<div class="kv"><span>' + U.esc(k) + '</span><b>x' + g.player.inventory[k] + '</b></div>'; });
+        inv.innerHTML = html;
+        body.appendChild(inv);
+
+        var wc = el('div', 'card');
+        var whtml = '<b>Kaam (roz ek baar)</b>';
+        (PE.DATA.WORK_SPOTS || []).forEach(function (w) {
+          var done = g.player.lastWork && g.player.lastWork[w.id] === PE.Sim.clock.day;
+          whtml += '<div class="kv"><span>' + U.esc(w.label) + '</span><b style="color:' + (done ? '#9aa7b8' : '#58c8a0') + '">' +
+            (done ? 'aaj ho gaya' : '₹' + w.pay[0] + '-' + w.pay[1]) + '</b></div>';
+        });
+        wc.innerHTML = whtml;
+        body.appendChild(wc);
+        body.appendChild(el('p', 'muted', 'Dukaan par jaakar "Dukaan" button dabao. Kaam ki jagah par "Kaam karo".'));
+      }
+
+      if (which === 'log') {
+        title.textContent = 'Kya chal raha hai';
+        var log = PE.Sim.log.slice(-80).reverse();
+        if (!log.length) body.appendChild(el('p', 'muted', 'Abhi kuch khaas nahi hua.'));
+        log.forEach(function (ev) {
+          var row = el('div', 'logrow');
+          row.innerHTML = '<span class="t">D' + ev.day + ' ' + U.fmtClock(ev.t) + '</span><span class="grow">' + U.esc(ev.text) + '</span>';
+          body.appendChild(row);
+        });
+      }
+
+      if (which === 'save') {
+        title.textContent = 'Save';
+        var s = el('div', 'card');
+        s.innerHTML =
+          '<div class="kv"><span>Storage</span><b>' + PE.store.mode + '</b></div>' +
+          '<div class="kv"><span>Last save</span><b>' + (PE.Save.lastSaveAt ? new Date(PE.Save.lastSaveAt).toLocaleTimeString() : 'abhi nahi') + '</b></div>';
+        body.appendChild(s);
+        var row = el('div', 'btnrow');
+        var b1 = el('button', 'btn primary grow', 'Abhi save karo');
+        b1.addEventListener('click', function () { PE.Save.saveNow(g).then(function (ok) { self.toast(ok ? 'Save ho gaya' : 'Save fail hua'); }); });
+        var b2 = el('button', 'btn grow', 'Export .json');
+        b2.addEventListener('click', function () { PE.Save.downloadExport(g); self.toast('Save file download ho rahi hai'); });
+        var b3 = el('button', 'btn grow', 'Import .json');
+        var fileInput = el('input');
+        fileInput.type = 'file';
+        fileInput.accept = '.json,application/json';
+        fileInput.style.display = 'none';
+        fileInput.addEventListener('change', function () {
+          var f = fileInput.files && fileInput.files[0];
+          if (!f) return;
+          var fr = new FileReader();
+          fr.onload = function () {
+            var r = PE.Save.importJson(g, String(fr.result));
+            if (r.ok) { self.toast('Save load ho gaya'); self.closePanel(); g.afterImport(); }
+            else self.toast('Import fail: ' + r.error, 3200);
+          };
+          fr.readAsText(f);
+        });
+        b3.addEventListener('click', function () { fileInput.click(); });
+        body.appendChild(fileInput);
+        row.appendChild(b1); row.appendChild(b2); row.appendChild(b3);
+        body.appendChild(row);
+        var reset = el('button', 'btn danger wide', 'Sab kuch mitao (naya khel)');
+        reset.style.marginTop = '10px';
+        reset.addEventListener('click', function () {
+          if (!confirm('Pakka? Save mit jayega.')) return;
+          PE.Save.reset().then(function () { location.reload(); });
+        });
+        body.appendChild(reset);
+      }
+
+      if (which === 'settings') {
+        title.textContent = 'Settings';
+        var card = el('div', 'card');
+        var mkSwitch = function (label, key, onChange) {
+          var row = el('div', 'switch');
+          row.appendChild(el('span', '', label));
+          var sw = el('div', 'sw' + (g.settings[key] ? ' on' : ''));
+          sw.addEventListener('click', function () {
+            g.settings[key] = !g.settings[key];
+            sw.classList.toggle('on', g.settings[key]);
+            if (onChange) onChange(g.settings[key]);
+            PE.Save.saveNow(g, true);
+          });
+          row.appendChild(sw);
+          card.appendChild(row);
+        };
+        mkSwitch('Awaaz (TTS)', 'tts');
+        mkSwitch('Naam ke label', 'labels', function (v) {
+          PE.Sim.agents.forEach(function (a) { if (a.label) a.label.visible = v; });
+        });
+        mkSwitch('Shadow (bhaari)', 'shadows', function (v) {
+          if (PE.World.renderer) PE.World.setShadows(v);
+        });
+        mkSwitch('Waqt ki awaaz (din-raat)', 'clockSound');
+        body.appendChild(card);
+
+        var nameCard = el('div', 'card');
+        nameCard.innerHTML = '<div class="muted" style="margin-bottom:6px">Tumhara naam (log isi naam se yaad rakhenge)</div>';
+        var inp = el('input');
+        inp.value = g.player.name;
+        inp.style.cssText = 'width:100%;background:rgba(255,255,255,0.06);border:1px solid var(--line);color:#eef2f7;border-radius:10px;padding:10px;font-size:14px;font-family:inherit';
+        inp.addEventListener('change', function () {
+          g.player.name = inp.value.trim() || 'Deepanshu';
+          PE.Save.saveNow(g, true);
+          self.toast('Naam badal gaya: ' + g.player.name);
+        });
+        nameCard.appendChild(inp);
+        body.appendChild(nameCard);
+
+        var speedCard = el('div', 'card');
+        speedCard.innerHTML = '<div class="muted" style="margin-bottom:8px">Waqt ki raftaar (1 din = ' + Math.round(1440 / (PE.Sim.minutesPerSecond * 60)) + ' min)</div>';
+        var srow = el('div', 'btnrow');
+        [0, 1, 3, 10].forEach(function (sp) {
+          var b = el('button', 'btn' + (PE.Sim.speed === sp ? ' primary' : ''), sp === 0 ? 'Ruko' : sp + 'x');
+          b.addEventListener('click', function () {
+            PE.Sim.speed = sp;
+            $('btnSpeed').textContent = sp === 0 ? '⏸' : sp + 'x';
+            srow.querySelectorAll('.btn').forEach(function (x) { x.classList.remove('primary'); });
+            b.classList.add('primary');
+          });
+          srow.appendChild(b);
+        });
+        speedCard.appendChild(srow);
+        body.appendChild(speedCard);
+      }
+
+      if (which === 'about') {
+        title.textContent = 'Is build me kya hai';
+        var a = el('div', 'card');
+        a.innerHTML =
+          '<div class="kv"><span>Version</span><b>v' + PE.Save.VERSION + '</b></div>' +
+          '<div class="kv"><span>Duniya</span><b>2 kasbe + bus ka rasta</b></div>' +
+          '<div class="kv"><span>Log</span><b>' + PE.Sim.agents.length + ' AI inhabitants</b></div>' +
+          '<div class="kv"><span>Safar</span><b>bus, ₹20, 18 min</b></div>' +
+          '<div class="kv"><span>Baat</span><b>local engine + mic</b></div>' +
+          '<div class="kv"><span>Dukaan</span><b>6 (17 saaman)</b></div>' +
+          '<div class="kv"><span>Becho</span><b>60% daam par wapas</b></div>' +
+          '<div class="kv"><span>Khabar</span><b>har din ka badlav</b></div>' +
+          '<div class="kv"><span>Naye log</span><b>Din 4 aur Din 9 par</b></div>' +
+          '<div class="kv"><span>Izzat</span><b>0-100, kasbe ka samajh</b></div>' +
+          '<div class="kv"><span>Aana-jaana</span><b>log aate aur jaate hain</b></div>' +
+          '<div class="kv"><span>Kaam</span><b>8 jagah, 2 kasbon me</b></div>' +
+          '<div class="kv"><span>Save</span><b>' +
+            (PE.store.mode === 'idb' ? 'IndexedDB' : PE.store.mode === 'local' ? 'localStorage' : 'memory only') +
+          '</b></div>';
+        body.appendChild(a);
+        var sm = el('div', 'card');
+        sm.innerHTML = '<b>Save kahin bhi ho, save milta hai</b><p class="muted">' +
+          'Game pehle IndexedDB me likhta hai. Jo browser IndexedDB band rakhta hai ' +
+          '(kuch browsers file:// par) wo localStorage par chalta hai. Upar jo likha hai wahi abhi chal raha hai. ' +
+          'Purana save doosre backend me pada ho to game use ek baar padh kar apne backend me le aata hai - ' +
+          'paisa, saaman, rishte, yaadein, hisaab sab bacha rehta hai.</p>';
+        body.appendChild(sm);
+        var p = el('div', 'card');
+        p.innerHTML = '<b>Roz ek build</b><p class="muted">' +
+          'Din 1: 8 log, routine, memory, baat, din-raat, save, offline progression.<br>' +
+          'Din 2: 12 log, naye kaam (bus driver, mechanic, sabzi wali, cricket coach), naye buildings.<br>' +
+          'Din 3: paisa, dukaan, kharid-farokht.<br>' +
+          'Din 4: bade events (mela, chunav, bimari).<br>' +
+          'Din 5: doosra kasba, bus ka safar, 6 naye log, dono kasbon ke beech rishte aur khabar.<br>' +
+          'Din 6: Naya Kasba ki dukanein (Saleem ki chai, Prem ke parts), wahan kaam, aur bus ka poora timetable.<br>' +
+          'Din 7: dukaan me apna saaman becho (60% daam par), aur dukandaar ka hisaab - aaj kya bika, kya wapas kharida, net kamai.<br>' +
+          'Din 8: kasba tumhare bina bhi badalta hai - roz logon ka paisa ghatta-badhta hai, koi ameer hota hai koi dabta hai, dukaan do din band hoti hai aur khulti hai, aur har badlav ki khabar menu me milti hai.<br>' +
+          'Din 9: naya aadmi kasbe me aata hai - Din 4 par Mohan Lal (halwai) aur Din 9 par Rehana Bano (silai). Aane ki khabar sabse upar, apna ghar-kiraya, apna kaam, purane logon se rishte, aur wo bhi khabar aur hisaab me ginte hain.<br>' +
+          'Din 10: kasba tumhe kaise dekhta hai - izzat 0-100, jo rishton, kaam, kharid-bech, madad aur khabar se banti hai. Usse daam kam-zyada hota hai, izzat par udhaar milti hai, aur log apni asli baat batate hain.<br>' +
+          'Din 11 (ab): koi kasba chhod kar chala jata hai - paisa na ho, guzara mushkil ho, ya shehar se naukri ka bulawa aa jaye. Jaane ki khabar, dost ki yaad, aur "wo kahan hai" poochne par jawab.</p>';
+        body.appendChild(p);
+        var lim = el('div', 'card');
+        lim.innerHTML = '<b>Jo abhi nahi hai</b><p class="muted">' +
+          'Photoreal graphics nahi (phone pe chalne wala low-poly style hai). ' +
+          'Hazaron log nahi, abhi ' + PE.Sim.agents.length + ' hain (naye aadmi aate rehte hain). Awaaz browser ki hai, isliye mic ke liye internet chahiye ho sakta hai. ' +
+          'Dialogue local template + memory engine hai, koi bada language model nahi.</p>';
+        body.appendChild(lim);
+      }
+      // neeche aur content hai to halka fade - line kata hua na lage
+      var markFade = function () {
+        body.classList.toggle('scrollfade', body.scrollHeight > body.clientHeight + 4);
+      };
+      markFade();                       // turant (layout abhi bana hai)
+      setTimeout(markFade, 0);
+      setTimeout(markFade, 140);
+      body.onscroll = markFade;
+    },
+
+    openPerson: function (a) {
+      var body = $('panelBody');
+      $('panelTitle').textContent = a.name;
+      body.innerHTML = '';
+      var self = this;
+      var back = el('button', 'btn', '← wapas');
+      back.addEventListener('click', function () { self.openPanel('people'); });
+      body.appendChild(back);
+
+      var c = el('div', 'card');
+      c.innerHTML =
+        '<div class="agentcard" style="margin-bottom:10px">' +
+        '<div class="avatar" style="background:#' + new THREE.Color(a.color).getHexString() + '">' + a.short.charAt(0) + '</div>' +
+        '<div class="grow"><b>' + U.esc(a.name) + '</b><div class="muted">' + a.age + ' saal · ' + U.esc(a.job) + '</div>' +
+        '<div class="muted">' + a.personality + ' · mood ' + Math.round(a.mood) + ' · ₹' + Math.round(a.money) + '</div></div></div>' +
+        '<p>' + U.esc(a.story) + '</p>' +
+        '<div class="muted">Pasand: ' + a.likes.join(', ') + '<br>Napasand: ' + a.dislikes.join(', ') + '</div>';
+      body.appendChild(c);
+
+      var rel = el('div', 'card');
+      var v = Math.round(a.rel.player);
+      rel.innerHTML = '<b>Rishta: ' + a.relWord() + ' (' + v + ')</b>' +
+        '<div style="height:6px;background:rgba(255,255,255,0.1);border-radius:4px;margin-top:8px;overflow:hidden">' +
+        '<div style="height:100%;width:' + ((v + 100) / 2) + '%;background:' + (v < -8 ? '#e2604d' : v > 38 ? '#58c8a0' : '#e8b04b') + '"></div></div>' +
+        '<div class="muted" style="margin-top:8px">Abhi: ' + a.activityLabel() + ' · ' + PE.Sim.locName(a.locId) + '</div>';
+      body.appendChild(rel);
+
+      var mem = el('div', 'card');
+      var all = a.shortMem.concat(a.longMem).sort(function (x, y) { return y.ts - x.ts; }).slice(0, 10);
+      var html = '<b>Yaadein (' + (a.shortMem.length + a.longMem.length) + ')</b>';
+      if (!all.length) html += '<p class="muted">Koi khaas yaad nahi.</p>';
+      all.forEach(function (m) {
+        var ago = U.agoLabel(PE.Sim.clock.totalMinutes - m.ts);
+        html += '<div class="logrow"><span class="t">' + (m.long ? '★' : '') + '</span><span class="grow">' + U.esc(m.t) + ' <span class="muted">· ' + ago + '</span></span></div>';
+      });
+      mem.innerHTML = html;
+      body.appendChild(mem);
+
+      if (this.nearAgent === a) {
+        var talk = el('button', 'btn primary wide', 'Baar baar baat karo');
+        talk.addEventListener('click', function () { self.closePanel(); self.startTalk(); });
+        body.appendChild(talk);
+      }
+    },
+
+    closePanel: function () {
+      $('panel').classList.add('hidden');
+    },
+
+    /* ---------------- modals ---------------- */
+    showDigest: function (digest) {
+      if (!digest || digest.skipped) return;
+      var modal = $('modal');
+      modal.classList.remove('hidden');
+      modal.innerHTML = '';
+      var sheet = el('div', 'sheet');
+      var hours = Math.round(digest.simMinutes / 60);
+      var head = '<div class="brand">Jab tum gaye the</div>' +
+        '<h1 class="title" style="font-size:22px">' + (digest.simMinutes >= 1440
+          ? Math.floor(digest.simMinutes / 1440) + ' din ' + (hours % 24) + ' ghante beet gaye'
+          : hours + ' ghante beet gaye') + '</h1>' +
+        '<div class="sub">' + (digest.eventCount || 0) + ' chhoti badi baatein hui. ' +
+        (digest.capped ? 'Bahut lambi chhutti thi, isliye 7 din ka hi hisaab rakha.' : '') + '</div>';
+      var list = '';
+      (digest.events || []).slice(-8).forEach(function (ev) {
+        list += '<div class="logrow"><span class="t">D' + ev.day + '</span><span class="grow">' + U.esc(ev.text) + '</span></div>';
+      });
+      if (!list) list = '<p class="muted">Kasbe me sab shaant raha.</p>';
+      var rels = '';
+      (digest.relChanges || []).forEach(function (r) {
+        rels += '<div class="kv"><span>' + U.esc(r.name) + '</span><b style="color:' + (r.delta > 0 ? '#58c8a0' : '#e2604d') + '">' + (r.delta > 0 ? '+' : '') + r.delta.toFixed(1) + '</b></div>';
+      });
+      sheet.innerHTML = head +
+        '<div class="card" style="margin-top:12px">' + list + '</div>' +
+        (rels ? '<div class="card">' + rels + '</div>' : '') +
+        '<button class="btn primary wide" id="btnDigestOk" style="margin-top:8px">Chalo, milte hain</button>';
+      modal.appendChild(sheet);
+      sheet.querySelector('#btnDigestOk').addEventListener('click', function () {
+        modal.classList.add('hidden');
+      });
+    },
+
+    showModal: function (title, html, buttons) {
+      var modal = $('modal');
+      modal.classList.remove('hidden');
+      modal.innerHTML = '';
+      var sheet = el('div', 'sheet');
+      sheet.innerHTML = '<h1 class="title" style="font-size:20px">' + U.esc(title) + '</h1>' + html;
+      var row = el('div', 'btnrow');
+      (buttons || [{ label: 'Theek hai' }]).forEach(function (b) {
+        var btn = el('button', 'btn ' + (b.primary ? 'primary' : '') + ' grow', b.label);
+        btn.addEventListener('click', function () {
+          modal.classList.add('hidden');
+          if (b.onClick) b.onClick();
+        });
+        row.appendChild(btn);
+      });
+      sheet.appendChild(row);
+      modal.appendChild(sheet);
+    },
+
+    tick: function (dtReal) {
+      this.setClock();
+      this.refreshMoney();
+    }
+  };
+
+  PE.UI = UI;
+})(window.PE);
+
+/* ===== main.js ===== */
+/* Project Eternity - main.js
+ * Boot, render loop, player control, camera, interaction detection, autosave,
+ * offline progression, and the self test used by the build QA.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var U = PE.util;
+  var D = PE.DATA;
+  var THREE = window.THREE;
+
+  var Game = {
+    renderer: null, scene: null, camera: null,
+    player: null, playerMesh: null, playerLabel: null,
+    town: 'A',
+    talkingTo: null,
+    running: false,
+    ready: false,
+    bootLog: [],
+    talkHistory: [],
+    settings: { tts: true, labels: true, shadows: false, clockSound: false, quality: 'auto' },
+    input: { joyX: 0, joyY: 0, keys: {} },
+    cam: { yaw: 0.6, pitch: 0.52, dist: 15, targetDist: 15 },
+    _lastSave: 0,
+    _acc: 0,
+    _fps: 0,
+
+    /* ---------------- boot ---------------- */
+    boot: function () {
+      var self = this;
+      var t0 = performance.now();
+      this.log('boot start');
+
+      if (!THREE) { this.fatal('Three.js load nahi hua'); return; }
+
+      var canvas = document.getElementById('c');
+      try {
+        this.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+      } catch (e) {
+        this.fatal('WebGL available nahi hai: ' + e.message);
+        return;
+      }
+      var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.6 : 2));
+      this.renderer.setSize(window.innerWidth, window.innerHeight, false);
+      this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+      PE.World.renderer = this.renderer;
+
+      this.scene = new THREE.Scene();
+      this.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.5, 500);
+
+      this.log('world build');
+      this.settings.shadows = !isMobile;
+      PE.World.init(this.scene, { shadows: this.settings.shadows });
+
+      this.log('nav build');
+      PE.Nav.build(function (x, z) { return PE.World.isBlocked(x, z); });
+
+      this.log('sim init');
+      PE.Sim.init(Date.now() % 100000, PE.World);
+      var self2 = this;
+      PE.Sim.agents.forEach(function (a) { a.setMesh(self2.scene, self2.settings.labels); });
+
+      this.player = {
+        name: 'Deepanshu', money: 500, pos: { x: D.PLAYER_START.x, z: D.PLAYER_START.z },
+        facing: Math.PI, path: null, pathIdx: 0, speed: 4.2
+      };
+      this.buildPlayerMesh();
+
+      this.log('economy init');
+      PE.Econ.init(this);
+      this.log('drift init');
+      if (PE.Drift) PE.Drift.reset();
+      this.log('events init');
+      PE.Events.init(this);
+      PE.Events.onBanner = function (text, kind) { PE.UI.showBanner(text, kind); };
+
+      this.log('ui init');
+      PE.UI.init(this);
+      PE.UI.buildRotateOverlay();
+      PE.UI.setTown(this.town);
+
+      PE.Sim.onEvent = function (ev) {
+        if (ev.minor) return;
+        if (ev.kind === 'quarrel') PE.UI.toast('👊 ' + ev.text);
+        else if (ev.kind === 'help') PE.UI.toast('🤝 ' + ev.text);
+        else if (ev.kind === 'day') PE.UI.toast('☀️ ' + ev.text);
+        else if (ev.kind === 'khabar') PE.UI.toast('📰 ' + ev.text, 4200);
+      };
+
+      this.bindInput();
+      window.addEventListener('resize', function () { self.resize(); });
+      this.resize();
+
+      this.log('ready in ' + Math.round(performance.now() - t0) + 'ms');
+      this.ready = true;
+      this.running = true;
+      this.loop();
+
+      // storage mode may resolve after boot; refresh the label
+      setTimeout(function () {
+        if (PE.store.mode === 'memory') {
+          PE.UI.toast('Warning: is browser me permanent save band hai. Export .json se rakho.', 5200);
+        }
+      }, 1200);
+      return this;
+    },
+
+    log: function (msg) {
+      this.bootLog.push({ t: Math.round(performance.now()), msg: msg });
+      if (window.__PE_DEBUG) console.log('[PE] ' + msg);
+    },
+
+    fatal: function (msg) {
+      var boot = document.getElementById('boot');
+      if (boot) {
+        boot.classList.remove('hidden');
+        boot.innerHTML = '<div style="text-align:center;padding:24px;max-width:420px">' +
+          '<div style="font-size:15px;font-weight:800;margin-bottom:8px">Game shuru nahi ho paya</div>' +
+          '<div style="font-size:13px;line-height:1.5;color:#9aa7b8">' + U.esc(msg) + '</div>' +
+          '<div style="font-size:12px;color:#9aa7b8;margin-top:12px">Chrome / Safari ka naya version try karo. Agar purana phone hai to bhi chalna chahiye, WebGL zaroori hai.</div>' +
+          '</div>';
+      }
+      this.bootError = msg;
+    },
+
+    buildPlayerMesh: function () {
+      var body = PE.buildBody({ id: 'player', color: 0x3f8fd8 });
+      body.position.set(this.player.pos.x, 0, this.player.pos.z);
+      this.scene.add(body);
+      this.playerMesh = body;
+      this.playerLabel = PE.World.makeLabel('Tum', '#7fd0ff');
+      this.playerLabel.position.set(this.player.pos.x, 3.0, this.player.pos.z);
+      this.scene.add(this.playerLabel);
+    },
+
+    /* ---------------- start / continue ---------------- */
+    startNew: function () {
+      PE.UI.hideStart();
+      this.town = 'A';
+      PE.UI.setTown('A');
+      if (PE.Travel) PE.Travel.applyState(null, 'A');
+      if (PE.Drift) PE.Drift.reset();
+      PE.UI.setNear(null);
+      PE.UI.toast('Kasbe me swagat hai, ' + this.player.name + '. Log se baat karo.', 4200);
+      PE.Sim.pushEvent({ kind: 'player', text: this.player.name + ' kasbe me aaya', icon: 'walk' });
+      PE.Save.saveNow(this, true);
+    },
+
+    startContinue: function (data) {
+      var self = this;
+      PE.UI.hideStart();
+      var elapsed = data.savedAt ? (Date.now() - data.savedAt) : 0;
+      var ok = PE.Save.apply(this, data);
+      if (!ok) { this.startNew(); return; }
+      PE.UI.buildRotateOverlay();
+      // offline progression
+      if (elapsed > 45000) {
+        var digest = PE.Sim.fastForward(elapsed, 7);
+        setTimeout(function () {
+          PE.UI.showDigest(digest);
+          if (digest && !digest.skipped) {
+            PE.Sim.pushEvent({ kind: 'player', text: self.player.name + ' wapas aaya', icon: 'walk' });
+          }
+        }, 400);
+      }
+      PE.UI.toast('Wapas aa gaye, ' + this.player.name + '.', 3000);
+      PE.Save.saveNow(this, true);
+    },
+
+    afterImport: function () {
+      this.rebuildAgentsAfterLoad();
+    },
+
+    rebuildAgentsAfterLoad: function () {
+      var self = this;
+      PE.Sim.agents.forEach(function (a) {
+        if (a.mesh) {
+          a.pos.x = a.mesh.position.x; // keep sim pos authoritative from save
+        }
+      });
+      PE.UI.setNear(null);
+    },
+
+    /* ---------------- input ---------------- */
+    bindInput: function () {
+      var self = this;
+      var canvas = this.renderer.domElement;
+
+      window.addEventListener('keydown', function (e) {
+        self.input.keys[e.key.toLowerCase()] = true;
+        if (e.key === ' ') { e.preventDefault(); if (self.talkingTo) PE.UI.sendFromInput(); }
+        if (e.key === 'Escape') { if (self.talkingTo) PE.UI.endTalk(); }
+        if (e.key === 'e' || e.key === 'E') { if (!self.talkingTo && PE.UI.nearAgent) PE.UI.startTalk(); }
+        if (e.key === 'Tab') { e.preventDefault(); PE.UI.cycleSpeed(); }
+      });
+      window.addEventListener('keyup', function (e) { self.input.keys[e.key.toLowerCase()] = false; });
+
+      // camera orbit + tap to walk
+      var dragging = false, moved = 0, lastX = 0, lastY = 0, downT = 0, pinch = 0;
+      var pointers = {};
+
+      canvas.addEventListener('pointerdown', function (e) {
+        pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+        if (Object.keys(pointers).length === 2) {
+          var ks = Object.keys(pointers);
+          pinch = Math.hypot(pointers[ks[0]].x - pointers[ks[1]].x, pointers[ks[0]].y - pointers[ks[1]].y);
+          return;
+        }
+        dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY; downT = performance.now();
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', function (e) {
+        if (pointers[e.pointerId]) { pointers[e.pointerId].x = e.clientX; pointers[e.pointerId].y = e.clientY; }
+        var ks = Object.keys(pointers);
+        if (ks.length === 2) {
+          var d = Math.hypot(pointers[ks[0]].x - pointers[ks[1]].x, pointers[ks[0]].y - pointers[ks[1]].y);
+          if (pinch) {
+            self.cam.targetDist = U.clamp(self.cam.targetDist * (pinch / d), 7, 34);
+          }
+          pinch = d;
+          return;
+        }
+        if (!dragging) return;
+        var dx = e.clientX - lastX, dy = e.clientY - lastY;
+        moved += Math.abs(dx) + Math.abs(dy);
+        lastX = e.clientX; lastY = e.clientY;
+        self.cam.yaw -= dx * 0.006;
+        self.cam.pitch = U.clamp(self.cam.pitch + dy * 0.004, 0.12, 1.25);
+      });
+
+      function endPointer(e) {
+        delete pointers[e.pointerId];
+        if (Object.keys(pointers).length < 2) pinch = 0;
+        if (!dragging) return;
+        dragging = false;
+        var dt = performance.now() - downT;
+        if (moved < 14 && dt < 420) self.tapToWalk(e.clientX, e.clientY);
+      }
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      canvas.addEventListener('wheel', function (e) {
+        self.cam.targetDist = U.clamp(self.cam.targetDist + Math.sign(e.deltaY) * 1.5, 7, 34);
+        e.preventDefault();
+      }, { passive: false });
+    },
+
+    tapToWalk: function (sx, sy) {
+      var ndc = new THREE.Vector2((sx / window.innerWidth) * 2 - 1, -(sy / window.innerHeight) * 2 + 1);
+      var ray = new THREE.Raycaster();
+      ray.setFromCamera(ndc, this.camera);
+      var plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+      var hit = new THREE.Vector3();
+      if (!ray.ray.intersectPlane(plane, hit)) return;
+      if (hit.x < -56 || hit.x > 56 || hit.z < -56 || hit.z > 206) return;
+      var p = PE.Nav.findPath(this.player.pos, { x: hit.x, z: hit.z });
+      if (p && p.length) { this.player.path = p; this.player.pathIdx = 0; }
+    },
+
+    /* ---------------- loop ---------------- */
+    loop: function () {
+      var self = this;
+      var now0 = function () { return performance.now(); };
+      var last = now0();
+      var frames = 0, fpsT = now0();
+      var frame = function (now) {
+        if (!self.running) return;
+        var real = (now - last) / 1000;
+        last = now;
+        var dt = Math.min(0.06, real);          // animation step
+        var simDt = Math.min(0.5, real);        // simulation tracks the wall clock even on slow frames
+        frames++;
+        if (now - fpsT > 1000) { self._fpsReal = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; }
+        self.update(dt, simDt);
+        self.render();
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    },
+
+    update: function (dt, simDt) {
+      var sim = PE.Sim;
+      if (simDt === undefined) simDt = dt;
+      // bus safar: bus chalti hai, camera uske peeche, player andar baitha hai
+      var riding = (PE.Travel && PE.Travel.update(dt)) || false;
+
+      // ---- simulation time ----
+      // safar ke dauran ghadi rukti hai: bus ka waqt timetable se aata hai (18 minute)
+      if (!riding) {
+        if (sim.speed > 0 && !this.talkingTo) {
+          sim.tick(simDt * sim.minutesPerSecond * sim.speed);
+        } else if (this.talkingTo && sim.speed > 0) {
+          // world keeps breathing during a chat, but slower
+          sim.tick(simDt * sim.minutesPerSecond * 0.35);
+        }
+        if (PE.Travel) PE.Travel.syncBusToClock();
+      }
+
+      // ---- player movement ----
+      if (!riding) this.updatePlayer(dt);
+
+      // ---- agents ----
+      var near = null, nearD = 1e9;
+      for (var i = 0; i < sim.agents.length; i++) {
+        var a = sim.agents[i];
+        a.syncMesh(dt, this.talkingTo === a);
+        var d = U.dist(a.pos.x, a.pos.z, this.player.pos.x, this.player.pos.z);
+        if (d < 4.2 && d < nearD && a.activity !== 'so raha') { near = a; nearD = d; }
+      }
+      if (near !== PE.UI.nearAgent) PE.UI.setNear(near);
+      PE.Econ.updateContext(this);
+      this.declutterLabels();
+
+      // ---- world + camera ----
+      PE.World.update(sim.clock.totalMinutes, dt);
+      this.updateCamera(dt);
+      PE.UI.tick(dt);
+
+      // ---- autosave ----
+      this._acc += dt;
+      if (this._acc > 25) {
+        this._acc = 0;
+        if (!riding) PE.Save.saveNow(this, true);   // safar ke beech save nahi
+      }
+    },
+
+    updatePlayer: function (dt) {
+      var p = this.player;
+      var ix = this.input.joyX, iy = this.input.joyY;
+      var k = this.input.keys;
+      if (k['w'] || k['arrowup']) iy -= 1;
+      if (k['s'] || k['arrowdown']) iy += 1;
+      if (k['a'] || k['arrowleft']) ix -= 1;
+      if (k['d'] || k['arrowright']) ix += 1;
+      var mag = Math.hypot(ix, iy);
+      var moving = false;
+
+      if (mag > 0.08) {
+        p.path = null; // manual input wins over tap-to-walk
+        ix /= Math.max(1, mag); iy /= Math.max(1, mag);
+        // camera relative
+        var cy = this.cam.yaw;
+        var fx = Math.sin(cy), fz = Math.cos(cy);
+        var rx = Math.cos(cy), rz = -Math.sin(cy);
+        var dx = (fx * -iy + rx * ix);
+        var dz = (fz * -iy + rz * ix);
+        var len = Math.hypot(dx, dz) || 1;
+        dx /= len; dz /= len;
+        var sp = p.speed * (mag > 1 ? 1 : mag);
+        var nx = p.pos.x + dx * sp * dt;
+        var nz = p.pos.z + dz * sp * dt;
+        if (!PE.World.isBlocked(nx, p.pos.z)) p.pos.x = nx;
+        if (!PE.World.isBlocked(p.pos.x, nz)) p.pos.z = nz;
+        p.facing = Math.atan2(dx, dz);
+        moving = true;
+      } else if (p.path && p.path.length) {
+        var wp = p.path[p.pathIdx];
+        if (!wp) { p.path = null; }
+        else {
+          var ddx = wp.x - p.pos.x, ddz = wp.z - p.pos.z;
+          var dd = Math.hypot(ddx, ddz);
+          if (dd < 0.35) {
+            p.pathIdx++;
+            if (p.pathIdx >= p.path.length) p.path = null;
+          } else {
+            var step = p.speed * dt;
+            p.pos.x += (ddx / dd) * Math.min(step, dd);
+            p.pos.z += (ddz / dd) * Math.min(step, dd);
+            p.facing = Math.atan2(ddx, ddz);
+            moving = true;
+          }
+        }
+      }
+      // clamp inside the world
+      p.pos.x = U.clamp(p.pos.x, -56, 56);
+      p.pos.z = U.clamp(p.pos.z, -56, 206);
+
+      var m = this.playerMesh;
+      m.position.x = U.lerp(m.position.x, p.pos.x, U.clamp(dt * 14, 0, 1));
+      m.position.z = U.lerp(m.position.z, p.pos.z, U.clamp(dt * 14, 0, 1));
+      m.rotation.y += U.angDiff(m.rotation.y, p.facing) * U.clamp(dt * 12, 0, 1);
+      var t = performance.now() / 1000;
+      if (moving) {
+        m.userData.legs.rotation.x = Math.sin(t * 11) * 0.55;
+        m.userData.arms.rotation.x = Math.sin(t * 11 + Math.PI) * 0.4;
+      } else {
+        m.userData.legs.rotation.x = U.lerp(m.userData.legs.rotation.x, 0, 0.2);
+        m.userData.arms.rotation.x = U.lerp(m.userData.arms.rotation.x, 0, 0.2);
+      }
+      if (this.playerLabel) {
+        this.playerLabel.position.set(m.position.x, 3.0, m.position.z);
+        this.playerLabel.visible = this.settings.labels;
+        // same distance-based size as the agent nameplates
+        var pd = this.camera.position.distanceTo(m.position);
+        var ps = U.clamp(pd * 0.041, 0.22, 1.4) * U.clamp(window.innerWidth / 1000, 0.62, 1);
+        this.playerLabel.scale.set(3.2 * ps, 1.2 * ps, 1);
+      }
+    },
+
+    // keep nameplates readable: nearest first, drop the ones that would overlap
+    declutterLabels: function () {
+      var cam = this.camera, w = window.innerWidth, h = window.innerHeight;
+      var v = new THREE.Vector3();
+      var items = [];
+      var near = PE.UI.nearAgent;
+      var playerRect = null;
+      if (this.playerLabel && this.playerMesh) {
+        v.set(this.playerMesh.position.x, this.playerMesh.position.y + 3.0, this.playerMesh.position.z).project(cam);
+        if (v.z < 1) playerRect = { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, w: 70, h: 30 };
+        this.playerLabel.visible = false;
+      }
+      for (var i = 0; i < PE.Sim.agents.length; i++) {
+        var a = PE.Sim.agents[i];
+        if (!a.label || !a.mesh) continue;
+        var d = cam.position.distanceTo(a.mesh.position);
+        if (!this.settings.labels || d > 34) { a.label.visible = false; continue; }
+        if (d < 3.2 && a !== near) { a.label.visible = false; continue; }
+        v.set(a.mesh.position.x, a.mesh.position.y + 3.0, a.mesh.position.z).project(cam);
+        if (v.z > 1) { a.label.visible = false; continue; }
+        var sx0 = (v.x * 0.5 + 0.5) * w, sy0 = (-v.y * 0.5 + 0.5) * h;
+        // smaller nameplates on narrow phone screens so they do not cover the view
+        var vf = U.clamp(w / 1000, 0.62, 1);
+        var s2a = U.clamp(d * 0.041, 0.22, 1.4) * vf;
+        var lw = 3.2 * s2a * 692 / d, lh = 1.2 * s2a * 692 / d;
+        // keep labels off the screen edges instead of clipping them
+        if (sx0 < lw / 2 + 6 || sx0 > w - lw / 2 - 6 || sy0 < lh / 2 + 4 || sy0 > h - 10) { a.label.visible = false; continue; }
+        // hide names for people standing behind a building or stall
+        var ax = a.mesh.position.x, az = a.mesh.position.z, occl = false;
+        for (var s = 0.18; s < 0.9; s += 0.12) {
+          if (PE.World.isBlocked(ax + (cam.position.x - ax) * s, az + (cam.position.z - az) * s)) { occl = true; break; }
+        }
+        if (occl) { a.label.visible = false; continue; }
+        items.push({ a: a, d: d, x: sx0, y: sy0, w: lw, h: lh });
+      }
+      items.sort(function (p, q) { return p.d - q.d; });
+      var kept = [];
+      function hits(rect) {
+        for (var k = 0; k < kept.length; k++) {
+          var kk = kept[k];
+          if (Math.abs(kk.x - rect.x) < (kk.w + rect.w) / 2 && Math.abs(kk.y - rect.y) < (kk.h + rect.h) / 2) return true;
+        }
+        return false;
+      }
+      for (var j = 0; j < items.length; j++) {
+        var it = items[j];
+        // roughly constant size on screen: world size grows with distance
+        var s2 = U.clamp(it.d * 0.041, 0.22, 1.4) * U.clamp(w / 1000, 0.62, 1);
+        var lbl = it.a.label;
+        lbl.scale.set(3.2 * s2, 1.2 * s2, 1);
+        var placed = false, rect = null;
+        // try the head position, then lift the label a step at a time so names stay readable
+        for (var attempt = 0; attempt < 3; attempt++) {
+          // each attempt lifts the label by ~34 px on screen, so the gap is visible but stays attached
+          var lift = attempt * (34 * it.d) / 692;
+          v.set(it.a.mesh.position.x, it.a.mesh.position.y + 3.0 + lift, it.a.mesh.position.z).project(cam);
+          rect = { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, w: it.w, h: it.h };
+          if (it.a === near || !hits(rect)) { placed = true; lbl.position.set(it.a.mesh.position.x, it.a.mesh.position.y + 3.0 + lift, it.a.mesh.position.z); break; }
+        }
+        lbl.visible = placed;
+        if (placed) kept.push(rect);
+      }
+      // the player label only shows when no agent name sits on top of it
+      if (playerRect && this.settings.labels) {
+        var clash = false;
+        for (var q = 0; q < kept.length; q++) {
+          if (Math.abs(kept[q].x - playerRect.x) < (kept[q].w + playerRect.w) / 2 + 8 &&
+              Math.abs(kept[q].y - playerRect.y) < (kept[q].h + playerRect.h) / 2 + 8) { clash = true; break; }
+        }
+        this.playerLabel.visible = !clash;
+      }
+    },
+
+    updateCamera: function (dt) {
+      if (PE.Travel && PE.Travel.camera(this.camera, dt)) return;
+      var c = this.cam;
+      c.dist = U.lerp(c.dist, c.targetDist, U.clamp(dt * 6, 0, 1));
+      var px = this.playerMesh.position.x, pz = this.playerMesh.position.z;
+      var targetY = 1.6;
+      var x = px + Math.sin(c.yaw) * Math.cos(c.pitch) * c.dist;
+      var z = pz + Math.cos(c.yaw) * Math.cos(c.pitch) * c.dist;
+      var y = targetY + Math.sin(c.pitch) * c.dist;
+      // pull the camera in when a building would sit between it and the player
+      var dx = x - px, dz = z - pz;
+      var len = Math.sqrt(dx * dx + dz * dz) || 1;
+      var steps = Math.max(6, Math.ceil(len / 0.45));
+      var sinP = Math.sin(c.pitch);
+      var free = len;
+      for (var i = 1; i <= steps; i++) {
+        var t = i / steps;
+        // walls, stalls, mela props, trunks and tree foliage all push the camera in
+        if (PE.World.blocked3(px + dx * t, targetY + sinP * len * t, pz + dz * t)) {
+          free = Math.max(0.9, len * (i - 1) / steps - 0.6);
+          break;
+        }
+      }
+      // never leave the camera inside geometry: step back until the spot is clear
+      var guard = 0;
+      while (guard++ < 40 && free > 0.9) {
+        var k0 = free / len;
+        if (!PE.World.blocked3(px + dx * k0, targetY + sinP * len * k0, pz + dz * k0)) break;
+        free -= 0.3;
+      }
+      if (free < 1.4) {
+        // wall right behind the player: go straight up over the player's head
+        x = px; z = pz; y = targetY + 7.8;
+      } else if (free < len) {
+        var k = free / len;
+        x = px + dx * k; z = pz + dz * k;
+        y = targetY + (y - targetY) * Math.max(0.5, k);
+      }
+      // hard guarantee: step in and climb a little until the camera is out of any solid geometry
+      var hard = 0;
+      while (hard++ < 20 && PE.World.blockedHard(x, y, z)) {
+        var hd = Math.hypot(x - px, z - pz);
+        if (hd > 1.0) { var kk = (hd - 0.5) / hd; x = px + (x - px) * kk; z = pz + (z - pz) * kk; }
+        else y += 0.9;
+        if (y > targetY + 9) { x = px; z = pz; }
+      }
+      this.camera.position.set(x, Math.max(1.2, y), z);
+      this.camera.lookAt(px, targetY, pz);
+    },
+
+    render: function () {
+      if (this.renderer && this.scene && this.camera) {
+        if (PE.World.followSky) PE.World.followSky(this.camera);
+        this.renderer.render(this.scene, this.camera);
+      }
+    },
+
+    resize: function () {
+      if (!this.renderer) return;
+      var w = window.innerWidth, h = window.innerHeight;
+      this.renderer.setSize(w, h, false);
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+    },
+
+    /* ---------------- helpers used by UI ---------------- */
+    reputation: function () {
+      var sum = 0;
+      PE.Sim.agents.forEach(function (a) { sum += (a.rel.player || 0); });
+      return sum / Math.max(1, PE.Sim.agents.length);
+    },
+
+    dialogueCtx: function (agent) {
+      return {
+        player: this.player,
+        clock: PE.Sim.clock,
+        agents: PE.Sim.agents,
+        world: PE.World
+      };
+    },
+
+    logTalk: function (agent, res) {
+      this.talkHistory.push({
+        day: PE.Sim.clock.day, t: PE.Sim.clock.minuteOfDay,
+        agent: agent.id, intent: res.intent, text: res.text
+      });
+      if (this.talkHistory.length > 200) this.talkHistory.shift();
+    },
+
+    /* ---------------- self test (used by build QA) ---------------- */
+    selftest: function () {
+      var self = this;
+      var out = { pass: true, checks: [], version: PE.Save.VERSION };
+
+      function check(name, cond, detail) {
+        out.checks.push({ name: name, pass: !!cond, detail: detail === undefined ? null : detail });
+        if (!cond) out.pass = false;
+      }
+
+      check('three.js loaded', !!THREE && !!THREE.REVISION, THREE && THREE.REVISION);
+      check('webgl context', !!(this.renderer && this.renderer.getContext()));
+      check('scene has objects', this.scene.children.length > 30, this.scene.children.length);
+      check('18 agents (12 + 6)', PE.Sim.agents.length >= 18, PE.Sim.agents.length);
+      check('agents have meshes', PE.Sim.agents.every(function (a) { return !!a.mesh; }));
+      check('nav grid built', !!PE.Nav.grid && PE.Nav.grid.length === 9216, PE.Nav.grid ? PE.Nav.grid.length : 0);
+      check('player mesh', !!this.playerMesh);
+
+      // pathfinding
+      var path = PE.Nav.findPath({ x: 0, z: 0 }, { x: 26, z: 16 });
+      check('path plaza -> khet', !!path && path.length > 2, path ? path.length : 0);
+
+      // schedule coverage
+      var schedOk = PE.Sim.agents.every(function (a) {
+        var s = a.scheduleAt(9 * 60);
+        return !!s && !!s.loc && !!s.act;
+      });
+      check('routines resolve at 09:00', schedOk);
+
+      // dialogue variety: 30 inputs per agent, count unique replies
+      var inputs = ['namaste', 'tumhara naam kya hai', 'kitne saal ke ho', 'kya kaam karte ho',
+        'ghar kahan hai', 'kasbe ke baare me batao', 'kal kya kiya', 'kaise ho',
+        'tum bahut acche ho', 'bewakoof ho', 'mujhe paise chahiye', 'ek joke sunao',
+        'kya kar rahe ho', 'bye', 'vikram kaise aadmi hai', 'salah do kya karun',
+        'kya tumhe yaad hai main aaya tha', 'aaj mausam kaisa hai', 'school kaisa hai',
+        'khet me kya ugta hai'];
+      var agent = PE.Sim.agents[0];
+      var seen = {}, total = 0, repeats = 0;
+      for (var r = 0; r < 3; r++) {
+        inputs.forEach(function (t) {
+          var res = PE.Dialogue.respond(agent, t, self.dialogueCtx(agent));
+          if (!res || !res.text || res.text.length < 6) return;
+          total++;
+          if (seen[res.text]) repeats++;
+          seen[res.text] = 1;
+        });
+      }
+      var uniq = Object.keys(seen).length;
+      check('dialogue variety (unique/total)', uniq / total > 0.55, uniq + '/' + total);
+      check('dialogue intents classified', PE.Dialogue.classify('tumhara naam kya hai', { agents: PE.Sim.agents, self: agent }).id === 'ask_name');
+      check('insult classified', PE.Dialogue.classify('bewakoof ho tum', { agents: PE.Sim.agents, self: agent }).id === 'insult');
+      check('gossip classified', PE.Dialogue.classify('vikram kaisa hai', { agents: PE.Sim.agents, self: agent }).id === 'ask_other');
+
+      // memory
+      var a2 = PE.Sim.agents[1];
+      a2.remember('Test: maine tumhe jalebi di', 'player', 2, 4, PE.Sim.clock);
+      var rec = a2.recall(['jalebi'], PE.Sim.clock);
+      check('memory recall works', !!rec && rec.t.indexOf('jalebi') !== -1, rec && rec.t);
+
+      // clock advance
+      var before = PE.Sim.clock.totalMinutes;
+      PE.Sim.tick(120);
+      check('sim clock advances', PE.Sim.clock.totalMinutes - before >= 119, PE.Sim.clock.totalMinutes - before);
+      check('event log filling', PE.Sim.log.length > 0, PE.Sim.log.length);
+
+      // save roundtrip
+      var snap = PE.Save.serialize(this);
+      check('save serialises agents', snap.agents.length === PE.Sim.agents.length, snap.agents.length);
+      var json = JSON.stringify(snap);
+      check('save json size sane', json.length > 800 && json.length < 900000, json.length);
+      var okApply = PE.Save.apply(this, JSON.parse(json));
+      check('save applies back', okApply);
+
+      // offline progression
+      var digest = PE.Sim.fastForward(1000 * 60 * 60 * 6, 7); // 6 real hours
+      check('offline fast forward produces digest', !!digest && !digest.skipped && digest.simMinutes > 100, digest && digest.simMinutes);
+
+      // ---- Din 5: doosra kasba + bus ----
+      check('naya kasba ke 6 log', PE.Sim.agents.filter(function (a) { return a.town === 'B'; }).length === 6);
+      check('dono kasbe ke landmarks', !!(PE.World.locPos('b_plaza') && PE.World.locPos('b_busstop') && PE.World.locPos('b_chai')));
+      check('bus mesh maujood', !!(PE.World.bus && PE.Travel));
+      var rameshA = PE.Sim.agents.filter(function (a) { return a.id === 'ramesh'; })[0];
+      check('dono kasbon ka rishta', !!rameshA && (rameshA.rel.saleem || 0) > 20, rameshA && rameshA.rel.saleem);
+      var crossPath = PE.Nav.findPath({ x: 0, z: 20 }, { x: 0, z: 172 });
+      check('purane kasbe se naye tak raasta', !!crossPath && crossPath.length > 2, crossPath ? crossPath.length : 0);
+      var keepTown = this.town, keepMin = PE.Sim.clock.minuteOfDay;
+      PE.Sim.clock.minuteOfDay = 10 * 60;
+      this.town = 'A';
+      if (PE.Travel) PE.Travel.applyState(null, 'A');
+      var moneyBeforeRide = this.player.money, newsBefore = PE.Sim.news.length;
+      var stRide = PE.Travel.status();
+      check('bus safar shuru ho sakta hai', stRide.can === true, stRide.why);
+      var ride = PE.Travel.start();
+      check('kiraya kata', ride.ok && this.player.money === moneyBeforeRide - PE.Travel.FARE, this.player.money - moneyBeforeRide);
+      var guardRide = 0;
+      while (PE.Travel.mode === 'ride' && guardRide++ < 4000) PE.Travel.update(0.05);
+      check('safar pura hua', PE.Travel.mode === 'idle');
+      check('naya kasba pahuncha', this.town === 'B', this.town);
+      check('khabar pahunchi', PE.Sim.news.length > newsBefore, PE.Sim.news.length);
+      var bAgents = PE.Sim.agents.filter(function (a) { return a.town === 'B'; });
+      check('naye kasbe ke log khabar jaante hain', bAgents.some(function (a) { return a.shortMem.concat(a.longMem).some(function (m) { return m.k === 'news'; }); }));
+      check('safar ka waqt juda', PE.Sim.clock.minuteOfDay > 10 * 60, PE.Sim.clock.minuteOfDay - 10 * 60);
+      var back = PE.Travel.start();
+      var guardBack = 0;
+      while (PE.Travel.mode === 'ride' && guardBack++ < 4000) PE.Travel.update(0.05);
+      check('wapas purana kasba', back.ok && this.town === 'A', this.town);
+      this.town = keepTown; PE.Sim.clock.minuteOfDay = keepMin;
+      if (PE.Travel) PE.Travel.applyState(null, this.town);
+      PE.UI.setTown(this.town);
+      var oldSave = JSON.parse(JSON.stringify(snap));
+      delete oldSave.town; delete oldSave.travel; delete oldSave.news;
+      var okOld = PE.Save.apply(this, oldSave);
+      check('purana save default ke saath load hota hai', okOld && this.town === 'A' && Array.isArray(PE.Sim.news));
+
+      // events
+      PE.Events.reset();
+      PE.Events.start('mela');
+      check('mela runs and raises prices', PE.Events.isMela() && PE.Events.priceMul() > 1, PE.Events.priceMul());
+      PE.Events.end();
+      check('prices back after mela', PE.Events.priceMul() === 1);
+      PE.Events.start('chunav');
+      this.player.supported = null;
+      var sup = PE.Events.support('vikram');
+      check('chunav support works', sup.ok, sup.msg);
+      PE.Events.end();
+      check('pradhan elected', !!PE.Events.state.pradhan, PE.Events.state.pradhan);
+      PE.Events.start('bimari');
+      var sid2 = PE.Events.state.active ? PE.Events.state.active.data.sickId : null;
+      var sickAgent = sid2 ? PE.Events.agent(sid2) : null;
+      check('bimari makes someone sick', !!sickAgent && PE.Events.isSick(sickAgent), sid2);
+      var moneyBeforeCure = this.player.money;
+      var cured = PE.Events.cure();
+      check('cure costs 40 and heals', cured.ok && this.player.money === moneyBeforeCure - 40, cured.msg);
+      check('cured agent is not sick', !!sickAgent && !PE.Events.isSick(sickAgent));
+      PE.Events.end();
+      check('event talk line exists', typeof PE.Events.talkAbout(PE.Sim.agents[0]) === 'string');
+      PE.Events.reset();
+
+      // economy
+      check('6 shops loaded (4 + 2 naye)', PE.Econ.shops.length === 6, PE.Econ.shops.length);
+      var itemCount = 0;
+      PE.Econ.shops.forEach(function (s) { itemCount += s.items.length; });
+      check('17 items dono kasbon me', itemCount === 17, itemCount);
+      check('8 kaam ki jagah (5 + 3)', PE.DATA.WORK_SPOTS.length === 8, PE.DATA.WORK_SPOTS.length);
+      check('naye kasbe ki 2 dukaan', PE.Econ.shopsInTown('B').length === 2, PE.Econ.shopsInTown('B').length);
+      check('purane kasbe ki 4 dukaan', PE.Econ.shopsInTown('A').length === 4, PE.Econ.shopsInTown('A').length);
+      // Din 6: bus ka timetable
+      var T = PE.Travel, sched = [
+        { m: 5 * 60 + 30, at: 'A', road: false, gone: false },
+        { m: 10 * 60, at: 'A', road: false, gone: false },
+        { m: 12 * 60 + 8, at: null, road: true, gone: false },
+        { m: 15 * 60 + 40, at: 'A', road: false, gone: false },
+        { m: 22 * 60 + 30, at: 'A', road: false, gone: true }
+      ];
+      var schedOk = sched.every(function (c) {
+        var s = T.scheduleState(c.m);
+        return s.busAt === c.at && s.onRoad === c.road && s.lastGone === c.gone;
+      });
+      check('bus timetable 6 trip sahi', schedOk);
+      var keepMin2 = PE.Sim.clock.minuteOfDay, keepTown2 = this.town, keepMoney2 = this.player.money;
+      PE.Sim.clock.minuteOfDay = 22 * 60 + 30; this.town = 'B';
+      var stMissed = T.status();
+      check('raat me bus chhoot gayi (panel wajah batata hai)', stMissed.can === false && /adde par/.test(stMissed.why || ''), stMissed.why);
+      PE.Sim.clock.minuteOfDay = 10 * 60; this.town = 'A'; this.player.money = 5;
+      var stPoor = T.status();
+      check('paise kam ho to bus nahi', stPoor.can === false && /Kiraya/.test(stPoor.why || ''), stPoor.why);
+      this.player.money = keepMoney2; PE.Sim.clock.minuteOfDay = keepMin2; this.town = keepTown2;
+      var bWork = PE.DATA.WORK_SPOTS.filter(function (w) { return w.id.indexOf('b_') === 0; });
+      check('naye kasbe me 3 kaam', bWork.length === 3, bWork.length);
+      var bShop = PE.Econ.shopById('b_chai_shop');
+      check('chai ki dukaan stock ke saath', !!bShop && !!bShop.stock.chai_cup, bShop && bShop.stock.chai_cup);
+      var m0 = this.player.money;
+      var shop0 = PE.Econ.shopById('mithai');
+      var stockBefore = shop0.stock.jalebi;
+      var buy = PE.Econ.buy('mithai', 'jalebi');
+      check('buy works', buy.ok && this.player.money === m0 - 20, buy.msg);
+      check('inventory filled', (this.player.inventory.jalebi || 0) >= 1);
+      check('shop stock drops', shop0.stock.jalebi === stockBefore - 1, shop0.stock.jalebi + '/' + stockBefore);
+      // ---- Din 7: bech-na aur dukandaar ka hisaab ----
+      var lg0 = PE.Econ.ledgerOf(shop0);
+      check('hisaab me bikri likhi', lg0.sold >= 1 && lg0.soldRupees >= 20, lg0.sold + '/' + lg0.soldRupees);
+      var mSell = this.player.money, stockS = shop0.stock.jalebi, relS = PE.Econ.ownerOf(shop0.owner).rel.player;
+      var sold = PE.Econ.sell('mithai', 'jalebi');
+      check('bech diya (60% daam)', sold.ok && sold.price === 12 && this.player.money === mSell + 12, sold.msg);
+      check('bechne par stock wapas', shop0.stock.jalebi === stockS + 1, shop0.stock.jalebi + '/' + stockS);
+      check('hisaab me wapas kharida', PE.Econ.ledgerOf(shop0).bought >= 1, PE.Econ.ledgerOf(shop0).bought);
+      check('bechne par rishta badha', PE.Econ.ownerOf(shop0.owner).rel.player > relS, PE.Econ.ownerOf(shop0.owner).rel.player - relS);
+      var sellNone = PE.Econ.sell('mithai', 'laddu');
+      check('jo saaman nahi hai wo bech nahi sakte', !sellNone.ok, sellNone.msg);
+      var ownerM = PE.Econ.ownerOf(shop0.owner).money;
+      PE.Econ.buy('mithai', 'jalebi');           // pehle kharido (dukandaar ko paisa jata hai)
+      PE.Econ.ownerOf(shop0.owner).money = 2;    // phir dukandaar ko kangal karo
+      var broke = PE.Econ.sell('mithai', 'jalebi');
+      check('dukandaar ke paas paise kam ho to bech nahi sakte', !broke.ok && /paise kam/.test(broke.msg), broke.msg);
+      PE.Econ.ownerOf(shop0.owner).money = ownerM;
+      var lgDay = PE.Econ.ledgerOf(shop0).day;
+      PE.Sim.clock.day += 1;
+      var lgNew = PE.Econ.ledgerOf(shop0);
+      check('naye din hisaab zero se shuru', lgNew.day === lgDay + 1 && lgNew.sold === 0 && lgNew.bought === 0, lgNew.day);
+      PE.Sim.clock.day -= 1;
+      var w0 = this.player.money;
+      var wk = PE.Econ.work(PE.DATA.WORK_SPOTS[0]);
+      check('work pays', wk.ok && this.player.money > w0, wk.pay);
+      var wk2 = PE.Econ.work(PE.DATA.WORK_SPOTS[0]);
+      check('work once per day', !wk2.ok, wk2.msg);
+
+      // ---- Din 8: kasba apne aap badalta hai + khabar ----
+      var D8 = PE.Drift;
+      var snapDay8 = PE.Sim.clock.day;
+      var snapMoney8 = PE.Sim.agents.map(function (a) { return a.money; });
+      var snapClosed8 = PE.Econ.shops.map(function (sh) { return sh.closedUntil || 0; });
+      var snapPMoney8 = this.player.money;
+      var snapStats8 = JSON.parse(JSON.stringify(D8.stats));
+      var snapLast8 = D8.lastDay;
+      var pristineKhabar8 = D8.khabar.slice();
+      PE.Sim.clock.day = snapDay8 + 1;
+      D8.lastDay = 0;
+      D8.onNewDay(PE.Sim.clock.day);
+      check('din badalne par khabar banti hai', D8.khabar.length > pristineKhabar8.length, D8.khabar.length - pristineKhabar8.length);
+      var kAfter8 = D8.khabar.length;
+      D8.onNewDay(PE.Sim.clock.day);
+      check('ek din me ek hi roll', D8.khabar.length === kAfter8, D8.khabar.length);
+      var moneyMoved = PE.Sim.agents.filter(function (a, i) { return a.money !== snapMoney8[i]; }).length;
+      check('logon ka paisa apne aap badla', moneyMoved > 0, moneyMoved + ' log');
+      var tierAgent = PE.Sim.agents[0];
+      var keepTierMoney = tierAgent.money;
+      var tierHit = false, tierDay = PE.Sim.clock.day;
+      for (var t8 = 0; t8 < 30 && !tierHit; t8++) {
+        tierAgent.money = 1180;                       // aam/garib ki seema par khada karo
+        var tierBefore = D8.tierOf(tierAgent.money);
+        D8.rollDay(tierDay + 1 + t8);
+        if (D8.tierOf(tierAgent.money) !== tierBefore) {
+          tierHit = D8.forAgent(tierAgent.id, 5).some(function (k) { return k.kind === 'paisa'; });
+        }
+      }
+      check('halat (ameer/aam/garib) badalne par khabar aati hai', tierHit, Math.round(tierAgent.money));
+      tierAgent.money = keepTierMoney;
+      var shop8 = PE.Econ.shopById('mithai');
+      this.player.money = 500;
+      shop8.closedUntil = PE.Sim.clock.day + 2;
+      var buyShut = PE.Econ.buy('mithai', 'jalebi');
+      check('band dukaan se kharid nahi hoti', !buyShut.ok && /band/.test(buyShut.msg), buyShut.msg);
+      var sellShut = PE.Econ.sell('mithai', 'jalebi');
+      check('band dukaan ko bech nahi sakte', !sellShut.ok && /band/.test(sellShut.msg), sellShut.msg);
+      shop8.closedUntil = PE.Sim.clock.day;
+      D8.lastDay = 0;
+      D8.onNewDay(PE.Sim.clock.day);
+      check('band dukaan wapas khulti hai', !shop8.closedUntil && D8.khabar.some(function (k) { return /khul/.test(k.text); }), shop8.closedUntil);
+      for (var z8 = 0; z8 < 60; z8++) D8.add('parakh ' + z8, 'test');
+      check('khabar ki hadd 40 hai', D8.khabar.length <= D8.MAX, D8.khabar.length);
+      var snap8 = PE.Save.serialize(this);
+      check('save me khabar aur band dukaan', !!snap8.drift && Array.isArray(snap8.drift.khabar) && typeof snap8.shops[0].closedUntil === 'number', snap8.drift ? snap8.drift.khabar.length : 0);
+      var okOldDrift = PE.Drift.apply(null, PE.Sim.clock.day);
+      check('purane save (drift block nahi) crash nahi karta', okOldDrift === false && D8.khabar.length === 0);
+      var k8 = PE.Dialogue.respond(PE.Sim.agents[1], 'kasbe me kya khabar hai', this.dialogueCtx(PE.Sim.agents[1]));
+      check('log kasbe ki khabar sunate hain', k8.intent === 'ask_charcha' && /khabar|Suna|Kasba/i.test(k8.text), k8.intent);
+      // sab wapas jaisa tha
+      this.player.money = snapPMoney8;
+      PE.Sim.agents.forEach(function (a, i) { a.money = snapMoney8[i]; });
+      PE.Econ.shops.forEach(function (sh, i) { sh.closedUntil = snapClosed8[i]; });
+      D8.khabar = pristineKhabar8.slice();
+      D8.stats = snapStats8;
+      D8.lastDay = snapLast8;
+      PE.Sim.clock.day = snapDay8;
+
+      // ---- Din 9: naya aadmi kasbe me aata hai ----
+      // pehle koi bhi naya aadmi hata do (Din 8 ke tests me aa gaya ho to)
+      PE.Sim.agents.filter(function (a) { return a.isNewcomer; }).forEach(function (a) {
+        if (a.mesh && a.mesh.parent) a.mesh.parent.remove(a.mesh);
+        if (a.label && a.label.parent) a.label.parent.remove(a.label);
+        PE.Sim.agents.forEach(function (o) { if (o.rel) delete o.rel[a.id]; });
+      });
+      PE.Sim.agents = PE.Sim.agents.filter(function (a) { return !a.isNewcomer; });
+      var n0 = PE.Sim.agents.length;
+      var khabar0 = PE.Drift.khabar.length;
+      PE.Sim.checkArrivals(4);
+      var newbie = PE.Sim.agents.filter(function (a) { return a.id === 'mohan'; })[0];
+      check('naya aadmi aata hai (Din 4 par)', !!newbie && PE.Sim.agents.length === n0 + 1, PE.Sim.agents.length);
+      check('naye aadmi ka mesh bana', !!(newbie && newbie.mesh));
+      var nsched = newbie ? newbie.scheduleAt(9 * 60) : null;
+      check('naye aadmi ki routine chalti hai', !!nsched && !!nsched.loc && !!nsched.act, nsched ? nsched.act : '');
+      var nk = PE.Drift.latest(1)[0];
+      check('aane ki khabar sabse upar', !!nk && /Naya aadmi/.test(nk.text) && nk.agentId === 'mohan', nk ? nk.text.slice(0, 50) : '');
+      var relOk = !!(newbie && Object.keys(newbie.rel).length >= 3 &&
+        PE.Sim.agents.some(function (a) { return a.id === 'ramesh' && typeof a.rel.mohan === 'number'; }));
+      check('purane logon se rishte bane', relOk, newbie ? Object.keys(newbie.rel).length : 0);
+      var snapN = PE.Save.serialize(this);
+      check('save me naya aadmi', snapN.agents.length === PE.Sim.agents.length && snapN.agents.some(function (a) { return a.id === 'mohan'; }), snapN.agents.length);
+      var okN = PE.Save.apply(this, JSON.parse(JSON.stringify(snapN)));
+      var back9 = PE.Sim.agents.filter(function (a) { return a.id === 'mohan'; })[0];
+      check('save se naya aadmi wapas aata hai', !!back9 && okN === true, back9 ? back9.id : 'gayab');
+      // wapas: naya aadmi hatao taaki aage ke checks 18 par chalein
+      PE.Sim.agents.filter(function (a) { return a.id === 'mohan'; }).forEach(function (a) {
+        if (a.mesh && a.mesh.parent) a.mesh.parent.remove(a.mesh);
+        if (a.label && a.label.parent) a.label.parent.remove(a.label);
+      });
+      PE.Sim.agents = PE.Sim.agents.filter(function (a) { return a.id !== 'mohan'; });
+      var rm9 = PE.Sim.agents.filter(function (a) { return a.id === 'ramesh'; })[0];
+      if (rm9 && rm9.rel) delete rm9.rel.mohan;
+      PE.Drift.khabar = PE.Drift.khabar.slice(0, khabar0);
+
+      // ---- Din 10: kasbe ki izzat (standing) ----
+      var St = PE.Standing;
+      var stSnap = JSON.parse(JSON.stringify(St.state));
+      var stMoney = this.player.money, stDebt = this.player.debt || 0;
+      var relSnap = PE.Sim.agents.map(function (a) { return a.rel.player; });
+      St.reset();
+      var s0 = St.score();
+      check('izzat 0-100 ke beech', s0 >= 0 && s0 <= 100 && typeof St.tier().label === 'string', s0 + ' ' + St.tier().label);
+      PE.Sim.agents.forEach(function (a) { a.rel.player = 60; });
+      var sHigh = St.score();
+      check('rishte badhne par izzat badhti hai', sHigh > s0 + 10, s0 + ' -> ' + sHigh);
+      check('zyada izzat par daam kam', St.priceMul() < 1, St.priceMul());
+      check('izzat ki udhaar milti hai', St.creditLimit() > 0, St.creditLimit());
+      var shop10 = PE.Econ.shopById('mithai');
+      var keepStock10 = shop10.stock.jalebi;
+      this.player.money = 0; this.player.debt = 0;
+      var creditBuy = PE.Econ.buy('mithai', 'jalebi');
+      check('izzat par udhaar me saaman milta hai', creditBuy.ok && this.player.debt > 0, creditBuy.msg + ' debt ' + (this.player.debt || 0));
+      var keepDebt10 = this.player.debt;
+      var keepLastWork10 = JSON.parse(JSON.stringify(this.player.lastWork || {}));
+      this.player.lastWork = {};
+      var wk10 = PE.Econ.work(PE.DATA.WORK_SPOTS[0]);
+      this.player.lastWork = keepLastWork10;
+      check('kaam karke udhaar chukta hai', wk10.ok && this.player.debt < keepDebt10, 'debt ' + this.player.debt);
+      // kam izzat: mehnga daam aur udhaar band
+      St.reset();
+      PE.Sim.agents.forEach(function (a) { a.rel.player = -40; });
+      var sLow = St.score();
+      check('kam izzat par daam zyada aur udhaar band', sLow < s0 && St.priceMul() > 1 && St.creditLimit() === 0, sLow + ' mul ' + St.priceMul());
+      var kb10 = St.khabar();
+      check('izzat ki khabar line banti hai', /samajhta hai/.test(kb10.text) && kb10.score === sLow, kb10.text.slice(0, 50));
+      // naya aadmi apni khabar pehle purush me sunata hai
+      var newbie10 = PE.Sim.agents.filter(function (a) { return a.id === 'mohan'; })[0];
+      if (!newbie10) { PE.Sim.checkArrivals(4); newbie10 = PE.Sim.agents.filter(function (a) { return a.id === 'mohan'; })[0]; }
+      var ownK = PE.Dialogue.respond(newbie10, 'kasbe me kya khabar hai', this.dialogueCtx(newbie10));
+      check('naya aadmi apni khabar "main" me sunata hai', /^Main /.test(ownK.text) && !/Naya aadmi kasbe me aaya/.test(ownK.text), ownK.text.slice(0, 60));
+      // wapas
+      PE.Sim.agents.filter(function (a) { return a.id === 'mohan'; }).forEach(function (a) {
+        if (a.mesh && a.mesh.parent) a.mesh.parent.remove(a.mesh);
+        if (a.label && a.label.parent) a.label.parent.remove(a.label);
+      });
+      PE.Sim.agents = PE.Sim.agents.filter(function (a) { return a.id !== 'mohan'; });
+      PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap[i] || 0; });
+      St.state = stSnap;
+      this.player.money = stMoney; this.player.debt = stDebt;
+      shop10.stock.jalebi = keepStock10;
+
+      // ---- Din 11: koi kasba chhod kar chala jata hai ----
+      var D11 = PE.Drift;
+      var goneSnap = JSON.parse(JSON.stringify(PE.Sim.gone || {}));
+      var poorSnap = JSON.parse(JSON.stringify(D11.poorDays || {}));
+      var lastDepSnap = D11.lastDeparture;
+      var khabar11 = D11.khabar.length;
+      var daySnap11 = PE.Sim.clock.day;
+      var n11 = PE.Sim.agents.length;
+      PE.Sim.checkArrivals(4);
+      var leaver = PE.Sim.agents.filter(function (a) { return a.id === 'mohan'; })[0];
+      if (leaver) {
+        leaver.money = 10;                            // paisa khatam -> udhaar
+        leaver.arrivedOn = 0;                         // wo kaafi din se yahan hai
+        leaver.rel.ramesh = 30;                       // Ramesh se dosti thi
+        D11.poorDays.mohan = 2;                       // do din se udhaar par guzara
+        D11.lowDays = {};
+        var moneySnap11 = PE.Sim.agents.map(function (a) { return a.money; });
+        PE.Sim.agents.forEach(function (a) { if (a.id !== 'mohan') { a.money = 3000; D11.poorDays[a.id] = 0; } });
+        D11.lastDeparture = 0;
+        PE.Sim.clock.day = 6;                          // jaane ka niyam Din 5 ke baad lagta hai
+        D11.rollDay(6);
+        check('teen din paisa na ho to log chala jata hai', PE.Sim.isGone('mohan') && !PE.Sim.agents.some(function (a) { return a.id === 'mohan'; }), PE.Sim.agents.length);
+        var depK = D11.khabar.slice(-4).map(function (k) { return k.text; }).join(' | ');
+        check('jaane ki khabar aati hai', /kasba chhod kar chala gaya/.test(depK), depK.slice(0, 60));
+        var ramesh11 = PE.Sim.agents.filter(function (a) { return a.id === 'ramesh'; })[0];
+        var memK = (ramesh11.shortMem || []).concat(ramesh11.longMem || []).map(function (m) { return m.t || ''; }).join(' | ');
+        check('dost ko yaad rehta hai', /chala gaya/.test(memK), memK.slice(0, 50));
+        var askGone = PE.Dialogue.respond(ramesh11, 'mohan kahan hai', this.dialogueCtx(ramesh11));
+        check('log batate hain ki wo chala gaya', askGone.intent === 'ask_gone' && /chala gaya/.test(askGone.text), askGone.text.slice(0, 60));
+        var snap11 = PE.Save.serialize(this);
+        check('save me chale gaye log', !!snap11.gone && !!snap11.gone.mohan, snap11.gone ? Object.keys(snap11.gone).length : 0);
+        PE.Sim.checkArrivals(4);
+        check('jo chala gaya wo wapas nahi aata', !PE.Sim.agents.some(function (a) { return a.id === 'mohan'; }));
+        // wapas
+        PE.Sim.gone = goneSnap;
+        D11.poorDays = poorSnap;
+        D11.lastDeparture = lastDepSnap;
+        D11.khabar = D11.khabar.slice(0, khabar11);
+        PE.Sim.clock.day = daySnap11;
+        PE.Sim.agents.forEach(function (a, i) { if (typeof moneySnap11[i] === 'number') a.money = moneySnap11[i]; });
+        var rm11 = PE.Sim.agents.filter(function (a) { return a.id === 'ramesh'; })[0];
+        if (rm11 && rm11.rel) delete rm11.rel.mohan;
+      } else {
+        check('teen din paisa na ho to log chala jata hai', false, 'mohan nahi mila');
+      }
+
+      // UI
+      check('hud present', !!document.getElementById('clockChip'));
+      check('dialogue sheet present', !!document.getElementById('dialogue'));
+      check('storage mode', PE.store.mode !== undefined, PE.store.mode);
+
+      out.stats = {
+        fps: this._fpsReal || 0,
+        agents: PE.Sim.agents.length,
+        logEvents: PE.Sim.log.length,
+        clock: PE.Sim.timeLabel(),
+        dialogueUnique: uniq + '/' + total,
+        drawCalls: this.renderer ? this.renderer.info.render.calls : null,
+        triangles: this.renderer ? this.renderer.info.render.triangles : null
+      };
+      return out;
+    }
+  };
+
+  PE.Game = Game;
+  PE.VERSION = PE.Save.VERSION;
+
+  window.addEventListener('DOMContentLoaded', function () {
+    // small delay so the boot screen paints before the heavy build
+    setTimeout(function () {
+      var start = function () {
+        try {
+          Game.boot();
+          var boot = document.getElementById('boot');
+          if (boot) boot.classList.add('hidden');
+          PE.UI.checkOrientation();
+        } catch (e) {
+          console.error(e);
+          Game.fatal('Boot me error: ' + (e && e.message ? e.message : String(e)));
+          var b = document.getElementById('boot');
+          if (b) b.classList.add('hidden');
+        }
+      };
+      // storage must be known before the start screen looks for a save
+      PE.store.init().then(start, start);
+    }, 60);
+  });
+
+  // QA handles
+  window.__PE = {
+    get game() { return PE.Game; },
+    get sim() { return PE.Sim; },
+    get ui() { return PE.UI; },
+    selftest: function () { return PE.Game.selftest(); },
+    talk: function (text) {
+      if (!PE.Game.talkingTo) return { error: 'not talking' };
+      PE.UI.addMsg('me', text);
+      var agent = PE.Game.talkingTo;
+      var res = PE.Dialogue.respond(agent, text, PE.Game.dialogueCtx(agent));
+      PE.UI.addMsg('them', res.text);
+      PE.UI.applyEffects(agent, res, false);
+      return res;
+    },
+    talkTo: function (id) {
+      var agent = null;
+      PE.Sim.agents.forEach(function (a) { if (a.id === id) agent = a; });
+      if (!agent) return { error: 'no agent ' + id };
+      PE.Game.player.pos.x = agent.pos.x + 1.4;
+      PE.Game.player.pos.z = agent.pos.z + 1.4;
+      PE.UI.setNear(agent);
+      PE.UI.startTalk();
+      return { ok: true, agent: agent.id };
+    },
+    teleport: function (x, z) { PE.Game.player.pos.x = x; PE.Game.player.pos.z = z; },
+    setSpeed: function (s) { PE.Sim.speed = s; },
+    get events() { return PE.Events; },
+    startEvent: function (t) { PE.Events.reset(); PE.Events.start(t); return PE.Events.activeType(); },
+    econStats: function () { return PE.Econ.stats; },
+    tick: function (minutes) { PE.Sim.tick(minutes); return PE.Sim.timeLabel(); },
+    fps: function () { return PE.Game._fpsReal || 0; },
+    setTime: function (day, minute) {
+      PE.Sim.clock.day = day; PE.Sim.clock.minuteOfDay = minute;
+      PE.Sim.clock.totalMinutes = (day - 1) * 1440 + minute;
+      if (PE.UI && PE.UI.hideBanner) PE.UI.hideBanner();
+    },
+    ride: function (toTown) {
+      var T = PE.Travel, G = PE.Game;
+      if (toTown && G.town !== toTown) {
+        // pehle us kasbe me pahuncho (QA shortcut: safar turant poora)
+        var s0 = T.status();
+        if (!s0.can) { PE.Sim.clock.minuteOfDay = 10 * 60; }
+        T.start();
+        var g0 = 0;
+        while (T.mode === 'ride' && g0++ < 4000) T.update(0.05);
+      }
+      return { town: G.town, mode: T.mode, money: G.player.money };
+    },
+    travelStart: function () { return PE.Travel.start(); },
+    travelStep: function (sec) {
+      var n = Math.max(1, Math.ceil((sec || 1) * 60));
+      for (var i = 0; i < n && PE.Travel.mode === 'ride'; i++) PE.Travel.update(1 / 60);
+      return { mode: PE.Travel.mode, bus: PE.Travel.bus ? { x: +PE.Travel.bus.position.x.toFixed(1), z: +PE.Travel.bus.position.z.toFixed(1) } : null };
+    },
+    get town() { return PE.Game.town; },
+    setTown: function (t) { PE.Game.town = t; PE.UI.setTown(t); if (PE.Travel) PE.Travel.parkBus(t); return PE.Game.town; },
+    travelPanel: function () { PE.Travel.openPanel(); return true; },
+    setMoney: function (n) { PE.Game.player.money = n; PE.UI.refreshMoney(); return PE.Game.player.money; },
+    busState: function () { var s = PE.Travel.scheduleState(); var st = PE.Travel.status(); return { sched: s, can: st.can, why: st.why, nextDep: st.nextDepLabel, busAt: st.busAt, onRoad: st.onRoad, lastGone: st.lastGone }; },
+    setCam: function (yaw, pitch, dist) {
+      PE.Game.cam.yaw = yaw; PE.Game.cam.pitch = pitch; PE.Game.cam.targetDist = dist;
+    }
+  };
+})(window.PE);

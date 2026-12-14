@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0f16" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="description" content="Project Eternity - do chhote 3D kasbe jahan 18 AI log apni zindagi jee rahe hain, aur bus unhe jodti hai. Baat karo, yaad rakho, wapas aao." />
+<title>Project Eternity - Do Kasba</title>
+<!-- build: v0.11.0 koi-chala-gaya (2026-12-14 09:14) -->
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+/* body shell for index.html - build.py inlines style + scripts around this */
+<div id="app">
+  <canvas id="c"></canvas>
+
+  <div id="hud">
+    <div id="topbar">
+      <div class="chip" id="clockChip">Din 1 · 06:30</div>
+      <div class="chip" id="phaseChip">Subah</div>
+      <div class="chip" id="townChip">📍 Purana</div>
+      <div class="spacer"></div>
+      <div class="chip" id="moneyChip">₹500</div>
+      <div class="chip" id="repChip">Izzat 0</div>
+      <div class="chip" id="saveChip" style="font-size:11px">ready</div>
+      <button class="iconbtn" id="btnMenu" aria-label="menu">☰</button>
+    </div>
+
+    <div id="banner" class="hidden"></div>
+    <div id="toasts"></div>
+
+    <div id="stick" aria-label="joystick"><div id="knob"></div></div>
+
+    <div id="actions">
+      <button class="fab" id="btnDo" style="display:none">Dukaan</button>
+      <button class="fab" id="btnTalk" disabled>Baat</button>
+      <button class="fab small" id="btnMic" aria-label="mic">Mic</button>
+      <button class="fab small" id="btnSpeed" aria-label="speed">1x</button>
+    </div>
+
+    <div id="hint">Chalo: joystick ya WASD · Ghoomne ke liye drag · Baat: kisi ke paas jao</div>
+  </div>
+
+  <div id="dialogue" class="hidden">
+    <button id="dlgClose" aria-label="close">✕</button>
+    <div id="dlgHead">
+      <div id="dlgAvatar">R</div>
+      <div id="dlgWho">
+        <div id="dlgName">Ramesh</div>
+        <div id="dlgMeta"></div>
+        <div id="relBar"><div id="relFill"></div></div>
+      </div>
+    </div>
+    <div id="dlgBody"></div>
+    <div id="dlgInputRow">
+      <input id="dlgInput" type="text" placeholder="Kuch bolo..." autocomplete="off" />
+      <button id="dlgMic" aria-label="mic">Mic</button>
+      <button id="dlgSend">Bolo</button>
+    </div>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div id="panelHead">
+      <div id="panelTitle">Menu</div>
+      <button class="iconbtn" id="panelClose" aria-label="close">✕</button>
+    </div>
+    <div id="panelBody"></div>
+  </div>
+
+  <div id="travel" class="hidden">
+    <div class="tcard">
+      <div class="thead">Bus chal rahi hai</div>
+      <div class="troute" id="troute">Purana Kasba → Naya Kasba</div>
+      <div class="tbar"><div id="tfill"></div></div>
+      <div class="tmeta" id="tmeta">0%</div>
+    </div>
+  </div>
+
+  <div id="modal" class="hidden"></div>
+  <div id="rotate" class="hidden"></div>
+  <div id="start"></div>
+
+  <div id="boot">
+    <div style="text-align:center">
+      <div class="spinner"></div>
+      <div>Kasba ban raha hai...</div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/three.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
