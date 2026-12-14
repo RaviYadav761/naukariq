@@ -25,7 +25,9 @@ const pages = files
   .filter((f) => f.endsWith('index.html'))
   .map((f) => '/' + path.relative(OUT, path.dirname(f)).split(path.sep).join('/') + '/')
   .map((p) => (p === '//' ? '/' : p))
-  .filter((p) => p !== '/admin761/' && p !== '/admin/' && p !== '/clips/' && p !== '/404/' && p !== '/404.html/');
+  // admin, clips and the raw game files are not pages a search engine should index
+  .filter((p) => p !== '/admin761/' && p !== '/admin/' && p !== '/clips/' && p !== '/404/' && p !== '/404.html/')
+  .filter((p) => !/^\/play\/[^/]+\/game\/$/.test(p));
 
 function priority(p) {
   if (p === '/') return '1.0';
