@@ -92,6 +92,30 @@ ${entries}
 `;
 fs.writeFileSync(path.join(OUT, 'feed.xml'), feed);
 
+// build-info.json - a small marker any check can read to confirm which build is live.
+// It carries the commit Vercel built from, the build time and the counts, so "is the deploy
+// through?" is one request instead of a guess.
+const commit =
+  process.env.VERCEL_GIT_COMMIT_SHA ||
+  process.env.GITHUB_SHA ||
+  process.env.CF_PAGES_COMMIT_SHA ||
+  'unknown';
+const buildInfo = {
+  site: DOMAIN,
+  commit,
+  commit_short: String(commit).slice(0, 7),
+  branch: process.env.VERCEL_GIT_COMMIT_REF || process.env.GITHUB_REF_NAME || '',
+  built_at: new Date().toISOString(),
+  environment: process.env.VERCEL_ENV || 'local',
+  launches: ROWS.length,
+  categories: new Set(ROWS.map((r) => r.category)).size,
+  apis: API_ROWS.length,
+  pages: pages.length,
+  sitemap_urls: urls.length,
+  data_updated: UPDATED || TODAY,
+};
+fs.writeFileSync(path.join(OUT, 'build-info.json'), JSON.stringify(buildInfo, null, 2) + '\n');
+
 // carry the redirects/headers config into the deployed folder as well
 const vercel = path.join(process.cwd(), 'vercel.json');
 if (fs.existsSync(vercel)) fs.copyFileSync(vercel, path.join(OUT, 'vercel.json'));
