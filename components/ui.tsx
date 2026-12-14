@@ -3,7 +3,7 @@ import Favicon from './Favicon';
 import type { Row } from '@/lib/data';
 import { SITE_CONFIG } from '@/lib/site-config';
 import {
-  API_BY_CAT, API_CATS, API_CATNAME, API_TO_LAUNCH, BRAND_NAME, BRAND_TLD, BY_MONTH, CATNAME, CATS, MONTHS,
+  API_BY_CAT, API_CATS, API_CATNAME, API_ROWS, API_TO_LAUNCH, BRAND_NAME, BRAND_TLD, BY_MONTH, CATNAME, CATS, MONTHS,
   NAME_COUNT, ORDER, PRICING, ROWS, metaLine, metricLabel, monthName, prettyDate, type Api,
 } from '@/lib/data';
 
@@ -179,11 +179,12 @@ export function LaunchRow({ r }: { r: Row }) {
 }
 
 export function StatStrip() {
+  // Counted from the data, never typed by hand: the directory grows on its own now.
   const stats: [string, string][] = [
-    ['336', 'launches tracked'],
-    ['5', 'sources'],
-    ['7', 'categories'],
-    ['108', 'free APIs listed'],
+    [String(ROWS.length), 'launches tracked'],
+    [String(new Set(ROWS.map((r) => r.source)).size), 'sources'],
+    [String(CATS.length), 'categories'],
+    [String(API_ROWS.length), 'free APIs listed'],
   ];
   return (
     <div className="grid grid-cols-2 gap-x-4 gap-y-5 border-y border-line py-5 sm:grid-cols-4">
