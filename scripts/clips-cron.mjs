@@ -13,8 +13,8 @@
  *        a. viral sections of Indian news sites - the X and Instagram posts their stories embed
  *        b. the timelines of a few reliable X accounts, read through a Nitter mirror
  *   2. makes sure yt-dlp is on the runner (ffmpeg is already there), then runs
- *      scripts/clips-sync.mjs, which downloads, compresses, thumbnails and uploads
- *      to the "clips" release and rewrites data/clips.json
+ *      scripts/clips-sync.mjs, which reads each post's metadata only (no video download),
+ *      saves a preview thumbnail and rewrites data/clips.json
  *   3. tops up public/favicons so every launch card has its icon
  *   4. commits and pushes the feed data, which is what makes Vercel rebuild the page
  *

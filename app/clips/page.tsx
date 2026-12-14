@@ -4,7 +4,7 @@ import { loadClips, groupByDay, dayLabel, mmss, istToday } from '@/lib/clips';
 
 export const metadata: Metadata = {
   title: 'Clips',
-  description: 'Daily viral clips with direct mp4 downloads.',
+  description: 'Daily viral clips with a preview and a link to the source.',
   robots: { index: false, follow: false, nocache: true },
   alternates: { canonical: '/clips/' },
 };
@@ -29,7 +29,8 @@ export default function Clips() {
       <header className="mb-5">
         <h1 className="text-[26px] font-extrabold tracking-tight">Clips</h1>
         <p className="mt-1 text-[13px] leading-relaxed text-mut">
-          Roz ke viral clips, seedha mp4 me. Roz raat apne aap update hota hai.
+          Roz ke viral clips: thumbnail, title aur source ka link. Video file yahan host nahi hoti -
+          dekhne ke liye source kholo. Roz apne aap update hota hai.
           {items.length > 0 ? ` Abhi ${items.length} ${items.length === 1 ? 'clip' : 'clips'}, pichhle 7 din ke.` : ''}
         </p>
         {updated ? (
@@ -78,25 +79,15 @@ export default function Clips() {
                   <h3 className="line-clamp-3 text-[12.5px] font-semibold leading-snug">{c.title}</h3>
                   <p className="mt-1 text-[10.5px] text-dim">
                     {c.source}
-                    {c.size_mb ? ` · ${c.size_mb} MB` : ''}
                   </p>
-                  <div className="mt-2 flex gap-1.5">
-                    <a
-                      href={c.video}
-                      download
-                      className="flex-1 rounded-lg bg-ink px-2 py-1.5 text-center text-[11px] font-semibold text-white"
-                    >
-                      Download
-                    </a>
-                    <a
-                      href={c.source_url}
-                      target="_blank"
-                      rel="noopener"
-                      className="rounded-lg border border-line px-2 py-1.5 text-[11px] font-medium text-mut"
-                    >
-                      Source
-                    </a>
-                  </div>
+                  <a
+                    href={c.source_url}
+                    target="_blank"
+                    rel="noopener"
+                    className="mt-2 block rounded-lg bg-ink px-2 py-1.5 text-center text-[11px] font-semibold text-white"
+                  >
+                    Source par dekho
+                  </a>
                 </div>
               </article>
             ))}
@@ -105,8 +96,8 @@ export default function Clips() {
       ))}
 
       <p className="mt-8 text-[11px] leading-relaxed text-dim">
-        Ye page search engines se hidden hai aur site ke menu me nahi hai. Clips apne source ke hain,
-        sirf reference aur editing ke liye rakhe gaye hain.
+        Ye page search engines se hidden hai aur site ke menu me nahi hai. Clips apne sources ke hain:
+        yahan sirf ek preview frame, title aur source ka link hai - video file hum host nahi karte.
       </p>
     </Shell>
   );

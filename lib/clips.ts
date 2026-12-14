@@ -8,10 +8,13 @@ export type Clip = {
   source: string;
   source_url: string;
   duration: number;
-  video: string;
   thumb: string;
-  size_mb?: number;
   added?: string;
+  via?: string;
+  /** older rows may still carry these from when the mp4 was hosted here */
+  video?: string;
+  size_mb?: number;
+  asset_id?: number;
 };
 
 export type ClipsFile = { updated: string; items: Clip[] };
@@ -20,7 +23,7 @@ export function loadClips(): ClipsFile {
   const file = path.join(process.cwd(), 'data', 'clips.json');
   try {
     const raw = JSON.parse(fs.readFileSync(file, 'utf8')) as ClipsFile;
-    const items = Array.isArray(raw.items) ? raw.items.filter((c) => c && c.video) : [];
+    const items = Array.isArray(raw.items) ? raw.items.filter((c) => c && c.source_url) : [];
     return { updated: raw.updated || '', items };
   } catch {
     return { updated: '', items: [] };

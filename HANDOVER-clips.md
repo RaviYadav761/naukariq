@@ -141,3 +141,23 @@ auto-launch's own early exits.
   and remove this section.
 - The agent's own 08:30 IST run is now a backstop, not the main lane: check the recent
   auto-launch runs first, and only run the sync by hand if they have been failing.
+
+## The page is a preview index, not a mirror (15 Dec 2026)
+
+The mp4s are gone on purpose. Hosting other people's footage on naukriq.me risked a DMCA
+claim and an AdSense flag, so:
+
+- `data/clips.json` rows carry `title`, `source`, `source_url`, `duration`, `thumb`, `date`,
+  `added`. No `video`, no `size_mb`, no `asset_id`.
+- `scripts/clips-sync.mjs` never downloads a video now: it runs `yt-dlp -J` (metadata only),
+  keeps posts that have a real duration of at least 3 seconds (a photo or text post is not a
+  clip), and saves a 480px JPEG frame from the post's own thumbnail as
+  `public/clips/thumbs/<date>-<id>.jpg`.
+- The card shows that frame, the title, the source account and one button, **Source par dekho**,
+  which opens the original post. Nothing copyrighted is served from this domain.
+- The GitHub release tagged `clips` and every asset on it were deleted, and
+  `data/clips-sources.json` (the YouTube RSS lane, which could never download anything) is gone.
+  `scripts/clips-publish.workflow.yml` is still parked and still describes the old download job:
+  delete it rather than activating it, unless you want the mp4 model back.
+- Thumbnails are third-party frames too. They stay as a small fair-use preview; if that ever
+  becomes a problem, drop `thumb` from the row and the card falls back to a plain block.
