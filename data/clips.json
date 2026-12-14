@@ -8,11 +8,12 @@
       "source": "@Rainmaker1973 (X)",
       "source_url": "https://x.com/Rainmaker1973/status/2132359933869883633",
       "duration": 42,
-      "video": "/clips/videos/2026-12-14-q-2132359933869883633.mp4",
+      "video": "https://github.com/RaviYadav761/naukariq/releases/download/clips/2026-12-14-q-2132359933869883633.mp4",
       "thumb": "/clips/thumbs/2026-12-14-q-2132359933869883633.jpg",
-      "size_mb": 7.1,
+      "size_mb": 8.04,
       "added": "2026-12-14T19:00:00.000Z",
-      "via": "savedock"
+      "via": "savedock",
+      "asset_id": 881294805
     }
   ]
 }
