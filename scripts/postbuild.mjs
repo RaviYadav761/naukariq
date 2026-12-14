@@ -25,7 +25,7 @@ const pages = files
   .filter((f) => f.endsWith('index.html'))
   .map((f) => '/' + path.relative(OUT, path.dirname(f)).split(path.sep).join('/') + '/')
   .map((p) => (p === '//' ? '/' : p))
-  .filter((p) => p !== '/admin761/' && p !== '/admin/' && p !== '/404/' && p !== '/404.html/');
+  .filter((p) => p !== '/admin761/' && p !== '/admin/' && p !== '/clips/' && p !== '/404/' && p !== '/404.html/');
 
 function priority(p) {
   if (p === '/') return '1.0';
@@ -63,7 +63,7 @@ const sitemap = [
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), sitemap);
 
 // robots + ads.txt
-fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin761/\nDisallow: /admin/\n\nSitemap: ${DOMAIN}/sitemap.xml\n`);
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin761/\nDisallow: /admin/\nDisallow: /clips/\n\nSitemap: ${DOMAIN}/sitemap.xml\n`);
 if (ADSENSE_PUB) {
   fs.writeFileSync(path.join(OUT, 'ads.txt'), `google.com, ${ADSENSE_PUB.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`);
 }

@@ -50,3 +50,25 @@ Retired: the old password/session admin (`api/admin/*.js`, scrypt hash, `ADMIN_P
 ## Legacy generator
 
 `legacy/gen_static.py` is the previous Python generator, kept for reference only. `npm run build` is the build.
+
+## Clips feed (`/clips/`)
+
+A private page for the site owner: every day's viral clips with a direct mp4 download. It is
+`noindex` (page metadata, `X-Robots-Tag` in `vercel.json`, `Disallow: /clips/` in robots.txt),
+kept out of the sitemap, and never linked from the site navigation. The owner keeps the URL.
+
+- `data/clips.json` - the feed. One row per clip: `id, date (IST), title, source, source_url,
+  duration, video, thumb, size_mb, added, asset_id`.
+- `data/clips-sources.json` - the watched feeds (YouTube channel RSS, newest N per source).
+- `data/clips-queue.json` - clips dropped in by URL (X, Instagram, TikTok, Facebook, YouTube).
+  The next run downloads them first and empties the queue.
+- `scripts/clips-sync.mjs` - fetches the feeds, downloads each new clip (yt-dlp, then the
+  savedock.pro API), compresses to a small mp4, uploads it as an asset on the `clips` GitHub
+  release, appends the row, and deletes anything older than 7 days (asset + thumbnail + row).
+  A run that downloads nothing exits 0, so the page keeps its current clips.
+- `.github/workflows/clips-publish.yml` - the cron (21:00 and 08:30 IST) plus manual dispatch.
+  It commits `data/clips.json` and `public/clips/thumbs/`, which is what triggers the Vercel rebuild.
+
+Video files are release assets, not repo files, so the repo and the deployment stay small. The one
+exception is the first seed clip under `public/clips/videos/`, committed by hand so the page was not
+empty on day one; everything after it is a release asset.

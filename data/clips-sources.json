@@ -1,0 +1,14 @@
+{
+  "sources": [
+    {
+      "name": "Neon Man Shorts",
+      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCg48OIfYWyNrUAIM2CLeWLg",
+      "per_run": 3
+    },
+    {
+      "name": "Neon Man",
+      "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCWZtQWpe1C2AksuJ5_eCMAQ",
+      "per_run": 1
+    }
+  ]
+}
