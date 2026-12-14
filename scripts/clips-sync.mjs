@@ -63,11 +63,15 @@ function meta(url) {
   if (r.status !== 0 || !r.stdout) {
     const last = String(r.stderr || '').split('\n').filter(Boolean).slice(-1)[0] || 'no output';
     log(`metadata failed: ${last.slice(0, 120)}`);
-    return null;
+    // a photo or text post will never become a clip, so it should leave the queue instead of
+    // being retried every run; a network error is worth another try
+    const permanent = /no video could be found|unsupported url|not a video|is private|has been removed|no longer available/i.test(last);
+    return { ok: false, permanent };
   }
   try {
     const j = JSON.parse(r.stdout);
     return {
+      ok: true,
       title: j.title || j.description || '',
       duration: Number(j.duration || 0),
       thumb: j.thumbnail || (Array.isArray(j.thumbnails) ? (j.thumbnails.slice(-1)[0] || {}).url : '') || '',
@@ -77,7 +81,7 @@ function meta(url) {
     };
   } catch {
     log('metadata was not JSON');
-    return null;
+    return { ok: false, permanent: false };
   }
 }
 
@@ -127,10 +131,11 @@ async function main() {
   }
 
   const added = [];
+  const dead = new Set();
   for (const c of run) {
     const m = meta(c.url);
-    if (!m) continue;
-    if (!m.duration || m.duration < MIN_SECONDS) { log(`skipped (not a video): ${c.title}`); continue; }
+    if (!m.ok) { if (m.permanent) dead.add(c.url); continue; }
+    if (!m.duration || m.duration < MIN_SECONDS) { log(`skipped (not a video): ${c.title}`); dead.add(c.url); continue; }
 
     const base = `${istDate(c.published)}-${c.id}`;
     const thumbName = `${base}.jpg`;
@@ -152,6 +157,11 @@ async function main() {
     log(`added: ${(m.title || c.title).slice(0, 60)} (${Math.round(m.duration)}s)`);
   }
 
+  if (dead.size && !DRY) {
+    writeJson(QUEUE_PATH, { queue: queue.filter((q) => q && q.url && !dead.has(q.url)) });
+    log(`queue: ${dead.size} post(s) dropped (no video in them)`);
+  }
+
   if (!added.length) {
     log('no post in the queue had a usable video; the page keeps its current clips');
     console.log('::warning::clips-sync: nothing usable this run, the page keeps its current clips');
@@ -159,7 +169,7 @@ async function main() {
   }
 
   if (!DRY) {
-    const done = new Set(added.map((a) => a.source_url));
+    const done = new Set([...added.map((a) => a.source_url), ...dead]);
     writeJson(QUEUE_PATH, { queue: queue.filter((q) => q && q.url && !done.has(q.url)) });
   }
 
