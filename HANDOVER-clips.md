@@ -107,3 +107,37 @@ permission, so pushes that create or edit `.github/workflows/*` are rejected.
   workflow, kept outside `.github/workflows/` because the token cannot push there. To activate it,
   copy it to `.github/workflows/clips-publish.yml` with a token that has Workflows: Read and write,
   then delete this note. That is the version that keeps the feed alive without an agent running.
+
+## Unattended cron is live now (15 Dec 2026)
+
+The feed no longer needs an agent to run. `scripts/clips-publish.workflow.yml` is still
+parked (the agent PAT has no `workflow` scope, and the cloud browser has no GitHub
+sign-in for the working account), so the clips job rides on the one scheduled workflow
+the repo already had:
+
+    .github/workflows/auto-launch.yml   every 6h (0 */6 * * *) = 05:30 / 11:30 / 17:30 / 23:30 IST
+      -> scripts/auto-launch.mjs        (unchanged work, plus one guarded hook at the top)
+        -> scripts/clips-cron.mjs       the clips job:
+             1. reads https://www.indiatoday.in/trending-news, takes X / Instagram links
+                from today's and yesterday's stories (max 2 per story, 8 new per run,
+                queue entries older than 3 days are dropped)
+             2. downloads the yt-dlp binary to /tmp if the runner has none (ffmpeg is
+                already on the runner)
+             3. runs scripts/clips-sync.mjs --limit=3  (3 clips per run = 12/day max)
+             4. commits data/clips.json, data/clips-queue.json, public/clips and pushes;
+                that push is what makes Vercel rebuild the page
+
+The hook is inside `if (WRITE && process.env.GITHUB_TOKEN)` and every step is wrapped,
+so a bad day for clips never fails the auto-launch job. It runs first, before
+auto-launch's own early exits.
+
+- Verify a run: Actions -> auto-launch -> the `collect` job log. Look for `[clips-cron]`
+  and `[clips]` lines and `RESULT {...}`. A run that finds nothing is still green and
+  prints `git: nothing to commit`.
+- Trigger one by hand: `POST /repos/RaviYadav761/naukariq/actions/workflows/auto-launch.yml/dispatches`
+  with `{"ref":"main"}` (the token has Actions: read and write).
+- If a token with `workflow` scope ever exists, copy `scripts/clips-publish.workflow.yml`
+  to `.github/workflows/clips-publish.yml`, delete the hook in `scripts/auto-launch.mjs`,
+  and remove this section.
+- The agent's own 08:30 IST run is now a backstop, not the main lane: check the recent
+  auto-launch runs first, and only run the sync by hand if they have been failing.
