@@ -1,1 +1,64 @@
-{"entries": []}
+{
+  "entries": [
+    {
+      "id": "a-mxnnxqbt-4ymbp",
+      "name": "Clackety – Mechanical keyboard sounds for the web",
+      "url": "https://clackety.hunvreus.workers.dev",
+      "domain": "clackety.hunvreus.workers.dev",
+      "date": "2026-12-14",
+      "category": "other",
+      "pricing": "unknown",
+      "source": "auto: hacker news",
+      "source_url": "https://news.ycombinator.com/item?id=50888820",
+      "desc": "I used this in <a href=\"https:&#x2F;&#x2F;classy.md\" rel=\"nofollow\">https:&#x2F;&#x2F;classy.md</a> initially and thought I&#x27;d reuse it in other places.<p>Kind of silly, but it helps me get in…",
+      "score": 44,
+      "metric": "HN points",
+      "slug": "clackety-mechanical-keyboard-sounds-for-the-web"
+    },
+    {
+      "id": "a-mxnnxqbt-0wx81",
+      "name": "P3dK – a 3D-printing workbench that runs in the browser",
+      "url": "https://p3dk.com",
+      "domain": "p3dk.com",
+      "date": "2026-12-14",
+      "category": "other",
+      "pricing": "unknown",
+      "source": "auto: hacker news",
+      "source_url": "https://news.ycombinator.com/item?id=50890802",
+      "desc": "P3dK – a 3D-printing workbench that runs in the browser",
+      "score": 11,
+      "metric": "HN points",
+      "slug": "p3dk-a-3d-printing-workbench-that-runs-in-the-browser"
+    },
+    {
+      "id": "a-mxnnxqbt-mszsk",
+      "name": "LionSQL, SQL Server and PostgreSQL compatible single binary server",
+      "url": "https://lionsql.com",
+      "domain": "lionsql.com",
+      "date": "2026-12-14",
+      "category": "other",
+      "pricing": "unknown",
+      "source": "auto: hacker news",
+      "source_url": "https://news.ycombinator.com/item?id=50889315",
+      "desc": "LionSQL, SQL Server and PostgreSQL compatible single binary server",
+      "score": 11,
+      "metric": "HN points",
+      "slug": "lionsql-sql-server-and-postgresql-compatible-single-binary-s"
+    },
+    {
+      "id": "a-mxnnxqbt-9wvif",
+      "name": "DevBeacon – See which AI coding agents need you, from the Mac notch",
+      "url": "https://www.mjanssen.nl/devbeacon",
+      "domain": "mjanssen.nl",
+      "date": "2026-12-14",
+      "category": "ai",
+      "pricing": "unknown",
+      "source": "auto: hacker news",
+      "source_url": "https://news.ycombinator.com/item?id=50891117",
+      "desc": "DevBeacon – See which AI coding agents need you, from the Mac notch",
+      "score": 10,
+      "metric": "HN points",
+      "slug": "devbeacon-see-which-ai-coding-agents-need-you-from-the-mac-n"
+    }
+  ]
+}
