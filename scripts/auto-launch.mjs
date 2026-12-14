@@ -15,6 +15,18 @@ const MAX_NEW = 20;
 const HOURS = Number(process.env.AUTO_WINDOW_HOURS || 12);
 
 const root = process.cwd();
+
+// Clips feed (naukriq.me/clips/): runs first so the early exits below can never skip it,
+// and never fails this job. What it does is in scripts/clips-cron.mjs.
+if (WRITE && process.env.GITHUB_TOKEN) {
+  const { spawnSync } = await import('node:child_process');
+  const clips = spawnSync(process.execPath, [path.join(root, 'scripts', 'clips-cron.mjs')], {
+    stdio: 'inherit',
+    timeout: 330000,
+    env: { ...process.env, CLIPS_LIMIT: process.env.CLIPS_LIMIT || '3' },
+  });
+  if (clips.status !== 0) console.log(`[auto-launch] clips hook exited ${clips.status}, continuing`);
+}
 const firstExisting = (candidates) => candidates.map((p) => path.join(root, p)).find((p) => fs.existsSync(p)) || null;
 const DATA_PATH = firstExisting(['site/data.json', 'data/data.json']);
 const MANUAL_PATH = firstExisting(['site/manual.json', 'content/manual.json', 'data/manual.json']) || path.join(root, 'site/manual.json');
