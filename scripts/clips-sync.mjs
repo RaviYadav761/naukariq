@@ -146,7 +146,8 @@ async function main() {
     added.push({
       id: c.id,
       date: istDate(c.published),
-      title: (m.title || c.title).replace(/\s*#shorts\s*$/i, '').trim().slice(0, 160),
+      // the queue's title is the curated Hinglish line; the post's own text is only a fallback
+      title: (c.title || m.title).replace(/\s*#shorts\s*$/i, '').trim().slice(0, 160),
       source: c.source,
       source_url: c.url,
       duration: Math.round(m.duration),

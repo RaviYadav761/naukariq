@@ -36,14 +36,19 @@ const QUEUE_PATH = path.join(ROOT, 'data', 'clips-queue.json');
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 const log = (...m) => console.log('[clips-cron]', ...m);
 
-// Viral sections of Indian news sites. Each story usually embeds the original X or Instagram
-// post, which is what we queue: the post itself is what yt-dlp can download.
+// Where the clips come from. Entertainment sections first: the page feeds the user's shorts,
+// so a Bollywood / TV / celebrity moment is worth more than a hard-news bulletin.
 const NEWS_SECTIONS = [
-  { name: 'India Today', url: 'https://www.indiatoday.in/trending-news', host: 'www.indiatoday.in' },
-  { name: 'ABP Live', url: 'https://www.abplive.com/videos/viral', host: 'www.abplive.com' },
-  { name: 'Times Now', url: 'https://www.timesnownews.com/viral', host: 'www.timesnownews.com' },
-  { name: 'News18', url: 'https://www.news18.com/viral/', host: 'www.news18.com' },
-  { name: 'NDTV', url: 'https://www.ndtv.com/offbeat', host: 'www.ndtv.com' },
+  { name: 'India Today Movies', url: 'https://www.indiatoday.in/movies', host: 'www.indiatoday.in', kind: 'entertainment' },
+  { name: 'India Today TV', url: 'https://www.indiatoday.in/television', host: 'www.indiatoday.in', kind: 'entertainment' },
+  { name: 'Hindustan Times', url: 'https://www.hindustantimes.com/entertainment', host: 'www.hindustantimes.com', kind: 'entertainment' },
+  { name: 'Times Now Ent', url: 'https://www.timesnownews.com/entertainment-news', host: 'www.timesnownews.com', kind: 'entertainment' },
+  { name: 'ABP Ent', url: 'https://www.abplive.com/entertainment', host: 'www.abplive.com', kind: 'entertainment' },
+  { name: 'News9 Ent', url: 'https://www.news9live.com/entertainment', host: 'www.news9live.com', kind: 'entertainment' },
+  { name: 'India Today Trending', url: 'https://www.indiatoday.in/trending-news', host: 'www.indiatoday.in', kind: 'viral' },
+  { name: 'ABP Viral', url: 'https://www.abplive.com/videos/viral', host: 'www.abplive.com', kind: 'viral' },
+  { name: 'Times Now Viral', url: 'https://www.timesnownews.com/viral', host: 'www.timesnownews.com', kind: 'viral' },
+  { name: 'News18 Viral', url: 'https://www.news18.com/viral/', host: 'www.news18.com', kind: 'viral' },
 ];
 
 // Reliable viral / clips accounts on X, read through a Nitter mirror because x.com itself
@@ -70,15 +75,58 @@ async function get(url, opts = {}) {
   }
 }
 
-function titleFromSlug(slug) {
-  const core = slug
-    .replace(/-\d{6,}.*$/, '')
-    .replace(/-20\d\d-\d\d-\d\d$/, '')
-    .replace(/-[a-z]?\d{5,}.*$/, '')
-    .replace(/-/g, ' ')
-    .trim();
-  return core ? core.charAt(0).toUpperCase() + core.slice(1) : slug;
+// Stories are ranked by what a shorts page can use: celebrity, wedding, funny, cricket and
+// viral moments score up; outage, court, tariff, airport and other hard news score down.
+const ENT_RE = /bollywood|actor|actress|film|movie|song|dance|wedding|shaadi|bride|groom|bigg.?boss|serial|celebrity|star|khan|kapoor|viral|funny|comedy|meme|cute|baby|dog|cat|elephant|cricket|ipl|reunion|reaction|love|romance|mother|father|kids/i;
+const HARD_RE = /outage|server-down|cancelled|cancellation|tariff|court|arrest|election|protest|strike|price|rate|gst|scheme|policy|government|minister|parliament|killed|death|dies|died|injury|earthquake|flood|traffic|airport|bank|loan|tax|job|result|exam/i;
+function scoreStory(slug, kind) {
+  let s = 0;
+  if (ENT_RE.test(slug)) s += 3;
+  if (/viral|watch|caught|funny|dance|wedding|reaction/i.test(slug)) s += 2;
+  if (HARD_RE.test(slug)) s -= 3;
+  if (kind === 'entertainment') s += 1;
+  return s;
 }
+
+// A clean Hinglish line from the story's own headline: drop filler words, swap the common
+// English words for the way the user writes, and keep it under 8 words.
+const STOP = new Set(['a','an','the','of','in','on','at','to','for','with','and','or','by','from','as','is','are','was','were','be','been','its','it','his','her','their','this','that','these','those','after','before','over','under','into','out','up','down','new','says','said','how','why','what','who','when','then','than','also','just','very']);
+const WORD_MAP = {
+  bride: 'dulhan', brides: 'dulhan', groom: 'dulha', grooms: 'dulha', wedding: 'shaadi', weddings: 'shaadi',
+  married: 'shaadi', marriage: 'shaadi', dances: 'naacha', dancing: 'dance', viral: 'viral', video: 'video',
+  videos: 'video', watch: 'dekho', caught: 'kaid', camera: 'camera', cute: 'cute', baby: 'bachcha', kids: 'bachche',
+  child: 'bachcha', mother: 'maa', mom: 'maa', father: 'papa', dad: 'papa', family: 'parivaar', village: 'gaon',
+  temple: 'mandir', police: 'police', arrested: 'giraftaar', fight: 'jhagda', fighting: 'jhagda', laugh: 'hansi',
+  laughing: 'hansi', funny: 'mazedaar', fans: 'fans', actor: 'actor', actress: 'actress', film: 'film', movie: 'movie',
+  song: 'gaana', stage: 'stage', award: 'award', show: 'show', host: 'host', contestant: 'contestant', game: 'khel',
+  match: 'match', cricket: 'cricket', birthday: 'birthday', gift: 'gift', help: 'madad', helps: 'madad-ki',
+  rescue: 'bachaya', rescued: 'bachaya', saved: 'bachaya', saves: 'bachaya', accident: 'accident', hospital: 'hospital',
+  student: 'student', teacher: 'teacher', shop: 'dukaan', market: 'bazaar', road: 'sadak', car: 'gaadi', bike: 'bike',
+  elephant: 'haathi', monkey: 'bandar', dog: 'kutta', cat: 'billi', snake: 'saap', snow: 'baraf', rain: 'baarish',
+  steals: 'churaye', stole: 'churaya', stolen: 'churaya', sings: 'gaaya', cries: 'roya', cried: 'roya', hugs: 'gale-lagaya',
+  kissed: 'chumma', runs: 'bhaaga', falls: 'gir-gaya', wins: 'jeeta', loses: 'haar-gaya', reacts: 'react-kiya',
+  watches: 'dekha', enjoys: 'maza-liya', plays: 'khela', cooks: 'banaya', eats: 'khaya', smiles: 'muskurahat',
+  angry: 'gussa', surprise: 'surprise', reunion: 'reunion', moment: 'moment', special: 'special',
+};
+
+function hinglishTitle(slug) {
+  const words = slug
+    .replace(/-[0-9]{6,}.*$/, '')
+    .replace(/-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/, '')
+    .replace(/-[a-z]?[0-9]{5,}.*$/, '')
+    .split('-')
+    .map((w) => w.toLowerCase())
+    .filter(Boolean);
+  const out = [];
+  for (const w of words) {
+    if (STOP.has(w)) continue;
+    out.push(WORD_MAP[w] || w);
+    if (out.join(' ').split(' ').length >= 8) break;
+  }
+  const t = out.join(' ').trim();
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : slug;
+}
+
 const articleDay = (url) => (url.match(/(20\d\d-\d\d-\d\d)/) || [])[1] || '';
 
 // Story links on a section page: same host, long slug, not a tag or author page.
@@ -107,14 +155,18 @@ async function fromNews() {
       const listing = await get(section.url);
       if (!listing) continue;
       const links = storyLinks(listing, section.host);
-      const fresh = links.filter((u) => want.includes(articleDay(u)) || !articleDay(u)).slice(0, 10);
-      log(`${section.name}: ${links.length} story links, ${fresh.length} to open`);
+      const ranked = links
+        .filter((u) => want.includes(articleDay(u)) || !articleDay(u))
+        .map((u) => ({ u, s: scoreStory(u, section.kind) }))
+        .sort((a, b) => b.s - a.s);
+      const fresh = ranked.filter((x) => x.s > 0).slice(0, 8).map((x) => x.u);
+      log(`${section.name}: ${links.length} story links, ${fresh.length} worth opening`);
       let picked = 0;
       for (const u of fresh) {
-        if (picked >= 4) break;
+        if (picked >= 3) break;
         const html = await get(u);
         if (!html) continue;
-        const title = titleFromSlug(u.split('/').filter(Boolean).pop() || section.name);
+        const title = hinglishTitle(u.split('/').filter(Boolean).pop() || section.name);
         let perStory = 0;
         for (const m of html.matchAll(/(?:x|twitter)\.com\/([A-Za-z0-9_]+)\/status\/(\d+)|instagram\.com\/(?:p|reel)\/([A-Za-z0-9_-]+)/g)) {
           if (perStory >= 2) break;
