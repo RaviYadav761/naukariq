@@ -1,4 +1,4 @@
-/* Project Eternity v0.14.0 build kaam-ki-izzat */
+/* Project Eternity v0.15.0 build sach-aur-afwah */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -2921,6 +2921,60 @@ window.PE = window.PE || {};
     return 'Arre ' + p + '! Yaad hai mujhe, ' + ago + ': ' + mem + '.';
   }
 
+  /* ---------------- Din 15: sach aur afwah ---------------- */
+  // Har banda apni asli halat janta hai. Izzat wale ko wo sach batata hai,
+  // kam izzat par baat ghuma kar afwah pakda deta hai. Sab kuch agent ke
+  // asli fields se banta hai, isliye screen par jhooth nahi hota.
+  function truthRumor(agent, ctx) {
+    var g = ctx && ctx.player ? ctx.player : {};
+    var money = Math.round(agent.money || 0);
+    var nm = agent.short;
+    var debtLine = (g.debt && g.debt > 0) ? ' · tumhara udhaar bhi baaki hai' : '';
+    if (money < 220) {
+      return {
+        kind: 'paisa',
+        truth: 'Sach kahun to jeb me sirf ' + money + ' rupaye hain. Mahina mushkil se kat raha hai' + debtLine + '.',
+        truth3: nm + ' ke jeb me sirf ' + money + ' rupaye hain. Mahina mushkil se kat raha hai uske liye.',
+        rumor: nm + ' ke paas to bahut paisa hai, shehar se kamaya hua. Koi tension nahi usko.',
+        rumorSelf: 'Log kehte hain mere paas bahut paisa hai, shehar se kamaya hua. Koi tension nahi mujhe.'
+      };
+    }
+    if ((agent.mood || 50) < 38) {
+      return {
+        kind: 'man',
+        truth: 'Man nahi lag raha aajkal. Ghar ki baat hai, kisi ko batata nahi - tumse keh raha hoon.',
+        truth3: nm + ' ka man nahi lag raha aajkal. Ghar ki baat hai, kisi ko batata nahi.',
+        rumor: nm + ' to hamesha khush rehta hai, kisi baat ki fikar hi nahi usko.',
+        rumorSelf: 'Log samajhte hain main hamesha khush rehta hoon, kisi baat ki fikar hi nahi mujhe.'
+      };
+    }
+    if ((agent.rel.player || 0) < -20) {
+      return {
+        kind: 'rishta',
+        truth: 'Tumse doori isliye rakhta hoon - abhi bharosa nahi bana. Baat badhegi to sochunga.',
+        truth3: nm + ' tumse doori rakhta hai - usko abhi bharosa nahi bana.',
+        rumor: nm + ' ke dil me tumhare liye kuch bura nahi hai, sab theek hai.',
+        rumorSelf: 'Sab theek hai, mere dil me tumhare liye kuch bura nahi hai.'
+      };
+    }
+    if (money < 600) {
+      return {
+        kind: 'kamai',
+        truth: agent.job + ' ka kaam kam mil raha hai. ' + money + ' rupaye bache hain, agla hafta dekhna padega.',
+        truth3: nm + ' ko ' + agent.job + ' ka kaam kam mil raha hai. ' + money + ' rupaye bache hain uske paas.',
+        rumor: nm + ' ka kaam bahut chal raha hai, roz paisa aa raha hai.',
+        rumorSelf: 'Log kehte hain mera kaam bahut chal raha hai, roz paisa aa raha hai.'
+      };
+    }
+    return {
+      kind: 'halat',
+      truth: 'Halat theek hai - ' + money + ' rupaye jeb me hain, kaam chal raha hai. Koi shikayat nahi.',
+      truth3: nm + ' ki halat theek hai - ' + money + ' rupaye jeb me hain, kaam chal raha hai.',
+      rumor: 'Sab theek hai, kuch khaas nahi. Zyada poochho mat.',
+      rumorSelf: 'Sab theek hai, kuch khaas nahi. Zyada poochho mat.'
+    };
+  }
+
   /* ------------------------------ responder ------------------------------ */
   var Dialogue = {
     classify: classify,
@@ -3056,6 +3110,14 @@ window.PE = window.PE || {};
           break;
         }
         case 'ask_charcha': {
+          // Din 15: kam izzat par log charcha bhi theek se nahi batate
+          if (PE.Standing && PE.Standing.distrusted()) {
+            var trLow = truthRumor(agent, ctx);
+            parts.push(U.pick(rnd, ['Kasbe ki baat? Mujhe kuch khaas pata nahi.', 'Sab apna kaam dekh rahe hain, bas.']));
+            parts.push(trLow.rumorSelf || trLow.rumor);
+            effects.hide = true;
+            break;
+          }
           var Dr = PE.Drift;
           var own = Dr ? Dr.forAgent(agent.id, 3) : [];
           var pickK = own.length ? U.pick(rnd, own) : (Dr ? Dr.latest(1)[0] : null);
@@ -3079,6 +3141,23 @@ window.PE = window.PE || {};
           }
           var nwK = (PE.Travel ? PE.Travel.newsFor(agent.town || 'A') : null);
           if (nwK) parts.push('Doosre kasbe se bhi suna: ' + nwK.text);
+          // Din 15: sach ya afwah - izzat par nirbhar
+          if (PE.Standing) {
+            var tr = truthRumor(agent, ctx);
+            if (PE.Standing.knowsWell()) {
+              parts.push('Ek baat chhupani nahi - ' + lowerFirst(tr.truth));
+              effects.reveal = { kind: tr.kind, truth: tr.truth };
+            } else if (PE.Standing.distrusted()) {
+              parts.push(U.pick(rnd, ['Aur kuch pata nahi.', 'Baaki khabar mujhe bhi nahi pata.']));
+              parts.push(tr.rumor);
+              effects.hide = true;
+            } else if (U.chance(rnd, 0.5)) {
+              parts.push('Suni-sunai baat hai - ' + lowerFirst(tr.rumor));
+            } else {
+              parts.push('Sach kahun to - ' + lowerFirst(tr.truth));
+              effects.reveal = { kind: tr.kind, truth: tr.truth };
+            }
+          }
           break;
         }
         case 'ask_dukaan': {
@@ -3179,6 +3258,17 @@ window.PE = window.PE || {};
             var om = agent.recall([other.short.toLowerCase()], clock);
             if (om && om.t.toLowerCase().indexOf(other.short.toLowerCase()) !== -1) {
               parts.push('Yaad hai, ' + lowerFirst(om.t) + '.');
+            }
+            // Din 15: uske baare me sach ya afwah
+            if (PE.Standing) {
+              var otr = truthRumor(other, ctx);
+              if (PE.Standing.knowsWell()) {
+                parts.push('Sach ye hai - ' + otr.truth3);
+                effects.reveal = { kind: otr.kind, about: other.short, truth: otr.truth3 };
+              } else if (PE.Standing.distrusted()) {
+                parts.push(otr.rumor);
+                effects.hide = true;
+              }
             }
             effects.rel += 0.4;
           }
@@ -5242,7 +5332,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.14.0';
+  var VERSION = '0.15.0';
 
   var Save = {
     KEY: 'slot1',
@@ -5893,6 +5983,19 @@ window.PE = window.PE || {};
         agent.remember(m.t, m.k, m.s, m.sal, PE.Sim.clock);
       }
       agent.lastSeenPlayer = { day: PE.Sim.clock.day, minute: PE.Sim.clock.minuteOfDay };
+      // Din 15: khabar - kisi ne sach bataya ya baat ghuma di
+      if (PE.Drift && PE.Standing) {
+        var day15 = PE.Sim.clock.day;
+        if (!g.player._truthDay) g.player._truthDay = {};
+        if (e.reveal && g.player._truthDay[agent.id] !== day15) {
+          g.player._truthDay[agent.id] = day15;
+          PE.Standing.note('truths');
+          PE.Drift.add(agent.short + ' ne tumhe asli baat bata di - ' + e.reveal.truth, 'aam', null, PE.Sim.clock.minuteOfDay);
+        } else if (e.hide && g.player._hideDay !== day15) {
+          g.player._hideDay = day15;
+          PE.Drift.add(agent.short + ' ne baat ghuma di - izzat kam hai, log apni asli baat chhupate hain', 'aam', null, PE.Sim.clock.minuteOfDay);
+        }
+      }
       this.updateRelBar(agent);
       if (!quiet) {
         if (relDelta >= 1.5) this.toast(agent.short + ': rishta behtar hua (+' + relDelta.toFixed(1) + ')');
@@ -7708,6 +7811,44 @@ window.PE = window.PE || {};
       PE.Sim.clock.day = keepDay14;
       PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap14[i] || 0; });
       St14.state = stSnap14;
+
+      // ---- Din 15: sach aur afwah - izzat par nirbhar ----
+      var St15 = PE.Standing;
+      var stSnap15 = JSON.parse(JSON.stringify(St15.state));
+      var relSnap15 = PE.Sim.agents.map(function (a) { return a.rel.player; });
+      var moneySnap15 = PE.Sim.agents.map(function (a) { return a.money; });
+      var daySnap15 = PE.Sim.clock.day;
+      var talker15 = PE.Sim.agents.filter(function (a) { return a.id === 'ramesh'; })[0];
+      talker15.money = 150;                       // sach: jeb halki
+      PE.Sim.clock.day = 8;
+      this.player._truthDay = {}; this.player._hideDay = 0;
+      // kam izzat: baat chhupti hai, afwah milti hai
+      St15.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = -95; });
+      var kbBefore15 = PE.Drift.khabar.length;
+      var low15 = PE.Dialogue.respond(talker15, 'kasbe me kya khabar hai', self.dialogueCtx(talker15));
+      PE.UI.applyEffects(talker15, low15, true);
+      check('kam izzat par baat chhupai jati hai', low15.effects && low15.effects.hide === true, low15.text.slice(0, 60));
+      var hidKb = PE.Drift.khabar.slice(kbBefore15).map(function (k) { return k.text; }).join(' | ');
+      check('chhupane ki khabar banti hai', /ghuma di/.test(hidKb), hidKb.slice(0, 60));
+      // zyada izzat: asli baat
+      St15.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = 90; });
+      var kbBefore15b = PE.Drift.khabar.length;
+      var hi15 = PE.Dialogue.respond(talker15, 'kasbe me kya khabar hai', self.dialogueCtx(talker15));
+      PE.UI.applyEffects(talker15, hi15, true);
+      check('izzat wale ko asli baat batayi jati hai', hi15.effects && !!hi15.effects.reveal, hi15.text.slice(0, 70));
+      check('sach sach hota hai (jeb ki asli baat)', /150/.test(hi15.effects.reveal.truth) || /rupaye hain/.test(hi15.effects.reveal.truth), hi15.effects.reveal.truth);
+      var revKb = PE.Drift.khabar.slice(kbBefore15b).map(function (k) { return k.text; }).join(' | ');
+      check('sach batane ki khabar banti hai', /asli baat bata di/.test(revKb), revKb.slice(0, 60));
+      // ek din me ek hi baar khabar
+      var kbBefore15c = PE.Drift.khabar.length;
+      var hi15b = PE.Dialogue.respond(talker15, 'kasbe me kya khabar hai', self.dialogueCtx(talker15));
+      PE.UI.applyEffects(talker15, hi15b, true);
+      check('ek din me ek hi baar sach ki khabar', PE.Drift.khabar.length === kbBefore15c, PE.Drift.khabar.length - kbBefore15c);
+      // wapas
+      PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap15[i] || 0; a.money = moneySnap15[i]; });
+      St15.state = stSnap15;
+      PE.Sim.clock.day = daySnap15;
+      this.player._truthDay = {}; this.player._hideDay = 0;
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));
