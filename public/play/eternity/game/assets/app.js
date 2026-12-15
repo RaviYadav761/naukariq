@@ -1,4 +1,4 @@
-/* Project Eternity v0.12.0 build izzat-ka-asar */
+/* Project Eternity v0.13.0 build dukaan-ki-baat */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -2749,6 +2749,7 @@ window.PE = window.PE || {};
     { id: 'ask_doing', w: ['kya kar rahe', 'kya kar rahi', 'kya kar raha', 'busy', 'abhi kya'] },
     { id: 'ask_event', w: ['mela', 'chunav', 'vote', 'pradhan', 'bimari', 'bimar', 'bukhar', 'dawa', 'ilaaj', 'event', 'jhula'] },
     { id: 'ask_charcha', w: ['khabar', 'news', 'charcha', 'afwah', 'gossip', 'kya ho raha', 'naya kya', 'kasbe me kya', 'kasba me kya', 'kaun ameer', 'kaun garib', 'dukaan band', 'kiski dukaan', 'ameer', 'garib'] },
+    { id: 'ask_dukaan', w: ['daam', 'dam kya', 'kya bechte', 'sasta', 'mehnga', 'kharid', 'rate', 'price', 'kya milta', 'bechte ho'] },
     { id: 'ask_news', w: ['doosra kasba', 'doosre kasbe', 'dusre kasbe', 'naya kasba', 'purana kasba', 'bus', 'safar', 'raste'] },
     { id: 'ask_town', w: ['kasba', 'gaon', 'town', 'yahan', 'jagah'] },
     { id: 'joke', w: ['joke', 'hasao', 'mazak', 'mazaak', 'funny', 'hasi', 'hansao'] },
@@ -2950,6 +2951,17 @@ window.PE = window.PE || {};
             parts.push(say(agent, P.GREET_CORES, ctx));
           }
           effects.mood += 1.5; effects.rel += 0.8;
+          // Din 13: dukandaar ki baat izzat se badalti hai
+          if (PE.Econ && PE.Standing && U.chance(rnd, 0.6)) {
+            var ownShop = null;
+            for (var os = 0; os < PE.Econ.shops.length; os++) {
+              if (PE.Econ.shops[os].owner === agent.id) ownShop = PE.Econ.shops[os];
+            }
+            if (ownShop) {
+              var gline = PE.Standing.shopLine(ownShop, { debt: (PE.Game && PE.Game.player) ? Math.round(PE.Game.player.debt || 0) : 0 });
+              parts.push(gline.text);
+            }
+          }
           break;
         }
         case 'ask_name': {
@@ -3027,6 +3039,31 @@ window.PE = window.PE || {};
           }
           var nwK = (PE.Travel ? PE.Travel.newsFor(agent.town || 'A') : null);
           if (nwK) parts.push('Doosre kasbe se bhi suna: ' + nwK.text);
+          break;
+        }
+        case 'ask_dukaan': {
+          var myShop = null;
+          if (PE.Econ && PE.Econ.shops) {
+            for (var si = 0; si < PE.Econ.shops.length; si++) {
+              if (PE.Econ.shops[si].owner === agent.id) myShop = PE.Econ.shops[si];
+            }
+          }
+          var pDebt = (PE.Game && PE.Game.player) ? Math.round(PE.Game.player.debt || 0) : 0;
+          if (myShop && PE.Standing) {
+            // dukandaar apni dukaan ki baat izzat ke hisaab se karta hai
+            var sl = PE.Standing.shopLine(myShop, { debt: pDebt });
+            parts.push(sl.text);
+            if (PE.Standing.shopMood() === 'apna') parts.push('Dukaan tumhare liye khuli hai.');
+          } else if (myShop) {
+            parts.push('Meri dukaan ' + myShop.label + ' hai. Jo chahiye pooch lo.');
+          } else {
+            parts.push(U.pick(rnd, [
+              'Daam ki baat dukandaar se karo, main thodi khabar rakhta hoon.',
+              'Bazaar me daam din ke hisaab se badalta hai - subah sasta, shaam me mehnga.',
+              'Izzat wale ko dukandaar chhoot deta hai, ye sab jaante hain.'
+            ]));
+          }
+          effects.rel += 0.3;
           break;
         }
         case 'ask_news': {
@@ -3777,6 +3814,12 @@ window.PE = window.PE || {};
       var mul = (PE.Events ? PE.Events.priceMul() : 1) * (PE.Standing ? PE.Standing.priceMul() : 1);
       var price = Math.round(item.price * mul);
       var debt = 0;
+      var curDebt = Math.round(g.player.debt || 0);
+      var talk = PE.Standing ? PE.Standing.shopLine(shop, { debt: curDebt }) : null;
+      // Din 13: kam izzat par dukandaar pehle purana udhaar maangta hai
+      if (PE.Standing && PE.Standing.upfrontOnly() && curDebt > 0) {
+        return { ok: false, msg: talk.text, talk: talk, blocked: 'debt' };
+      }
       if (g.player.money < price) {
         // izzat ho to dukandaar chhoti udhaar de deta hai
         var lim = PE.Standing ? PE.Standing.creditLimit() : 0;
@@ -3784,7 +3827,7 @@ window.PE = window.PE || {};
         if (lim > 0 && (cur + price) <= lim) {
           debt = price;
         } else {
-          return { ok: false, msg: 'Paise kam hain (' + price + ' chahiye)' + (lim > 0 ? ' - udhaar ki hadd ' + lim + ' rupaye' : '') };
+          return { ok: false, msg: 'Paise kam hain (' + price + ' chahiye)' + (lim > 0 ? ' - udhaar ki hadd ' + lim + ' rupaye' : '') + (talk ? ' · ' + talk.who + ': "' + talk.text + '"' : '') };
         }
       }
 
@@ -3809,8 +3852,14 @@ window.PE = window.PE || {};
         owner.remember('Tumne meri dukaan se ' + item.name + ' kharida (' + price + ' rupaye)', 'player', 1, 2.5, PE.Sim.clock);
       }
       PE.Sim.pushEvent({ kind: 'money', text: g.player.name + ' ne ' + item.name + ' kharida (' + price + ' rupaye)', icon: 'coin', minor: true });
+      // Din 13: kam izzat par poora paisa pehle maangne ki khabar banti hai (din me ek baar)
+      if (PE.Standing && PE.Standing.upfrontOnly() && PE.Drift && g.player._shakShopDay !== PE.Sim.clock.day) {
+        g.player._shakShopDay = PE.Sim.clock.day;
+        PE.Drift.add('Dukaan par tumse poora paisa pehle maanga gaya - izzat kam hai, udhaar nahi milta',
+          'aam', null, PE.Sim.clock.minuteOfDay);
+      }
       PE.UI.refreshMoney();
-      return { ok: true, price: price, debt: debt, msg: item.name + ' mil gaya, ' + price + ' rupaye diye' + (debt ? ' (udhaar)' : '') };
+      return { ok: true, price: price, debt: debt, talk: talk, msg: item.name + ' mil gaya, ' + price + ' rupaye diye' + (debt ? ' (udhaar)' : '') };
     },
 
     /* ---------------- bech-na aur dukandaar ka hisaab (Din 7) ---------------- */
@@ -3862,7 +3911,8 @@ window.PE = window.PE || {};
       this.stats.playerSells = (this.stats.playerSells || 0) + 1;
       PE.Sim.pushEvent({ kind: 'money', text: g.player.name + ' ne ' + item.name + ' ' + shop.label + ' ko becha (' + price + ' rupaye)', icon: 'coin', minor: true });
       PE.UI.refreshMoney();
-      return { ok: true, price: price, msg: item.name + ' bech diya, ' + price + ' rupaye mile' };
+      var stalk = PE.Standing ? PE.Standing.shopLine(shop, { debt: Math.round(g.player.debt || 0) }) : null;
+      return { ok: true, price: price, talk: stalk, msg: item.name + ' bech diya, ' + price + ' rupaye mile' };
     },
 
     // work for an hour at a place, get paid, the owner remembers
@@ -3987,14 +4037,25 @@ window.PE = window.PE || {};
       var shutMsg = closed ? self.closedMsg(shop) : null;
       var stLabel = PE.Standing ? PE.Standing.discountLabel() : null;
       var debtNow = Math.round(g.player.debt || 0);
+      var talk = PE.Standing ? PE.Standing.shopLine(shop, { debt: debtNow }) : null;
+      var tag = PE.Standing ? PE.Standing.shopTag() : null;
       if (msg === shutMsg) msg = null;           // ek hi baat do baar na dikhe
       head.innerHTML = '<div class="brand">Dukaan</div><h1 class="title" style="font-size:21px">' + U.esc(shop.label) + '</h1>' +
         '<div class="sub" id="shopMoney">Tumhare paas ₹' + Math.round(g.player.money) +
         (shutMsg ? ' · <b class="warn">' + U.esc(shutMsg) + '</b>' : '') +
         (msg ? ' · <b class="warn">' + U.esc(msg) + '</b>' : '') +
-        (stLabel ? ' · <b style="color:#58c8a0">' + U.esc(stLabel) + '</b>' : '') +
+        (tag ? ' · <b style="color:#58c8a0">' + U.esc(tag) + '</b>' : '') +
         (debtNow > 0 ? ' · <b class="warn">udhaar ₹' + debtNow + '</b>' : '') + '</div>';
-      sheet.appendChild(head);
+      if (talk) {
+        var tcard = el('div', 'card');
+        tcard.style.marginBottom = '8px';
+        tcard.innerHTML = '<b>' + U.esc(talk.who) + ' ki baat</b>' +
+          '<div class="muted" style="margin-top:4px">"' + U.esc(talk.text) + '"</div>';
+        sheet.appendChild(head);
+        sheet.appendChild(tcard);
+      } else {
+        sheet.appendChild(head);
+      }
       var list = el('div');
       shop.items.forEach(function (it) {
         var stock = shop.stock[it.id] || 0;
@@ -4009,7 +4070,9 @@ window.PE = window.PE || {};
         var btn = el('button', closed ? 'btn' : 'btn primary', closed ? 'Band' : (stock > 0 ? 'Kharido' : 'Khatam'));
         var priceNow = Math.round(it.price * (PE.Events ? PE.Events.priceMul() : 1) * (PE.Standing ? PE.Standing.priceMul() : 1));
         var canCredit = PE.Standing && PE.Standing.creditLimit() > 0 && ((g.player.debt || 0) + priceNow) <= PE.Standing.creditLimit();
-        btn.disabled = closed || stock <= 0 || (g.player.money < priceNow && !canCredit);
+        var debtBlock = !!(PE.Standing && PE.Standing.upfrontOnly() && debtNow > 0);
+        btn.disabled = closed || stock <= 0 || debtBlock || (g.player.money < priceNow && !canCredit);
+        if (debtBlock) btn.textContent = 'Pehle udhaar chukao';
         btn.addEventListener('click', function () {
           var r = self.buy(shop.id, it.id);
           PE.UI.toast(r.msg);
@@ -4229,6 +4292,67 @@ window.PE = window.PE || {};
       if (sc >= 82) return 60;
       if (sc >= 62) return 40;
       return 0;
+    },
+
+    /* ---- Din 13: dukandaar ki baat izzat se badalti hai ---- */
+    _talkTurn: 0,
+
+    shopMood: function () {
+      var sc = this.score();
+      if (sc >= 82) return 'apna';
+      if (sc >= 62) return 'bharosa';
+      if (sc >= 40) return 'theek';
+      if (sc >= 22) return 'naya';
+      return 'shak';
+    },
+
+    // 22 se kam izzat: poora paisa pehle, udhaar nahi
+    upfrontOnly: function () { return this.distrusted(); },
+
+    shopOwnerName: function (shop) {
+      if (!shop || !PE.Sim || !PE.Sim.agents) return 'Dukandaar';
+      for (var i = 0; i < PE.Sim.agents.length; i++) {
+        if (PE.Sim.agents[i].id === shop.owner) return PE.Sim.agents[i].short;
+      }
+      return 'Dukandaar';
+    },
+
+    // dukandaar kya kehta hai - mood se line badalti hai
+    shopLine: function (shop, opts) {
+      var o = opts || {};
+      var debt = Math.round(o.debt || 0);
+      var who = this.shopOwnerName(shop);
+      var mood = this.shopMood();
+      var lines;
+      if (mood === 'shak') {
+        lines = debt > 0
+          ? ['Pehle ' + debt + ' rupaye ka udhaar chukao, phir saaman milega.',
+             'Udhaar ' + debt + ' rupaye baaki hai. Pehle wo, phir baat.']
+          : ['Poora paisa pehle. Tumhe main abhi nahi jaanta, udhaar nahi milta.',
+             'Paisa saamne rakh ke lo. Naye aadmi ko udhaar nahi deta.'];
+      } else if (mood === 'naya') {
+        lines = ['Le lo, par paisa pehle. Do-teen baar aa jaoge to udhaar bhi dekh lenge.',
+                 'Daam thoda zyada lagega - tum naye ho. Kharidte raho, baat theek ho jayegi.'];
+      } else if (mood === 'theek') {
+        lines = ['Le lo. Daam theek hai, udhaar abhi nahi.',
+                 'Saaman accha hai. Hisaab saaf rakhna.'];
+      } else if (mood === 'bharosa') {
+        lines = ['Tumhare liye ' + this.creditLimit() + ' rupaye tak udhaar likh sakta hoon. Daam me bhi chhoot hai.',
+                 'Arre, tumse to baat hi alag hai - le lo, hisaab kal kar lenge.'];
+      } else {
+        lines = ['Tum to apne ho. Jo chahiye le lo, hisaab mahine ke aakhir me.',
+                 'Tumhare naam par sabse kam daam - kasba jaanta hai tum kaun ho.'];
+      }
+      var i = (this._talkTurn++) % lines.length;
+      return { mood: mood, who: who, text: lines[i] };
+    },
+
+    // dukaan panel me chhoti tag line
+    shopTag: function () {
+      var m = this.priceMul(), c = this.creditLimit();
+      var pct = Math.round(Math.abs(1 - m) * 100);
+      var price = m < 1 ? pct + '% kam daam' : (m > 1 ? pct + '% zyada daam' : 'theek daam');
+      return price + ' · ' + (c > 0 ? ('udhaar ' + c + ' rupaye tak') : 'udhaar nahi');
     },
 
     knowsWell: function () { return this.score() >= 62; },
@@ -4995,7 +5119,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.12.0';
+  var VERSION = '0.13.0';
 
   var Save = {
     KEY: 'slot1',
@@ -7367,6 +7491,54 @@ window.PE = window.PE || {};
       PE.Sim.clock.day = keepDay12;
       PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap12[i] || 0; });
       St12.state = stSnap12;
+
+      // ---- Din 13: izzat ka asar kharid-bech aur dukandaar ki baat ----
+      var St13 = PE.Standing;
+      var stSnap13 = JSON.parse(JSON.stringify(St13.state));
+      var relSnap13 = PE.Sim.agents.map(function (a) { return a.rel.player; });
+      var moneySnap13 = this.player.money, debtSnap13 = this.player.debt || 0;
+      var invSnap13 = JSON.parse(JSON.stringify(this.player.inventory));
+      var shop13 = PE.Econ.shops.filter(function (s) { return s.id === 'mithai'; })[0];
+      var stockSnap13 = JSON.parse(JSON.stringify(shop13.stock));
+      var keepDay13 = PE.Sim.clock.day;
+      var lowStock13 = shop13.stock.samosa;
+      PE.Sim.clock.day = 6;
+      // kam izzat: poora paisa pehle, udhaar nahi
+      St13.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = -95; });
+      var lowLine = St13.shopLine(shop13, { debt: 0 });
+      check('kam izzat par dukandaar pehle paisa maangta hai', lowLine.mood === 'shak' && /paisa/i.test(lowLine.text), lowLine.text);
+      check('kam izzat par udhaar nahi', St13.creditLimit() === 0, St13.creditLimit());
+      // zyada izzat: udhaar + kam daam + alag baat
+      St13.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = 60; });
+      var hiLine = St13.shopLine(shop13, { debt: 0 });
+      check('zyada izzat par udhaar milta hai', St13.creditLimit() >= 40, St13.creditLimit());
+      check('zyada izzat par daam kam', St13.priceMul() < 1, St13.priceMul());
+      check('dukandaar ki baat izzat se badalti hai', hiLine.mood !== lowLine.mood && hiLine.text !== lowLine.text, hiLine.mood + ' / ' + lowLine.mood);
+      // purana udhaar + kam izzat: saaman nahi milta
+      St13.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = -95; });
+      this.player.debt = 30; this.player.money = 500;
+      var blk13 = PE.Econ.buy('mithai', 'samosa');
+      check('kam izzat par pehle udhaar chukana padta hai', !blk13.ok && blk13.blocked === 'debt', blk13.msg);
+      // izzat wale ko udhaar par saaman milta hai
+      this.player.debt = 0; this.player.money = 5;
+      St13.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = 60; });
+      var cred13 = PE.Econ.buy('mithai', 'samosa');
+      check('izzat wale ko udhaar par saaman milta hai', cred13.ok && cred13.debt > 0, cred13.msg + ' debt ' + cred13.debt);
+      // dukandaar ka dialogue bhi badalta hai
+      var ramesh13 = PE.Sim.agents.filter(function (a) { return a.id === 'ramesh'; })[0];
+      St13.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = -95; });
+      var lowTalk13 = PE.Dialogue.respond(ramesh13, 'daam kya hai', self.dialogueCtx(ramesh13)).text;
+      St13.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = 60; });
+      var hiTalk13 = PE.Dialogue.respond(ramesh13, 'daam kya hai', self.dialogueCtx(ramesh13)).text;
+      check('dukandaar izzat ke hisaab se baat karta hai', !!lowTalk13 && !!hiTalk13 && lowTalk13 !== hiTalk13, lowTalk13.slice(0, 34) + ' | ' + hiTalk13.slice(0, 34));
+      // wapas
+      this.player.money = moneySnap13;
+      this.player.debt = debtSnap13;
+      this.player.inventory = invSnap13;
+      shop13.stock = stockSnap13;
+      PE.Sim.clock.day = keepDay13;
+      PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap13[i] || 0; });
+      St13.state = stSnap13;
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));
