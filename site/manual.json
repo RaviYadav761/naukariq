@@ -59,6 +59,21 @@
       "score": 10,
       "metric": "HN points",
       "slug": "devbeacon-see-which-ai-coding-agents-need-you-from-the-mac-n"
+    },
+    {
+      "id": "a-mxnzfhdt-ownbr",
+      "name": "SVG that boots Linux",
+      "url": "https://svglinux.pages.dev",
+      "domain": "svglinux.pages.dev",
+      "date": "2026-12-14",
+      "category": "design",
+      "pricing": "unknown",
+      "source": "auto: hacker news",
+      "source_url": "https://news.ycombinator.com/item?id=50896787",
+      "desc": "SVG that boots Linux",
+      "score": 26,
+      "metric": "HN points",
+      "slug": "svg-that-boots-linux"
     }
   ]
 }
