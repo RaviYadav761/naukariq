@@ -90,7 +90,7 @@ const tools = `
 const foot = `
 <div class="nq-foot">
   <p style="margin:0">${count} browser games, built to run on a phone with no download, no login and no ads inside the games. Scores stay on your device.</p>
-  <p style="margin:10px 0 0"><a href="/">Home</a><a href="/latest/">Latest</a><a href="/rankings/">Rankings</a><a href="/news/">News</a><a href="/play/">Play</a><a href="/cricket/">Cricket</a><a href="/demo/">Demo</a><a href="/tools/">Tools</a><a href="/sitemap/">Sitemap</a><a href="/about/">About</a></p>
+  <p style="margin:10px 0 0"><a href="/">Home</a> <a href="/latest/">Latest</a> <a href="/rankings/">Rankings</a> <a href="/news/">News</a> <a href="/play/">Play</a> <a href="/cricket/">Cricket</a> <a href="/demo/">Demo</a> <a href="/tools/">Tools</a> <a href="/sitemap/">Sitemap</a> <a href="/about/">About</a></p>
   <p style="margin:10px 0 0;color:#6E6A5E">naukriq.me - a directory of newly launched websites and tools, ranked by launch traction.</p>
 </div>`;
 
