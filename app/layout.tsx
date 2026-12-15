@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { Inter, Instrument_Serif, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 import { SITE_CONFIG } from '@/lib/site-config';
-import Script from 'next/script';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { ADS, adsLoaded } from '@/lib/ads';
 import VisitCounter from '@/components/VisitCounter';
 import SlashFocus from '@/components/SlashFocus';
@@ -78,9 +79,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <VisitCounter />
         <SlashFocus />
-        {/* Vercel Web Analytics: cookieless page-view counts, served by the host
-            itself once Web Analytics is switched on for the project. Free plan. */}
-        <Script defer strategy="afterInteractive" src="/_vercel/insights/script.js" data-sdkn="naukriq-web-analytics" />
+        {/* Vercel Web Analytics and Speed Insights: cookieless page views and
+            real-user Core Web Vitals, served by the host itself. Both are on the
+            free tier; nothing here calls a paid product. */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

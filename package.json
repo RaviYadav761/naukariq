@@ -10,6 +10,8 @@
     "prebuild": "node scripts/auto-launch.mjs --write || true"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "jspdf": "^4.2.1",
     "mammoth": "^1.13.1",
     "next": "^15.5.0",
