@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BottomNav, Crumbs, Eyebrow, Foot, H1, Lede, Nav, SectionTitle } from '@/components/ui';
+import { ROWS } from '@/lib/data';
 
 export const metadata: Metadata = {
   title: 'Demo: har feature, screenshot ke saath',
@@ -25,10 +26,10 @@ const GROUPS: { heading: string; items: Item[] }[] = [
         title: 'Home: the traction board',
         href: '/',
         img: '/demo/home2.webp',
-        what: 'Ek sentence me site ka matlab, search box, aur top 7 launches ka board jisme har score ke saath platform ka naam hai.',
+        what: 'Ek sentence me site ka matlab, ranking ka tarika, aur top 7 launches ka board jisme har score ke saath platform ka naam hai.',
         click: [
           'Board ki kisi row par click: us launch ka apna page khulta hai.',
-          '"View all 346" par click: poori list newest-first khulti hai.',
+          `"View all ${ROWS.length}" par click: poori list newest-first khulti hai.`,
           'Search box me naam likhkar Enter: search page.',
         ],
       },
@@ -40,7 +41,7 @@ const GROUPS: { heading: string; items: Item[] }[] = [
         click: [
           'Pricing dropdown: free, paid, freemium ya not stated.',
           'Category aur platform dropdown: list turant chhoti ho jaati hai.',
-          'Counter "7 of 346 launches" batata hai kitne bache; "Clear filters" sab reset karta hai.',
+          `Counter "7 of ${ROWS.length} launches" batata hai kitne bache; "Clear filters" sab reset karta hai.`,
         ],
       },
       {
