@@ -1,0 +1,53 @@
+{
+ "name": "Bomberman",
+ "category": "Arcade",
+ "title": "Bomberman - Free Maze Bomb Arcade Game Online",
+ "h1": "Bomberman - Bomb the Blocks, Clear the Maze",
+ "tagline": "Blast the blocks, dodge your own bombs, find the way out.",
+ "metaDescription": "Play a free Bomberman style maze game online. Drop bombs, blast the blocks, avoid the blast and the enemies, and reach the exit. Touch pad or arrow keys. बॉम्बरमैन गेम मुफ़्त खेलें।",
+ "keywords": [
+  "bomberman",
+  "bomb game",
+  "maze bomb game",
+  "arcade bomb game",
+  "bomberman online",
+  "grid maze game",
+  "बॉम्बरमैन",
+  "बम गेम",
+  "classic arcade game"
+ ],
+ "related": [
+  "mazemuncher",
+  "sokoban",
+  "pathfinder"
+ ],
+ "controls": {
+  "mobile": "Use the four arrow buttons to move, and the BOMB button to drop a bomb.",
+  "desktop": "Arrow keys move, space drops a bomb.",
+  "keyboard": "Arrows move, space bombs, R restarts."
+ },
+ "howToPlay": [
+  "You start in the top left corner of a maze of walls and breakable blocks.",
+  "Move one square at a time with the arrow pad.",
+  "Drop a bomb with the BOMB button. It explodes after two seconds in a cross, two squares each way.",
+  "The blast destroys breakable blocks and kills anything standing in it, including you.",
+  "Blast the blocks, put down both enemies, then reach the exit square to clear the maze."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "bomberman.stats"
+ },
+ "features": [
+  "11x11 maze",
+  "bomb chain blasts",
+  "two enemies",
+  "cleared mazes saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "bomberman",
+ "entry": "index.html",
+ "logo": "/games/bomberman/logo.svg",
+ "screenshot": "/games/bomberman/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

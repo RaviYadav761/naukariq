@@ -1,0 +1,53 @@
+{
+ "name": "Word Groups",
+ "category": "Word",
+ "title": "Word Groups - Free Word Sorting Puzzle Game Online",
+ "h1": "Word Groups - Sixteen Words, Four Hidden Groups",
+ "tagline": "Sort sixteen words into four groups of four.",
+ "metaDescription": "Play Word Groups free online. Sixteen words hide four groups of four: pick the four that belong together, four lives, eight puzzles. No download. वर्ड ग्रुप्स गेम मुफ़्त खेलें।",
+ "keywords": [
+  "word groups",
+  "connections game",
+  "word sorting game",
+  "group words puzzle",
+  "word categories game",
+  "free word puzzle",
+  "वर्ड ग्रुप्स",
+  "शब्दों का खेल",
+  "brain puzzle online"
+ ],
+ "related": [
+  "wordconnect",
+  "wordchain",
+  "oddoneout"
+ ],
+ "controls": {
+  "mobile": "Tap a word to select it, tap four then let the game check them.",
+  "desktop": "Click four words. The fourth tap checks the group.",
+  "keyboard": "R restarts the puzzle."
+ },
+ "howToPlay": [
+  "Sixteen words are shown, and they hide four groups of four.",
+  "Tap four words you think belong together. The fourth tap checks the guess.",
+  "A correct group locks in with its label and those words leave the grid.",
+  "A wrong guess costs one of your four lives.",
+  "Find all four groups to clear the puzzle and move to the next one."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "wordgroups.stats"
+ },
+ "features": [
+  "eight word puzzles",
+  "four lives per puzzle",
+  "category labels revealed",
+  "best level saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "wordgroups",
+ "entry": "index.html",
+ "logo": "/games/wordgroups/logo.svg",
+ "screenshot": "/games/wordgroups/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

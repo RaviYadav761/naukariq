@@ -1,0 +1,52 @@
+{
+ "name": "Tennis",
+ "category": "Sports",
+ "title": "Tennis Game - Free Online Tennis Against the Computer",
+ "h1": "Tennis - Rally Against the Computer",
+ "tagline": "Move your player, time the shot, win the game.",
+ "metaDescription": "Play free tennis online against the computer. Move your player with a drag, hit the ball past the computer and take the game point by point. Touch and mouse. टेनिस गेम मुफ़्त खेलें।",
+ "keywords": [
+  "tennis game",
+  "free tennis online",
+  "tennis vs computer",
+  "play tennis online",
+  "sports game",
+  "टेनिस गेम",
+  "tennis game online free",
+  "racket game"
+ ],
+ "related": [
+  "pingpong",
+  "airhockey",
+  "bowling"
+ ],
+ "controls": {
+  "mobile": "Drag anywhere on the court to move your player. Shots are hit automatically when the ball is in reach.",
+  "desktop": "Move the mouse over the court, or use the arrow keys.",
+  "keyboard": "Arrow keys move, R restarts."
+ },
+ "howToPlay": [
+  "You play the near half of the court, the computer plays the far half.",
+  "Drag on the court to move your player around.",
+  "When the ball comes near, your racket swings and sends it back.",
+  "Where you meet the ball decides the angle: hit it wide and it goes cross court.",
+  "First to four points wins the game, and you have to be two clear."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "tennis.stats"
+ },
+ "features": [
+  "point by point scoring",
+  "computer opponent",
+  "drag to move",
+  "wins saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "tennis",
+ "entry": "index.html",
+ "logo": "/games/tennis/logo.svg",
+ "screenshot": "/games/tennis/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

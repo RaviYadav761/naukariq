@@ -1,6 +1,6 @@
 # naukriq games section
 
-94 static, self-contained browser games plus a searchable hub. Copy `games/` to the site root.
+98 static, self-contained browser games plus a searchable hub. Copy `games/` to the site root.
 
 ```
 /games/index.html              hub: grid + search + category filter (light theme, matches the site)
@@ -144,3 +144,7 @@ All game code and art here is original, written for naukriq. No third-party game
 | Archery | `archery` | Aim | Pull back, aim into the wind, hit the gold. |
 | Pinball | `pinball` | Arcade | Keep the ball alive and light up the bumpers. |
 | Fishing | `fishing` | Casual | Cast into the lake, strike when a fish bites, reel it in. |
+| Racing | `racing` | Sports | Steer the circuit, hold the line, chase your best lap. |
+| Tennis | `tennis` | Sports | Move your player, time the shot, win the game. |
+| Word Groups | `wordgroups` | Word | Sort sixteen words into four groups of four. |
+| Bomberman | `bomberman` | Arcade | Blast the blocks, dodge your own bombs, find the way out. |

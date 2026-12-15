@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Tennis">
+  <rect width="64" height="64" rx="14" fill="#1c5c3a"/>
+  <rect x="8" y="10" width="48" height="44" rx="4" fill="#2a7a4e"/>
+  <line x1="8" y1="32" x2="56" y2="32" stroke="#f7f4ec" stroke-width="2"/>
+  <rect x="20" y="18" width="24" height="28" fill="none" stroke="#f7f4ec" stroke-width="1.4" opacity=".7"/>
+  <circle cx="30" cy="44" r="4" fill="#c7ee6e"/>
+  <ellipse cx="44" cy="20" rx="7" ry="5" fill="#f7f4ec" transform="rotate(-20 44 20)"/>
+</svg>

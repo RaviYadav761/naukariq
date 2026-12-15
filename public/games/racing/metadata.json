@@ -1,0 +1,53 @@
+{
+ "name": "Racing",
+ "category": "Sports",
+ "title": "Racing Game - Free Top Down Circuit Racer Online",
+ "h1": "Racing - Three Laps Against the Clock",
+ "tagline": "Steer the circuit, hold the line, chase your best lap.",
+ "metaDescription": "Play a free top down racing game in your browser. Steer a circuit car, keep it on the track and set your fastest lap over three laps. Touch or keyboard. कार रेसिंग गेम मुफ़्त खेलें।",
+ "keywords": [
+  "racing game",
+  "car racing game",
+  "free racing game online",
+  "top down racer",
+  "circuit racing",
+  "time trial game",
+  "कार रेसिंग गेम",
+  "रेसिंग गेम",
+  "driving game online"
+ ],
+ "related": [
+  "trafficdash",
+  "minigolf",
+  "bowling"
+ ],
+ "controls": {
+  "mobile": "Hold the left or right side of the screen to steer. The car drives itself forward.",
+  "desktop": "Hold the left and right arrow keys, or click either side of the track.",
+  "keyboard": "Left and right arrows steer, R restarts."
+ },
+ "howToPlay": [
+  "Three laps of a closed circuit against the clock.",
+  "The car accelerates on its own; you only steer.",
+  "Hold the left or right side of the screen to turn that way.",
+  "Leaving the track slows the car down hard, so keep it on the tarmac.",
+  "Each lap is timed, and your fastest lap is saved."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "racing.stats"
+ },
+ "features": [
+  "three lap time trial",
+  "auto acceleration, steer only",
+  "lap timer",
+  "best lap saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "racing",
+ "entry": "index.html",
+ "logo": "/games/racing/logo.svg",
+ "screenshot": "/games/racing/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

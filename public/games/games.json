@@ -2,7 +2,7 @@
  "section": "games",
  "basePath": "/games/",
  "updated": "2026-12-15",
- "count": 94,
+ "count": 98,
  "games": [
   {
    "slug": "backgammon",
@@ -1037,6 +1037,50 @@
    "screenshot": "/games/fishing/screenshot-1.png",
    "metaFile": "fishing/metadata.json",
    "tagline": "Cast into the lake, strike when a fish bites, reel it in."
+  },
+  {
+   "slug": "racing",
+   "name": "Racing",
+   "category": "Sports",
+   "path": "/games/racing/",
+   "entry": "index.html",
+   "logo": "/games/racing/logo.svg",
+   "screenshot": "/games/racing/screenshot-1.png",
+   "metaFile": "racing/metadata.json",
+   "tagline": "Steer the circuit, hold the line, chase your best lap."
+  },
+  {
+   "slug": "tennis",
+   "name": "Tennis",
+   "category": "Sports",
+   "path": "/games/tennis/",
+   "entry": "index.html",
+   "logo": "/games/tennis/logo.svg",
+   "screenshot": "/games/tennis/screenshot-1.png",
+   "metaFile": "tennis/metadata.json",
+   "tagline": "Move your player, time the shot, win the game."
+  },
+  {
+   "slug": "wordgroups",
+   "name": "Word Groups",
+   "category": "Word",
+   "path": "/games/wordgroups/",
+   "entry": "index.html",
+   "logo": "/games/wordgroups/logo.svg",
+   "screenshot": "/games/wordgroups/screenshot-1.png",
+   "metaFile": "wordgroups/metadata.json",
+   "tagline": "Sort sixteen words into four groups of four."
+  },
+  {
+   "slug": "bomberman",
+   "name": "Bomberman",
+   "category": "Arcade",
+   "path": "/games/bomberman/",
+   "entry": "index.html",
+   "logo": "/games/bomberman/logo.svg",
+   "screenshot": "/games/bomberman/screenshot-1.png",
+   "metaFile": "bomberman/metadata.json",
+   "tagline": "Blast the blocks, dodge your own bombs, find the way out."
   }
  ]
 }
