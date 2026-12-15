@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v76";</script>
+<script>window.NC_VERSION="v77";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -18838,7 +18838,10 @@ class Game {
         if (!hits(f2)) { v.mesh.position.set(nx, v.mesh.position.y, nz); fixed = true; moved++; break; }
         v.pos.x = ox; v.pos.z = oz;
       }
-      if (!fixed && !(this.player && this.player.vehicle === v)) {
+      /* the chase suspect is a moving traffic car; the sweep runs every 0.25 s and used to delete it
+         the moment it brushed a prop (the mission then paid out as 'suspect lost the car') */
+      const isSuspect = this.mission && this.mission.active && this.mission.active.target === v;
+      if (!fixed && !isSuspect && !(this.player && this.player.vehicle === v)) {
         v.hidden = true;
         if (v.mesh) v.mesh.visible = false;
         hidden++;
@@ -19440,7 +19443,15 @@ class Game {
     const m = this.mission.active;
     if (!m) { this.hud.setObjective(''); return; }
     const t = Math.max(0, Math.ceil(m.time));
-    this.hud.setObjective(`<b>${m.text}</b> &nbsp;·&nbsp; ${t}s &nbsp;·&nbsp; $${m.reward}`);
+    /* distance to the next spot, for the missions made of fixed spots (chase shows its own) */
+    let dist = '';
+    if (m.kind === 'delivery' || m.kind === 'taxi' || m.kind === 'race') {
+      const spot = m.kind === 'race' ? m.points[m.stage] : (m.stage === 0 ? m.pickup : m.dropoff);
+      const pv = this.player.vehicle;
+      const px = pv ? pv.pos.x : this.player.pos.x, pz = pv ? pv.pos.z : this.player.pos.z;
+      if (spot) dist = ` &nbsp;·&nbsp; ${Math.round(Math.hypot(px - spot.x, pz - spot.z))} m` + (m.kind === 'race' ? ` &nbsp;·&nbsp; ${m.stage + 1}/${m.points.length}` : '');
+    }
+    this.hud.setObjective(`<b>${m.text}</b>${dist} &nbsp;·&nbsp; ${t}s &nbsp;·&nbsp; $${m.reward}`);
   }
 }
 
