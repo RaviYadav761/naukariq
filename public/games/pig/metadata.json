@@ -1,0 +1,51 @@
+{
+ "name": "Pig",
+ "category": "Dice",
+ "title": "Pig Dice Game - Free Online Push Your Luck Against the Computer",
+ "h1": "Pig - Roll, Bank It, or Lose It",
+ "tagline": "Two dice, one rule that bites: roll a single one and the whole turn total is gone.",
+ "metaDescription": "Play Pig free online, the two dice push your luck game. Roll for a bigger turn total, hold before a one wipes it, and be first to 100. Instant, no download.",
+ "keywords": [
+  "pig dice game",
+  "push your luck dice",
+  "two dice game",
+  "free dice game online",
+  "roll or hold",
+  "dice vs computer",
+  "पिग डाइस गेम"
+ ],
+ "related": [
+  "farkle",
+  "yahtzee",
+  "shutthebox"
+ ],
+ "controls": {
+  "mobile": "Tap Roll to throw both dice, Hold to bank the turn total.",
+  "desktop": "Click Roll or Hold.",
+  "keyboard": "R rolls, H holds, N starts a new game."
+ },
+ "howToPlay": [
+  "Roll two dice and add the total to your turn.",
+  "Roll a single one and the turn total is lost and the dice pass to the computer.",
+  "Roll two ones and your whole score is wiped.",
+  "Hold at any time to bank the turn total and pass the dice.",
+  "First player to one hundred points wins."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "pig.stats"
+ },
+ "features": [
+  "push your luck dice game",
+  "computer opponent that holds at twenty",
+  "snake eyes wipes the score",
+  "wins and losses saved",
+  "touch, mouse and keyboard"
+ ],
+ "slug": "pig",
+ "entry": "index.html",
+ "logo": "/games/pig/logo.svg",
+ "screenshot": "/games/pig/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

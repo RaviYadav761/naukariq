@@ -1,0 +1,30 @@
+{
+ "name": "Peg Solitaire",
+ "category": "Puzzle",
+ "title": "Peg Solitaire - Free Online Jump and Remove Puzzle",
+ "h1": "Peg Solitaire - Jump, Remove, One Left",
+ "tagline": "Jump a peg over its neighbour, take it off the board, and try to finish with a single peg.",
+ "metaDescription": "Play Peg Solitaire free online. Jump one peg over another to remove it and try to finish with a single peg in the centre. Touch, mouse and keyboard, no download.",
+ "keywords": ["peg solitaire", "jump peg game", "solitaire puzzle", "one peg left", "brain teaser game", "free puzzle online", "पेग सॉलिटेयर"],
+ "related": ["hanoi", "lightsout", "akari"],
+ "controls": {
+  "mobile": "Tap a peg, then tap the empty hole it can jump into.",
+  "desktop": "Click a peg, then click a dashed hole.",
+  "keyboard": "R restarts, U undoes the last jump."
+ },
+ "howToPlay": [
+  "The cross shaped board has thirty three holes and thirty two pegs; the middle hole starts empty.",
+  "A move is a jump: a peg leaps over a neighbouring peg and lands in the empty hole just beyond it.",
+  "The peg that was jumped is removed from the board.",
+  "Jumps go up, down, left or right, never diagonally.",
+  "The game ends when no jump is left. One peg left is a solved board, and the proper finish leaves it in the centre."
+ ],
+ "scores": { "type": "localStorage", "key": "pegsolitaire.stats" },
+ "features": ["classic 33 hole cross board", "legal landing holes highlighted", "free undo", "best finish saved", "touch, mouse and keyboard"],
+ "slug": "pegsolitaire",
+ "entry": "index.html",
+ "logo": "/games/pegsolitaire/logo.svg",
+ "screenshot": "/games/pegsolitaire/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

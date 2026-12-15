@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Peg Solitaire - Free Online Jump and Remove Puzzle</title>
+<meta name="description" content="Play Peg Solitaire free online. Jump one peg over another to remove it and try to finish with a single peg in the centre. Touch, mouse and keyboard, no download." />
+<meta name="keywords" content="peg solitaire, solitaire puzzle, jump peg game, brain teaser, one peg left, free puzzle online, पेग सॉलिटेयर" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/pegsolitaire/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Peg Solitaire - Free Online Jump and Remove Puzzle" />
+<meta property="og:description" content="Jump one peg over another to remove it and finish with one peg left. Free, instant, works on a phone." />
+<meta property="og:url" content="https://naukriq.me/games/pegsolitaire/" />
+<meta property="og:image" content="https://naukriq.me/games/pegsolitaire/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/pegsolitaire/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  /* board */
+  .pg-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+  .pg-board{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;width:min(100%,322px)}
+  .pg-cell{aspect-ratio:1;border-radius:50%;position:relative}
+  .pg-cell.void{visibility:hidden}
+  .pg-cell.hole{background:#0d1526;border:1px solid rgba(255,255,255,.07);cursor:pointer}
+  .pg-cell.peg{background:radial-gradient(circle at 34% 30%, #bff5ff 0%, #37c6e8 42%, #14748f 100%);
+    border:1px solid rgba(255,255,255,.22);box-shadow:0 3px 0 #0b4a5c, inset 0 -2px 6px rgba(0,0,0,.35);cursor:pointer}
+  .pg-cell.peg.sel{outline:3px solid var(--accent);outline-offset:2px}
+  .pg-cell.hole.target{background:#1c3f52;border:1px dashed var(--accent)}
+  .pg-msg{margin:0;color:var(--muted);font-size:13px;text-align:center;min-height:20px}
+  .pg-msg b{color:var(--ink)}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/pegsolitaire/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Peg Solitaire - Jump, Remove, One Left</h1>
+      <p class="tagline">Jump a peg over its neighbour, take it off the board, and try to finish with a single peg.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Pegs</div><div class="v" id="pegs">32</div></div>
+        <div class="stat"><div class="k">Jumps</div><div class="v" id="jumps">0</div></div>
+        <div class="stat"><div class="k">Jumps left</div><div class="v" id="moves">0</div></div>
+        <div class="stat"><div class="k">Best left</div><div class="v" id="best">-</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="pg-wrap">
+            <div class="pg-board" id="board" role="grid" aria-label="Peg solitaire board"></div>
+            <p class="pg-msg" id="msg">Tap a peg to pick it up.</p>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="undo" type="button">Undo</button>
+        <button class="btn" id="restart" type="button">Restart</button>
+      </div>
+      <p class="hint">Tap a peg, then tap the empty hole two steps away in a straight line.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Peg Solitaire</h2>
+        <p>The board is a cross of thirty three holes with a peg in thirty two of them. The middle hole starts empty. A move is a jump: one peg leaps over a peg sitting right next to it and lands in the empty hole directly beyond. The peg that was jumped is taken off the board. Jumps are only sideways or up and down, never diagonally.</p>
+        <p>The game ends when no jump is left. The classic target is a single peg, and the proper finish leaves that last peg in the centre hole.</p>
+
+        <h3>What to think about</h3>
+        <ul>
+          <li><strong>Count the jumps, not the pegs.</strong> Every jump removes exactly one peg, so a game that ends with one peg took thirty one jumps. If you stall earlier, the board is locked and the game is over.</li>
+          <li><strong>Keep pegs out of the corners.</strong> A peg in a corner can only be jumped in one direction, and once it is alone there it can never be used again.</li>
+          <li><strong>Work towards the middle.</strong> Pegs on the four long arms are easy to clear. The last few jumps happen in the centre, so leave yourself a route in.</li>
+          <li><strong>Undo is free.</strong> If a jump leaves you stuck, step back and try the other order. The same position always has the same answer, so undo is a real tool here, not a cheat.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> tap a peg to select it, then tap the hole it can jump into.</li>
+          <li><strong>Desktop:</strong> click the same way. Legal landing holes are outlined for you.</li>
+          <li><strong>Keys:</strong> R restarts, U undoes the last jump.</li>
+        </ul>
+
+        <h3>Scoring</h3>
+        <p>There is no clock and no score to chase. The number that matters is how many pegs are left when the board locks. One peg is a solved board, two is close, and anything above that means the arms closed too early. Your best finish is saved in this browser.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card" href="/games/hanoi/"><img src="/games/hanoi/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Tower of Hanoi</strong><span>Move the stack one disc at a time.</span></span></a>
+          <a class="card" href="/games/lightsout/"><img src="/games/lightsout/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Lights Out</strong><span>Switch the grid off, one press at a time.</span></span></a>
+          <a class="card" href="/games/akari/"><img src="/games/akari/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Light Up</strong><span>Place bulbs so every cell is lit.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best finish is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games · free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var N = 7;
+  var boardEl = document.getElementById('board');
+  var msgEl = document.getElementById('msg');
+  var liveEl = document.getElementById('live');
+  var pegsEl = document.getElementById('pegs');
+  var jumpsEl = document.getElementById('jumps');
+  var movesEl = document.getElementById('moves');
+  var bestEl = document.getElementById('best');
+  var overlay = document.getElementById('overlay');
+
+  function valid(r,c){ return r>=0 && r<7 && c>=0 && c<7 && ((r>=2 && r<=4) || (c>=2 && c<=4)); }
+
+  var cells = [];           // list of {r,c}
+  var index = {};           // "r,c" -> i
+  for (var r=0;r<N;r++){
+    for (var c=0;c<N;c++){
+      if (valid(r,c)){ index[r+','+c] = cells.length; cells.push({r:r,c:c}); }
+    }
+  }
+
+  var pegs = [];            // bool per cell
+  var selected = -1;
+  var jumps = 0;
+  var history = [];
+  var over = false;
+  var stats = loadStats();
+  var els = [];
+
+  function loadStats(){
+    try{
+      var s = JSON.parse(localStorage.getItem('pegsolitaire.stats') || '{}');
+      return { best: (typeof s.best === 'number' ? s.best : null) };
+    }catch(e){ return { best: null }; }
+  }
+  function saveStats(){
+    try{ localStorage.setItem('pegsolitaire.stats', JSON.stringify(stats)); }catch(e){}
+  }
+
+  function build(){
+    boardEl.innerHTML = '';
+    els = [];
+    for (var rr=0; rr<N; rr++){
+      for (var cc=0; cc<N; cc++){
+        var d = document.createElement('div');
+        if (!valid(rr,cc)){ d.className = 'pg-cell void'; boardEl.appendChild(d); els.push(null); continue; }
+        d.className = 'pg-cell';
+        d.dataset.r = rr; d.dataset.c = cc;
+        d.setAttribute('role','gridcell');
+        d.addEventListener('click', onCellClick.bind(null, rr, cc));
+        boardEl.appendChild(d);
+        els.push(d);
+      }
+    }
+  }
+
+  function fresh(){
+    pegs = cells.map(function(p){ return !(p.r===3 && p.c===3); });
+    selected = -1; jumps = 0; history = []; over = false;
+    hideOverlay();
+    msgEl.textContent = 'Tap a peg to pick it up.';
+  }
+
+  function isPeg(r,c){
+    if (!valid(r,c)) return false;
+    return pegs[index[r+','+c]];
+  }
+
+  function jumpFrom(r,c){
+    var out = [];
+    [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){
+      var mr = r+d[0], mc = c+d[1], tr = r+2*d[0], tc = c+2*d[1];
+      if (valid(tr,tc) && isPeg(mr,mc) && !isPeg(tr,tc)) out.push({r:tr,c:tc,mr:mr,mc:mc});
+    });
+    return out;
+  }
+
+  function allJumps(){
+    var list = [];
+    cells.forEach(function(p){
+      if (!isPeg(p.r,p.c)) return;
+      jumpFrom(p.r,p.c).forEach(function(j){ list.push({from:p, to:j}); });
+    });
+    return list;
+  }
+
+  function onCellClick(r,c){
+    if (over) return;
+    if (isPeg(r,c)){
+      selected = index[r+','+c];
+      msgEl.innerHTML = 'Peg selected. Tap a dashed hole to jump.';
+      draw();
+      return;
+    }
+    if (selected < 0){
+      msgEl.textContent = 'Pick a peg first.';
+      return;
+    }
+    var s = cells[selected];
+    var legal = jumpFrom(s.r, s.c).filter(function(j){ return j.r===r && j.c===c; });
+    if (!legal.length){
+      msgEl.textContent = 'That hole is not a legal jump from the selected peg.';
+      return;
+    }
+    doJump(selected, index[r+','+c], legal[0]);
+  }
+
+  function doJump(fromIdx, toIdx, j){
+    history.push({ from: fromIdx, over: index[j.mr+','+j.mc], to: toIdx });
+    pegs[fromIdx] = false;
+    pegs[history[history.length-1].over] = false;
+    pegs[toIdx] = true;
+    jumps++;
+    selected = -1;
+    draw();
+    checkEnd();
+  }
+
+  function undo(){
+    if (!history.length || over) return;
+    var h = history.pop();
+    pegs[h.from] = true;
+    pegs[h.over] = true;
+    pegs[h.to] = false;
+    jumps = Math.max(0, jumps-1);
+    selected = -1;
+    hideOverlay();
+    msgEl.textContent = 'Jump taken back.';
+    draw();
+  }
+
+  function pegCount(){ return pegs.filter(Boolean).length; }
+
+  function checkEnd(){
+    var moves = allJumps();
+    if (moves.length) { msgEl.innerHTML = 'Pegs left: <b>' + pegCount() + '</b>. Tap a peg to jump again.'; return; }
+    over = true;
+    var left = pegCount();
+    if (stats.best === null || left < stats.best){ stats.best = left; saveStats(); }
+    var perfect = (left === 1 && pegs[index['3,3']]);
+    var title = perfect ? 'Perfect finish' : (left === 1 ? 'One peg left' : 'No jumps left');
+    var sub = left + (left === 1 ? ' peg' : ' pegs') + ' left after ' + jumps + ' jumps.';
+    showOverlay(title, sub, 'Play again');
+    liveEl.textContent = title + '. ' + sub;
+    draw();
+  }
+
+  function draw(){
+    var legal = [];
+    if (selected >= 0){
+      var s = cells[selected];
+      legal = jumpFrom(s.r, s.c).map(function(j){ return j.r+','+j.c; });
+    }
+    cells.forEach(function(p, i){
+      var el = els[p.r*N + p.c];
+      if (!el) return;
+      var cls = 'pg-cell ' + (pegs[i] ? 'peg' : 'hole');
+      if (i === selected) cls += ' sel';
+      if (legal.indexOf(p.r+','+p.c) >= 0) cls += ' target';
+      el.className = cls;
+      el.setAttribute('aria-label', (pegs[i] ? 'peg' : 'empty hole') + ' row ' + (p.r+1) + ' column ' + (p.c+1));
+    });
+    pegsEl.textContent = pegCount();
+    jumpsEl.textContent = jumps;
+    movesEl.textContent = allJumps().length;
+    bestEl.textContent = (stats.best === null ? '-' : stats.best);
+  }
+
+  function showOverlay(title, sub, btnText){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title;
+    var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = btnText;
+    b.addEventListener('click', newGame);
+    overlay.appendChild(t); overlay.appendChild(s); overlay.appendChild(b);
+    overlay.classList.add('show');
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML = ''; }
+
+  function newGame(){ fresh(); draw(); liveEl.textContent = 'New board.'; }
+
+  document.getElementById('restart').addEventListener('click', newGame);
+  document.getElementById('undo').addEventListener('click', undo);
+  window.addEventListener('keydown', function(e){
+    var k = e.key.toLowerCase();
+    if (k === 'r'){ newGame(); }
+    if (k === 'u'){ undo(); }
+  });
+
+  build();
+  newGame();
+
+  window.__game = {
+    state: function(){
+      return { pegs: pegs.slice(), cells: cells, selected: selected, jumps: jumps, over: over,
+               left: pegCount(), legalMoves: allJumps().length, stats: stats };
+    },
+    tap: function(r,c){ onCellClick(r,c); },
+    jump: function(r,c){ onCellClick(r,c); },
+    undo: undo,
+    newGame: newGame,
+    legal: function(){ return allJumps(); },
+    setBoard: function(arr){ pegs = arr.slice(); selected = -1; over = false; history = []; jumps = 0; draw(); }
+  };
+})();
+</script>
+</body>
+</html>

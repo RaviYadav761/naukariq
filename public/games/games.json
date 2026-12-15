@@ -2,7 +2,7 @@
  "section": "games",
  "basePath": "/games/",
  "updated": "2026-12-15",
- "count": 118,
+ "count": 124,
  "games": [
   {
    "slug": "backgammon",
@@ -1301,6 +1301,72 @@
    "screenshot": "/games/skislalom/screenshot-1.png",
    "metaFile": "skislalom/metadata.json",
    "tagline": "Steer between the flags and the hill keeps getting faster."
+  },
+  {
+   "slug": "pegsolitaire",
+   "name": "Peg Solitaire",
+   "category": "Puzzle",
+   "path": "/games/pegsolitaire/",
+   "entry": "index.html",
+   "logo": "/games/pegsolitaire/logo.svg",
+   "screenshot": "/games/pegsolitaire/screenshot-1.png",
+   "metaFile": "pegsolitaire/metadata.json",
+   "tagline": "Jump a peg over its neighbour, take it off the board, and try to finish with a single peg."
+  },
+  {
+   "slug": "pig",
+   "name": "Pig",
+   "category": "Dice",
+   "path": "/games/pig/",
+   "entry": "index.html",
+   "logo": "/games/pig/logo.svg",
+   "screenshot": "/games/pig/screenshot-1.png",
+   "metaFile": "pig/metadata.json",
+   "tagline": "Two dice, one rule that bites: roll a single one and the whole turn total is gone."
+  },
+  {
+   "slug": "floodit",
+   "name": "Flood Fill",
+   "category": "Puzzle",
+   "path": "/games/floodit/",
+   "entry": "index.html",
+   "logo": "/games/floodit/logo.svg",
+   "screenshot": "/games/floodit/screenshot-1.png",
+   "metaFile": "floodit/metadata.json",
+   "tagline": "Your corner spreads with every colour you pick. Cover the whole board before the moves run out."
+  },
+  {
+   "slug": "numbrix",
+   "name": "Numbrix",
+   "category": "Logic",
+   "path": "/games/numbrix/",
+   "entry": "index.html",
+   "logo": "/games/numbrix/logo.svg",
+   "screenshot": "/games/numbrix/screenshot-1.png",
+   "metaFile": "numbrix/metadata.json",
+   "tagline": "Fill the grid from 1 to 49 so every number sits next to the one after it."
+  },
+  {
+   "slug": "quoridor",
+   "name": "Quoridor",
+   "category": "Strategy",
+   "path": "/games/quoridor/",
+   "entry": "index.html",
+   "logo": "/games/quoridor/logo.svg",
+   "screenshot": "/games/quoridor/screenshot-1.png",
+   "metaFile": "quoridor/metadata.json",
+   "tagline": "Get your pawn to the far row. Ten walls each, and a wall can never shut a player out completely."
+  },
+  {
+   "slug": "hearts",
+   "name": "Hearts",
+   "category": "Cards",
+   "path": "/games/hearts/",
+   "entry": "index.html",
+   "logo": "/games/hearts/logo.svg",
+   "screenshot": "/games/hearts/screenshot-1.png",
+   "metaFile": "hearts/metadata.json",
+   "tagline": "Thirteen tricks, four players, and the queen of spades waiting to ruin somebody's hand."
   }
  ]
 }

@@ -1,0 +1,51 @@
+{
+ "name": "Numbrix",
+ "category": "Logic",
+ "title": "Numbrix - Free Online Number Path Puzzle",
+ "h1": "Numbrix - One Path, Forty Nine Numbers",
+ "tagline": "Fill the grid from 1 to 49 so every number sits next to the one after it.",
+ "metaDescription": "Play Numbrix free online. Fill the grid with 1 to 49 so every number touches the next one up, down, left or right. New puzzle each time, no download.",
+ "keywords": [
+  "numbrix",
+  "number path puzzle",
+  "hidato",
+  "fill the grid numbers",
+  "free logic puzzle",
+  "consecutive numbers puzzle",
+  "नंबरिक्स"
+ ],
+ "related": [
+  "killersudoku",
+  "akari",
+  "nonogram"
+ ],
+ "controls": {
+  "mobile": "Tap an empty square, then use the number pad and press OK.",
+  "desktop": "Click a square, type a number, press Enter.",
+  "keyboard": "Numbers type, Backspace deletes, Enter places, C clears the square."
+ },
+ "howToPlay": [
+  "The seven by seven grid holds the numbers 1 to 49, one per square.",
+  "Every number must sit directly beside the number after it, up, down, left or right, never diagonally.",
+  "Some numbers are printed at the start; the rest are yours to place.",
+  "A number that breaks the rule turns red and stays until you clear it.",
+  "Fill every square with a valid path and the puzzle is solved."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "numbrix.stats"
+ },
+ "features": [
+  "new random path every puzzle",
+  "printed clues include both ends",
+  "mistakes counted as you go",
+  "solves saved",
+  "touch, mouse and keyboard"
+ ],
+ "slug": "numbrix",
+ "entry": "index.html",
+ "logo": "/games/numbrix/logo.svg",
+ "screenshot": "/games/numbrix/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

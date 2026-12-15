@@ -1,6 +1,6 @@
 # naukriq games section
 
-118 static, self-contained browser games plus a searchable hub. Copy `games/` to the site root.
+124 static, self-contained browser games plus a searchable hub. Copy `games/` to the site root.
 
 ```
 /games/index.html              hub: grid + search + category filter (light theme, matches the site)
@@ -168,3 +168,9 @@ All game code and art here is original, written for naukriq. No third-party game
 | Light Up | `akari` | Logic | Place bulbs until every square is lit, with none facing another. |
 | Artillery Duel | `artillery` | Strategy | Set the angle and the power, then watch the shell fall. |
 | Ski Slalom | `skislalom` | Sports | Steer between the flags and the hill keeps getting faster. |
+| Peg Solitaire | `pegsolitaire` | Puzzle | Jump a peg over its neighbour and finish with one peg left. |
+| Pig | `pig` | Dice | Roll two dice, bank the turn total before a one takes it. |
+| Flood Fill | `floodit` | Puzzle | Grow one flooded corner until it covers the board. |
+| Numbrix | `numbrix` | Logic | Fill the grid with 1 to 49 so every number touches the next. |
+| Quoridor | `quoridor` | Strategy | Race to the far row and drop walls to slow the other pawn. |
+| Hearts | `hearts` | Cards | Dodge the queen of spades and finish with the lowest score. |

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 46" width="46" height="46" role="img" aria-label="Hearts card">
+  <rect x="1" y="1" width="44" height="44" rx="10" fill="#111a2c" stroke="#2b3a56"/>
+  <rect x="11" y="7" width="24" height="32" rx="4" fill="#f4f7ff"/>
+  <path d="M23 31c-6-4-9-7-9-11a4.4 4.4 0 0 1 9-2 4.4 4.4 0 0 1 9 2c0 4-3 7-9 11z" fill="#c3283d"/>
+  <text x="15" y="15" font-family="system-ui,sans-serif" font-size="7" font-weight="700" fill="#c3283d">Q</text>
+</svg>

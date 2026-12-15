@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Quoridor - Free Online Wall and Race Board Game</title>
+<meta name="description" content="Play Quoridor free online against the computer. Race your pawn to the far row and drop walls to slow the other side down. Ten walls each, no download." />
+<meta name="keywords" content="quoridor, wall game, race board game, quoridor online, strategy board game, free board game, क्वोरिडोर" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/quoridor/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Quoridor - Free Online Wall and Race Board Game" />
+<meta property="og:description" content="Race to the far row, drop walls to slow the other pawn. Ten walls each against the computer." />
+<meta property="og:url" content="https://naukriq.me/games/quoridor/" />
+<meta property="og:image" content="https://naukriq.me/games/quoridor/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/quoridor/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .btn.on{outline:2px solid var(--accent);outline-offset:1px}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  /* board */
+  .qd-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;padding:4px 0 2px}
+  .qd-board{display:grid;grid-template-columns:repeat(17,1fr);gap:0;width:100%;max-width:352px;aspect-ratio:1}
+  .qd-cell{background:#16203a;border:1px solid rgba(255,255,255,.05);display:grid;place-items:center;position:relative}
+  .qd-cell.gap{background:transparent;border:0}
+  .qd-cell.gap.tap{cursor:pointer}
+  .qd-cell.gap.tap:hover{background:rgba(110,231,255,.12)}
+  .qd-pawn{width:66%;height:66%;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+  .qd-pawn.you{background:radial-gradient(circle at 35% 30%, #bff5ff, #35c2e6 55%, #106e88)}
+  .qd-pawn.cpu{background:radial-gradient(circle at 35% 30%, #ffd6de, #e2566a 55%, #8d1f31)}
+  .qd-wall{background:#c7ee6e;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+  .qd-wall.cpu{background:#e2566a}
+  .qd-msg{margin:0;color:var(--muted);font-size:13px;text-align:center;min-height:20px}
+  .qd-msg b{color:var(--ink)}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/quoridor/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Quoridor - Race, Then Build a Wall</h1>
+      <p class="tagline">Get your pawn to the far row. Ten walls each, and a wall can never shut a player out completely.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Walls</div><div class="v" id="youWalls">10</div></div>
+        <div class="stat"><div class="k">CPU walls</div><div class="v" id="cpuWalls">10</div></div>
+        <div class="stat"><div class="k">Steps</div><div class="v" id="youDist">8</div></div>
+        <div class="stat"><div class="k">CPU steps</div><div class="v" id="cpuDist">8</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="qd-wrap">
+            <div class="qd-board" id="board" role="grid" aria-label="Quoridor board"></div>
+            <p class="qd-msg" id="msg">Tap a square to move, or switch to walls and tap a gap.</p>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn on" id="modeMove" type="button">Move</button>
+        <button class="btn" id="modeWall" type="button">Place wall</button>
+      </div>
+      <p class="hint">A wall is two squares long. It may never cut off every route to the far side.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Quoridor</h2>
+        <p>Two pawns start on opposite sides of a nine by nine board. You start on the bottom row and your target is the top row; the computer starts at the top and wants the bottom. Each turn you either move your pawn one square up, down, left or right, or you place one of your ten walls. First pawn to reach the far row wins.</p>
+        <p>A wall is two squares long and sits in the gap between rows or columns. It blocks both players, including you, so a wall is a shared obstacle, not a shield. The one hard rule is that a wall may never close off every possible route to the far side for either pawn.</p>
+
+        <h3>How to actually win</h3>
+        <ul>
+          <li><strong>Count steps, not squares.</strong> The number in the header is the shortest path to your goal. Walls that add steps to the other pawn's path are worth placing; walls that only look tidy are not.</li>
+          <li><strong>Walls are worth more near the goal.</strong> A wall one row from the finish forces a detour that can cost five or six steps. The same wall in the middle of the board costs two.</li>
+          <li><strong>Do not spend walls early.</strong> Ten walls have to last the whole game. The endgame is where a single wall decides it.</li>
+          <li><strong>Keep your own path short.</strong> Every wall you place can lengthen your own route. Check your step count after each wall, not just the computer's.</li>
+          <li><strong>Watch the diagonal.</strong> When the two pawns stand face to face, the side that has kept a wall in reserve usually wins the race around.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Move mode:</strong> tap one of the four squares next to your pawn.</li>
+          <li><strong>Wall mode:</strong> tap a gap between squares. The wall is placed to the right of, or below, that gap.</li>
+          <li>Illegal walls are refused with a message, so you can try another spot.</li>
+          <li><strong>Keys:</strong> M switches to move, W switches to walls, N starts again.</li>
+        </ul>
+
+        <h3>The computer's style</h3>
+        <p>The computer always moves along its own shortest path, and when it has walls left it will place one that lengthens your route the most without blocking either side. Wins and losses are saved in this browser.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card" href="/games/ninemensmorris/"><img src="/games/ninemensmorris/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Nine Men's Morris</strong><span>Place, slide and mill your way to three.</span></span></a>
+          <a class="card" href="/games/chess/"><img src="/games/chess/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Chess</strong><span>A full game against the computer.</span></span></a>
+          <a class="card" href="/games/checkers/"><img src="/games/checkers/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Checkers</strong><span>Jump the board clean.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your results are saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games · free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var N = 9;
+  var boardEl = document.getElementById('board');
+  var msgEl = document.getElementById('msg');
+  var liveEl = document.getElementById('live');
+  var youWallsEl = document.getElementById('youWalls');
+  var cpuWallsEl = document.getElementById('cpuWalls');
+  var youDistEl = document.getElementById('youDist');
+  var cpuDistEl = document.getElementById('cpuDist');
+  var overlay = document.getElementById('overlay');
+  var modeMove = document.getElementById('modeMove');
+  var modeWall = document.getElementById('modeWall');
+
+  var hWall, vWall;           // hWall[line][col] covers columns col and col+1 between row line and line+1
+  var hOwn, vOwn;             // who placed each wall, for colouring
+  var pawns = { you: { r: 8, c: 4 }, cpu: { r: 0, c: 4 } };
+  var walls = { you: 10, cpu: 10 };
+  var turn = 'you';
+  var mode = 'move';
+  var over = false, busy = false;
+  var stats = loadStats();
+  var cells = [];             // 17x17 DOM
+
+  function loadStats(){
+    try{
+      var s = JSON.parse(localStorage.getItem('quoridor.stats') || '{}');
+      return { wins: s.wins|0, losses: s.losses|0 };
+    }catch(e){ return { wins:0, losses:0 }; }
+  }
+  function saveStats(){ try{ localStorage.setItem('quoridor.stats', JSON.stringify(stats)); }catch(e){} }
+
+  function inB(r,c){ return r>=0 && r<N && c>=0 && c<N; }
+
+  function hBlocked(r1,c,r2){       // moving between (r1,c) and (r2,c)
+    var line = Math.min(r1,r2);
+    if (line < 0 || line >= N-1) return false;
+    return !!(hWall[line][c] || (c > 0 && hWall[line][c-1]));
+  }
+  function vBlocked(r,c1,c2){       // moving between (r,c1) and (r,c2)
+    var line = Math.min(c1,c2);
+    if (line < 0 || line >= N-1) return false;
+    return !!((r < N-1 && vWall[r][line]) || (r > 0 && vWall[r-1][line]));
+  }
+
+  function pawnMoves(who){
+    var p = pawns[who], out = [];
+    [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){
+      var r = p.r + d[0], c = p.c + d[1];
+      if (!inB(r,c)) return;
+      if (d[0] !== 0 && hBlocked(p.r, p.c, r)) return;
+      if (d[1] !== 0 && vBlocked(p.r, p.c, c)) return;
+      out.push({ r: r, c: c });
+    });
+    return out;
+  }
+
+  function goalRow(who){ return who === 'you' ? 0 : N-1; }
+
+  // BFS shortest distance to the goal row, -1 when unreachable
+  function dist(who, hw, vw){
+    var hh = hw || hWall, vv = vw || vWall;
+    var start = pawns[who];
+    var seen = {}, q = [[start.r, start.c, 0]];
+    seen[start.r + ',' + start.c] = true;
+    while (q.length){
+      var cur = q.shift();
+      if (cur[0] === goalRow(who)) return cur[2];
+      [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){
+        var r = cur[0] + d[0], c = cur[1] + d[1];
+        if (!inB(r,c)) return;
+        if (d[0] !== 0){
+          var line = Math.min(cur[0], r);
+          if (hh[line][c] || (c > 0 && hh[line][c-1])) return;
+        } else {
+          var vline = Math.min(cur[1], c);
+          if ((r < N-1 && vv[r][vline]) || (r > 0 && vv[r-1][vline])) return;
+        }
+        var key = r + ',' + c;
+        if (seen[key]) return;
+        seen[key] = true;
+        q.push([r, c, cur[2] + 1]);
+      });
+    }
+    return -1;
+  }
+
+  // A wall may not repeat a slot and may not cross a wall of the other direction.
+  function wallFree(kind, line, col){
+    if (line < 0 || line >= N-1 || col < 0 || col >= N-1) return false;
+    var a, b;
+    if (kind === 'h'){
+      if (hWall[line][col]) return false;
+      for (a = line; a <= line+1; a++){
+        for (b = col; b <= col+1; b++){
+          if (a >= 0 && a < N-1 && b >= 0 && b < N-1 && vWall[a][b]) return false;
+        }
+      }
+      return true;
+    }
+    if (vWall[line][col]) return false;
+    for (a = line; a <= line+1; a++){
+      for (b = col; b <= col+1; b++){
+        if (a >= 0 && a < N-1 && b >= 0 && b < N-1 && hWall[a][b]) return false;
+      }
+    }
+    return true;
+  }
+
+  function applyWall(kind, line, col, who){
+    var owner = who || 'you';
+    if (kind === 'h'){ hWall[line][col] = true; hOwn[line][col] = owner; }
+    else { vWall[line][col] = true; vOwn[line][col] = owner; }
+  }
+  function removeWall(kind, line, col){
+    if (kind === 'h'){ hWall[line][col] = false; hOwn[line][col] = ''; }
+    else { vWall[line][col] = false; vOwn[line][col] = ''; }
+  }
+
+  function wallLegal(kind, line, col){
+    if (!wallFree(kind, line, col)) return false;
+    applyWall(kind, line, col);
+    var ok = dist('you') >= 0 && dist('cpu') >= 0;
+    removeWall(kind, line, col);
+    return ok;
+  }
+
+  function build(){
+    boardEl.innerHTML = '';
+    cells = [];
+    for (var i=0;i<17;i++){
+      cells.push([]);
+      for (var j=0;j<17;j++){
+        var d = document.createElement('div');
+        var isCell = (i%2===0 && j%2===0);
+        var isGap = !isCell;
+        d.className = 'qd-cell' + (isGap ? ' gap' : '');
+        if (isGap){
+          d.dataset.gap = '1';
+          d.dataset.i = i; d.dataset.j = j;
+          d.classList.add('tap');
+          d.addEventListener('click', onGapClick.bind(null, i, j));
+        } else {
+          d.addEventListener('click', onCellClick.bind(null, (i/2), (j/2)));
+        }
+        boardEl.appendChild(d);
+        cells[i].push(d);
+      }
+    }
+  }
+
+  function fresh(){
+    hWall = []; vWall = []; hOwn = []; vOwn = [];
+    for (var i=0;i<N-1;i++){
+      hWall.push(new Array(N-1).fill(false));
+      vWall.push(new Array(N-1).fill(false));
+      hOwn.push(new Array(N-1).fill(''));
+      vOwn.push(new Array(N-1).fill(''));
+    }
+    pawns = { you: { r: 8, c: 4 }, cpu: { r: 0, c: 4 } };
+    walls = { you: 10, cpu: 10 };
+    turn = 'you'; over = false; busy = false; mode = 'move';
+    setMode('move');
+    hideOverlay();
+    msgEl.textContent = 'Tap a square to move, or switch to walls and tap a gap.';
+    draw();
+  }
+
+  function setMode(m){
+    mode = m;
+    modeMove.classList.toggle('on', m === 'move');
+    modeWall.classList.toggle('on', m === 'wall');
+  }
+
+  function onCellClick(r,c){
+    if (over || busy || turn !== 'you' || mode !== 'move') {
+      if (mode === 'wall') msgEl.textContent = 'You are in wall mode. Tap a gap, or switch back to Move.';
+      return;
+    }
+    if (r === pawns.you.r && c === pawns.you.c){ msgEl.textContent = 'That is your pawn. Tap a neighbouring square.'; return; }
+    if (r === pawns.cpu.r && c === pawns.cpu.c){ msgEl.textContent = 'The computer is standing there.'; return; }
+    var legal = pawnMoves('you').some(function(m){ return m.r === r && m.c === c; });
+    if (!legal){ msgEl.textContent = 'You can only step to a neighbouring square that is not walled off.'; return; }
+    pawns.you = { r: r, c: c };
+    draw();
+    if (r === goalRow('you')) { finish('you'); return; }
+    turn = 'cpu'; busy = true; draw();
+    setTimeout(cpuTurn, 520);
+  }
+
+  function onGapClick(i,j){
+    if (over || busy || turn !== 'you') return;
+    if (mode !== 'wall'){ msgEl.textContent = 'Switch to Place wall first, then tap a gap.'; return; }
+    if (walls.you <= 0){ msgEl.textContent = 'You have used all ten walls.'; return; }
+    var cands = [];
+    if (i%2 === 1 && j%2 === 0) cands.push(['h', (i-1)/2, j/2]);
+    if (i%2 === 0 && j%2 === 1) cands.push(['v', i/2, (j-1)/2]);
+    if (!cands.length){ msgEl.textContent = 'Tap a gap between two squares, not a corner.'; return; }
+    var placed = false;
+    for (var k=0;k<cands.length;k++){
+      var kind = cands[k][0], line = cands[k][1], col = cands[k][2];
+      if (!wallLegal(kind, line, col)) continue;
+      applyWall(kind, line, col);
+      walls.you--; placed = true;
+      draw();
+      if (walls.you === 0) msgEl.textContent = 'Last wall placed.';
+      else msgEl.textContent = 'Wall placed. ' + walls.you + ' left.';
+      turn = 'cpu'; busy = true; draw();
+      setTimeout(cpuTurn, 520);
+      break;
+    }
+    if (!placed) msgEl.textContent = 'That wall would overlap another wall or cut off a player completely.';
+  }
+
+  function cpuTurn(){
+    if (over) return;
+    // move if it shortens the path, otherwise wall
+    var best = null, bestD = 1e9;
+    pawnMoves('cpu').forEach(function(m){
+      var saved = pawns.cpu;
+      pawns.cpu = { r: m.r, c: m.c };
+      var d = dist('cpu');
+      pawns.cpu = saved;
+      if (d >= 0 && d < bestD){ bestD = d; best = m; }
+    });
+    var myD = dist('cpu');
+    if (best && (bestD < myD || walls.cpu === 0)){
+      pawns.cpu = { r: best.r, c: best.c };
+      draw();
+      if (best.r === goalRow('cpu')) { finish('cpu'); return; }
+      turn = 'you'; busy = false; draw();
+      msgEl.textContent = 'Computer moved. Your turn.';
+      return;
+    }
+    // try walls that hurt the player most
+    var choice = null, bestGain = 0;
+    for (var line=0; line<N-1; line++){
+      for (var col=0; col<N-1; col++){
+        [['h',line,col],['v',line,col]].forEach(function(cand){
+          if (walls.cpu <= 0) return;
+          if (!wallLegal(cand[0], cand[1], cand[2])) return;
+          applyWall(cand[0], cand[1], cand[2]);
+          var pd = dist('you');
+          var cd = dist('cpu');
+          removeWall(cand[0], cand[1], cand[2]);
+          if (pd < 0 || cd < 0) return;
+          var gain = pd - dist('you');
+          if (gain > bestGain){ bestGain = gain; choice = cand; }
+        });
+      }
+    }
+    if (choice && bestGain > 0){
+      applyWall(choice[0], choice[1], choice[2], 'cpu');
+      walls.cpu--;
+      draw();
+      msgEl.textContent = 'Computer placed a wall. ' + walls.cpu + ' left for it.';
+      turn = 'you'; busy = false; draw();
+      return;
+    }
+    if (best){
+      pawns.cpu = { r: best.r, c: best.c };
+      draw();
+      if (best.r === goalRow('cpu')) { finish('cpu'); return; }
+    }
+    turn = 'you'; busy = false; draw();
+    msgEl.textContent = 'Computer moved. Your turn.';
+  }
+
+  function finish(who){
+    over = true; busy = false;
+    if (who === 'you') stats.wins++; else stats.losses++;
+    saveStats();
+    var title = who === 'you' ? 'You made it across' : 'The computer got there first';
+    var sub = who === 'you' ? 'Walls left: ' + walls.you + '. Wins: ' + stats.wins + '.' : 'Walls left for you: ' + walls.you + '.';
+    showOverlay(title, sub, 'Play again');
+    liveEl.textContent = title + '.';
+    draw();
+  }
+
+  function draw(){
+    for (var i=0;i<17;i++){
+      for (var j=0;j<17;j++){
+        var d = cells[i][j];
+        var isCell = (i%2===0 && j%2===0);
+        if (isCell){
+          var r = i/2, c = j/2;
+          var html = '';
+          if (pawns.you.r === r && pawns.you.c === c) html = '<span class="qd-pawn you"></span>';
+          else if (pawns.cpu.r === r && pawns.cpu.c === c) html = '<span class="qd-pawn cpu"></span>';
+          d.innerHTML = html;
+          d.className = 'qd-cell';
+          if (r === goalRow('you')) d.style.background = '#0f2a1c';
+          else if (r === goalRow('cpu')) d.style.background = '#2a1420';
+          else d.style.background = '#16203a';
+        } else {
+          var owner = '';
+          var r0, c0;
+          if (i%2===1 && j%2===0){
+            r0 = (i-1)/2; c0 = j/2;
+            if (c0 < N-1 && hOwn[r0][c0]) owner = hOwn[r0][c0];
+            else if (c0 > 0 && hOwn[r0][c0-1]) owner = hOwn[r0][c0-1];
+          } else if (i%2===0 && j%2===1){
+            r0 = i/2; c0 = (j-1)/2;
+            if (r0 < N-1 && vOwn[r0][c0]) owner = vOwn[r0][c0];
+            else if (r0 > 0 && vOwn[r0-1][c0]) owner = vOwn[r0-1][c0];
+          } else {
+            r0 = (i-1)/2; c0 = (j-1)/2;
+            if (hOwn[r0][c0]) owner = hOwn[r0][c0];
+            else if (vOwn[r0][c0]) owner = vOwn[r0][c0];
+          }
+          d.innerHTML = owner ? '<span class="qd-wall' + (owner === 'cpu' ? ' cpu' : '') + '" style="width:100%;height:100%"></span>' : '';
+          d.className = 'qd-cell gap' + (over || turn !== 'you' || mode !== 'wall' ? '' : ' tap');
+        }
+      }
+    }
+    youWallsEl.textContent = walls.you;
+    cpuWallsEl.textContent = walls.cpu;
+    youDistEl.textContent = dist('you');
+    cpuDistEl.textContent = dist('cpu');
+  }
+
+  function showOverlay(title, sub, btnText){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className='ov-title'; t.textContent = title;
+    var s = document.createElement('p'); s.className='ov-sub'; s.textContent = sub;
+    var b = document.createElement('button'); b.type='button'; b.className='btn primary'; b.textContent = btnText;
+    b.addEventListener('click', newGame);
+    overlay.appendChild(t); overlay.appendChild(s); overlay.appendChild(b);
+    overlay.classList.add('show');
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML=''; }
+
+  function newGame(){ fresh(); liveEl.textContent = 'New game.'; }
+
+  modeMove.addEventListener('click', function(){ setMode('move'); });
+  modeWall.addEventListener('click', function(){ setMode('wall'); });
+  window.addEventListener('keydown', function(e){
+    var k = e.key.toLowerCase();
+    if (k === 'm') setMode('move');
+    if (k === 'w') setMode('wall');
+    if (k === 'n') newGame();
+  });
+
+  build();
+  newGame();
+
+  window.__game = {
+    state: function(){
+      return { pawns: { you: { r: pawns.you.r, c: pawns.you.c }, cpu: { r: pawns.cpu.r, c: pawns.cpu.c } },
+               walls: { you: walls.you, cpu: walls.cpu }, turn: turn, over: over, mode: mode,
+               hWall: hWall.map(function(x){ return x.slice(); }), vWall: vWall.map(function(x){ return x.slice(); }),
+               dist: { you: dist('you'), cpu: dist('cpu') }, stats: stats };
+    },
+    move: function(r,c){ onCellClick(r,c); },
+    placeWall: function(kind, line, col){
+      if (!wallLegal(kind, line, col)) return false;
+      applyWall(kind, line, col); walls.you--; draw(); return true;
+    },
+    wallLegal: wallLegal,
+    setMode: setMode,
+    newGame: newGame,
+    cpuTurn: function(){ turn = 'cpu'; busy = true; cpuTurn(); },
+    dist: dist,
+    pawnMoves: pawnMoves,
+    setPawns: function(y, c){ pawns.you = y; pawns.cpu = c; draw(); },
+    setTurn: function(t){ turn = t; busy = false; draw(); },
+    setWalls: function(y, c){ walls.you = y; walls.cpu = c; draw(); }
+  };
+})();
+</script>
+</body>
+</html>

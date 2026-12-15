@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Numbrix - Free Online Number Path Puzzle</title>
+<meta name="description" content="Play Numbrix free online. Fill the grid with 1 to 49 so every number touches the next one up, down, left or right. New puzzle each time, no download." />
+<meta name="keywords" content="numbrix, number path puzzle, hidato, fill the grid numbers, free logic puzzle, consecutive numbers puzzle, नंबरिक्स" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/numbrix/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Numbrix - Free Online Number Path Puzzle" />
+<meta property="og:description" content="Fill a seven by seven grid with 1 to 49 so consecutive numbers always touch. Free, instant, works on a phone." />
+<meta property="og:url" content="https://naukriq.me/games/numbrix/" />
+<meta property="og:image" content="https://naukriq.me/games/numbrix/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/numbrix/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  /* board */
+  .nb-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;padding:4px 0 2px}
+  .nb-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:100%;max-width:344px}
+  .nb-cell{aspect-ratio:1;display:grid;place-items:center;border-radius:9px;background:var(--panel2);
+    border:1px solid rgba(255,255,255,.07);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;
+    color:var(--ink);cursor:pointer;user-select:none}
+  .nb-cell.given{background:#0f2740;border-color:rgba(110,231,255,.35);color:#bfe9ff;cursor:default}
+  .nb-cell.sel{outline:2px solid var(--accent);outline-offset:1px}
+  .nb-cell.bad{border-color:#e2566a;color:#ffb3bd;background:#3a1420}
+  .nb-cell.chain{background:#12303c;border-color:rgba(110,231,255,.25)}
+  .nb-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;max-width:344px}
+  .nb-key{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+  .nb-key.wide{grid-column:span 2}
+  .nb-key:active{transform:translateY(1px)}
+  .nb-msg{margin:0;color:var(--muted);font-size:13px;text-align:center;min-height:20px}
+  .nb-msg b{color:var(--ink)}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/numbrix/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Numbrix - One Path, Forty Nine Numbers</h1>
+      <p class="tagline">Fill the grid from 1 to 49 so every number sits next to the one after it.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Placed</div><div class="v" id="placed">0</div></div>
+        <div class="stat"><div class="k">Left</div><div class="v" id="left">49</div></div>
+        <div class="stat"><div class="k">Mistakes</div><div class="v" id="mistakes">0</div></div>
+        <div class="stat"><div class="k">Solved</div><div class="v" id="solved">0</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="nb-wrap">
+            <div class="nb-grid" id="grid" role="grid" aria-label="Numbrix grid"></div>
+            <div class="nb-pad" id="pad" role="group" aria-label="Number pad"></div>
+            <p class="nb-msg" id="msg">Tap an empty square, then type its number.</p>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="clear" type="button">Clear cell</button>
+        <button class="btn" id="restart" type="button">New puzzle</button>
+      </div>
+      <p class="hint">Tap a square, type a number, press OK. Consecutive numbers must touch up, down, left or right.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Numbrix</h2>
+        <p>The grid holds forty nine squares and you fill it with the numbers one to forty nine. The one rule is the whole game: every number has to sit directly beside the number that follows it, up, down, left or right. Diagonals never count. Some numbers are printed at the start, and the finished grid is a single path that snakes through every square exactly once.</p>
+        <p>Because each number must touch the next, the puzzle is really a route. Once you decide where the path runs, the numbers follow.</p>
+
+        <h3>How to work it out</h3>
+        <ul>
+          <li><strong>Start at the ends.</strong> One and forty nine are the most restricted numbers on the board, so look at the printed clues near them first.</li>
+          <li><strong>Count the gap.</strong> If five and nine are printed, four numbers have to fit on the squares between them. If the distance is four steps, the route is forced.</li>
+          <li><strong>Watch the edges.</strong> A square on the edge has three neighbours, a corner has two. Numbers that land in a corner have almost nowhere to go.</li>
+          <li><strong>Do not guess the middle.</strong> The middle of the grid is the loosest part. Solve the arms first and the middle usually falls into place.</li>
+          <li><strong>Mistakes are counted, not punished.</strong> A number that breaks the rule turns red and stays until you clear it, so the board tells you where the route went wrong.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> tap a square, then use the number pad under the board and press OK.</li>
+          <li><strong>Desktop:</strong> click a square and type on your keyboard, then press Enter.</li>
+          <li><strong>Keys:</strong> numbers type, Backspace deletes a digit, Enter places it, C clears the selected square.</li>
+        </ul>
+
+        <h3>Scoring</h3>
+        <p>There is no clock. What gets saved is how many puzzles you have solved and how many mistakes you made on the way, so a clean solve is worth more than a lucky one. Printed clues are free; only numbers you place count as mistakes.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card" href="/games/killersudoku/"><img src="/games/killersudoku/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Killer Sudoku</strong><span>Cages with sums instead of clues.</span></span></a>
+          <a class="card" href="/games/akari/"><img src="/games/akari/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Light Up</strong><span>Place bulbs so every cell is lit.</span></span></a>
+          <a class="card" href="/games/nonogram/"><img src="/games/nonogram/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Picross Mini</strong><span>Count the runs, fill the squares.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your progress is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games · free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var N = 7, TOTAL = N*N;
+  var gridEl = document.getElementById('grid');
+  var padEl = document.getElementById('pad');
+  var msgEl = document.getElementById('msg');
+  var liveEl = document.getElementById('live');
+  var placedEl = document.getElementById('placed');
+  var leftEl = document.getElementById('left');
+  var mistakesEl = document.getElementById('mistakes');
+  var solvedEl = document.getElementById('solved');
+  var overlay = document.getElementById('overlay');
+
+  var solution = [];    // number at each index
+  var values = [];      // current value or 0
+  var given = [];       // bool
+  var selected = -1;
+  var buffer = '';
+  var mistakes = 0;
+  var stats = loadStats();
+
+  function loadStats(){
+    try{
+      var s = JSON.parse(localStorage.getItem('numbrix.stats') || '{}');
+      return { solved: s.solved|0, clean: s.clean|0, best: typeof s.best === 'number' ? s.best : null };
+    }catch(e){ return { solved:0, clean:0, best:null }; }
+  }
+  function saveStats(){ try{ localStorage.setItem('numbrix.stats', JSON.stringify(stats)); }catch(e){} }
+
+  function neighbours(i){
+    var r = Math.floor(i/N), c = i%N, out = [];
+    if (r>0) out.push(i-N);
+    if (r<N-1) out.push(i+N);
+    if (c>0) out.push(i-1);
+    if (c<N-1) out.push(i+1);
+    return out;
+  }
+
+  // Build a random Hamiltonian path: start from a snake, then scramble it with backbite moves.
+  // Backbite is fast and always keeps a valid single path through every square.
+  function makePath(){
+    var path = [];
+    for (var r=0;r<N;r++){
+      for (var k=0;k<N;k++){
+        var c = (r%2 === 0) ? k : (N-1-k);
+        path.push(r*N + c);
+      }
+    }
+    for (var step=0; step<400; step++){
+      if (Math.random() < 0.5) path.reverse();
+      var last = path[path.length-1];
+      var prev = path[path.length-2];
+      var nbs = neighbours(last).filter(function(j){ return j !== prev; });
+      if (!nbs.length){ if (Math.random() < 0.5) path.reverse(); continue; }
+      var nb = nbs[Math.floor(Math.random()*nbs.length)];
+      var idx = path.indexOf(nb);
+      if (idx >= 0 && idx < path.length-1){
+        path = path.slice(0, idx+1).concat(path.slice(idx+1).reverse());
+      }
+      if (Math.random() < 0.5) path.reverse();
+    }
+    return path;
+  }
+
+  function fresh(){
+    var path = makePath();
+    solution = new Array(TOTAL).fill(0);
+    for (var i=0;i<path.length;i++) solution[path[i]] = i+1;
+    values = new Array(TOTAL).fill(0);
+    given = new Array(TOTAL).fill(false);
+    var reveal = 15 + Math.floor(Math.random()*5);
+    var idx = [];
+    for (var j=0;j<TOTAL;j++) idx.push(j);
+    // always reveal 1 and 49 so the path has both ends
+    [1, TOTAL].forEach(function(num){
+      for (var k=0;k<TOTAL;k++) if (solution[k] === num && !given[k]){ given[k] = true; values[k] = num; }
+    });
+    while (reveal > 0){
+      var pickIdx = Math.floor(Math.random()*TOTAL);
+      if (given[pickIdx]) continue;
+      given[pickIdx] = true; values[pickIdx] = solution[pickIdx];
+      reveal--;
+    }
+    selected = -1; buffer = ''; mistakes = 0;
+    hideOverlay();
+    msgEl.textContent = 'Tap an empty square, then type its number.';
+    draw();
+  }
+
+  function build(){
+    gridEl.innerHTML = '';
+    for (var i=0;i<TOTAL;i++){
+      var d = document.createElement('div');
+      d.className = 'nb-cell';
+      d.dataset.i = i;
+      d.setAttribute('role','gridcell');
+      d.addEventListener('click', onCell.bind(null, i));
+      gridEl.appendChild(d);
+    }
+    padEl.innerHTML = '';
+    ['1','2','3','4','5','6','7','8','9','0','del','ok'].forEach(function(k){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'nb-key' + (k === 'del' || k === 'ok' ? ' wide' : '');
+      b.textContent = k === 'del' ? 'Del' : (k === 'ok' ? 'OK' : k);
+      b.dataset.k = k;
+      b.addEventListener('click', function(){ press(k); });
+      padEl.appendChild(b);
+    });
+  }
+
+  function onCell(i){
+    if (given[i]) { msgEl.textContent = 'That number is printed, it cannot be changed.'; return; }
+    selected = i; buffer = '';
+    msgEl.innerHTML = 'Square selected. Type a number and press OK.';
+    draw();
+  }
+
+  function press(k){
+    if (selected < 0){ msgEl.textContent = 'Pick a square first.'; return; }
+    if (k === 'del'){ buffer = buffer.slice(0, -1); draw(); return; }
+    if (k === 'ok'){ commit(); return; }
+    if (buffer.length >= 2) return;
+    var next = buffer + k;
+    if (parseInt(next,10) > TOTAL){ buffer = k; } else { buffer = next; }
+    draw();
+  }
+
+  function commit(){
+    if (selected < 0 || given[selected]) return;
+    if (!buffer){ values[selected] = 0; draw(); return; }
+    var num = parseInt(buffer,10);
+    if (!num || num < 1 || num > TOTAL){ msgEl.textContent = 'Numbers run from 1 to ' + TOTAL + '.'; buffer=''; draw(); return; }
+    // no duplicates
+    for (var i=0;i<TOTAL;i++){
+      if (i !== selected && values[i] === num){
+        msgEl.textContent = num + ' is already on the board.';
+        buffer = ''; draw(); return;
+      }
+    }
+    values[selected] = num;
+    buffer = '';
+    var ok = legalAt(selected);
+    if (!ok){ mistakes++; }
+    draw();
+    checkEnd();
+  }
+
+  // A placed number is illegal when its chain partner (v-1 or v+1) is already on the
+  // board somewhere else: the two then can never touch, so the route is broken.
+  function legalAt(i){
+    var v = values[i];
+    if (!v) return true;
+    var ns = neighbours(i);
+    for (var d = -1; d <= 1; d += 2){
+      var partner = v + d;
+      if (partner < 1 || partner > TOTAL) continue;
+      var pos = values.indexOf(partner);
+      if (pos >= 0 && ns.indexOf(pos) < 0) return false;
+    }
+    return true;
+  }
+
+  function isComplete(){
+    for (var i=0;i<TOTAL;i++) if (!values[i]) return false;
+    for (var i2=0;i2<TOTAL;i2++){
+      var v = values[i2];
+      if (v === TOTAL) continue;
+      var ns = neighbours(i2), found = false;
+      for (var k=0;k<ns.length;k++) if (values[ns[k]] === v+1) { found = true; break; }
+      if (!found) return false;
+    }
+    return true;
+  }
+
+  function checkEnd(){
+    if (!isComplete()) return;
+    stats.solved++;
+    if (mistakes === 0) stats.clean++;
+    if (stats.best === null || mistakes < stats.best) stats.best = mistakes;
+    saveStats();
+    showOverlay('Path complete', 'All forty nine numbers in place with ' + mistakes + ' mistakes.', 'New puzzle');
+    liveEl.textContent = 'Puzzle solved.';
+  }
+
+  function draw(){
+    var placed = 0;
+    for (var i=0;i<TOTAL;i++){
+      var el = gridEl.children[i];
+      var cls = 'nb-cell';
+      if (given[i]) cls += ' given';
+      if (i === selected) cls += ' sel';
+      if (!given[i] && values[i] && !legalAt(i)) cls += ' bad';
+      el.className = cls;
+      var show = values[i] ? String(values[i]) : (i === selected && buffer ? buffer : '');
+      el.textContent = show;
+      el.setAttribute('aria-label', values[i] ? ('number ' + values[i]) : 'empty');
+      if (values[i]) placed++;
+    }
+    placedEl.textContent = placed;
+    leftEl.textContent = TOTAL - placed;
+    mistakesEl.textContent = mistakes;
+    solvedEl.textContent = stats.solved;
+  }
+
+  function showOverlay(title, sub, btnText){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className='ov-title'; t.textContent = title;
+    var s = document.createElement('p'); s.className='ov-sub'; s.textContent = sub;
+    var b = document.createElement('button'); b.type='button'; b.className='btn primary'; b.textContent = btnText;
+    b.addEventListener('click', newGame);
+    overlay.appendChild(t); overlay.appendChild(s); overlay.appendChild(b);
+    overlay.classList.add('show');
+  }
+  function hideOverlay(){ overlay.classList.remove('show'); overlay.innerHTML=''; }
+
+  function newGame(){ fresh(); liveEl.textContent = 'New puzzle.'; }
+
+  document.getElementById('restart').addEventListener('click', newGame);
+  document.getElementById('clear').addEventListener('click', function(){
+    if (selected >= 0 && !given[selected]){ values[selected] = 0; buffer=''; draw(); }
+  });
+  window.addEventListener('keydown', function(e){
+    if (/^[0-9]$/.test(e.key)){ press(e.key); return; }
+    if (e.key === 'Backspace'){ press('del'); return; }
+    if (e.key === 'Enter'){ press('ok'); return; }
+    if (e.key.toLowerCase() === 'c'){
+      if (selected >= 0 && !given[selected]){ values[selected] = 0; buffer=''; draw(); }
+    }
+  });
+
+  build();
+  newGame();
+
+  window.__game = {
+    state: function(){
+      return { values: values.slice(), given: given.slice(), solution: solution.slice(),
+               selected: selected, buffer: buffer, mistakes: mistakes, total: TOTAL,
+               placed: values.filter(Boolean).length, complete: isComplete(), stats: stats };
+    },
+    tap: onCell,
+    press: press,
+    place: function(i, num){ selected = i; buffer = String(num); commit(); },
+    clear: function(i){ if (!given[i]) { values[i] = 0; draw(); } },
+    newGame: newGame,
+    solve: function(){ values = solution.slice(); draw(); checkEnd(); }
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 46" width="46" height="46" role="img" aria-label="Flood fill grid">
+  <rect x="1" y="1" width="44" height="44" rx="10" fill="#111a2c" stroke="#2b3a56"/>
+  <g>
+    <rect x="6" y="6" width="10" height="10" rx="2.5" fill="#e2566a"/>
+    <rect x="18" y="6" width="10" height="10" rx="2.5" fill="#e2566a"/>
+    <rect x="30" y="6" width="10" height="10" rx="2.5" fill="#f2b13c"/>
+    <rect x="6" y="18" width="10" height="10" rx="2.5" fill="#e2566a"/>
+    <rect x="18" y="18" width="10" height="10" rx="2.5" fill="#4fc37a"/>
+    <rect x="30" y="18" width="10" height="10" rx="2.5" fill="#3fa7e8"/>
+    <rect x="6" y="30" width="10" height="10" rx="2.5" fill="#a86ff0"/>
+    <rect x="18" y="30" width="10" height="10" rx="2.5" fill="#3fa7e8"/>
+    <rect x="30" y="30" width="10" height="10" rx="2.5" fill="#e8eefc"/>
+  </g>
+  <rect x="5" y="5" width="12" height="12" rx="3" fill="none" stroke="#6ee7ff" stroke-width="1.6"/>
+</svg>

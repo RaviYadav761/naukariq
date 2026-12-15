@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 46" width="46" height="46" role="img" aria-label="Quoridor board with a wall">
+  <rect x="1" y="1" width="44" height="44" rx="10" fill="#111a2c" stroke="#2b3a56"/>
+  <g fill="#16203a" stroke="#26364f">
+    <rect x="7" y="7" width="9" height="9" rx="2"/><rect x="18" y="7" width="9" height="9" rx="2"/><rect x="29" y="7" width="9" height="9" rx="2"/>
+    <rect x="7" y="18" width="9" height="9" rx="2"/><rect x="18" y="18" width="9" height="9" rx="2"/><rect x="29" y="18" width="9" height="9" rx="2"/>
+    <rect x="7" y="29" width="9" height="9" rx="2"/><rect x="18" y="29" width="9" height="9" rx="2"/><rect x="29" y="29" width="9" height="9" rx="2"/>
+  </g>
+  <rect x="6.5" y="17" width="22" height="2.6" rx="1.3" fill="#c7ee6e"/>
+  <circle cx="22.5" cy="11.5" r="3.4" fill="#e2566a"/>
+  <circle cx="11.5" cy="33.5" r="3.4" fill="#35c2e6"/>
+</svg>

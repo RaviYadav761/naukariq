@@ -1,0 +1,51 @@
+{
+ "name": "Flood Fill",
+ "category": "Puzzle",
+ "title": "Flood Fill - Free Online Colour Flood Puzzle Game",
+ "h1": "Flood Fill - One Colour at a Time",
+ "tagline": "Your corner spreads with every colour you pick. Cover the whole board before the moves run out.",
+ "metaDescription": "Play Flood Fill free online. Pick a colour, grow your flooded corner across the whole board before your moves run out. One thumb, no download, works on a phone.",
+ "keywords": [
+  "flood fill game",
+  "flood it",
+  "colour puzzle",
+  "flood it online",
+  "free puzzle game",
+  "colour flood",
+  "\u092b\u094d\u0932\u0921 \u092b\u093f\u0932 \u0917\u0947\u092e"
+ ],
+ "related": [
+  "watersort",
+  "fruitmerge",
+  "blockburst"
+ ],
+ "controls": {
+  "mobile": "Tap a colour swatch under the board.",
+  "desktop": "Click a swatch, or press 1 to 6.",
+  "keyboard": "1 to 6 pick a colour, N makes a new board."
+ },
+ "howToPlay": [
+  "You own the top left corner of a fourteen by fourteen colour grid.",
+  "Pick one of six colours: your flooded area turns that colour and takes in every touching tile of it.",
+  "Your area only grows from that corner, never splits.",
+  "You have twenty eight moves to flood the whole board.",
+  "Clear it and you win; run out of moves with tiles left and the board is lost."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "floodit.stats"
+ },
+ "features": [
+  "14x14 board with six colours",
+  "twenty eight move limit",
+  "flooded percentage shown live",
+  "best clear saved",
+  "touch, mouse and keyboard"
+ ],
+ "slug": "floodit",
+ "entry": "index.html",
+ "logo": "/games/floodit/logo.svg",
+ "screenshot": "/games/floodit/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

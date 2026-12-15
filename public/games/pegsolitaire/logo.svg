@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 46" width="46" height="46" role="img" aria-label="Peg solitaire board">
+  <rect x="1" y="1" width="44" height="44" rx="10" fill="#111a2c" stroke="#2b3a56"/>
+  <g fill="#0d1526" stroke="#2a3b57">
+    <circle cx="15" cy="10" r="3.2"/><circle cx="23" cy="10" r="3.2"/><circle cx="31" cy="10" r="3.2"/>
+    <circle cx="15" cy="18" r="3.2"/><circle cx="23" cy="18" r="3.2"/><circle cx="31" cy="18" r="3.2"/>
+    <circle cx="7" cy="23" r="3.2"/><circle cx="15" cy="23" r="3.2"/><circle cx="23" cy="23" r="3.2"/><circle cx="31" cy="23" r="3.2"/><circle cx="39" cy="23" r="3.2"/>
+    <circle cx="7" cy="30" r="3.2"/><circle cx="15" cy="30" r="3.2"/><circle cx="23" cy="30" r="3.2"/><circle cx="31" cy="30" r="3.2"/><circle cx="39" cy="30" r="3.2"/>
+    <circle cx="15" cy="37" r="3.2"/><circle cx="23" cy="37" r="3.2"/><circle cx="31" cy="37" r="3.2"/>
+  </g>
+  <g fill="#37c6e8">
+    <circle cx="15" cy="10" r="3.2"/><circle cx="23" cy="10" r="3.2"/><circle cx="31" cy="10" r="3.2"/>
+    <circle cx="15" cy="18" r="3.2"/><circle cx="31" cy="18" r="3.2"/>
+    <circle cx="7" cy="23" r="3.2"/><circle cx="23" cy="23" r="3.2"/><circle cx="39" cy="23" r="3.2"/>
+    <circle cx="7" cy="30" r="3.2"/><circle cx="15" cy="30" r="3.2"/><circle cx="31" cy="30" r="3.2"/><circle cx="39" cy="30" r="3.2"/>
+    <circle cx="15" cy="37" r="3.2"/><circle cx="23" cy="37" r="3.2"/><circle cx="31" cy="37" r="3.2"/>
+  </g>
+</svg>

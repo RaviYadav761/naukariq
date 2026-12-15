@@ -1,0 +1,52 @@
+{
+ "name": "Hearts",
+ "category": "Cards",
+ "title": "Hearts - Free Online Trick Taking Card Game",
+ "h1": "Hearts - Keep Your Score Low",
+ "tagline": "Thirteen tricks, four players, and the queen of spades waiting to ruin somebody's hand.",
+ "metaDescription": "Play Hearts free online against three computer players. Pass on nothing, dodge the queen of spades, and finish with the lowest score. No download, works on a phone.",
+ "keywords": [
+  "hearts card game",
+  "trick taking game",
+  "hearts online",
+  "free card game",
+  "queen of spades",
+  "hearts vs computer",
+  "हार्ट्स कार्ड गेम"
+ ],
+ "related": [
+  "rummy",
+  "crazyeights",
+  "tripeaks"
+ ],
+ "controls": {
+  "mobile": "Tap a card in your hand; cards you cannot play are dimmed.",
+  "desktop": "Click a card.",
+  "keyboard": "1 to 9 play that card, N starts a new game."
+ },
+ "howToPlay": [
+  "Four players get thirteen cards each and play thirteen tricks.",
+  "Follow the suit that was led if you can; otherwise play any card.",
+  "The highest card of the led suit takes the trick and leads the next one.",
+  "Every heart is one point and the queen of spades is thirteen; low score wins.",
+  "Taking every heart and the queen is shooting the moon: the other three take twenty six each.",
+  "The game ends when someone reaches one hundred points."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "hearts.stats"
+ },
+ "features": [
+  "three computer opponents",
+  "hearts broken rule",
+  "shooting the moon",
+  "hand and game scores saved",
+  "touch, mouse and keyboard"
+ ],
+ "slug": "hearts",
+ "entry": "index.html",
+ "logo": "/games/hearts/logo.svg",
+ "screenshot": "/games/hearts/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

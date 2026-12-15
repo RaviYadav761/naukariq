@@ -1,0 +1,51 @@
+{
+ "name": "Quoridor",
+ "category": "Strategy",
+ "title": "Quoridor - Free Online Wall and Race Board Game",
+ "h1": "Quoridor - Race, Then Build a Wall",
+ "tagline": "Get your pawn to the far row. Ten walls each, and a wall can never shut a player out completely.",
+ "metaDescription": "Play Quoridor free online against the computer. Race your pawn to the far row and drop walls to slow the other side down. Ten walls each, no download.",
+ "keywords": [
+  "quoridor",
+  "wall game",
+  "race board game",
+  "quoridor online",
+  "strategy board game",
+  "free board game",
+  "क्वोरिडोर"
+ ],
+ "related": [
+  "ninemensmorris",
+  "chess",
+  "checkers"
+ ],
+ "controls": {
+  "mobile": "Tap a neighbouring square to move, or switch to Place wall and tap a gap.",
+  "desktop": "Click to move, or switch mode and click a gap.",
+  "keyboard": "M switches to move, W switches to walls, N starts again."
+ },
+ "howToPlay": [
+  "You start on the bottom row and must reach the top row; the computer starts at the top and wants the bottom.",
+  "Each turn you either move your pawn one square or place one of your ten walls.",
+  "A wall is two squares long and blocks both players, including you.",
+  "A wall may never close off every route to the far side for either pawn.",
+  "First pawn to reach the far row wins."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "quoridor.stats"
+ },
+ "features": [
+  "nine by nine board with ten walls each",
+  "shortest path shown for both pawns",
+  "illegal walls refused",
+  "computer that walls your route",
+  "touch, mouse and keyboard"
+ ],
+ "slug": "quoridor",
+ "entry": "index.html",
+ "logo": "/games/quoridor/logo.svg",
+ "screenshot": "/games/quoridor/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}
