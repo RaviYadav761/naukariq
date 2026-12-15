@@ -88,7 +88,7 @@ export default function AiTable({ items, groups }: { items: AiRow[]; groups: { i
       </div>
 
       <div className="mt-4 overflow-x-auto surface">
-        <table className="w-full min-w-[720px] text-left text-[12.5px]">
+        <table className="w-full min-w-[560px] text-left text-[12.5px]">
           <thead className="bg-surf2 text-[10px] uppercase tracking-[0.1em] text-dim">
             <tr>
               <th scope="col" className="px-3 py-2.5 font-semibold">
@@ -101,7 +101,7 @@ export default function AiTable({ items, groups }: { items: AiRow[]; groups: { i
                   Launch{arrow('name')}
                 </button>
               </th>
-              <th scope="col" className="px-3 py-2.5 font-semibold">Group</th>
+              <th scope="col" className="hidden px-3 py-2.5 font-semibold sm:table-cell">Group</th>
               <th scope="col" className="px-3 py-2.5 font-semibold">Platform score</th>
               <th scope="col" className="px-3 py-2.5 font-semibold">
                 <button type="button" onClick={() => setSort('price')} aria-sort={sort === 'price' ? 'ascending' : 'none'} className="uppercase tracking-[0.1em] hover:text-txt">
@@ -125,7 +125,7 @@ export default function AiTable({ items, groups }: { items: AiRow[]; groups: { i
                   </a>
                   <span className="mt-0.5 block max-w-[62ch] text-[11.5px] leading-snug text-mut">{r.line}</span>
                 </td>
-                <td className="px-3 py-3 text-mut">{r.groupName}</td>
+                <td className="hidden px-3 py-3 text-mut sm:table-cell">{r.groupName}</td>
                 <td className="px-3 py-3 text-mut">
                   {r.metric}
                   <span className="mt-0.5 block text-[10.5px] text-dim">{r.source}</span>
