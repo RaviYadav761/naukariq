@@ -88,18 +88,14 @@ export default function AiHub() {
             </Lede>
           </div>
           <div className="border-t border-line pt-3">
-            <p className="eyebrow">Jump to a group</p>
-            <div className="strip mt-3">
-              {ALL_GROUPS.map((g) => (
-                <a
-                  key={g.id}
-                  href={`#${g.id}`}
-                  className="pill"
-                >
-                  {g.name} <span className="num text-[11px]">{g.rows.length}</span>
-                </a>
-              ))}
-            </div>
+            <p className="eyebrow">How this page is organised</p>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-mut">
+              {GROUPED_TOTAL} launches, one row each, in one table you can filter by what the tool does and sort by rank,
+              name or launch date. The group counts come from the rows, so they always add up to the total.
+            </p>
+            <a href="#ai-table" className="btn mt-3">
+              Jump to the table
+            </a>
           </div>
         </div>
 
@@ -120,14 +116,16 @@ export default function AiHub() {
           ))}
         </div>
 
-        <SectionTitle note="Grouped by the words in each launch's own name and description: first match wins, so a tool that does two things sits in one group. Nothing here is a rating.">
+        <SectionTitle note="One row per launch. A tool that does two things sits in one group, chosen by the words in its own name and description; nothing here is a rating.">
           All {GROUPED_TOTAL} AI launches in the directory
         </SectionTitle>
 
+        <div id="ai-table" className="scroll-mt-24">
         <AiTable items={TABLE} groups={ALL_GROUPS.map((g) => ({ id: g.id, name: g.name, count: g.rows.length }))} />
+        </div>
 
-        <SectionTitle note="The same numbers, one row per launch, with the Tranco domain rank where the launch owns its domain.">
-          Or read it as a table
+        <SectionTitle note="The same launches in other cuts: the full ranking, newest first, token prices and the API directory.">
+          Other ways to read the same data
         </SectionTitle>
         <div className="flex flex-wrap gap-2">
           {[['/rankings/', 'The full ranking'], ['/latest/', 'Newest launches'], ['/ai-pricing/', 'Token prices'], ['/apis/', 'Free APIs']].map(([href, label]) => (
