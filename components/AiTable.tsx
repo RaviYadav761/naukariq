@@ -42,7 +42,7 @@ export default function AiTable({ items, groups }: { items: AiRow[]; groups: { i
     return out;
   }, [items, group, sort, q]);
 
-  const arrow = (k: Sort) => (sort === k ? ' ↓' : '');
+  const arrow = (k: Sort) => (sort === k ? (k === 'date' ? ' ↓' : ' ↑') : '');
 
   return (
     <div>
