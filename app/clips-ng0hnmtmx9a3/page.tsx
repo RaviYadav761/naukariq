@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: 'Clips',
   description: 'Daily viral clips with a preview and a link to the source.',
   robots: { index: false, follow: false, nocache: true },
-  alternates: { canonical: '/clips/' },
+  alternates: { canonical: '/clips-ng0hnmtmx9a3/' },
 };
 
 export const dynamic = 'force-static';
@@ -25,7 +25,7 @@ export default function Clips() {
   const days = groupByDay(items);
 
   return (
-    <Shell active="/clips/">
+    <Shell active="/clips-ng0hnmtmx9a3/">
       <header className="mb-5">
         <h1 className="text-[26px] font-extrabold tracking-tight">Clips</h1>
         <p className="mt-1 text-[13px] leading-relaxed text-mut">

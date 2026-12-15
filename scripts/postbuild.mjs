@@ -27,6 +27,9 @@ const pages = files
   // the site: keep them out of the sitemap so only the /play/ pages are indexed.
   .filter((p) => !/^\/play\/[^/]+\/game\/$/.test(p))
   .filter((p) => p !== '/admin761/' && p !== '/admin/' && p !== '/404/' && p !== '/404.html/')
+  // the clips page lives on a private path that is shared only with its owner:
+  // noindex, no nav link, and never in the sitemap under any of its names.
+  .filter((p) => !/^\/clips(-[^/]+)?\/$/.test(p))
   .filter((p) => !p.startsWith('/r/'))
   // tail launch pages are noindex, so they stay out of the sitemap too. The
   // /site/ hub and /site/page/<n>/ are not launch pages and always stay in.
