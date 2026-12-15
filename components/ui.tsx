@@ -132,7 +132,7 @@ export function Nav({ active = '' }: { active?: string }) {
           <ThemeToggle />
           <Link
             href="/submit/"
-            className="btn btn-primary hidden sm:inline-flex"
+            className={`hidden sm:inline-flex ${active === '/' ? 'btn' : 'btn btn-primary'}`}
           >
             Submit a launch
           </Link>

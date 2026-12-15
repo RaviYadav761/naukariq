@@ -75,6 +75,23 @@ export default function SearchClient({ rows, cats }: { rows: SearchRow[]; cats: 
       <p className="mt-3 text-[11.5px] text-dim">
         {q || cat ? `${shown.length} of ${rows.length} launches${q ? ` match "${q}"` : ''}` : ''}
       </p>
+      {shown.length === 0 ? (
+        <div className="mt-6 border-t border-line pt-6">
+          <p className="text-[14px] font-semibold text-txt">Nothing in the directory matches {q ? `"${q}"` : 'that filter'}.</p>
+          <p className="mt-1 text-[12.5px] text-dim">Every launch here is public and listed by name, so a shorter word or a category usually finds it.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setQ('');
+              setCat('');
+              inputRef.current?.focus();
+            }}
+            className="btn mt-3"
+          >
+            Clear the search
+          </button>
+        </div>
+      ) : null}
       <div className="mt-1">
         {shown.map((r) => (
           <div key={r.slug} className="grid grid-cols-[36px_1fr_auto] items-baseline gap-3 border-b border-line py-2.5">

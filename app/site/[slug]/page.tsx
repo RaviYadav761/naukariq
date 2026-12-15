@@ -168,7 +168,6 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
               </Tag>
               {cname !== 'Other' ? <Tag>{cname}</Tag> : null}
               <Tag>{PRICING[r.pricing] || 'Pricing not stated'}</Tag>
-              {r.traffic && !r.hosted_on ? <Tag>Tranco #{r.traffic.toLocaleString('en-US')}</Tag> : null}
             </div>
 
             <div className="mt-5 flex flex-wrap gap-2">
@@ -181,6 +180,10 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
                 Visit {r.domain}
                 <span aria-hidden>↗</span>
               </a>
+              <a href={r.source_url} rel="nofollow noopener" target="_blank" className="btn">
+                Read the {sourceLabel(r.source)} thread
+                <span aria-hidden>↗</span>
+              </a>
               <Link href={`/category/${r.category}/`} className="btn">
                 All {cname} launches
               </Link>
@@ -190,6 +193,23 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
               <SaveButton slug={r.slug} name={r.name} size="md" />
               <ShareRow title={`${r.name} on NaukriQ`} />
             </div>
+
+            {r.hasShot ? (
+              <figure className="mt-5">
+                <img
+                  src={`/shots-w/${r.slug}.webp`}
+                  alt={`${r.name} homepage, top of the page`}
+                  width={960}
+                  height={540}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[16/9] w-full rounded-[12px] border border-line object-cover object-top"
+                />
+                <figcaption className="mt-1.5 text-[11.5px] text-dim">
+                  The launch&rsquo;s own homepage, captured when this page was checked.
+                </figcaption>
+              </figure>
+            ) : null}
           </div>
 
           <aside className="surface p-5">

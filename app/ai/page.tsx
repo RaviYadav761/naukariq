@@ -3,6 +3,7 @@ import { AI_CHECKED, AI_TOOLS } from '@/lib/ai-tools';
 import { ORDER, ROWS, metricLabel, prettyDate, sourceLabel } from '@/lib/data';
 import { BottomNav, Crumbs, Eyebrow, Foot, H1, Lede, Nav, SectionTitle, WRAP } from '@/components/ui';
 import { Mark40, Reveal } from '@/components/motion';
+import AiTable, { type AiRow } from '@/components/AiTable';
 
 export const metadata = {
   title: `AI tools: ${ORDER.filter((r) => r.category === 'ai').length} launches and ${AI_TOOLS.length} how-to guides | NaukriQ`,
@@ -48,6 +49,21 @@ const ALL_GROUPS = [...GROUPS.map((g) => ({ ...g, rows: PLACED.filter((p) => p.g
 }].filter((g) => g.rows.length > 0);
 // One row is in exactly one group, so this total always equals AI_ROWS.length.
 const GROUPED_TOTAL = ALL_GROUPS.reduce((n, g) => n + g.rows.length, 0);
+
+// One row per launch for the table below. The group counts come from these rows,
+// so the pills can never disagree with the total.
+const TABLE: AiRow[] = PLACED.map((p) => ({
+  slug: p.r.slug,
+  name: p.r.name,
+  line: line(p.r),
+  group: p.g,
+  groupName: (ALL_GROUPS.find((g) => g.id === p.g) || { name: 'Everything else' }).name,
+  trank: p.r.trank,
+  date: prettyDate(p.r.date),
+  iso: p.r.date,
+  metric: metricLabel(p.r),
+  source: sourceLabel(p.r.source),
+}));
 
 function line(r: { desc: string; name: string }) {
   const d = (r.desc || '').trim().replace(/^(Show HN|Launch HN):\s*/, '');
@@ -108,34 +124,7 @@ export default function AiHub() {
           All {GROUPED_TOTAL} AI launches in the directory
         </SectionTitle>
 
-        <div className="space-y-10">
-          {ALL_GROUPS.map((g) => (
-            <section key={g.id} id={g.id} className="scroll-mt-24">
-              <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-2">
-                <h3 className="disp text-[20px] tracking-[-0.03em]">
-                  {g.name} <span className="text-[13px] font-medium text-dim">{g.rows.length}</span>
-                </h3>
-                <p className="text-[11px] text-dim">{g.note}</p>
-              </div>
-              <ul className="grid grid-cols-1 gap-x-8 gap-y-0 sm:grid-cols-2">
-                {g.rows.map((r) => (
-                  <li key={r.slug} className="border-b border-line py-3">
-                    <div className="flex items-baseline gap-2">
-                      <Link href={`/site/${r.slug}/`} className="truncate text-[13px] font-semibold text-txt hover:text-accent">
-                        {r.name}
-                      </Link>
-                      <span className="ml-auto shrink-0 text-[10px] tabular-nums text-dim">#{r.trank}</span>
-                    </div>
-                    <p className="mt-0.5 text-[11.5px] leading-relaxed text-mut">{line(r)}</p>
-                    <p className="mt-0.5 text-[10px] text-dim">
-                      {prettyDate(r.date)} · {metricLabel(r)} · {sourceLabel(r.source)}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+        <AiTable items={TABLE} groups={ALL_GROUPS.map((g) => ({ id: g.id, name: g.name, count: g.rows.length }))} />
 
         <SectionTitle note="The same numbers, one row per launch, with the Tranco domain rank where the launch owns its domain.">
           Or read it as a table
