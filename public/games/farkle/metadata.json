@@ -1,0 +1,54 @@
+{
+ "name": "Farkle",
+ "category": "Dice",
+ "title": "Farkle Dice Game - Free Online Six Dice Push Your Luck",
+ "h1": "Farkle - Six Dice and One Risky Decision",
+ "tagline": "Keep the scoring dice, bank before the roll goes bust.",
+ "metaDescription": "Play Farkle free online. Roll six dice, keep the ones that score, and decide when to bank before a farkle wipes your turn. Touch and keyboard, best score saved.",
+ "keywords": [
+  "farkle",
+  "farkle game",
+  "free farkle online",
+  "dice game",
+  "six dice game",
+  "push your luck game",
+  "dice game online",
+  "फार्कल",
+  "पासा खेल"
+ ],
+ "related": [
+  "yahtzee",
+  "dominoes",
+  "bingo"
+ ],
+ "controls": {
+  "mobile": "Tap a die to keep it, tap Roll to roll the rest, tap Bank to keep your points.",
+  "desktop": "Click dice to keep them, click Roll or Bank.",
+  "keyboard": "Space rolls, B banks, 1 to 6 keep or unkeep a die, R restarts."
+ },
+ "howToPlay": [
+  "You roll six dice and only the dice that score can be kept.",
+  "A single 1 scores 100 and a single 5 scores 50.",
+  "Three of a kind scores 1000 for ones and a hundred times the face for anything else.",
+  "Four, five and six of a kind score double, triple and quadruple that.",
+  "A straight of one to six scores 1500, and three pairs score 1500.",
+  "If a roll gives you nothing that scores, you farkle and lose the points you were holding."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "farkle.stats"
+ },
+ "features": [
+  "six dice push your luck",
+  "full farkle scoring",
+  "hot dice on six kept",
+  "tap to keep dice",
+  "bank total saved"
+ ],
+ "slug": "farkle",
+ "entry": "index.html",
+ "logo": "/games/farkle/logo.svg",
+ "screenshot": "/games/farkle/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

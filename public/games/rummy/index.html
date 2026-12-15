@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Rummy - Free Online Rummy Against the Computer</title>
+<meta name="description" content="Play Rummy free online against the computer. Draw from the deck or the pile, discard one card, and meld all seven cards into sets and runs to declare. Touch and keyboard." />
+<meta name="keywords" content="rummy, rummy game, free rummy online, card game online, sets and runs, melding card game, रम्मी, रम्मी गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/rummy/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Rummy - Free Online Rummy Against the Computer" />
+<meta property="og:description" content="Play Rummy free online against the computer. Draw from the deck or the pile, discard one card, and meld all seven cards into sets and runs to declare. Touch and keyboard." />
+<meta property="og:url" content="https://naukriq.me/games/rummy/" />
+<meta property="og:image" content="https://naukriq.me/games/rummy/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/rummy/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+
+  .rm-wrap{width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+  .rm-row{display:flex;gap:12px;align-items:center;justify-content:center;width:100%}
+  .ce-deck,.rm-pile{width:58px;height:82px;border-radius:9px;border:1px solid var(--line)}
+  .ce-deck{background:repeating-linear-gradient(45deg,#1b2743,#1b2743 6px,#22304f 6px,#22304f 8px);
+    color:#9fb2d4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+  .ce-deck em{font-style:normal;font-size:15px;font-weight:700;color:#e9eefb}
+  .rm-pile{background:#0f1829;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .rm-meldinfo{font-size:12px;color:var(--muted);min-width:80px}
+  .card{width:100%;height:66px;border-radius:8px;background:#f6f8ff;border:1px solid #c9d4ea;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    font-weight:800;color:#101a2c;cursor:pointer;user-select:none;touch-action:manipulation;position:relative}
+  .card.red{color:#c62839}
+  .card .r{font-size:14px;line-height:1}
+  .card .s{font-size:16px;line-height:1}
+  .card.static{cursor:default}
+  .card.meld1{box-shadow:0 0 0 3px #c7ee6e}
+  .card.meld2{box-shadow:0 0 0 3px #6ee7ff}
+  .card.meld3{box-shadow:0 0 0 3px #ffb86b}
+  .ce-hand{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;justify-items:stretch;min-height:66px;width:100%}
+  .rm-actions{display:flex;gap:10px;width:100%;max-width:300px}
+  .rm-btn{min-height:46px;width:100%}
+  .rm-btn:disabled{opacity:.45;cursor:not-allowed}
+  .ce-msg{font-size:13px;color:var(--muted);text-align:center;margin:0;min-height:18px}
+  @media (max-width:400px){ .card{height:60px} .ce-deck,.rm-pile{width:54px;height:76px} }
+
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Rummy",
+  "description":"Play Rummy free online against the computer. Draw from the deck or the pile, discard one card, and meld all seven cards into sets and runs to declare. Touch and keyboard.",
+  "url":"https://naukriq.me/games/rummy/",
+  "image":"https://naukriq.me/games/rummy/logo.svg",
+  "genre":["Cards","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Rummy","item":"https://naukriq.me/games/rummy/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/rummy/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Rummy - Draw, Discard, Meld All Seven</h1>
+  <p class="tagline">Build sets and runs until your whole hand fits together.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Yours</div><div class="v" id="mine">7</div></div>
+    <div class="stat"><div class="k">Computer</div><div class="v" id="theirs">7</div></div>
+    <div class="stat"><div class="k">Deck</div><div class="v" id="deckn">37</div></div>
+    <div class="stat"><div class="k">Wins</div><div class="v" id="wins">0</div></div></div>
+
+
+  <div class="board-shell">
+    <div class="playfield"><div class="rm-wrap">
+  <div class="rm-row">
+    <button class="ce-deck" type="button" id="deck" aria-label="Draw from the deck"><span>Deck</span><em id="deckCount">37</em></button>
+    <div class="rm-pile" id="pile"></div>
+    <div class="rm-meldinfo" id="meldinfo">Melded 0 of 7</div>
+  </div>
+  <div class="ce-hand" id="hand"></div>
+  <div class="rm-actions">
+    <button class="btn primary rm-btn" type="button" id="declare" disabled>Declare</button>
+  </div>
+  <p class="ce-msg" id="msg">Tap the deck or the pile to draw.</p>
+</div>
+</div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Draw a card, discard one, and meld all seven into sets and runs. Declare when the hand works.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play Rummy</h2>
+      <p>Rummy is a card game about turning a loose hand into one tidy set of melds. You and the computer each hold seven cards, one card is turned up to start the pile, and the rest of the deck sits waiting. On each turn you take one card, either from the top of the deck or from the top of the pile, and then put one card back on the pile.</p>
+      <p>The hand you are aiming for is one where all seven cards belong to melds. A meld is either a set, which is three or four cards of the same rank in different suits, or a run, which is three or more cards of the same suit in order. Seven cards means two melds, like a set of three and a set of four, or a single long run of seven.</p>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> tap the deck or the pile to draw. Tap any card in your hand to discard it. Tap Declare when the button lights up.</li>
+        <li><strong>Desktop:</strong> click the deck or the pile to draw, click a card to discard.</li>
+        <li><strong>Keys:</strong> D draws from the deck, P picks up the pile, Enter declares, R deals again.</li>
+        <li>Cards that already fit a meld are outlined, so you can see what your hand is holding.</li>
+      </ul>
+
+      <h3>Reading the table</h3>
+      <ul>
+        <li>The deck on the left shows how many cards are left. When it runs out, the pile is shuffled back into it.</li>
+        <li>The card beside it is the top of the discard pile. Taking it costs nothing, but it tells the computer what you wanted.</li>
+        <li>The line under the hand counts how many of your cards are already melded, out of seven.</li>
+        <li>The Declare button only works when every card in your hand is in a meld. That is the whole win condition.</li>
+      </ul>
+
+      <h3>Playing well</h3>
+      <ul>
+        <li>Chase pairs of the same rank and near-runs in one suit; those are the hands that turn into melds.</li>
+        <li>Do not take a card from the pile unless it completes or extends something you already hold.</li>
+        <li>Discard your most isolated card, the one that shares neither rank nor suit-neighbour with anything.</li>
+        <li>The computer is doing the same job, so a hand that stalls for several turns usually loses the race.</li>
+        <li>Your win count is saved in this browser.</li>
+      </ul>
+
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="/games/crazyeights/"><img src="/games/crazyeights/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Crazy Eights</strong><span>Match the suit or the number. Eights change everything.</span></span></a>
+        <a class="card" href="/games/solitaire/"><img src="/games/solitaire/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Solitaire</strong><span>The classic seven pile patience game.</span></span></a>
+        <a class="card" href="/games/freecell/"><img src="/games/freecell/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>FreeCell</strong><span>Every card is face up, so every deal can be won.</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+/* shared helpers: score storage, pause overlay, live region */
+window.NQ = (function(){
+  var live = document.getElementById('live');
+  var overlay = document.getElementById('overlay');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var api = {
+    reduced: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    load: function(key, fallback){
+      try{
+        var raw = localStorage.getItem(key);
+        if (!raw) return fallback || {};
+        var v = JSON.parse(raw);
+        return (v && typeof v === 'object') ? v : (fallback || {});
+      }catch(e){ return fallback || {}; }
+    },
+    save: function(key, obj){
+      try{ localStorage.setItem(key, JSON.stringify(obj)); }catch(e){}
+    },
+    say: function(msg){ if (live) live.textContent = msg; },
+    show: function(title, sub, btnLabel, onClick){
+      overlay.innerHTML = '<p class="ov-title"></p><p class="ov-sub"></p><button class="btn primary" type="button"></button>';
+      overlay.querySelector('.ov-title').textContent = title;
+      overlay.querySelector('.ov-sub').textContent = sub || '';
+      var b = overlay.querySelector('.btn');
+      b.textContent = btnLabel || 'Play again';
+      if (onClick) b.addEventListener('click', onClick);
+      overlay.classList.add('show');
+      return b;
+    },
+    hide: function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; },
+    paused: false,
+    onPause: function(flag){
+      api.paused = flag;
+      if (pauseBtn) pauseBtn.textContent = flag ? 'Resume' : 'Pause';
+      if (flag) api.show('Paused', 'The game waited while the tab was hidden.', 'Resume', function(){ api.onPause(false); });
+      else api.hide();
+    }
+  };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ api.onPause(!api.paused); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && !api.paused) api.onPause(true);
+  });
+  return api;
+})();
+</script>
+<script>
+(function(){
+  var KEY = 'rummy.stats';
+  var stats = NQ.load(KEY, {wins:0, played:0});
+  var SUITS = ['\u2660', '\u2665', '\u2666', '\u2663'];
+  var NAMES = ['spades', 'hearts', 'diamonds', 'clubs'];
+  var RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+  var handEl = document.getElementById('hand');
+  var pileEl = document.getElementById('pile');
+  var deckEl = document.getElementById('deck');
+  var msgEl = document.getElementById('msg');
+  var meldInfoEl = document.getElementById('meldinfo');
+  var declareBtn = document.getElementById('declare');
+  var mineEl = document.getElementById('mine');
+  var theirsEl = document.getElementById('theirs');
+  var decknEl = document.getElementById('deckn');
+  var winsEl = document.getElementById('wins');
+
+  var deck = [], mine = [], theirs = [], pile = [];
+  var phase = 'draw', over = false, busy = false, meldMap = null;
+
+  function build(){
+    deck = [];
+    for (var s=0;s<4;s++) for (var r=1;r<=13;r++) deck.push({ r: r, s: s });
+    for (var i=deck.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=deck[i]; deck[i]=deck[j]; deck[j]=t; }
+  }
+  function drawDeck(){
+    if (!deck.length){
+      if (pile.length <= 1) return null;
+      var top = pile.pop();
+      deck = pile.splice(0, pile.length);
+      pile = [top];
+      for (var i=deck.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=deck[i]; deck[i]=deck[j]; deck[j]=t; }
+      msgEl.textContent = 'Deck reshuffled from the pile.';
+    }
+    return deck.pop();
+  }
+  function top(){ return pile[pile.length-1]; }
+
+  /* --- meld search ------------------------------------------------------- */
+  function isSet(cards){
+    if (cards.length < 3 || cards.length > 4) return false;
+    var r = cards[0].r, suits = {};
+    for (var i=0;i<cards.length;i++){
+      if (cards[i].r !== r) return false;
+      if (suits[cards[i].s]) return false;
+      suits[cards[i].s] = 1;
+    }
+    return true;
+  }
+  function isRun(cards){
+    if (cards.length < 3) return false;
+    var c = cards.slice().sort(function(a, b){ return a.r - b.r; });
+    for (var i=1;i<c.length;i++){
+      if (c[i].s !== c[0].s) return false;
+      if (c[i].r !== c[i-1].r + 1) return false;
+    }
+    return true;
+  }
+  /* best full partition of the hand into melds; null if there is none */
+  function partition(cards){
+    if (!cards.length) return [];
+    var first = cards[0], rest = cards.slice(1);
+    var cands = [];
+    // sets: same rank, distinct suits
+    var sameRank = rest.filter(function(c){ return c.r === first.r && c.s !== first.s; });
+    for (var a=0;a<sameRank.length;a++){
+      cands.push([first, sameRank[a]]);
+      for (var b=a+1;b<sameRank.length;b++) cands.push([first, sameRank[a], sameRank[b]]);
+    }
+    // runs: consecutive ranks, same suit
+    var sameSuit = rest.filter(function(c){ return c.s === first.s; }).sort(function(x, y){ return x.r - y.r; });
+    for (var i=0;i<sameSuit.length;i++){
+      var chain = [first, sameSuit[i]].sort(function(x, y){ return x.r - y.r; });
+      if (chain[1].r - chain[0].r !== 1) continue;
+      cands.push(chain.slice());
+      for (var j=0;j<sameSuit.length;j++){
+        var c2 = chain.concat([sameSuit[j]]).sort(function(x, y){ return x.r - y.r; });
+        var uniq = {}, ok = true;
+        c2.forEach(function(c){ if (uniq[c.s + ':' + c.r]) ok = false; uniq[c.s + ':' + c.r] = 1; });
+        if (!ok) continue;
+        if (isRun(c2)) cands.push(c2);
+        for (var k=0;k<sameSuit.length;k++){
+          var c3 = c2.concat([sameSuit[k]]).sort(function(x, y){ return x.r - y.r; });
+          var u3 = {}, ok3 = true;
+          c3.forEach(function(c){ if (u3[c.s + ':' + c.r]) ok3 = false; u3[c.s + ':' + c.r] = 1; });
+          if (ok3 && isRun(c3)) cands.push(c3);
+        }
+      }
+    }
+    for (var n=0;n<cands.length;n++){
+      var meld = cands[n];
+      if (!isSet(meld) && !isRun(meld)) continue;
+      var used = {};
+      meld.forEach(function(c){ used[c.s + ':' + c.r] = 1; });
+      var left = rest.filter(function(c){ return !used[c.s + ':' + c.r]; });
+      var tail = partition(left);
+      if (tail) return [meld].concat(tail);
+    }
+    return null;
+  }
+  /* how many cards of the hand can sit in melds at best (for highlighting) */
+  function bestCover(cards){
+    var best = { n: 0, melds: null };
+    (function walk(list, acc, n){
+      if (n > best.n){ best = { n: n, melds: acc }; }
+      if (!list.length) return;
+      var first = list[0], rest = list.slice(1);
+      var sameRank = rest.filter(function(c){ return c.r === first.r && c.s !== first.s; });
+      var sameSuit = rest.filter(function(c){ return c.s === first.s; });
+      var groups = [];
+      for (var a=0;a<sameRank.length;a++){
+        groups.push([first, sameRank[a]]);
+        for (var b=a+1;b<sameRank.length;b++) groups.push([first, sameRank[a], sameRank[b]]);
+      }
+      for (var i=0;i<sameSuit.length;i++){
+        for (var j=i+1;j<sameSuit.length;j++){
+          var g = [first, sameSuit[i], sameSuit[j]].sort(function(x, y){ return x.r - y.r; });
+          if (isRun(g)) groups.push(g);
+          for (var k=j+1;k<sameSuit.length;k++){
+            var g2 = g.concat([sameSuit[k]]).sort(function(x, y){ return x.r - y.r; });
+            if (isRun(g2)) groups.push(g2);
+          }
+        }
+      }
+      groups.forEach(function(g){
+        if (g.length < 3) return;
+        var used = {};
+        g.forEach(function(c){ used[c.s + ':' + c.r] = 1; });
+        walk(rest.filter(function(c){ return !used[c.s + ':' + c.r]; }), acc.concat([g]), n + g.length);
+      });
+      walk(rest, acc, n);
+    })(cards, [], 0);
+    return best;
+  }
+
+  /* --- rendering --------------------------------------------------------- */
+  function cardEl(c, opts){
+    var el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'card' + ((c.s === 1 || c.s === 2) ? ' red' : '') + (opts && opts.still ? ' static' : '') +
+      (opts && opts.meld ? ' meld' + opts.meld : '');
+    if (opts && opts.i !== undefined) el.setAttribute('data-i', opts.i);
+    el.innerHTML = '<span class="r">' + RANKS[c.r] + '</span><span class="s">' + SUITS[c.s] + '</span>';
+    return el;
+  }
+  function hud(){
+    mineEl.textContent = mine.length;
+    theirsEl.textContent = theirs.length;
+    decknEl.textContent = deck.length;
+    document.getElementById('deckCount').textContent = deck.length;
+    winsEl.textContent = stats.wins || 0;
+  }
+  function render(){
+    handEl.innerHTML = '';
+    var full = partition(mine);
+    meldMap = {};
+    if (full) full.forEach(function(g, gi){ g.forEach(function(c){ meldMap[c.s + ':' + c.r] = (gi % 3) + 1; }); });
+    else {
+      var cov = bestCover(mine);
+      if (cov.melds) cov.melds.forEach(function(g, gi){ g.forEach(function(c){ meldMap[c.s + ':' + c.r] = (gi % 3) + 1; }); });
+    }
+    mine.forEach(function(c, i){
+      var el = cardEl(c, { i: i, meld: meldMap[c.s + ':' + c.r] });
+      el.addEventListener('click', function(){ tapCard(i); });
+      handEl.appendChild(el);
+    });
+    pileEl.innerHTML = '';
+    if (top()) pileEl.appendChild(cardEl(top(), { still: true }));
+    var melded = full ? mine.length : (bestCover(mine).n || 0);
+    meldInfoEl.textContent = 'Melded ' + melded + ' of ' + mine.length;
+    declareBtn.disabled = !full || over || phase !== 'discard';
+    hud();
+  }
+  function tapCard(i){
+    if (over || busy || phase !== 'discard') {
+      if (phase === 'draw' && !over) msgEl.textContent = 'Draw a card first, from the deck or the pile.';
+      return;
+    }
+    var c = mine.splice(i, 1)[0];
+    pile.push(c);
+    msgEl.textContent = 'You discarded ' + RANKS[c.r] + SUITS[c.s] + '.';
+    phase = 'draw';
+    render();
+    if (partition(mine)) msgEl.textContent = 'Your hand melds. Draw a card, then declare.';
+    cpuTurn();
+  }
+
+  /* --- computer ---------------------------------------------------------- */
+  function cpuTurn(){
+    if (over) return;
+    busy = true;
+    setTimeout(function(){
+      if (over){ busy = false; return; }
+      if (partition(theirs)){ finish(false, 'The computer declared first.'); busy = false; return; }
+      var take = top();
+      var want = take && bestCover(theirs.concat([take])).n > bestCover(theirs).n;
+      if (want){ theirs.push(pile.pop()); msgEl.textContent = 'Computer took ' + RANKS[take.r] + SUITS[take.s] + ' from the pile.'; }
+      else { var got = drawDeck(); if (got) theirs.push(got); msgEl.textContent = 'Computer drew from the deck.'; }
+      // discard the card whose removal leaves the best meld coverage
+      var bestIdx = 0, bestScore = -1;
+      for (var i=0;i<theirs.length;i++){
+        var rest = theirs.slice(0, i).concat(theirs.slice(i + 1));
+        var sc = bestCover(rest).n * 10 - (rest.length - bestCover(rest).n);
+        if (sc > bestScore){ bestScore = sc; bestIdx = i; }
+      }
+      var gone = theirs.splice(bestIdx, 1)[0];
+      pile.push(gone);
+      if (partition(theirs)){ finish(false, 'The computer melded its hand and declared.'); busy = false; return; }
+      phase = 'draw';
+      busy = false;
+      render();
+      if (partition(mine)) msgEl.textContent = 'Your hand melds. Draw a card, then declare.';
+    }, 650);
+  }
+
+  function declare(){
+    if (over || !partition(mine)) return;
+    finish(true, 'All seven of your cards meld.');
+  }
+  function finish(win, why){
+    over = true;
+    stats.played = (stats.played || 0) + 1;
+    if (win) stats.wins = (stats.wins || 0) + 1;
+    NQ.save(KEY, stats);
+    hud();
+    render();
+    NQ.show(win ? 'You win' : 'Computer wins', why, 'Deal again', newGame);
+    NQ.say(win ? 'You declared and won.' : 'The computer won the round.');
+  }
+
+  function newGame(){
+    NQ.hide();
+    build();
+    mine = []; theirs = []; pile = [];
+    for (var i=0;i<7;i++){ mine.push(deck.pop()); theirs.push(deck.pop()); }
+    pile = [deck.pop()];
+    phase = 'draw'; over = false; busy = false;
+    msgEl.textContent = 'Tap the deck or the pile to draw.';
+    render();
+  }
+
+  deckEl.addEventListener('click', function(){
+    if (over || busy || phase !== 'draw') return;
+    var c = drawDeck();
+    if (!c) { msgEl.textContent = 'Nothing left to draw.'; return; }
+    mine.push(c);
+    phase = 'discard';
+    msgEl.textContent = 'You drew ' + RANKS[c.r] + SUITS[c.s] + '. Discard one card.';
+    render();
+  });
+  pileEl.addEventListener('click', function(){
+    if (over || busy || phase !== 'draw' || pile.length < 2) return;
+    var c = pile.pop();
+    mine.push(c);
+    phase = 'discard';
+    msgEl.textContent = 'You picked up ' + RANKS[c.r] + SUITS[c.s] + '. Discard one card.';
+    render();
+  });
+  declareBtn.addEventListener('click', declare);
+  document.getElementById('restart').addEventListener('click', newGame);
+  window.addEventListener('keydown', function(e){
+    var k = e.key.toLowerCase();
+    if (k === 'r'){ newGame(); return; }
+    if (k === 'd'){ deckEl.click(); return; }
+    if (k === 'p'){ pileEl.click(); return; }
+    if (e.key === 'Enter'){ declare(); return; }
+    if (/^[1-9]$/.test(e.key) && mine[+e.key - 1]) tapCard(+e.key - 1);
+  });
+
+  newGame();
+
+  window.__game = {
+    state: function(){
+      return { mine: mine.slice(), theirs: theirs.slice(), pile: pile.slice(), deck: deck.length,
+               phase: phase, over: over, stats: stats, melds: partition(mine) };
+    },
+    draw: function(){ deckEl.click(); },
+    take: function(){ pileEl.click(); },
+    discard: function(i){ tapCard(i); },
+    declare: declare,
+    newGame: newGame,
+    partition: partition,
+    setHand: function(cards){ mine = cards.slice(); phase = 'discard'; render(); },
+    setPile: function(c){ pile = [c]; render(); },
+    setTheirs: function(cards){ theirs = cards.slice(); render(); }
+  };
+})();
+
+</script>
+</body>
+</html>

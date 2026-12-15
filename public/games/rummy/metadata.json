@@ -1,0 +1,52 @@
+{
+ "name": "Rummy",
+ "category": "Cards",
+ "title": "Rummy - Free Online Rummy Against the Computer",
+ "h1": "Rummy - Draw, Discard, Meld All Seven",
+ "tagline": "Build sets and runs until your whole hand fits together.",
+ "metaDescription": "Play Rummy free online against the computer. Draw from the deck or the pile, discard one card, and meld all seven cards into sets and runs to declare. Touch and keyboard.",
+ "keywords": [
+  "rummy",
+  "rummy game",
+  "free rummy online",
+  "card game online",
+  "sets and runs",
+  "melding card game",
+  "रम्मी",
+  "रम्मी गेम"
+ ],
+ "related": [
+  "crazyeights",
+  "solitaire",
+  "freecell"
+ ],
+ "controls": {
+  "mobile": "Tap the deck or the pile to draw, tap a card to discard it, tap Declare when all seven cards meld.",
+  "desktop": "Click the deck or pile to draw, click a card to discard.",
+  "keyboard": "D draws, P picks up the pile, Enter declares, R restarts."
+ },
+ "howToPlay": [
+  "You and the computer each hold seven cards, and one card starts the pile.",
+  "Each turn you draw one card, from the deck or from the top of the pile, and then discard one.",
+  "A meld is a set of three or four cards of the same rank, or a run of three or more in the same suit.",
+  "Your seven cards have to split into two melds, like a set of three and a set of four, or one long run.",
+  "Declare as soon as your whole hand melds and you win the round."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "rummy.stats"
+ },
+ "features": [
+  "play against the computer",
+  "sets and runs",
+  "meld highlighting",
+  "declare to win",
+  "wins saved"
+ ],
+ "slug": "rummy",
+ "entry": "index.html",
+ "logo": "/games/rummy/logo.svg",
+ "screenshot": "/games/rummy/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

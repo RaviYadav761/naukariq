@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 46" width="46" height="46" role="img" aria-label="Rummy cards">
+  <rect x="1" y="1" width="44" height="44" rx="10" fill="#111a2c" stroke="#2b3a56"/>
+  <rect x="8" y="12" width="12" height="22" rx="2.5" fill="#f6f8ff"/>
+  <rect x="17" y="12" width="12" height="22" rx="2.5" fill="#f6f8ff"/>
+  <rect x="26" y="12" width="12" height="22" rx="2.5" fill="#f6f8ff"/>
+  <g font-family="Arial,Helvetica,sans-serif" font-size="8" font-weight="700" text-anchor="middle">
+    <text x="14" y="26" fill="#c62839">7</text>
+    <text x="23" y="26" fill="#101a2c">8</text>
+    <text x="32" y="26" fill="#c62839">9</text>
+  </g>
+  <circle cx="23" cy="38" r="2.4" fill="#c7ee6e"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 46" width="46" height="46" role="img" aria-label="Chess knight">
+  <rect x="1" y="1" width="44" height="44" rx="10" fill="#111a2c" stroke="#2b3a56"/>
+  <rect x="8" y="8" width="15" height="15" fill="#c9d6ef"/>
+  <rect x="23" y="8" width="15" height="15" fill="#7c8db3"/>
+  <rect x="8" y="23" width="15" height="15" fill="#7c8db3"/>
+  <rect x="23" y="23" width="15" height="15" fill="#c9d6ef"/>
+  <text x="23" y="32" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#c7ee6e">N</text>
+</svg>

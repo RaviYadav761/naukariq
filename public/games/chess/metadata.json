@@ -1,0 +1,53 @@
+{
+ "name": "Chess",
+ "category": "Strategy",
+ "title": "Chess - Free Online Chess Against the Computer",
+ "h1": "Chess - Full Game Against the Computer",
+ "tagline": "Castling, en passant, promotion and a computer that thinks ahead.",
+ "metaDescription": "Play a full game of chess free online against the computer. Every rule works: castling, en passant, promotion, check, checkmate and stalemate. Touch and keyboard, results saved.",
+ "keywords": [
+  "chess",
+  "chess game",
+  "free chess online",
+  "play chess against computer",
+  "online chess",
+  "chess engine",
+  "शतरंज",
+  "शतरंज खेल"
+ ],
+ "related": [
+  "chessmate",
+  "checkers",
+  "reversi"
+ ],
+ "controls": {
+  "mobile": "Tap one of your pieces, then tap a highlighted square to move. Choose a piece when a pawn reaches the last rank.",
+  "desktop": "Click a piece, then click a square.",
+  "keyboard": "Arrows move the cursor, Enter selects and moves, Escape cancels, R starts a new game."
+ },
+ "howToPlay": [
+  "You play white and move first. The computer plays black.",
+  "Tap a piece to see its legal moves, then tap one of the marked squares.",
+  "Every rule is in: castling, en passant, and pawn promotion with a choice of queen, rook, bishop or knight.",
+  "The computer searches a few moves ahead, so it will take the free pieces you leave lying around.",
+  "Win by checkmate. Stalemate, insufficient material and the fifty move rule are draws."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "chess.stats"
+ },
+ "features": [
+  "full legal move rules",
+  "castling and en passant",
+  "promotion picker",
+  "computer search",
+  "check and mate detection",
+  "results saved"
+ ],
+ "slug": "chess",
+ "entry": "index.html",
+ "logo": "/games/chess/logo.svg",
+ "screenshot": "/games/chess/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

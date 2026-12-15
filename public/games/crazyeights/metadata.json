@@ -1,0 +1,51 @@
+{
+ "name": "Crazy Eights",
+ "category": "Cards",
+ "title": "Crazy Eights - Free Online Card Game Against the Computer",
+ "h1": "Crazy Eights - Match Suits, Shed Your Hand",
+ "tagline": "Match the suit or the number. Eights change everything.",
+ "metaDescription": "Play Crazy Eights free online against the computer. Match the suit or the number, play an eight to change suit, and empty your hand first. Touch and keyboard, wins saved.",
+ "keywords": [
+  "crazy eights",
+  "crazy 8s game",
+  "free card game online",
+  "shedding game",
+  "cards against computer",
+  "eight card game",
+  "क्रेज़ी एट्स"
+ ],
+ "related": [
+  "solitaire",
+  "spider-solitaire",
+  "freecell"
+ ],
+ "controls": {
+  "mobile": "Tap a playable card to play it. Tap the deck to draw. Tap a suit when you play an eight.",
+  "desktop": "Click a card to play it, click the deck to draw.",
+  "keyboard": "Left and right move the selection, Enter plays, D draws, R restarts."
+ },
+ "howToPlay": [
+  "You and the computer each start with five cards, and one card is turned up on the pile.",
+  "On your turn play a card that matches the suit or the number of the top card.",
+  "An eight is wild: play it on anything and choose the suit that carries on.",
+  "If you cannot play, tap the deck and draw one card. Your turn then passes.",
+  "The first player with no cards left wins the round."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "crazyeights.stats"
+ },
+ "features": [
+  "play against the computer",
+  "wild eights with suit choice",
+  "draw pile reshuffles",
+  "tap or click controls",
+  "wins saved"
+ ],
+ "slug": "crazyeights",
+ "entry": "index.html",
+ "logo": "/games/crazyeights/logo.svg",
+ "screenshot": "/games/crazyeights/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

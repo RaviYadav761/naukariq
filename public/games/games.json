@@ -2,7 +2,7 @@
  "section": "games",
  "basePath": "/games/",
  "updated": "2026-12-15",
- "count": 104,
+ "count": 108,
  "games": [
   {
    "slug": "backgammon",
@@ -1147,6 +1147,50 @@
    "screenshot": "/games/killersudoku/screenshot-1.png",
    "metaFile": "killersudoku/metadata.json",
    "tagline": "Fill the grid, and make every dashed cage add up."
+  },
+  {
+   "slug": "farkle",
+   "name": "Farkle",
+   "category": "Dice",
+   "path": "/games/farkle/",
+   "entry": "index.html",
+   "logo": "/games/farkle/logo.svg",
+   "screenshot": "/games/farkle/screenshot-1.png",
+   "metaFile": "farkle/metadata.json",
+   "tagline": "Keep the scoring dice, bank before the roll goes bust."
+  },
+  {
+   "slug": "crazyeights",
+   "name": "Crazy Eights",
+   "category": "Cards",
+   "path": "/games/crazyeights/",
+   "entry": "index.html",
+   "logo": "/games/crazyeights/logo.svg",
+   "screenshot": "/games/crazyeights/screenshot-1.png",
+   "metaFile": "crazyeights/metadata.json",
+   "tagline": "Match the suit or the number. Eights change everything."
+  },
+  {
+   "slug": "rummy",
+   "name": "Rummy",
+   "category": "Cards",
+   "path": "/games/rummy/",
+   "entry": "index.html",
+   "logo": "/games/rummy/logo.svg",
+   "screenshot": "/games/rummy/screenshot-1.png",
+   "metaFile": "rummy/metadata.json",
+   "tagline": "Build sets and runs until your whole hand fits together."
+  },
+  {
+   "slug": "chess",
+   "name": "Chess",
+   "category": "Strategy",
+   "path": "/games/chess/",
+   "entry": "index.html",
+   "logo": "/games/chess/logo.svg",
+   "screenshot": "/games/chess/screenshot-1.png",
+   "metaFile": "chess/metadata.json",
+   "tagline": "Castling, en passant, promotion and a computer that thinks ahead."
   }
  ]
 }
