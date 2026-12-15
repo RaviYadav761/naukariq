@@ -1,34 +1,41 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   NaukriQ design system, v3.
-   Two fonts: Bricolage Grotesque for display, Inter for everything read.
-   Palette stays the brand's: paper cream, ink black, lime accent.
+   NaukriQ design system, v4: "printed data paper".
+
+   One idea, carried everywhere: this is a printed index, not a landing
+   page. Warm paper canvas, near-black ink, one vermillion accent used
+   for rules and for a single word at a time. No gradient glow, no lime
+   highlighter, no stack of identical white boxes.
+
+   Type: Instrument Serif for display, Inter for everything read, and
+   IBM Plex Mono only for numbers and data columns.
+   Surfaces: one elevated surface per view (.surface). Everything else
+   is a flat card (.card) or a ruled row.
    ------------------------------------------------------------------ */
 @theme {
-  --color-bg: #F4F2EC;
-  --color-bg2: #ECE9DF;
+  --color-bg: #F7F6F0;
+  --color-bg2: #EFEDE3;
   --color-surf: #FFFFFF;
-  --color-surf2: #FAF8F3;
-  --color-line: #E3DED2;
-  --color-line2: #D5CEBD;
-  --color-txt: #12140F;
-  --color-mut: #45443C;
-  --color-dim: #6E6A5E;
-  --color-lime: #C7EE6E;
-  --color-lime2: #B9E64A;
-  --color-accent: #4F6A16;
-  --color-ink: #12140F;
-  --color-onink: #F7F7F2;
-  --color-chip: #EFECE3;
-  --color-errbg: #FDECEC;
-  --color-errfg: #B42318;
-  --color-okbg: #E9F3EA;
-  --color-okfg: #2F6B3F;
+  --color-surf2: #FBFAF5;
+  --color-line: #DEDCD2;
+  --color-line2: #C7C4B7;
+  --color-txt: #121417;
+  --color-mut: #4B4F55;
+  --color-dim: #6B6F75;
+  --color-accent: #C43C1C;
+  --color-accent2: #FF4F2E;
+  --color-ink: #14161A;
+  --color-onink: #F7F6F0;
+  --color-chip: #EEECE3;
+  --color-errbg: #FBEAE6;
+  --color-errfg: #A82A1B;
+  --color-okbg: #EAF3EA;
+  --color-okfg: #2F7D32;
 
-  --font-sans: var(--font-inter), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-display: var(--font-display), "Inter Tight", Inter, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-  --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--ff-inter), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: var(--ff-display), "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-mono: var(--ff-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html { background: var(--color-bg); scroll-behavior: smooth; }
@@ -38,112 +45,182 @@ body {
   color: var(--color-txt);
   font-family: var(--font-sans);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-size: 16px;
   line-height: 1.6;
   letter-spacing: -0.006em;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Display type: tight, slightly narrow, and only for headings and numbers. */
-/* Numbers: tabular mono, the one place a monospace face is used. */
+/* Display: a serif, set tight and large. Only headings and the wordmark. */
+.disp {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 1.02;
+}
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.06;
+}
+h1 { letter-spacing: -0.02em; line-height: 0.98; }
+p { text-wrap: pretty; }
+a { text-decoration: none; }
+::selection { background: var(--color-accent2); color: #FFFFFF; }
+
+/* Numbers and data columns: the only place monospace is allowed. */
 .num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
-.disp {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.02;
-  font-variation-settings: "wdth" 100;
-}
-h1, h2, h3 { letter-spacing: -0.03em; line-height: 1.1; font-family: var(--font-display); font-weight: 700; }
-h1 { letter-spacing: -0.04em; }
-p { text-wrap: pretty; }
-a { text-decoration: none; }
-::selection { background: var(--color-lime); color: #12140F; }
 
-/* The accent word in a headline: a rule under it, not a highlighter swipe across it. */
+/* A label above a block: small caps in the UI face, never a mono eyebrow. */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--color-dim);
+}
+
+/* The accent word in a headline: a 2px rule in the accent, nothing filled. */
 .accent-word {
   text-decoration: underline;
-  text-decoration-color: var(--color-lime2);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.12em;
+  text-decoration-color: var(--color-accent2);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.16em;
+  text-decoration-skip-ink: none;
 }
-.dark .accent-word { text-decoration-color: var(--color-lime); }
 
 /* Focus ring that reads on paper and on ink. */
-:where(a, button, input, summary):focus-visible {
+:where(a, button, input, select, textarea, summary):focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 
 /* ---------------------------------------------------------------
-   Texture + light. A faint grain stops the flat card-on-cream look,
-   and the mesh glow sits behind the hero only.
+   Surfaces. One elevated surface per view; everything else is flat
+   and separated by a 1px rule, so the eye has a single first stop.
    --------------------------------------------------------------- */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.32;
-  background-image: radial-gradient(1100px 560px at 82% -10%, rgba(199, 238, 110, 0.26), transparent 62%);
+.surface {
+  background: var(--color-surf);
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  box-shadow: 0 24px 48px -38px rgba(18, 20, 23, 0.45);
 }
-.dark body::before {
-  background-image: radial-gradient(1100px 560px at 82% -10%, rgba(120, 168, 60, 0.18), transparent 62%);
-  opacity: 0.9;
+.card {
+  background: var(--color-surf2);
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
 }
-.grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.28;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+.flat { background: var(--color-surf2); border-radius: 12px; }
+
+/* ---------------------------------------------------------------
+   Buttons and fields: 8px radius, four states each, one primary
+   action per view. Full pills are reserved for filters and tags.
+   --------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surf2);
+  color: var(--color-txt);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease, transform 110ms ease;
+}
+.btn:hover { background: var(--color-chip); border-color: var(--color-line2); }
+.btn:active { background: var(--color-line); transform: translateY(1px); }
+.btn[disabled], .btn[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-onink); }
+.btn-primary:hover { background: #2B2E34; border-color: #2B2E34; }
+.btn-primary:active { background: #0A0B0D; transform: translateY(1px); }
+
+.field {
+  min-height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surf);
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--color-txt);
+}
+.field:hover { border-color: var(--color-line2); }
+.field:focus { outline: none; border-color: var(--color-ink); }
+
+/* Filter pills: the one place a full pill is right. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surf);
+  color: var(--color-mut);
+  font-size: 12px;
+  white-space: nowrap;
+  transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease;
+}
+.pill:hover { border-color: var(--color-line2); color: var(--color-txt); }
+.pill[aria-pressed='true'], .pill[aria-current='page'] {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-onink);
+}
+@media (max-width: 640px) {
+  .pill, .btn, .field { min-height: 44px; }
+}
+
+/* A horizontal filter strip on phones instead of a wall of wrapped pills. */
+.strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.strip::-webkit-scrollbar { display: none; }
+@media (min-width: 641px) {
+  .strip { flex-wrap: wrap; overflow: visible; }
 }
 
 /* ---------------------------------------------------------------
-   Motion: one rule, one easing. Elements lift 12px and fade in once,
-   staggered by --d. Nothing loops, nothing bounces.
+   Motion: almost invisible. Hover 110ms, disclosure 180ms, entrance
+   a single 160ms fade with a 4px rise, once. Nothing loops.
    --------------------------------------------------------------- */
 .reveal {
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 620ms cubic-bezier(0.22, 0.7, 0.2, 1), transform 620ms cubic-bezier(0.22, 0.7, 0.2, 1);
+  transform: translateY(4px);
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
   transition-delay: var(--d, 0ms);
-  will-change: opacity, transform;
 }
 .reveal.is-in { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-  * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
+  * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
 
-/* Hero stage: a tilted product panel. The transform is written by JS;
-   with no JS it simply sits flat. */
-.stage {
-  transform-style: preserve-3d;
-  transition: transform 420ms cubic-bezier(0.22, 0.7, 0.2, 1);
-}
-.stage-inner { transform: translateZ(28px); }
-
-/* Card hover: lift, not colour flip. */
-.lift {
-  transition: transform 220ms cubic-bezier(0.22, 0.7, 0.2, 1), box-shadow 220ms ease, border-color 220ms ease;
-}
+/* Row hover: the border darkens, nothing lifts or moves. */
+.lift { transition: border-color 110ms ease, background-color 110ms ease; }
 @media (hover: hover) {
-  .lift:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 18px 36px -22px rgba(18, 20, 15, 0.35);
-    border-color: var(--color-line2);
-  }
+  .lift:hover { border-color: var(--color-line2); background: var(--color-surf); }
 }
 
 /* Underline that draws in on hover, for inline links. */
@@ -152,21 +229,13 @@ body::before {
   background-size: 0% 1px;
   background-position: 0 100%;
   background-repeat: no-repeat;
-  transition: background-size 240ms ease;
+  transition: background-size 110ms ease;
 }
 .link-u:hover { background-size: 100% 1px; }
 
 /* Score bar: width comes from the data, so it is honest by construction. */
-.bar { height: 5px; border-radius: 999px; background: var(--color-line); overflow: hidden; }
+.bar { height: 4px; border-radius: 999px; background: var(--color-line); overflow: hidden; }
 .bar > i { display: block; height: 100%; border-radius: 999px; background: var(--color-ink); }
-
-/* Marquee for the source strip. Slow, pauses on hover, off for reduced motion. */
-@keyframes nq-slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.marquee { animation: nq-slide 42s linear infinite; }
-.marquee-wrap:hover .marquee { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) {
-  .marquee { animation: none; }
-}
 
 /* Skeleton shimmer, used while a favicon or a client list is still loading. */
 @keyframes nq-shimmer { 100% { background-position: 200% 0; } }
@@ -178,54 +247,51 @@ body::before {
 
 /* Dark theme: same tokens, darker values. The toggle adds .dark to <html>. */
 .dark {
-  --color-bg: #0E100C;
-  --color-bg2: #14170F;
-  --color-surf: #171A13;
-  --color-surf2: #1D2117;
-  --color-line: #2C3125;
-  --color-line2: #3B4231;
-  --color-txt: #F2F0E8;
-  --color-mut: #D3D0C4;
-  --color-dim: #A19D8F;
-  --color-ink: #F2F0E8;
-  --color-onink: #10120D;
-  --color-chip: #23281C;
-  --color-accent: #C7EE6E;
+  --color-bg: #121210;
+  --color-bg2: #191916;
+  --color-surf: #1B1B18;
+  --color-surf2: #171714;
+  --color-line: #2E2E28;
+  --color-line2: #44443B;
+  --color-txt: #F3F2EC;
+  --color-mut: #C6C3B8;
+  --color-dim: #9A968A;
+  --color-accent: #FF7A5C;
+  --color-accent2: #FF6A47;
+  --color-ink: #F3F2EC;
+  --color-onink: #121210;
+  --color-chip: #23231E;
   --color-errbg: #3A1E1B;
   --color-errfg: #FF9E93;
   --color-okbg: #1B2E1F;
   --color-okfg: #8ED9A2;
   color-scheme: dark;
 }
-.dark .bar > i { background: var(--color-lime); }
+.dark .surface { box-shadow: 0 24px 48px -38px rgba(0, 0, 0, 0.8); }
+.dark .bar > i { background: var(--color-accent2); }
+.dark .btn-primary:hover { background: #FFFFFF; border-color: #FFFFFF; }
 
-/* Brand mark: ink tile on light pages, lime tile on dark ones. */
+/* Brand mark: ink tile on light pages, paper tile on dark ones. */
 .brand-mark-dark { display: none; }
 .dark .brand-mark-light { display: none; }
 .dark .brand-mark-dark { display: block; }
 
 /* Native form controls inside tools: the file picker and sliders should look like
-   the rest of the site rather than like the browser default. One rule here keeps
-   every tool consistent without touching each component. */
-input[type='file'] {
-  color: var(--color-mut);
-  font-size: 12.5px;
-}
+   the rest of the site rather than like the browser default. */
+input[type='file'] { color: var(--color-mut); font-size: 12.5px; }
 input[type='file']::file-selector-button {
   margin-right: 12px;
   padding: 9px 16px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--color-ink);
   color: var(--color-onink);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.15s ease;
+  transition: background-color 110ms ease;
 }
-input[type='file']::file-selector-button:hover { opacity: 0.9; }
-input[type='file']:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 10px; }
-.dark input[type='file']::file-selector-button { background: var(--color-lime); color: #12140F; }
-
+input[type='file']::file-selector-button:hover { background: #2B2E34; }
+input[type='file']:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 8px; }
 input[type='range'] { accent-color: var(--color-accent); height: 22px; }
-.dark input[type='range'] { accent-color: var(--color-lime); }
+.dark input[type='range'] { accent-color: var(--color-accent2); }

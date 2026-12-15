@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="32" height="32" role="img" aria-label="NaukriQ">
-  <path d="M112 0 H400 A112 112 0 0 1 512 112 V400 A112 112 0 0 1 400 512 H112 A112 112 0 0 1 0 400 V112 A112 112 0 0 1 112 0 Z" fill="#16180F"/>
-  <path d="M126 150 H184 L386 362 H328 Z" fill="#C7EE6E"/>
-  <rect x="126" y="150" width="58" height="213" fill="#C7EE6E"/>
-  <rect x="328" y="150" width="58" height="213" fill="#C7EE6E"/>
+  <path d="M112 0 H400 A112 112 0 0 1 512 112 V400 A112 112 0 0 1 400 512 H112 A112 112 0 0 1 0 400 V112 A112 112 0 0 1 112 0 Z" fill="#14161A"/>
+  <path d="M126 150 H184 L386 362 H328 Z" fill="#FF4F2E"/>
+  <rect x="126" y="150" width="58" height="213" fill="#FF4F2E"/>
+  <rect x="328" y="150" width="58" height="213" fill="#FF4F2E"/>
 </svg>
