@@ -61,6 +61,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <noscript>
           <style>{'.reveal{opacity:1!important;transform:none!important}'}</style>
         </noscript>
+        {/* AdSense loader. A plain <script> rather than next/script: next/script tags the tag it
+            injects with data-nscript, and AdSense rejects that attribute. This way the loader is
+            in the static HTML exactly as AdSense documents it. */}
+        {adsLoaded ? (
+          <script
+            async
+            crossOrigin="anonymous"
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS.client}`}
+          />
+        ) : null}
       </head>
       <body className="bg-bg text-txt antialiased">
         {children}
@@ -69,14 +79,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Vercel Web Analytics: cookieless page-view counts, served by the host
             itself once Web Analytics is switched on for the project. Free plan. */}
         <Script defer strategy="afterInteractive" src="/_vercel/insights/script.js" data-sdkn="naukriq-web-analytics" />
-        {adsLoaded ? (
-          <Script
-            async
-            strategy="afterInteractive"
-            crossOrigin="anonymous"
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS.client}`}
-          />
-        ) : null}
       </body>
     </html>
   );
