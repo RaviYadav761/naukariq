@@ -1,0 +1,52 @@
+{
+ "name": "Mancala",
+ "category": "Strategy",
+ "title": "Mancala - Free Online Pit and Sow Board Game",
+ "h1": "Mancala - Sow Stones, Fill Your Store",
+ "tagline": "Drop a stone in every pit and keep the last one for yourself.",
+ "metaDescription": "Play Mancala free online against the computer. Pick up stones from a pit and sow them around the board, land in your store for a free turn, and capture across. Touch and keyboard.",
+ "keywords": [
+  "mancala",
+  "mancala game",
+  "free mancala online",
+  "pit and sow game",
+  "kalah",
+  "board game online",
+  "मंकाला"
+ ],
+ "related": [
+  "backgammon",
+  "ninemensmorris",
+  "dominoes"
+ ],
+ "controls": {
+  "mobile": "Tap one of your six pits to sow its stones.",
+  "desktop": "Click a pit on your row.",
+  "keyboard": "1 to 6 pick a pit, R restarts."
+ },
+ "howToPlay": [
+  "You and the computer each own six pits and one store. Each pit starts with four stones.",
+  "Tap one of your pits: its stones are picked up and one is dropped into each pit going round the board.",
+  "Your own store is on the way, so stones can land in it. The computer's store is skipped on your turn.",
+  "If your last stone lands in your store, you move again.",
+  "If your last stone lands in an empty pit on your side, you take that stone and everything opposite it.",
+  "When one side runs out of stones, whoever has more in their store wins."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "mancala.stats"
+ },
+ "features": [
+  "classic pit and sow rules",
+  "captures and free turns",
+  "computer opponent with search",
+  "stones always accounted for",
+  "wins saved"
+ ],
+ "slug": "mancala",
+ "entry": "index.html",
+ "logo": "/games/mancala/logo.svg",
+ "screenshot": "/games/mancala/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

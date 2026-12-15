@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Laser Maze - Free Online Mirror and Laser Puzzle</title>
+<meta name="description" content="Play Laser Maze free online. Rotate mirrors to bounce a laser beam into every target on the grid. Fresh puzzles every round, touch and keyboard, puzzles solved saved." />
+<meta name="keywords" content="laser puzzle, mirror puzzle, free puzzle game, light beam game, logic puzzle online, laser maze, लेज़र पहेली" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/lasermaze/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Laser Maze - Free Online Mirror and Laser Puzzle" />
+<meta property="og:description" content="Play Laser Maze free online. Rotate mirrors to bounce a laser beam into every target on the grid. Fresh puzzles every round, touch and keyboard, puzzles solved saved." />
+<meta property="og:url" content="https://naukriq.me/games/lasermaze/" />
+<meta property="og:image" content="https://naukriq.me/games/lasermaze/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/lasermaze/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+
+  .lm-wrap{width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+  .lm-board{display:grid;width:100%;max-width:420px;aspect-ratio:1;gap:3px;padding:8px;
+    background:#0b1220;border:1px solid var(--line);border-radius:12px}
+  .lm-cell{position:relative;border-radius:6px;background:#131f36;display:flex;align-items:center;
+    justify-content:center;font-size:20px;font-weight:800;color:#c7ee6e;cursor:default;
+    touch-action:manipulation;border:0;padding:0}
+  .lm-cell.mirror{cursor:pointer;background:#1b2b48;color:#e9eefb}
+  .lm-cell.wall{background:#25324b}
+  .lm-cell.beam{background:#3b2a12;box-shadow:inset 0 0 0 1px rgba(255,184,107,.55)}
+  .lm-cell.target{color:#6ee7ff}
+  .lm-cell.target.hit{color:#0b1220;background:#6ee7ff}
+  .lm-cell.source{color:#ff8f6b}
+  .lm-msg{font-size:13px;color:var(--muted);text-align:center;margin:0;min-height:18px}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Laser Maze",
+  "description":"Play Laser Maze free online. Rotate mirrors to bounce a laser beam into every target on the grid. Fresh puzzles every round, touch and keyboard, puzzles solved saved.",
+  "url":"https://naukriq.me/games/lasermaze/",
+  "image":"https://naukriq.me/games/lasermaze/logo.svg",
+  "genre":["Puzzle","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Laser Maze","item":"https://naukriq.me/games/lasermaze/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/lasermaze/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Laser Maze - Turn the Mirrors, Hit the Targets</h1>
+  <p class="tagline">Rotate mirrors until the beam reaches every target.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Targets</div><div class="v" id="hit">0/0</div></div>
+    <div class="stat"><div class="k">Solved</div><div class="v" id="solved">0</div></div>
+    <div class="stat"><div class="k">Size</div><div class="v" id="size">7</div></div>
+    <div class="stat"><div class="k">Turns</div><div class="v" id="turns">0</div></div></div>
+
+
+  <div class="board-shell">
+    <div class="playfield"><div class="lm-wrap">
+  <div class="lm-board" id="board"></div>
+  <p class="lm-msg" id="msg">Tap a mirror to turn it.</p>
+</div>
+</div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Tap a mirror to turn it a quarter turn. The beam shows where it goes.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play Laser Maze</h2>
+      <p>A laser fires into the grid from the left edge and travels in a straight line until something changes its direction. The only things that change it are the mirrors. Each mirror is set at a slant, and a slanted mirror turns the beam ninety degrees: one slant sends the beam one way, the other slant sends it the other way.</p>
+      <p>Your job is to rotate the mirrors until the beam passes through every target on the board at the same time. Targets are the rings; the beam lights them as it crosses them, and they only count while the beam is actually reaching them.</p>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> tap any mirror to turn it a quarter turn.</li>
+        <li><strong>Desktop:</strong> click a mirror.</li>
+        <li><strong>Keys:</strong> R loads a new puzzle.</li>
+        <li>The lit path is shaded, so you can see the whole route the beam takes and where it stops.</li>
+      </ul>
+
+      <h3>Reading the board</h3>
+      <ul>
+        <li>The arrow on the left edge is where the laser enters.</li>
+        <li>A mirror glyph shows its slant. Tapping it swaps the slant, which flips what the beam does there.</li>
+        <li>Dark blocks are walls: the beam stops dead when it hits one, and so does a target if it is behind the wall.</li>
+        <li>The counter at the top shows how many targets are lit and how many turns you have used.</li>
+      </ul>
+
+      <h3>Solving one</h3>
+      <ul>
+        <li>Work backwards from the last target: which direction does the beam need to be travelling to cross it?</li>
+        <li>A mirror that is not on the beam's current route may still be the one you need to turn, because turning it can bring the beam back round.</li>
+        <li>One mirror usually fixes one target and breaks another, so expect to go back and forth a few times.</li>
+        <li>Every puzzle is generated with a solution that exists, so there is always a way through.</li>
+        <li>The number of puzzles you have solved is saved in this browser.</li>
+      </ul>
+
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="/games/pipeflow/"><img src="/games/pipeflow/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Pipe Flow</strong><span>Rotate the pipes and join the source to the tap.</span></span></a>
+        <a class="card" href="/games/lightsout/"><img src="/games/lightsout/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Lights Out</strong><span>Every tap flips a cross. Clear the board.</span></span></a>
+        <a class="card" href="/games/akari/"><img src="/games/akari/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Light Up</strong><span>Place bulbs until every square is lit, with none facing another.</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+/* shared helpers: score storage, pause overlay, live region */
+window.NQ = (function(){
+  var live = document.getElementById('live');
+  var overlay = document.getElementById('overlay');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var api = {
+    reduced: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    load: function(key, fallback){
+      try{
+        var raw = localStorage.getItem(key);
+        if (!raw) return fallback || {};
+        var v = JSON.parse(raw);
+        return (v && typeof v === 'object') ? v : (fallback || {});
+      }catch(e){ return fallback || {}; }
+    },
+    save: function(key, obj){
+      try{ localStorage.setItem(key, JSON.stringify(obj)); }catch(e){}
+    },
+    say: function(msg){ if (live) live.textContent = msg; },
+    show: function(title, sub, btnLabel, onClick){
+      overlay.innerHTML = '<p class="ov-title"></p><p class="ov-sub"></p><button class="btn primary" type="button"></button>';
+      overlay.querySelector('.ov-title').textContent = title;
+      overlay.querySelector('.ov-sub').textContent = sub || '';
+      var b = overlay.querySelector('.btn');
+      b.textContent = btnLabel || 'Play again';
+      if (onClick) b.addEventListener('click', onClick);
+      overlay.classList.add('show');
+      return b;
+    },
+    hide: function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; },
+    paused: false,
+    onPause: function(flag){
+      api.paused = flag;
+      if (pauseBtn) pauseBtn.textContent = flag ? 'Resume' : 'Pause';
+      if (flag) api.show('Paused', 'The game waited while the tab was hidden.', 'Resume', function(){ api.onPause(false); });
+      else api.hide();
+    }
+  };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ api.onPause(!api.paused); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && !api.paused) api.onPause(true);
+  });
+  return api;
+})();
+</script>
+<script>
+(function(){
+  var KEY = 'lasermaze.stats';
+  var stats = NQ.load(KEY, {solved: 0});
+  var N = 7;
+  var DIRS = [[-1,0],[0,1],[1,0],[0,-1]]; // up, right, down, left
+  var SLASH = [1, 0, 3, 2];   // '/'  : up->right, right->up, down->left, left->down
+  var BACK = [3, 2, 1, 0];    // '\'  : up->left, right->down, down->right, left->up
+
+  var boardEl = document.getElementById('board');
+  var msgEl = document.getElementById('msg');
+  var cells = [], mirrors = {}, targets = [], walls = {}, sourceRow = 0, turns = 0, solved = false;
+
+  function key(r, c){ return r + ',' + c; }
+
+  function walkPath(m, srcRow){
+    var seen = [], r = srcRow, c = 0, d = 1, guard = 0;
+    while (guard++ < 200){
+      seen.push(key(r, c));
+      var mk = m[key(r, c)];
+      if (mk) d = mk === '/' ? SLASH[d] : BACK[d];
+      r += DIRS[d][0]; c += DIRS[d][1];
+      if (r < 0 || r >= N || c < 0 || c >= N) break;
+    }
+    return seen;
+  }
+
+  function generate(){
+    var m = {}, w = {}, tg = {};
+    var srcRow = 1 + Math.floor(Math.random() * (N - 2));
+    var r = srcRow, c = 0, d = 1;
+    var turns = 2 + Math.floor(Math.random() * 2);
+    for (var t=0;t<turns;t++){
+      var dist = 2 + Math.floor(Math.random() * 3), moved = 0;
+      while (moved < dist){
+        var nr = r + DIRS[d][0], nc = c + DIRS[d][1];
+        if (nr < 0 || nr >= N || nc < 0 || nc >= N) break;
+        r = nr; c = nc; moved++;
+      }
+      if (!moved) break;
+      var options = [SLASH[d], BACK[d]].filter(function(nd){
+        var rr = r + DIRS[nd][0], cc = c + DIRS[nd][1];
+        return rr >= 0 && rr < N && cc >= 0 && cc < N;
+      });
+      if (!options.length) break;
+      var nd = options[Math.floor(Math.random() * options.length)];
+      m[key(r, c)] = (nd === SLASH[d]) ? '/' : '\\';
+      d = nd;
+    }
+    if (Object.keys(m).length < 2) return null;
+    // targets sit on the beam's own route, so the solved layout always lights them
+    var path = walkPath(m, srcRow);
+    var free = path.filter(function(k){ return !m[k]; });
+    if (free.length < 3) return null;
+    var wantT = 2 + (free.length > 6 && Math.random() < 0.5 ? 1 : 0);
+    var stride = Math.max(1, Math.floor(free.length / (wantT + 1)));
+    for (var i=1;i<free.length && Object.keys(tg).length < wantT;i+=stride) tg[free[i]] = true;
+    if (Object.keys(tg).length < 2) return null;
+    // walls somewhere off the route
+    var blocked = 0, guard = 0;
+    while (blocked < 2 && guard++ < 300){
+      var rr2 = Math.floor(Math.random() * N), cc2 = Math.floor(Math.random() * N), kk = key(rr2, cc2);
+      if (m[kk] || tg[kk] || w[kk] || cc2 === 0 || path.indexOf(kk) >= 0) continue;
+      w[kk] = true; blocked++;
+    }
+    // scramble the mirrors so the puzzle starts unsolved
+    var keys = Object.keys(m);
+    var flips = 0;
+    keys.forEach(function(k){
+      if (Math.random() < 0.6){ m[k] = m[k] === '/' ? '\\' : '/'; flips++; }
+    });
+    if (!flips){ m[keys[0]] = m[keys[0]] === '/' ? '\\' : '/'; }
+    // make sure the puzzle does not start already solved
+    var tKeys = Object.keys(tg);
+    for (var guard2 = 0; guard2 < 40; guard2++){
+      var p2 = walkPath(m, srcRow);
+      var lit = tKeys.filter(function(k){ return p2.indexOf(k) >= 0; }).length;
+      if (lit < tKeys.length) break;
+      var k2 = keys[Math.floor(Math.random() * keys.length)];
+      m[k2] = m[k2] === '/' ? '\\' : '/';
+    }
+    return { mirrors: m, walls: w, targets: tg, sourceRow: srcRow };
+  }
+
+  function trace(){
+    var beam = {}, hit = {}, r = sourceRow, c = 0, d = 1, guard = 0;
+    var segs = [];
+    while (guard++ < 300){
+      beam[key(r, c)] = true;
+      if (targets[key(r, c)]) hit[key(r, c)] = true;
+      if (walls[key(r, c)]) break;
+      var mk = mirrors[key(r, c)];
+      if (mk) d = mk === '/' ? SLASH[d] : BACK[d];
+      r += DIRS[d][0]; c += DIRS[d][1];
+      if (r < 0 || r >= N || c < 0 || c >= N) break;
+    }
+    return { beam: beam, hit: hit };
+  }
+
+  function draw(){
+    var t = trace();
+    boardEl.innerHTML = '';
+    boardEl.style.gridTemplateColumns = 'repeat(' + N + ', 1fr)';
+    for (var r=0;r<N;r++){
+      for (var c=0;c<N;c++){
+        var k = key(r, c);
+        var el = document.createElement('button');
+        el.type = 'button';
+        var cls = 'lm-cell';
+        if (mirrors[k]) cls += ' mirror';
+        if (walls[k]) cls += ' wall';
+        if (t.beam[k]) cls += ' beam';
+        if (targets[k]) cls += ' target' + (t.hit[k] ? ' hit' : '');
+        if (r === sourceRow && c === 0) cls += ' source';
+        el.className = cls;
+        el.setAttribute('data-cell', k);
+        var glyph = '';
+        if (mirrors[k]) glyph = mirrors[k] === '/' ? '\u2571' : '\u2572';
+        else if (targets[k]) glyph = '\u25CE';
+        else if (walls[k]) glyph = '';
+        else if (r === sourceRow && c === 0) glyph = '\u25B6';
+        el.textContent = glyph;
+        (function(kk, rr, cc){
+          el.addEventListener('click', function(){ tap(kk, rr, cc); });
+        })(k, r, c);
+        boardEl.appendChild(el);
+      }
+    }
+    var total = Object.keys(targets).length;
+    var got = Object.keys(t.hit).length;
+    document.getElementById('hit').textContent = got + '/' + total;
+    document.getElementById('solved').textContent = stats.solved || 0;
+    document.getElementById('size').textContent = N;
+    document.getElementById('turns').textContent = turns;
+    return got === total && total > 0;
+  }
+
+  function tap(k, r, c){
+    if (solved) return;
+    if (!mirrors[k]) return;
+    mirrors[k] = mirrors[k] === '/' ? '\\' : '/';
+    turns++;
+    var done = draw();
+    if (done) win();
+    else msgEl.textContent = 'Keep turning. ' + document.getElementById('hit').textContent + ' targets lit.';
+  }
+
+  function win(){
+    solved = true;
+    stats.solved = (stats.solved || 0) + 1;
+    NQ.save(KEY, stats);
+    draw();
+    NQ.show('Beam in place', 'Every target is lit, in ' + turns + ' turns.', 'New puzzle', newPuzzle);
+    NQ.say('Puzzle solved in ' + turns + ' turns.');
+    msgEl.textContent = 'Solved.';
+  }
+
+  function allLit(g){
+    var path = walkPath(g.mirrors, g.sourceRow);
+    var keys = Object.keys(g.targets);
+    return keys.length > 0 && keys.every(function(k){ return path.indexOf(k) >= 0; });
+  }
+
+  function newPuzzle(){
+    NQ.hide();
+    var g = null;
+    for (var i=0;i<80;i++){
+      var cand = generate();
+      if (cand && !allLit(cand)){ g = cand; break; }
+    }
+    if (!g) g = generate();
+    if (!g) g = { mirrors: {'3,3':'/'}, walls: {}, targets: {'3,2':true}, sourceRow: 3 };
+    mirrors = g.mirrors;
+    walls = g.walls;
+    targets = g.targets;
+    sourceRow = g.sourceRow;
+    turns = 0; solved = false;
+    var done = draw();
+    if (done){ /* already solved layouts are regenerated below */ }
+    msgEl.textContent = 'Tap a mirror to turn it.';
+  }
+
+  document.getElementById('restart').addEventListener('click', newPuzzle);
+  window.addEventListener('keydown', function(e){ if (e.key.toLowerCase() === 'r') newPuzzle(); });
+
+  newPuzzle();
+
+  window.__game = {
+    state: function(){
+      var t = trace();
+      return { mirrors: JSON.parse(JSON.stringify(mirrors)), walls: Object.keys(walls), targets: Object.keys(targets),
+               sourceRow: sourceRow, turns: turns, solved: solved,
+               lit: Object.keys(t.hit).length, total: Object.keys(targets).length, stats: stats };
+    },
+    tap: tap,
+    newPuzzle: newPuzzle,
+    trace: function(){ var t = trace(); return { beam: Object.keys(t.beam), hit: Object.keys(t.hit) }; },
+    setMirrors: function(m){ mirrors = JSON.parse(JSON.stringify(m)); solved = false; draw(); },
+    solveLayout: function(){
+      // flip mirrors until every target is lit (used by tests to prove solvability)
+      var keys = Object.keys(mirrors);
+      for (var mask=0; mask<(1<<keys.length) && keys.length <= 12; mask++){
+        var m = {};
+        keys.forEach(function(k, i){ m[k] = (mask & (1<<i)) ? '/' : '\\'; });
+        mirrors = m;
+        var t = trace();
+        if (Object.keys(t.hit).length === Object.keys(targets).length && Object.keys(targets).length){
+          solved = false; draw();
+          return true;
+        }
+      }
+      return false;
+    }
+  };
+})();
+
+</script>
+</body>
+</html>

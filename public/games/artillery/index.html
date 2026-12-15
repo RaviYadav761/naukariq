@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Artillery Duel - Free Online Cannon Game Against the Computer</title>
+<meta name="description" content="Play Artillery Duel free online. Set the angle and power, fire at the computer's cannon and watch the wind carry your shell. Terrain craters, turn based, touch controls." />
+<meta name="keywords" content="artillery game, cannon game, free shooting game, turn based tank game, angle and power game, artillery duel, तोप खेल" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/artillery/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Artillery Duel - Free Online Cannon Game Against the Computer" />
+<meta property="og:description" content="Play Artillery Duel free online. Set the angle and power, fire at the computer's cannon and watch the wind carry your shell. Terrain craters, turn based, touch controls." />
+<meta property="og:url" content="https://naukriq.me/games/artillery/" />
+<meta property="og:image" content="https://naukriq.me/games/artillery/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/artillery/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+
+  .ar-wrap{width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+  #cv{width:100%;max-width:420px;height:auto;border-radius:12px;border:1px solid var(--line);background:#0b1220;display:block;touch-action:manipulation}
+  .ar-controls{width:100%;display:flex;flex-direction:column;gap:6px}
+  .ar-row{display:grid;grid-template-columns:52px 1fr 34px;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+  .ar-row input[type=range]{width:100%;accent-color:#6ee7ff;height:28px}
+  .ar-row em{font-style:normal;color:var(--ink);font-weight:700;text-align:right}
+  .ar-fire{width:100%;max-width:320px;min-height:48px}
+  .ar-msg{font-size:13px;color:var(--muted);text-align:center;margin:0;min-height:18px}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Artillery Duel",
+  "description":"Play Artillery Duel free online. Set the angle and power, fire at the computer's cannon and watch the wind carry your shell. Terrain craters, turn based, touch controls.",
+  "url":"https://naukriq.me/games/artillery/",
+  "image":"https://naukriq.me/games/artillery/logo.svg",
+  "genre":["Strategy","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Artillery Duel","item":"https://naukriq.me/games/artillery/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/artillery/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Artillery Duel - Angle, Power, One Shot at a Time</h1>
+  <p class="tagline">Set the angle and the power, then watch the shell fall.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Your gun</div><div class="v" id="hp">100</div></div>
+    <div class="stat"><div class="k">Computer</div><div class="v" id="chp">100</div></div>
+    <div class="stat"><div class="k">Wind</div><div class="v" id="wind">0</div></div>
+    <div class="stat"><div class="k">Wins</div><div class="v" id="wins">0</div></div></div>
+
+
+  <div class="board-shell">
+    <div class="playfield"><div class="ar-wrap">
+  <canvas id="cv" width="360" height="380" aria-label="Artillery battlefield"></canvas>
+  <div class="ar-controls">
+    <label class="ar-row"><span>Angle</span><input type="range" id="angle" min="10" max="80" value="45" /><em id="angleV">45</em></label>
+    <label class="ar-row"><span>Power</span><input type="range" id="power" min="20" max="100" value="60" /><em id="powerV">60</em></label>
+  </div>
+  <button class="btn primary ar-fire" type="button" id="fire">Fire</button>
+  <p class="ar-msg" id="msg">Set your shot and fire.</p>
+</div>
+</div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Set the angle and power, then tap Fire. Wind pushes the shell sideways.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play Artillery Duel</h2>
+      <p>Two cannons, one hill each, and a shell that has to travel the whole way between them. You set two things: the angle of your barrel and the power of the charge. The angle decides how high the shell goes and the power decides how far. Get both right and the shell lands on the other cannon.</p>
+      <p>Gravity pulls the shell down the whole way, so a flat shot at high power drops before it arrives, and a very steep shot lands close to your own gun. Between shots the wind changes, and it pushes the shell sideways for the entire flight. The arrow at the top of the board shows which way it is blowing and how hard.</p>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> drag the angle and power sliders, then tap Fire.</li>
+        <li><strong>Desktop:</strong> the same sliders, or the arrow keys.</li>
+        <li><strong>Keys:</strong> left and right change the angle, up and down change the power, Space fires, R restarts.</li>
+      </ul>
+
+      <h3>Damage and terrain</h3>
+      <ul>
+        <li>Both cannons start with a hundred points.</li>
+        <li>A shell landing within a short distance does heavy damage; a near miss does less; further away does nothing.</li>
+        <li>Every explosion blows a crater in the hill, so the ground changes shape as the duel goes on.</li>
+        <li>The computer fires back with its own aim, and it gets better as it closes in.</li>
+      </ul>
+
+      <h3>Aiming tips</h3>
+      <ul>
+        <li>Fire one shot to range in, then adjust power rather than angle: power changes distance much more than angle does.</li>
+        <li>Into the wind, add power. With the wind, take some off.</li>
+        <li>If a crater has formed in front of you, a low shot will hit the lip of it, so go higher.</li>
+        <li>Wins and losses are saved in this browser.</li>
+      </ul>
+
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="/games/archery/"><img src="/games/archery/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Archery</strong><span>Pull back, aim into the wind, hit the gold.</span></span></a>
+        <a class="card" href="/games/darts/"><img src="/games/darts/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Darts</strong><span>Fifteen darts. Find the treble twenty.</span></span></a>
+        <a class="card" href="/games/penaltykick/"><img src="/games/penaltykick/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Penalty Kick</strong><span>Pick your corner. Beat the keeper.</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+/* shared helpers: score storage, pause overlay, live region */
+window.NQ = (function(){
+  var live = document.getElementById('live');
+  var overlay = document.getElementById('overlay');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var api = {
+    reduced: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    load: function(key, fallback){
+      try{
+        var raw = localStorage.getItem(key);
+        if (!raw) return fallback || {};
+        var v = JSON.parse(raw);
+        return (v && typeof v === 'object') ? v : (fallback || {});
+      }catch(e){ return fallback || {}; }
+    },
+    save: function(key, obj){
+      try{ localStorage.setItem(key, JSON.stringify(obj)); }catch(e){}
+    },
+    say: function(msg){ if (live) live.textContent = msg; },
+    show: function(title, sub, btnLabel, onClick){
+      overlay.innerHTML = '<p class="ov-title"></p><p class="ov-sub"></p><button class="btn primary" type="button"></button>';
+      overlay.querySelector('.ov-title').textContent = title;
+      overlay.querySelector('.ov-sub').textContent = sub || '';
+      var b = overlay.querySelector('.btn');
+      b.textContent = btnLabel || 'Play again';
+      if (onClick) b.addEventListener('click', onClick);
+      overlay.classList.add('show');
+      return b;
+    },
+    hide: function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; },
+    paused: false,
+    onPause: function(flag){
+      api.paused = flag;
+      if (pauseBtn) pauseBtn.textContent = flag ? 'Resume' : 'Pause';
+      if (flag) api.show('Paused', 'The game waited while the tab was hidden.', 'Resume', function(){ api.onPause(false); });
+      else api.hide();
+    }
+  };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ api.onPause(!api.paused); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && !api.paused) api.onPause(true);
+  });
+  return api;
+})();
+</script>
+<script>
+(function(){
+  var KEY = 'artillery.stats';
+  var stats = NQ.load(KEY, {wins: 0, losses: 0});
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var angleEl = document.getElementById('angle');
+  var powerEl = document.getElementById('power');
+  var angleV = document.getElementById('angleV');
+  var powerV = document.getElementById('powerV');
+  var msgEl = document.getElementById('msg');
+  var fireBtn = document.getElementById('fire');
+
+  var terrain = [], hp = 100, chp = 100, wind = 0;
+  var myX = 44, cpuX = W - 44, myY = 0, cpuY = 0;
+  var shot = null, turn = 'me', over = false, busy = false;
+
+  function buildTerrain(){
+    terrain = [];
+    var base = H * 0.68, amp = H * 0.12;
+    var p1 = Math.random() * 6, p2 = Math.random() * 6;
+    for (var x=0;x<W;x++){
+      var y = base + Math.sin(x / 47 + p1) * amp + Math.sin(x / 19 + p2) * amp * 0.35;
+      terrain.push(Math.max(H * 0.42, Math.min(H - 24, y)));
+    }
+    myY = terrain[myX];
+    cpuY = terrain[cpuX];
+  }
+
+  function groundAt(x){
+    var i = Math.max(0, Math.min(W - 1, Math.round(x)));
+    return terrain[i];
+  }
+
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#101b31');
+    sky.addColorStop(1, '#0b1220');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (var x=0;x<W;x++) ctx.lineTo(x, terrain[x]);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fillStyle = '#2f5d3a';
+    ctx.fill();
+
+    // wind arrow
+    ctx.strokeStyle = 'rgba(159,178,212,.7)';
+    ctx.lineWidth = 2;
+    var wx = W / 2, wy = 22, len = Math.max(-40, Math.min(40, wind * 3));
+    ctx.beginPath();
+    ctx.moveTo(wx - len / 2, wy);
+    ctx.lineTo(wx + len / 2, wy);
+    ctx.stroke();
+    if (Math.abs(len) > 4){
+      ctx.beginPath();
+      ctx.moveTo(wx + len / 2, wy);
+      ctx.lineTo(wx + len / 2 - Math.sign(len) * 6, wy - 4);
+      ctx.lineTo(wx + len / 2 - Math.sign(len) * 6, wy + 4);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(159,178,212,.8)';
+      ctx.fill();
+    }
+
+    // cannons
+    drawCannon(myX, myY, '#6ee7ff');
+    drawCannon(cpuX, cpuY, '#ff8f6b');
+
+    // shell
+    if (shot){
+      ctx.beginPath();
+      ctx.arc(shot.x, shot.y, 3.4, 0, Math.PI * 2);
+      ctx.fillStyle = '#c7ee6e';
+      ctx.fill();
+    }
+
+    // health bars
+    bar(10, 10, hp, '#6ee7ff');
+    bar(W - 70, 10, chp, '#ff8f6b');
+  }
+
+  function drawCannon(x, y, color){
+    ctx.beginPath();
+    ctx.arc(x, y - 6, 9, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x, y - 6);
+    var rad = (turn === 'me' && x === myX ? angleEl.value : 45) * Math.PI / 180;
+    ctx.lineTo(x + Math.cos(rad) * 18, y - 6 - Math.sin(rad) * 18);
+    ctx.strokeStyle = '#e9eefb';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+  }
+
+  function bar(x, y, v, color){
+    ctx.fillStyle = 'rgba(255,255,255,.15)';
+    ctx.fillRect(x, y, 60, 7);
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, 60 * Math.max(0, v) / 100, 7);
+  }
+
+  function fire(){
+    if (over || busy || shot || turn !== 'me') return;
+    var a = +angleEl.value * Math.PI / 180;
+    var p = +powerEl.value;
+    shot = { x: myX, y: myY - 10, vx: Math.cos(a) * p * 3.1, vy: -Math.sin(a) * p * 3.1, mine: true };
+    busy = true;
+    msgEl.textContent = 'Shot away.';
+    NQ.say('Shot away.');
+  }
+
+  function cpuFire(){
+    var dx = myX - cpuX, dy = myY - cpuY;
+    var a = (30 + Math.random() * 25) * Math.PI / 180;
+    var p = 55 + Math.random() * 30;
+    // aim roughly at the player, then add error
+    var dist = Math.abs(dx);
+    p = Math.min(100, Math.max(30, dist / 2.6 + (Math.random() * 16 - 8)));
+    a = Math.min(80, Math.max(15, 45 + (Math.random() * 18 - 9)));
+    shot = { x: cpuX, y: cpuY - 10, vx: -Math.cos(a) * p * 3.1, vy: -Math.sin(a) * p * 3.1, mine: false };
+    busy = true;
+    msgEl.textContent = 'The computer fires.';
+  }
+
+  function explode(x, y, mine){
+    var radius = 26;
+    for (var i=Math.max(0, x - radius); i < Math.min(W, x + radius); i++){
+      var d = Math.abs(i - x) / radius;
+      var dip = (1 - d * d) * 22;
+      terrain[i] = Math.min(H - 4, terrain[i] + dip);
+    }
+    var tx = mine ? cpuX : myX;
+    var ty = mine ? cpuY : myY;
+    var dist = Math.hypot(x - tx, y - ty);
+    var dmg = dist < 18 ? 45 : (dist < 40 ? 18 : 0);
+    if (dmg){
+      if (mine) chp -= dmg; else hp -= dmg;
+      msgEl.textContent = (mine ? 'Direct hit! ' : 'You took a hit. ') + dmg + ' damage.';
+      NQ.say((mine ? 'Hit for ' : 'Took ') + dmg + '.');
+    } else {
+      msgEl.textContent = 'Missed.';
+    }
+    myY = terrain[myX];
+    cpuY = terrain[cpuX];
+    shot = null;
+    busy = false;
+    draw();
+    if (chp <= 0){ finish(true); return; }
+    if (hp <= 0){ finish(false); return; }
+    if (mine){
+      turn = 'cpu';
+      wind = Math.round((Math.random() * 16 - 8));
+      document.getElementById('wind').textContent = wind;
+      setTimeout(function(){ if (!over) cpuFire(); }, 600);
+    } else {
+      turn = 'me';
+      wind = Math.round((Math.random() * 16 - 8));
+      document.getElementById('wind').textContent = wind;
+      msgEl.textContent = 'Your turn. Wind ' + wind + '.';
+    }
+  }
+
+  function step(ms){
+    if (!shot) return;
+    var dt = ms / 1000;
+    shot.vy += 260 * dt;
+    shot.vx += wind * 6 * dt;
+    shot.x += shot.vx * dt;
+    shot.y += shot.vy * dt;
+    if (shot.x < 0 || shot.x > W || shot.y > H){ shot = null; busy = false; turn = turn === 'me' ? 'cpu' : 'me'; msgEl.textContent = 'Out of bounds.'; draw(); return; }
+    if (shot.y >= groundAt(shot.x)) explode(shot.x, groundAt(shot.x), shot.mine);
+  }
+
+  function finish(win){
+    over = true;
+    if (win) stats.wins = (stats.wins || 0) + 1;
+    else stats.losses = (stats.losses || 0) + 1;
+    NQ.save(KEY, stats);
+    document.getElementById('wins').textContent = stats.wins || 0;
+    draw();
+    NQ.show(win ? 'You win' : 'Computer wins', win ? 'The computer cannon is out.' : 'Your cannon is out.', 'Duel again', reset);
+    NQ.say(win ? 'You won the duel.' : 'The computer won the duel.');
+  }
+
+  function hud(){
+    document.getElementById('hp').textContent = Math.max(0, hp);
+    document.getElementById('chp').textContent = Math.max(0, chp);
+    document.getElementById('wind').textContent = wind;
+    document.getElementById('wins').textContent = stats.wins || 0;
+    angleV.textContent = angleEl.value;
+    powerV.textContent = powerEl.value;
+  }
+
+  function reset(){
+    NQ.hide();
+    hp = 100; chp = 100; shot = null; over = false; busy = false; turn = 'me';
+    wind = Math.round((Math.random() * 16 - 8));
+    buildTerrain();
+    hud(); draw();
+    msgEl.textContent = 'Set your shot and fire. Wind ' + wind + '.';
+  }
+
+  fireBtn.addEventListener('click', fire);
+  angleEl.addEventListener('input', function(){ angleV.textContent = angleEl.value; draw(); });
+  powerEl.addEventListener('input', function(){ powerV.textContent = powerEl.value; });
+  document.getElementById('restart').addEventListener('click', reset);
+  window.addEventListener('keydown', function(e){
+    if (e.key.toLowerCase() === 'r'){ reset(); return; }
+    if (e.key === 'ArrowLeft'){ angleEl.value = Math.max(10, +angleEl.value - 1); hud(); draw(); }
+    if (e.key === 'ArrowRight'){ angleEl.value = Math.min(80, +angleEl.value + 1); hud(); draw(); }
+    if (e.key === 'ArrowUp'){ powerEl.value = Math.min(100, +powerEl.value + 2); hud(); }
+    if (e.key === 'ArrowDown'){ powerEl.value = Math.max(20, +powerEl.value - 2); hud(); }
+    if (e.key === ' '){ e.preventDefault(); fire(); }
+  });
+
+  reset();
+  var last = 0;
+  function loop(t){
+    if (!last) last = t;
+    var dt = Math.min(50, t - last);
+    last = t;
+    if (!NQ.paused && !over){
+      if (shot) { step(dt); draw(); }
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.__game = {
+    state: function(){
+      return { hp: hp, chp: chp, wind: wind, turn: turn, over: over, busy: busy,
+               shot: shot ? { x: Math.round(shot.x), y: Math.round(shot.y), mine: shot.mine } : null,
+               myX: myX, cpuX: cpuX, myY: Math.round(myY), cpuY: Math.round(cpuY),
+               angle: +angleEl.value, power: +powerEl.value, stats: stats,
+               terrainSum: terrain.reduce(function(a, b){ return a + b; }, 0) };
+    },
+    fire: fire,
+    reset: reset,
+    step: function(ms){ if (shot) { step(ms); draw(); } },
+    cpuFire: cpuFire,
+    setShot: function(a, p){ angleEl.value = a; powerEl.value = p; hud(); },
+    aimAt: function(a, p){ angleEl.value = a; powerEl.value = p; hud(); fire(); },
+    ground: function(x){ return groundAt(x); }
+  };
+})();
+
+</script>
+</body>
+</html>

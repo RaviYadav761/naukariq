@@ -1,0 +1,51 @@
+{
+ "name": "Burger Rush",
+ "category": "Casual",
+ "title": "Burger Rush - Free Online Order Game Against the Clock",
+ "h1": "Burger Rush - Build the Order Before the Timer Ends",
+ "tagline": "Read the ticket, stack the layers, serve it hot.",
+ "metaDescription": "Play Burger Rush free online. Read each order ticket and tap the ingredients in the right order before the timer runs out. Touch and keyboard, best score saved.",
+ "keywords": [
+  "burger game",
+  "order game",
+  "cooking game online",
+  "free casual game",
+  "time management game",
+  "burger rush",
+  "बर्गर गेम"
+ ],
+ "related": [
+  "fruitmerge",
+  "fruitslice",
+  "bubblepop"
+ ],
+ "controls": {
+  "mobile": "Tap ingredients in the order shown on the ticket, then tap Serve.",
+  "desktop": "Click ingredients, then Serve.",
+  "keyboard": "1 to 6 pick an ingredient, Enter serves, Backspace clears the stack, R restarts."
+ },
+ "howToPlay": [
+  "A ticket at the top shows the order: the ingredients, in order, from the bottom of the burger up.",
+  "Tap the ingredients in that order to build the stack.",
+  "Tap Serve when the stack matches the ticket.",
+  "Every correct order adds time and score; a wrong one costs time.",
+  "The clock keeps running and orders get longer as you go."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "burgerrush.stats"
+ },
+ "features": [
+  "order tickets",
+  "stack building",
+  "rising difficulty",
+  "timer pressure",
+  "best score saved"
+ ],
+ "slug": "burgerrush",
+ "entry": "index.html",
+ "logo": "/games/burgerrush/logo.svg",
+ "screenshot": "/games/burgerrush/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

@@ -1,0 +1,51 @@
+{
+ "name": "Ski Slalom",
+ "category": "Sports",
+ "title": "Ski Slalom - Free Online Downhill Gate Dodging Game",
+ "h1": "Ski Slalom - Thread Every Gate on the Way Down",
+ "tagline": "Steer between the flags and the hill keeps getting faster.",
+ "metaDescription": "Play Ski Slalom free online. Steer down a speeding slope, thread the gates and keep your lives. Speed rises the further you get. Touch and keyboard, best run saved.",
+ "keywords": [
+  "ski game",
+  "slalom game",
+  "free skiing game online",
+  "downhill game",
+  "winter sports game",
+  "ski slalom",
+  "स्की खेल"
+ ],
+ "related": [
+  "racing",
+  "flappyflyer",
+  "dodgerun"
+ ],
+ "controls": {
+  "mobile": "Drag left and right on the slope to steer.",
+  "desktop": "Move the mouse, or use the left and right arrows.",
+  "keyboard": "Arrows steer, R restarts."
+ },
+ "howToPlay": [
+  "You ski down a slope that scrolls towards you.",
+  "Gates come at you in pairs of flags, and you have to pass between them.",
+  "Touch a flag and you lose one of your three lives.",
+  "The further you get, the faster the hill comes at you.",
+  "Your score is the gates you clear."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "skislalom.stats"
+ },
+ "features": [
+  "endless generated slope",
+  "rising speed",
+  "three lives",
+  "drag or keyboard steering",
+  "best run saved"
+ ],
+ "slug": "skislalom",
+ "entry": "index.html",
+ "logo": "/games/skislalom/logo.svg",
+ "screenshot": "/games/skislalom/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

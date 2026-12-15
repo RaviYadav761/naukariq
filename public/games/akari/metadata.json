@@ -1,0 +1,51 @@
+{
+ "name": "Light Up",
+ "category": "Logic",
+ "title": "Light Up - Free Online Akari Logic Puzzle",
+ "h1": "Light Up - Bulbs, Shadows and a Grid to Fill",
+ "tagline": "Place bulbs until every square is lit, with none facing another.",
+ "metaDescription": "Play Light Up (Akari) free online. Place bulbs so every square is lit while no two bulbs see each other. Fresh puzzles every round, touch controls, solved count saved.",
+ "keywords": [
+  "light up puzzle",
+  "akari puzzle",
+  "free logic puzzle",
+  "bulb puzzle",
+  "grid puzzle online",
+  "light up game",
+  "लाइट अप पहेली"
+ ],
+ "related": [
+  "lasermaze",
+  "nonogram",
+  "lightsout"
+ ],
+ "controls": {
+  "mobile": "Tap an empty square to place a bulb, tap a bulb to remove it.",
+  "desktop": "Click a square to place or remove a bulb.",
+  "keyboard": "R loads a new puzzle."
+ },
+ "howToPlay": [
+  "The grid has walls and open squares.",
+  "A bulb lights its own square and every square in its row and column until a wall stops the light.",
+  "Every open square has to be lit when you finish.",
+  "No two bulbs may see each other: if they are in the same row or column with nothing between them, that is illegal.",
+  "Tap a square to place a bulb, tap it again to take it away."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "akari.stats"
+ },
+ "features": [
+  "generated puzzles, always solvable",
+  "live lighting",
+  "conflict highlighting",
+  "wall blocks",
+  "solved count saved"
+ ],
+ "slug": "akari",
+ "entry": "index.html",
+ "logo": "/games/akari/logo.svg",
+ "screenshot": "/games/akari/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

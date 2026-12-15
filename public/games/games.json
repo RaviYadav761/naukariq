@@ -2,7 +2,7 @@
  "section": "games",
  "basePath": "/games/",
  "updated": "2026-12-15",
- "count": 108,
+ "count": 118,
  "games": [
   {
    "slug": "backgammon",
@@ -1191,6 +1191,116 @@
    "screenshot": "/games/chess/screenshot-1.png",
    "metaFile": "chess/metadata.json",
    "tagline": "Castling, en passant, promotion and a computer that thinks ahead."
+  },
+  {
+   "slug": "shutthebox",
+   "name": "Shut the Box",
+   "category": "Dice",
+   "path": "/games/shutthebox/",
+   "entry": "index.html",
+   "logo": "/games/shutthebox/logo.svg",
+   "screenshot": "/games/shutthebox/screenshot-1.png",
+   "metaFile": "shutthebox/metadata.json",
+   "tagline": "Two dice, nine tiles, and a lower score to beat."
+  },
+  {
+   "slug": "knifethrow",
+   "name": "Knife Throw",
+   "category": "Timing",
+   "path": "/games/knifethrow/",
+   "entry": "index.html",
+   "logo": "/games/knifethrow/logo.svg",
+   "screenshot": "/games/knifethrow/screenshot-1.png",
+   "metaFile": "knifethrow/metadata.json",
+   "tagline": "Tap at the right moment and keep the blades apart."
+  },
+  {
+   "slug": "mancala",
+   "name": "Mancala",
+   "category": "Strategy",
+   "path": "/games/mancala/",
+   "entry": "index.html",
+   "logo": "/games/mancala/logo.svg",
+   "screenshot": "/games/mancala/screenshot-1.png",
+   "metaFile": "mancala/metadata.json",
+   "tagline": "Drop a stone in every pit and keep the last one for yourself."
+  },
+  {
+   "slug": "ninemensmorris",
+   "name": "Nine Men's Morris",
+   "category": "Strategy",
+   "path": "/games/ninemensmorris/",
+   "entry": "index.html",
+   "logo": "/games/ninemensmorris/logo.svg",
+   "screenshot": "/games/ninemensmorris/screenshot-1.png",
+   "metaFile": "ninemensmorris/metadata.json",
+   "tagline": "Place, slide and mill your way to three in a row."
+  },
+  {
+   "slug": "cryptogram",
+   "name": "Cryptogram",
+   "category": "Word",
+   "path": "/games/cryptogram/",
+   "entry": "index.html",
+   "logo": "/games/cryptogram/logo.svg",
+   "screenshot": "/games/cryptogram/screenshot-1.png",
+   "metaFile": "cryptogram/metadata.json",
+   "tagline": "Every letter stands for another. Work out which."
+  },
+  {
+   "slug": "burgerrush",
+   "name": "Burger Rush",
+   "category": "Casual",
+   "path": "/games/burgerrush/",
+   "entry": "index.html",
+   "logo": "/games/burgerrush/logo.svg",
+   "screenshot": "/games/burgerrush/screenshot-1.png",
+   "metaFile": "burgerrush/metadata.json",
+   "tagline": "Read the ticket, stack the layers, serve it hot."
+  },
+  {
+   "slug": "lasermaze",
+   "name": "Laser Maze",
+   "category": "Puzzle",
+   "path": "/games/lasermaze/",
+   "entry": "index.html",
+   "logo": "/games/lasermaze/logo.svg",
+   "screenshot": "/games/lasermaze/screenshot-1.png",
+   "metaFile": "lasermaze/metadata.json",
+   "tagline": "Rotate mirrors until the beam reaches every target."
+  },
+  {
+   "slug": "akari",
+   "name": "Light Up",
+   "category": "Logic",
+   "path": "/games/akari/",
+   "entry": "index.html",
+   "logo": "/games/akari/logo.svg",
+   "screenshot": "/games/akari/screenshot-1.png",
+   "metaFile": "akari/metadata.json",
+   "tagline": "Place bulbs until every square is lit, with none facing another."
+  },
+  {
+   "slug": "artillery",
+   "name": "Artillery Duel",
+   "category": "Strategy",
+   "path": "/games/artillery/",
+   "entry": "index.html",
+   "logo": "/games/artillery/logo.svg",
+   "screenshot": "/games/artillery/screenshot-1.png",
+   "metaFile": "artillery/metadata.json",
+   "tagline": "Set the angle and the power, then watch the shell fall."
+  },
+  {
+   "slug": "skislalom",
+   "name": "Ski Slalom",
+   "category": "Sports",
+   "path": "/games/skislalom/",
+   "entry": "index.html",
+   "logo": "/games/skislalom/logo.svg",
+   "screenshot": "/games/skislalom/screenshot-1.png",
+   "metaFile": "skislalom/metadata.json",
+   "tagline": "Steer between the flags and the hill keeps getting faster."
   }
  ]
 }

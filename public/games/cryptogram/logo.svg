@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 46" width="46" height="46" role="img" aria-label="Cryptogram letters">
+  <rect x="1" y="1" width="44" height="44" rx="10" fill="#111a2c" stroke="#2b3a56"/>
+  <g font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="middle">
+    <text x="14" y="24" fill="#c7ee6e">Q</text>
+    <text x="23" y="24" fill="#6ee7ff">X</text>
+    <text x="32" y="24" fill="#9fb2d4">W</text>
+  </g>
+  <g stroke="#3b4a68" stroke-width="2">
+    <line x1="9" y1="29" x2="19" y2="29"/><line x1="18" y1="29" x2="28" y2="29"/><line x1="27" y1="29" x2="37" y2="29"/>
+  </g>
+</svg>

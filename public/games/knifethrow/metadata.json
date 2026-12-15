@@ -1,0 +1,51 @@
+{
+ "name": "Knife Throw",
+ "category": "Timing",
+ "title": "Knife Throw - Free Online Timing Game with a Spinning Log",
+ "h1": "Knife Throw - Stick Every Knife, Miss the Others",
+ "tagline": "Tap at the right moment and keep the blades apart.",
+ "metaDescription": "Play Knife Throw free online. Tap to throw knives into a spinning log without hitting the ones already there. Speed rises every level. Touch and keyboard, best score saved.",
+ "keywords": [
+  "knife throw",
+  "knife hit game",
+  "timing game",
+  "free arcade game",
+  "tap timing game",
+  "spinning log game",
+  "चाकू खेल"
+ ],
+ "related": [
+  "reactiontap",
+  "darts",
+  "archery"
+ ],
+ "controls": {
+  "mobile": "Tap anywhere on the board to throw a knife.",
+  "desktop": "Click to throw, or press Space.",
+  "keyboard": "Space or Enter throws, R restarts."
+ },
+ "howToPlay": [
+  "A log spins in the middle of the board and you throw knives at it from below.",
+  "Each knife sticks where the log was facing when you tapped.",
+  "If a knife lands on top of one already stuck there, you lose a life.",
+  "Clear all the knives for a level and the log speeds up for the next one.",
+  "You have three lives and one score."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "knifethrow.stats"
+ },
+ "features": [
+  "spinning log timing",
+  "three lives",
+  "rising speed",
+  "canvas rendering",
+  "best score saved"
+ ],
+ "slug": "knifethrow",
+ "entry": "index.html",
+ "logo": "/games/knifethrow/logo.svg",
+ "screenshot": "/games/knifethrow/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

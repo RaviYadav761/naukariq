@@ -1,6 +1,6 @@
 # naukriq games section
 
-108 static, self-contained browser games plus a searchable hub. Copy `games/` to the site root.
+118 static, self-contained browser games plus a searchable hub. Copy `games/` to the site root.
 
 ```
 /games/index.html              hub: grid + search + category filter (light theme, matches the site)
@@ -158,3 +158,13 @@ All game code and art here is original, written for naukriq. No third-party game
 | Crazy Eights | `crazyeights` | Cards | Match the suit or the number. Eights change everything. |
 | Rummy | `rummy` | Cards | Build sets and runs until your whole hand fits together. |
 | Chess | `chess` | Strategy | Castling, en passant, promotion and a computer that thinks ahead. |
+| Shut the Box | `shutthebox` | Dice | Two dice, nine tiles, and a lower score to beat. |
+| Knife Throw | `knifethrow` | Timing | Tap at the right moment and keep the blades apart. |
+| Mancala | `mancala` | Strategy | Drop a stone in every pit and keep the last one for yourself. |
+| Nine Men's Morris | `ninemensmorris` | Strategy | Place, slide and mill your way to three in a row. |
+| Cryptogram | `cryptogram` | Word | Every letter stands for another. Work out which. |
+| Burger Rush | `burgerrush` | Casual | Read the ticket, stack the layers, serve it hot. |
+| Laser Maze | `lasermaze` | Puzzle | Rotate mirrors until the beam reaches every target. |
+| Light Up | `akari` | Logic | Place bulbs until every square is lit, with none facing another. |
+| Artillery Duel | `artillery` | Strategy | Set the angle and the power, then watch the shell fall. |
+| Ski Slalom | `skislalom` | Sports | Steer between the flags and the hill keeps getting faster. |

@@ -1,0 +1,51 @@
+{
+ "name": "Laser Maze",
+ "category": "Puzzle",
+ "title": "Laser Maze - Free Online Mirror and Laser Puzzle",
+ "h1": "Laser Maze - Turn the Mirrors, Hit the Targets",
+ "tagline": "Rotate mirrors until the beam reaches every target.",
+ "metaDescription": "Play Laser Maze free online. Rotate mirrors to bounce a laser beam into every target on the grid. Fresh puzzles every round, touch and keyboard, puzzles solved saved.",
+ "keywords": [
+  "laser puzzle",
+  "mirror puzzle",
+  "free puzzle game",
+  "light beam game",
+  "logic puzzle online",
+  "laser maze",
+  "लेज़र पहेली"
+ ],
+ "related": [
+  "pipeflow",
+  "lightsout",
+  "akari"
+ ],
+ "controls": {
+  "mobile": "Tap a mirror to rotate it a quarter turn.",
+  "desktop": "Click a mirror to rotate it.",
+  "keyboard": "R restarts with a new puzzle."
+ },
+ "howToPlay": [
+  "A laser enters the grid from the left and travels in a straight line.",
+  "Mirrors send the beam off at a right angle: one slant turns it one way, the other slant turns it the other way.",
+  "Tap any mirror to rotate it a quarter turn and watch the beam move.",
+  "Every target on the grid has to be hit by the beam at the same time.",
+  "When all targets are lit the puzzle is solved."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "lasermaze.stats"
+ },
+ "features": [
+  "generated puzzles, always solvable",
+  "live beam tracing",
+  "rotating mirrors",
+  "targets and blockers",
+  "solved count saved"
+ ],
+ "slug": "lasermaze",
+ "entry": "index.html",
+ "logo": "/games/lasermaze/logo.svg",
+ "screenshot": "/games/lasermaze/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

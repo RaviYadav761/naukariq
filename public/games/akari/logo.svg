@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 46" width="46" height="46" role="img" aria-label="Light up bulbs">
+  <rect x="1" y="1" width="44" height="44" rx="10" fill="#111a2c" stroke="#2b3a56"/>
+  <rect x="8" y="8" width="30" height="30" rx="4" fill="#141f36"/>
+  <g stroke="#3a4a22" stroke-width="3">
+    <line x1="16" y1="16" x2="30" y2="16"/><line x1="16" y1="16" x2="16" y2="30"/>
+    <line x1="30" y1="30" x2="30" y2="16"/><line x1="30" y1="30" x2="16" y2="30"/>
+  </g>
+  <circle cx="16" cy="16" r="4.2" fill="#c7ee6e"/>
+  <circle cx="30" cy="30" r="4.2" fill="#c7ee6e"/>
+  <rect x="21" y="21" width="6" height="6" fill="#2b3852"/>
+</svg>

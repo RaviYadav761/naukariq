@@ -1,0 +1,51 @@
+{
+ "name": "Shut the Box",
+ "category": "Dice",
+ "title": "Shut the Box - Free Online Dice Game with Nine Tiles",
+ "h1": "Shut the Box - Roll, Add Up, Close the Tiles",
+ "tagline": "Two dice, nine tiles, and a lower score to beat.",
+ "metaDescription": "Play Shut the Box free online. Roll two dice and close tiles that add up to the roll, then keep going until nothing fits. Lowest score wins, best saved. Touch and keyboard.",
+ "keywords": [
+  "shut the box",
+  "dice game",
+  "free dice game online",
+  "number tiles game",
+  "pub dice game",
+  "shut the box online",
+  "पासा खेल"
+ ],
+ "related": [
+  "farkle",
+  "yahtzee",
+  "dominoes"
+ ],
+ "controls": {
+  "mobile": "Tap Roll, then tap tiles whose numbers add up to the dice total.",
+  "desktop": "Click Roll, then click tiles to close them.",
+  "keyboard": "Space rolls, 1 to 9 close a tile, Backspace clears the selection, R restarts."
+ },
+ "howToPlay": [
+  "Nine tiles numbered one to nine start open.",
+  "Roll two dice and add them up.",
+  "Tap any open tiles whose numbers add up to that total, and they stay closed.",
+  "Roll again and keep going until no open tiles can make the total.",
+  "Your score is the sum of the tiles still open, so you want it as low as you can get."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "shutthebox.stats"
+ },
+ "features": [
+  "nine tiles and two dice",
+  "smart bust detection",
+  "shut the box bonus",
+  "lowest score saved",
+  "tap or keyboard controls"
+ ],
+ "slug": "shutthebox",
+ "entry": "index.html",
+ "logo": "/games/shutthebox/logo.svg",
+ "screenshot": "/games/shutthebox/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

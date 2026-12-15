@@ -1,0 +1,51 @@
+{
+ "name": "Cryptogram",
+ "category": "Word",
+ "title": "Cryptogram - Free Online Cipher Puzzle to Crack",
+ "h1": "Cryptogram - Crack the Substitution Cipher",
+ "tagline": "Every letter stands for another. Work out which.",
+ "metaDescription": "Play Cryptogram free online. Crack a substitution cipher by working out which letter stands for which, using word shapes and letter patterns. Touch and keyboard, solved count saved.",
+ "keywords": [
+  "cryptogram",
+  "cipher puzzle",
+  "substitution cipher game",
+  "word puzzle online",
+  "free cryptogram",
+  "code breaking game",
+  "क्रिप्टोग्राम"
+ ],
+ "related": [
+  "wordscramble",
+  "hangman",
+  "wordguess"
+ ],
+ "controls": {
+  "mobile": "Tap a coded letter in the puzzle, then tap the letter you think it is on the keypad.",
+  "desktop": "Click a letter, then type the letter on your keyboard.",
+  "keyboard": "A to Z assign a letter, Backspace clears, Tab moves to the next letter, R restarts."
+ },
+ "howToPlay": [
+  "A short sentence is written in code: every letter has been swapped for a different one.",
+  "The same code letter always means the same real letter, and the swap is never a letter onto itself.",
+  "Tap a coded letter, then choose the letter you think it stands for.",
+  "Look at short words, double letters and apostrophes to get your first foothold.",
+  "The puzzle is solved when every letter you have filled in is right."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "cryptogram.stats"
+ },
+ "features": [
+  "random substitution each round",
+  "letter keypad and keyboard input",
+  "clue letter on request",
+  "solved count saved",
+  "word shape hints"
+ ],
+ "slug": "cryptogram",
+ "entry": "index.html",
+ "logo": "/games/cryptogram/logo.svg",
+ "screenshot": "/games/cryptogram/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

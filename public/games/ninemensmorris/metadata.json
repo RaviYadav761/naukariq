@@ -1,0 +1,52 @@
+{
+ "name": "Nine Men's Morris",
+ "category": "Strategy",
+ "title": "Nine Men's Morris - Free Online Board Game Against the Computer",
+ "h1": "Nine Men's Morris - Line Up Three, Take a Piece",
+ "tagline": "Place, slide and mill your way to three in a row.",
+ "metaDescription": "Play Nine Men's Morris free online against the computer. Place nine pieces, slide them along the lines, form mills to capture, and win by reducing the computer to two pieces.",
+ "keywords": [
+  "nine mens morris",
+  "mills board game",
+  "free board game online",
+  "strategy game",
+  "three in a row game",
+  "morris game",
+  "नाइन मेन्स मॉरिस"
+ ],
+ "related": [
+  "mancala",
+  "checkers",
+  "gomoku"
+ ],
+ "controls": {
+  "mobile": "Tap an empty point to place a piece, tap your piece then an empty neighbour to move it.",
+  "desktop": "Click to place and to move.",
+  "keyboard": "R restarts the game."
+ },
+ "howToPlay": [
+  "You and the computer each have nine pieces.",
+  "First you take turns placing pieces on the twenty four points of the board.",
+  "Three of your pieces in a straight line is a mill, and a mill lets you remove one of the computer's pieces.",
+  "Once all nine are placed you slide a piece along a line to a neighbouring empty point.",
+  "A player with only three pieces left may fly to any empty point.",
+  "You win when the computer has two pieces left or cannot move."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "ninemensmorris.stats"
+ },
+ "features": [
+  "placement, moving and flying phases",
+  "mill capture",
+  "computer with search",
+  "legal move checking",
+  "results saved"
+ ],
+ "slug": "ninemensmorris",
+ "entry": "index.html",
+ "logo": "/games/ninemensmorris/logo.svg",
+ "screenshot": "/games/ninemensmorris/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

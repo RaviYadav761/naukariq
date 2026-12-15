@@ -1,0 +1,51 @@
+{
+ "name": "Artillery Duel",
+ "category": "Strategy",
+ "title": "Artillery Duel - Free Online Cannon Game Against the Computer",
+ "h1": "Artillery Duel - Angle, Power, One Shot at a Time",
+ "tagline": "Set the angle and the power, then watch the shell fall.",
+ "metaDescription": "Play Artillery Duel free online. Set the angle and power, fire at the computer's cannon and watch the wind carry your shell. Terrain craters, turn based, touch controls.",
+ "keywords": [
+  "artillery game",
+  "cannon game",
+  "free shooting game",
+  "turn based tank game",
+  "angle and power game",
+  "artillery duel",
+  "तोप खेल"
+ ],
+ "related": [
+  "archery",
+  "darts",
+  "penaltykick"
+ ],
+ "controls": {
+  "mobile": "Drag the angle and power sliders, then tap Fire.",
+  "desktop": "Use the sliders or the arrow keys, then press Fire.",
+  "keyboard": "Up and down change power, left and right change angle, Space fires, R restarts."
+ },
+ "howToPlay": [
+  "You and the computer each have a cannon on opposite hills.",
+  "Set the angle of your barrel and the power of the shot.",
+  "Fire and watch the shell arc; gravity pulls it down and the wind pushes it sideways.",
+  "The blast damages the other cannon, and it also blows a crater in the hill.",
+  "First cannon destroyed loses the duel."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "artillery.stats"
+ },
+ "features": [
+  "angle and power aiming",
+  "wind on every shot",
+  "destructible terrain",
+  "computer gunner",
+  "wins saved"
+ ],
+ "slug": "artillery",
+ "entry": "index.html",
+ "logo": "/games/artillery/logo.svg",
+ "screenshot": "/games/artillery/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}
