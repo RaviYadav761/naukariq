@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BY_DAY, DAYS, prettyDate } from '@/lib/data';
 import { Btn, Crumbs, Eyebrow, H1, Lede, RowList, Shell } from '@/components/ui';
+import { JsonLd, listLd } from '@/components/JsonLd';
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -33,13 +34,20 @@ export default async function DayPage({ params }: { params: Promise<{ date: stri
   return (
     <Shell active="/latest/">
       <Crumbs items={[['/', 'NaukriQ'], ['/day/', 'Days'], ['', human]]} />
-      <Eyebrow>Day</Eyebrow>
+      <JsonLd
+        data={listLd({
+          name: `Launches on ${human}`,
+          description: `${items.length} launches announced on ${human}, ordered by launch traction.`,
+          url: `https://naukriq.me/day/${date}/`,
+          items: items.map((x) => ({ name: x.name, url: `https://naukriq.me/site/${x.slug}/` })),
+        })}
+      />      <Eyebrow>Day</Eyebrow>
       <H1>Launched on {human}</H1>
       <Lede>
         {items.length} launch{items.length === 1 ? '' : 'es'} were announced on this day, ordered by the traction each one got.{' '}
         <Link className="text-txt underline decoration-line underline-offset-2" href="/latest/">Everything, newest first</Link>
         {' · '}
-        <Link className="text-txt underline decoration-line underline-offset-2" href="/this-week/">This week</Link>
+        <Link className="text-txt underline decoration-line underline-offset-2" href="/latest/?range=week">This week</Link>
       </Lede>
       <div className="mt-4"><RowList items={items} /></div>
       {(newer || older) && (

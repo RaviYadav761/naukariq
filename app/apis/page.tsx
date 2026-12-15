@@ -3,21 +3,22 @@ import { API_BY_CAT, API_CATS, API_NOSIGNUP, API_ROWS, API_SIGNUP, APIS, prettyD
 import { BottomNav, Foot, Nav, SectionTitle } from '@/components/ui';
 
 export const metadata = {
-  title: `Free APIs by category: ${API_ROWS.length} with a free tier | NaukriQ`,
+  title: `Free API list: ${API_ROWS.length} APIs, free tier documented | NaukriQ`,
   description: `${API_ROWS.length} real APIs with a free tier, grouped by what they do: video, voice, image, text, data, maps, dev tools, finance and news. Every docs link was checked on ${prettyDate(APIS.updated)}.`,
-  alternates: { canonical: '/apis/' },
+  alternates: { canonical: '/apis/', types: { 'application/rss+xml': '/feed.xml' } },
 };
 
 export default function ApisHub() {
   return (
-    <div className="mx-auto max-w-[920px] px-5 pb-24 pt-5 sm:px-6 md:pb-16">
-      <Nav active="/apis/" />
+    <>
+    <Nav active="/apis/" />
+    <div className="mx-auto max-w-[1180px] px-5 pb-24 pt-8 sm:px-7 md:pb-16">
       <p className="mb-3.5 text-[11.5px] text-dim">
         <Link href="/" className="text-mut hover:text-txt">NaukriQ</Link> / Free APIs
       </p>
       <p className="mb-2 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-accent">Free APIs</p>
       <h1 className="mb-2.5 text-[30px] font-bold leading-[1.12] tracking-[-0.02em] sm:text-[36px]">
-        {API_ROWS.length} APIs with a free tier.
+        Free API list: {API_ROWS.length} APIs, free tier documented.
       </h1>
       <p className="max-w-[62ch] text-[14px] leading-relaxed text-mut">
         Every entry says what the API does, what its free tier is, whether you need to sign up, and where the docs are.
@@ -32,6 +33,30 @@ export default function ApisHub() {
             <span className="text-[11px] text-dim">{API_BY_CAT[c].length} APIs</span>
           </Link>
         ))}
+      </div>
+
+      <div className="mt-6 rounded-2xl border border-line bg-surf p-4">
+        <p className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-accent">Free AI APIs, no key</p>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-mut">
+          Text and language APIs in this list that answer without an account, a key or a card. That is the closest thing
+          to a &quot;free AI API key&quot;: there is no key to get. Docs links were checked on {prettyDate(APIS.updated)}.
+        </p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {API_ROWS.filter((a) => a.category === 'text' && !a.signup).map((a) => (
+            <a
+              key={a.slug}
+              href={a.docs}
+              rel="nofollow noopener"
+              target="_blank"
+              className="rounded-full border border-line bg-surf2 px-3 py-1.5 text-[11.5px] text-mut hover:text-txt"
+            >
+              {a.name}
+            </a>
+          ))}
+        </div>
+        <p className="mt-2 text-[11px] text-dim">
+          Free tiers change. If one of these starts asking for a key, the provider&apos;s own docs are the truth, not this page.
+        </p>
       </div>
 
       <p className="mt-4 text-[11.5px] text-dim">
@@ -71,5 +96,6 @@ export default function ApisHub() {
 
       <Foot />
     </div>
+    </>
   );
 }

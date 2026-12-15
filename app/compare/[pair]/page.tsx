@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { CATNAME, CMP_PAIRS, PRICING, ROWS, metricLabel, prettyDate, rankLine, type Row } from '@/lib/data';
+import { CATNAME, CMP_PAIRS, PRICING, ROWS, TODAY, metricLabel, prettyDate, rankLine, sourceLabel, type Row } from '@/lib/data';
 import { Btn, Crumbs, Eyebrow, H1, Lede, Note, Shell } from '@/components/ui';
+import { JsonLd } from '@/components/JsonLd';
 
 export const dynamicParams = false;
 
@@ -18,10 +19,10 @@ function facts(r: Row): [string, string][] {
     ['Category', CATNAME[r.category] || 'Other'],
     ['Launched', prettyDate(r.date)],
     ['Pricing', PRICING[r.pricing] || 'Not stated'],
-    ['Launch score', `${metricLabel(r)} (from ${r.source})`],
+    ['Launch score', `${metricLabel(r)} (from ${sourceLabel(r.source)})`],
     ['Traction rank', `#${r.trank} of ${ROWS.length}`],
     ['Domain popularity', rankLine(r)],
-    ['Announced on', r.source],
+    ['Announced on', sourceLabel(r.source)],
     ['Website', r.domain],
   ];
 }
@@ -65,7 +66,30 @@ export default async function ComparePage({ params }: { params: Promise<{ pair: 
   return (
     <Shell>
       <Crumbs items={[['/', 'NaukriQ'], ['/compare/', 'Compare'], ['', `${a.name} vs ${b.name}`]]} />
-      <Eyebrow>Compare · {n}</Eyebrow>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: `${p.a.name} vs ${p.b.name}`,
+          description: vsPara(p.a, p.b).slice(0, 300),
+          url: `https://naukriq.me/compare/${p.a.slug}-vs-${p.b.slug}/`,
+          image: ['https://naukriq.me/og-image.png'],
+          datePublished: p.a.date < p.b.date ? p.a.date : p.b.date,
+          dateModified: TODAY,
+          author: { '@type': 'Organization', name: 'NaukriQ', url: 'https://naukriq.me/about/' },
+          publisher: {
+            '@type': 'Organization',
+            name: 'NaukriQ',
+            url: 'https://naukriq.me/',
+            logo: { '@type': 'ImageObject', url: 'https://naukriq.me/icon-512.png' },
+          },
+          about: [
+            { '@type': 'SoftwareApplication', name: p.a.name, url: p.a.url },
+            { '@type': 'SoftwareApplication', name: p.b.name, url: p.b.url },
+          ],
+          isPartOf: { '@type': 'WebSite', name: 'NaukriQ', url: 'https://naukriq.me/' },
+        }}
+      />      <Eyebrow>Compare · {n}</Eyebrow>
       <H1>{a.name} vs {b.name}</H1>
       <Lede>{vsPara(a, b)}</Lede>
       <div className="mt-5 overflow-x-auto rounded-xl border border-line">

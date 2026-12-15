@@ -79,7 +79,7 @@ export default function SearchClient({ rows, cats }: { rows: SearchRow[]; cats: 
       <div className="mt-1">
         {shown.map((r) => (
           <div key={r.slug} className="grid grid-cols-[36px_1fr_auto] items-baseline gap-3 border-b border-line py-2.5">
-            <span className="text-[11px] tabular-nums text-dim">{String(r.trank).padStart(2, '0')}</span>
+            <span className="text-[11px] tabular-nums text-dim">{r.trank}</span>
             <a href={`/site/${r.slug}/`} className="min-w-0 truncate text-[13.5px] font-semibold text-txt hover:text-accent">{r.name}</a>
             <span className="whitespace-nowrap text-[11px] text-dim">{r.catLabel} · {r.metric} · {r.date}</span>
           </div>

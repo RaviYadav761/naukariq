@@ -7,6 +7,8 @@ import {
 import {
   ApiCatNav, ApiLaunchBlock, ApiRow, Btn, Crumbs, Eyebrow, Facts, H1, Lede, Note, RelCard, SectionTitle, Shell, Tagline,
 } from '@/components/ui';
+import AffiliateSlot from '@/components/AffiliateSlot';
+import { JsonLd, listLd } from '@/components/JsonLd';
 
 export const dynamicParams = false;
 
@@ -56,6 +58,14 @@ export default async function ApiRoute({ params }: { params: Promise<{ slug: str
     const rows = API_BY_CAT[c];
     return (
       <Shell active="/apis/">
+        <JsonLd
+          data={listLd({
+            name: `Free ${n} APIs`,
+            description: `${rows.length} ${n.toLowerCase()} APIs with a free tier, with the free tier each one documents and whether signup is needed.`,
+            url: `https://naukriq.me/apis/${c}/`,
+            items: rows.map((a) => ({ name: a.name, url: `https://naukriq.me/apis/${a.slug}/` })),
+          })}
+        />
         <Crumbs items={[['/', 'NaukriQ'], ['/apis/', 'Free APIs'], ['', n]]} />
         <Eyebrow>Free APIs · {n}</Eyebrow>
         <H1>Free {n} APIs</H1>
@@ -112,6 +122,7 @@ export default async function ApiRoute({ params }: { params: Promise<{ slug: str
           <Btn href={a.docs} primary external>Open the docs ↗</Btn>
           <Btn href={`/apis/${c}/`}>All {n} APIs</Btn>
         </div>
+        <AffiliateSlot pageKey={`apis/${a.slug}`} />
         <Note>
           Free tiers change without notice. This page records what the provider documented when the link was checked; read
           the provider&apos;s pricing page before you build on a limit.

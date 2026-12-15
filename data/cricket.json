@@ -1,0 +1,20 @@
+{
+ "updated": "2026-12-15T01:07:43.451Z",
+ "day": "2026-12-15",
+ "source": "TheSportsDB",
+ "events": [
+  {
+   "name": "Brisbane Heat vs Sydney Sixers",
+   "league": "Australian Big Bash League",
+   "home": "Brisbane Heat",
+   "away": "Sydney Sixers",
+   "homeScore": null,
+   "awayScore": null,
+   "status": "",
+   "venue": "The Gabba",
+   "time": "08:15:00",
+   "id": "2620632"
+  }
+ ],
+ "error": null
+}

@@ -5,7 +5,7 @@ import { Crumbs, Eyebrow, H1, Lede, RelCard, Shell } from '@/components/ui';
 export const metadata: Metadata = {
   title: 'Browse launches by use case | NaukriQ',
   description: 'Coding, video editing, presentations, design and writing: launches grouped by the words their own descriptions use, ranked by launch traction.',
-  alternates: { canonical: '/use/' },
+  alternates: { canonical: '/use/', types: { 'application/rss+xml': '/feed.xml' } },
 };
 
 export default function UseHub() {

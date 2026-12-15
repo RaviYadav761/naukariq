@@ -1,0 +1,648 @@
+{
+ "updated": "2026-12-15T01:07:42.347Z",
+ "feeds": [
+  {
+   "id": "ndtv",
+   "name": "NDTV",
+   "url": "https://feeds.feedburner.com/ndtvnews-top-stories",
+   "count": 20
+  },
+  {
+   "id": "bbchindi",
+   "name": "BBC Hindi",
+   "url": "https://feeds.bbci.co.uk/hindi/rss.xml",
+   "count": 25
+  },
+  {
+   "id": "thehindu",
+   "name": "The Hindu",
+   "url": "https://www.thehindu.com/news/national/feeder/default.rss",
+   "count": 25
+  },
+  {
+   "id": "indianexpress",
+   "name": "Indian Express",
+   "url": "https://indianexpress.com/section/india/feed/",
+   "count": 25
+  }
+ ],
+ "items": [
+  {
+   "title": "India, U.S. announce ‘substantial conclusion in the negotiations for an interim trade deal’",
+   "link": "https://www.thehindu.com/news/national/india-us-ink-historic-trade-deal-in-presence-of-pm-modi-president-trump/article71815682.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-15T00:51:36.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Tribunal quashes I-T order against NGO registration under defunct provision",
+   "link": "https://indianexpress.com/article/india/tribunal-quashes-i-t-order-against-ngo-registration-under-defunct-provision-11005815/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-15T00:45:49.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Stop SP, Congress in UP, or Jinnah will be glorified again: Amit Shah at Agra rally",
+   "link": "https://indianexpress.com/article/india/stop-sp-congress-in-up-or-jinnah-will-be-glorified-again-amit-shah-at-agra-rally-11005877/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-15T00:45:35.000Z",
+   "topic": "politics"
+  },
+  {
+   "title": "G20 Deep, G20 Fair, G20 Fast: PM Modi proposes three initiatives to boost global growth",
+   "link": "https://indianexpress.com/article/india/g20-deep-g20-fair-g20-fast-pm-modi-proposes-three-initiatives-to-boost-global-growth-11005856/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-15T00:00:59.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "17% Tariffs, $500 Billion Trade: What India Stands To Gain From US Deal",
+   "link": "https://www.ndtv.com/world-news/india-us-trade-deal-donald-trump-pm-modi-india-us-sign-interim-trade-deal-what-new-delhi-stands-to-gain-12464598#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T23:57:11.000Z",
+   "topic": "world"
+  },
+  {
+   "title": "&#8216;A new chapter&#8217;: PM Modi says India-US trade deal opens doors for farmers, MSMEs and start-ups",
+   "link": "https://indianexpress.com/article/india/trump-pm-modi-on-india-us-trade-deal-new-markets-for-farmers-msmes-11005850/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T23:56:05.000Z",
+   "topic": "world"
+  },
+  {
+   "title": "Indigenous Amazon Leader Raoni Metuktire Dies At 94, Brazil Declares National Mourning",
+   "link": "https://www.ndtv.com/world-news/indigenous-amazon-leader-raoni-metuktire-dies-at-94-brazil-declares-national-mourning-12464736#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T23:54:03.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "With promise to uphold principles of &#8216;secularism&#8217;, Rajasthan passes UCC Bill",
+   "link": "https://indianexpress.com/article/india/rajasthan-assembly-uniform-civil-code-bill-passed-bjp-bhajan-lal-sharma-11005799/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T23:50:56.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "7 confirmed cases, but no definitive link to patient zero: Telangana’s battle against Nipah",
+   "link": "https://indianexpress.com/article/india/telangana-nipah-virus-outbreak-toddy-drinking-patient-zero-11005795/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T23:50:27.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Republic Day awards: CRPF asks for castes of personnel being nominated",
+   "link": "https://indianexpress.com/article/india/crpf-seeks-caste-details-medal-nominations-republic-day-awards-11005786/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T23:50:26.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Muslim law board to amend its constitution, bar non-Indians from membership",
+   "link": "https://indianexpress.com/article/india/muslim-law-board-to-amend-its-constitution-bar-non-indians-from-membership-11005841/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T23:50:22.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Ahead of Amit Shah meet, two states try to reach common ground on a river",
+   "link": "https://indianexpress.com/article/india/odisha-chhattisgarh-mahanadi-water-dispute-amit-shah-meeting-11005804/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T23:50:13.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "5 get life term for murder of cow shelter worker, court draws link with Ayodhya event",
+   "link": "https://indianexpress.com/article/india/chhattisgarh-cow-shelter-worker-murder-nia-court-verdict-11005796/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T23:50:07.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Centre’s panel defers decision on airport upgrade in Jharkhand elephant reserve",
+   "link": "https://indianexpress.com/article/india/jharkhand-airport-forest-land-elephant-reserve-11005789/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T23:50:04.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "G20 Summit LIVE Updates: India-US Sign Landmark Trade Deal",
+   "link": "https://www.ndtv.com/world-news/pm-modi-us-visit-live-updates-narendra-modi-donald-trump-meeting-g20-summit-2026-miami-india-us-trade-deal-pm-modi-at-g20-may-seal-trade-with-us-12459722#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T23:46:39.000Z",
+   "topic": "world"
+  },
+  {
+   "title": "India intends to purchase $500 billion of U.S. goods over next 5 years: Statement",
+   "link": "https://www.thehindu.com/news/national/india-intends-to-purchase-500-billion-of-us-goods-over-next-5-years-statement/article71816065.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T23:39:32.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Travel agency Yatra to sell controlling stake in India unit to ixigo",
+   "link": "https://www.thehindu.com/business/travel-agency-yatra-to-sell-controlling-stake-in-india-unit-to-ixigo/article71815706.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T23:31:12.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "India-US Interim Trade Deal Protects Interests Of Farmers: PM Modi",
+   "link": "https://www.ndtv.com/india-news/this-is-a-strong-deal-history-has-been-made-pm-modi-on-india-us-trade-pact-12464536#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T22:56:27.000Z",
+   "topic": "world"
+  },
+  {
+   "title": "India-US Interim Trade Deal Sealed, Joint Statement Released: Full Text",
+   "link": "https://www.ndtv.com/world-news/india-us-trade-pact-sealed-both-sides-release-joint-statement-full-text-12464609#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T22:45:03.000Z",
+   "topic": "world"
+  },
+  {
+   "title": "\"If He Runs Again, I Endorse Him\": Trump Backs A 4th Term For PM Modi",
+   "link": "https://www.ndtv.com/india-news/if-he-runs-again-i-endorse-him-trump-backs-a-4th-term-for-pm-modi-12464559#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T22:18:11.000Z",
+   "topic": "world"
+  },
+  {
+   "title": "\"We Have Free Trade Access To 3.5 Billion Consumers\": Carney On India-Canada Deal",
+   "link": "https://www.ndtv.com/world-news/we-have-free-trade-access-to-3-5-billion-consumers-carney-on-india-canada-deal-12464601#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T22:02:19.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "India, US sign interim trade deal in Miami on the sidelines of G20 meet",
+   "link": "https://indianexpress.com/article/india/india-us-trade-deal-signed-narendra-modi-donald-trump-11005811/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T21:47:10.000Z",
+   "topic": "world"
+  },
+  {
+   "title": "Modi proposes three initiatives to propel development of Global South",
+   "link": "https://www.thehindu.com/news/national/modi-proposes-three-initiatives-to-propel-development-of-global-south/article71815526.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T20:44:18.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "India-US Trade Deal Will Be Signed, Confirms Trump At G20 Summit",
+   "link": "https://www.ndtv.com/world-news/india-us-trade-deal-i-am-signing-trade-deal-with-india-us-president-donald-trump-announces-at-g20-summit-in-miami-12464378#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T20:38:34.000Z",
+   "topic": "world"
+  },
+  {
+   "title": "Morocco Appoints First Ever Ambassador To Israel",
+   "link": "https://www.ndtv.com/world-news/morocco-appoints-first-ever-ambassador-to-israel-12464467#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T20:33:37.000Z",
+   "topic": "world"
+  },
+  {
+   "title": "A New GDP Definition, India's Guiding Principle: PM Modi's Full G20 Speech",
+   "link": "https://www.ndtv.com/world-news/a-new-gdp-definition-indias-guiding-principle-pm-modis-full-g20-speech-in-miami-12464425#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T20:20:35.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Centre to revise CRPF recruitment rules, limit direct intake of Assistant Commandants to 25%",
+   "link": "https://www.thehindu.com/news/national/centre-to-revise-crpf-recruitment-rules-limit-direct-intake-of-assistant-commandants-to-25/article71815394.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T20:18:13.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Donald Trump announces India-US trade deal ahead of Modi meeting",
+   "link": "https://indianexpress.com/article/india/donald-trump-announces-india-us-trade-deal-narendra-modi-meeting-11005739/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T20:15:56.000Z",
+   "topic": "world"
+  },
+  {
+   "title": "PM Modi's 3 Proposals At G20 Summit, And New GDP Definition",
+   "link": "https://www.ndtv.com/world-news/reform-has-not-been-our-compulsion-it-has-been-our-conviction-pm-modi-at-g20-summit-12464157#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T20:14:55.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "\"Absurd Lies\": Ukraine Slams Putin Over \"Self-Determination\" Remarks At G20",
+   "link": "https://www.ndtv.com/world-news/absurd-lies-ukraine-slams-putin-over-self-determination-remarks-at-g20-12464415#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T20:12:49.000Z",
+   "topic": "world"
+  },
+  {
+   "title": "Nirmala Sitharaman holds pre-Budget consultation with states and UTs",
+   "link": "https://www.thehindu.com/news/national/nirmala-sitharaman-holds-pre-budget-consultation-with-states-and-uts/article71815551.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T20:07:55.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Bengal assembly repeals 2 colonial-era acts, amends 2 others due to ‘redundancy’",
+   "link": "https://www.thehindu.com/news/national/west-bengal/bengal-assembly-repeals-2-colonial-era-acts-amends-2-others-due-to-redundancy/article71815543.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T19:47:01.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Hold legislature session at Bidar’s Anubhava Mantapa in 2027: Eshwar Khandre",
+   "link": "https://www.thehindu.com/news/national/karnataka/hold-legislature-session-at-anubhava-mantapa-in-2027-eshwar-khandre/article71814860.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T19:31:47.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "No shortage of funds for drinking water supply in Bidar district: Minister Eshwar Khandre",
+   "link": "https://www.thehindu.com/news/national/karnataka/no-shortage-of-funds-for-drinking-water-supply-in-bidar-district-minister-eshwar-khandre/article71814804.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T19:28:28.000Z",
+   "topic": "politics"
+  },
+  {
+   "title": "Chamala alleges KTR’s links to illegal human egg procurement racket",
+   "link": "https://www.thehindu.com/news/national/telangana/chamala-alleges-ktrs-links-to-illegal-human-egg-procurement-racket/article71814950.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T19:26:49.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Bengaluru records 999 road deaths in 2025, over-speeding linked to 904 fatalities: Report",
+   "link": "https://www.thehindu.com/news/national/karnataka/bengaluru-records-999-road-deaths-in-2025-over-speeding-linked-to-904-fatalities-report/article71814263.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T19:26:29.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Reservation will empower women from ordinary families to assume leadership role: Nitin Nabin",
+   "link": "https://www.thehindu.com/news/national/reservation-will-empower-women-from-ordinary-families-to-assume-leadership-role-nitin-nabin/article71814904.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T19:25:03.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Putin Says Russia Ready To Work With Ukraine For Peace, But Sets Conditions",
+   "link": "https://www.ndtv.com/world-news/russia-ready-to-work-with-ukraine-us-europe-on-peace-settlement-vladimir-putin-12464303#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T19:20:01.000Z",
+   "topic": "world"
+  },
+  {
+   "title": "Essay competition for college students to be organised",
+   "link": "https://www.thehindu.com/news/cities/chennai/essay-competition-for-college-students-to-be-organised/article71814785.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T19:18:47.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Did you inquire Finance Minister Marie Wilson in connection with private schools fraud case? Madras High Court asks CCB",
+   "link": "https://www.thehindu.com/news/national/tamil-nadu/did-you-inquire-finance-minister-marie-wilson-in-connection-with-private-schools-fraud-case-madras-high-court-asks-ccb/article71814796.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T19:18:27.000Z",
+   "topic": "politics"
+  },
+  {
+   "title": "Back on track: On India-Canada bilateral ties",
+   "link": "https://www.thehindu.com/opinion/editorial/back-on-track-on-india-canada-bilateral-ties/article71814254.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T19:16:30.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "GITAM holds workshop on glass painting",
+   "link": "https://www.thehindu.com/news/national/andhra-pradesh/gitam-holds-workshop-on-glass-painting/article71814921.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T19:12:08.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Delay in establishing Ladakh hill council fuels fears; Ladakh CS says process will be completed ‘as per rules’",
+   "link": "https://www.thehindu.com/news/national/ladakh/delay-in-establishing-ladakh-hill-council-fuels-fears-ladakh-cs-says-process-will-be-completed-as-per-rules/article71815233.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T19:08:46.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Putin Denies Russia Invaded Ukraine, Calls It \"Self-Determination\" At G20 Summit",
+   "link": "https://www.ndtv.com/world-news/vladimir-putin-denies-russia-invaded-ukraine-calls-it-self-determination-at-g20-summit-12464237#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T19:07:52.000Z",
+   "topic": "world"
+  },
+  {
+   "title": "IEI marks National Energy Conservation Day",
+   "link": "https://www.thehindu.com/news/national/andhra-pradesh/iei-marks-national-energy-conservation-day/article71814879.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T19:04:20.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "'Unfettered Trade Critical To Healthy Global Economy': China's Xi At G20 Summit",
+   "link": "https://www.ndtv.com/world-news/unfettered-trade-critical-to-healthy-global-economy-chinas-xi-at-g20-summit-12464294#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T19:04:05.000Z",
+   "topic": "business"
+  },
+  {
+   "title": "Amit Shah to chair important meeting on Mahanadi water dispute",
+   "link": "https://www.thehindu.com/news/national/amit-shah-to-chair-important-meeting-on-mahanadi-water-dispute/article71814895.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T19:03:15.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "India-US Trade Deal In Final Stages, Announcement Likely Soon: Top Official",
+   "link": "https://www.ndtv.com/india-news/narendra-modi-donald-trump-us-india-trade-deal-in-final-stages-announcement-likely-soon-ministry-12464260#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T19:03:08.000Z",
+   "topic": "world"
+  },
+  {
+   "title": "Keralam Film Market budget to be hiked: Minister",
+   "link": "https://www.thehindu.com/news/national/kerala/keralam-film-market-budget-to-be-hiked-minister/article71815370.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T19:02:34.000Z",
+   "topic": "business"
+  },
+  {
+   "title": "From Punjab To UP, Why Parties Are Scrambling To Bag Women Vote Bank",
+   "link": "https://www.ndtv.com/india-news/from-punjab-to-up-why-parties-are-scrambling-to-bag-women-vote-bank-12464285#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T18:59:52.000Z",
+   "topic": "business"
+  },
+  {
+   "title": "Thirupparankundram deepam lit without obstructing worshippers at dargah, SC told",
+   "link": "https://www.thehindu.com/news/national/thirupparankundramdeepamlit-without-obstructing-worshippers-atdargah-sc-told/article71815228.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T18:59:38.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Microsoft 365 Services Hit By Network Disruption Hours After Azure Storage Outage",
+   "link": "https://www.ndtv.com/world-news/microsoft-365-services-hit-by-network-disruption-hours-after-azure-storage-outage-12463648#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T18:58:48.000Z",
+   "topic": "tech"
+  },
+  {
+   "title": "J&K witnesses protests over Neeraj Atri’s remarks in Punjab college; FIR lodged, says JKSA",
+   "link": "https://www.thehindu.com/news/national/jammu-and-kashmir/jk-witnesses-protests-over-neeraj-atris-remarks-in-punjab-college-fir-lodged-says-jksa/article71814878.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T18:58:26.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Yettinahole project will be completed by March 2028: Minister",
+   "link": "https://www.thehindu.com/news/national/karnataka/yettinahole-project-will-be-completed-by-march-2028-minister/article71814138.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T18:58:03.000Z",
+   "topic": "politics"
+  },
+  {
+   "title": "Female elephant found dead in Gopalaswamy forest range",
+   "link": "https://www.thehindu.com/news/national/karnataka/female-elephant-found-dead-in-gopalaswamy-forest-range/article71814316.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T18:57:16.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "French PM Survives 4 No-Confidence Votes In Budget Marathon",
+   "link": "https://www.ndtv.com/world-news/french-pm-survives-4-no-confidence-votes-in-budget-marathon-12464284#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T18:54:43.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Show restraint, Calcutta High Court cautions Abhishek Banerjee",
+   "link": "https://www.thehindu.com/news/national/west-bengal/show-restraint-calcutta-high-court-cautions-abhishek-banerjee/article71815165.ece",
+   "source": "The Hindu",
+   "sourceId": "thehindu",
+   "published": "2026-12-14T18:53:26.000Z",
+   "topic": "politics"
+  },
+  {
+   "title": "Excellence In Journalism Not Measured By Story Alone: Chief Justice Surya Kant",
+   "link": "https://www.ndtv.com/india-news/excellence-in-journalism-not-measured-by-story-alone-chief-justice-surya-kant-12463720#publisher=newsstand",
+   "source": "NDTV",
+   "sourceId": "ndtv",
+   "published": "2026-12-14T18:52:28.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Keep asking questions, keep listening to those unheard: CJI at Ramnath Goenka Awards",
+   "link": "https://indianexpress.com/article/india/cji-surya-kant-ramnath-goenka-awards-press-freedom-fact-checking-11005681/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T17:02:34.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "भारत और कनाडा ने ट्रेड डील करके अमेरिका को क्या संदेश दिया है?",
+   "link": "https://www.bbc.com/hindi/articles/cq074l0dyjgno?at_medium=RSS&at_campaign=rss",
+   "source": "BBC Hindi",
+   "sourceId": "bbchindi",
+   "published": "2026-12-14T15:18:29.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Two back-to-back stabbings spark off protests in Rajasthan, three accused injured in encounters",
+   "link": "https://indianexpress.com/article/india/udaipur-murder-bhilwara-stabbing-mewar-unrest-police-firing-11005596/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T15:07:03.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Amid Indigo flight disruptions, Railways runs eight special trains",
+   "link": "https://indianexpress.com/article/india/indigo-flight-cancellations-microsoft-azure-outage-indian-railways-trains-11005593/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T15:02:28.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "UP CM Kamal Yojana: How to apply, eligibility, documents and benefits",
+   "link": "https://indianexpress.com/article/india/yogi-adityanath-launches-cm-kamal-yojana-for-women-entrepreneurs-how-to-apply-online-documents-required-procedure-timeline-features-11005512/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T14:58:31.000Z",
+   "topic": "politics"
+  },
+  {
+   "title": "&#8216;Great conversations&#8217;: PM Modi meets Trump, Xi Jinping at G20 Summit",
+   "link": "https://indianexpress.com/article/india/donald-trump-meet-pm-narendra-modi-g20-white-house-official-11005550/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T14:08:54.000Z",
+   "topic": "world"
+  },
+  {
+   "title": "Ramnath Goenka Awards: From Aravalli exposé to organ trade, here are the winners",
+   "link": "https://indianexpress.com/article/india/21st-ramnath-goenka-excellence-in-journalism-awards-2025-cji-surya-kant-winners-list-11005404/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T13:36:19.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "पश्चिम बंगाल: कोयला खदान में विस्फोट से 2 की मौत 57 लापता, परिजनों का आरोप- पुलिस और प्रशासन से मदद नहीं मिल रही",
+   "link": "https://www.bbc.com/hindi/articles/c54gn7zde723o?at_medium=RSS&at_campaign=rss",
+   "source": "BBC Hindi",
+   "sourceId": "bbchindi",
+   "published": "2026-12-14T11:46:21.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Day after anti-ragging Bill, 7 held over alleged ragging at Kochi medical college",
+   "link": "https://indianexpress.com/article/india/seven-kochi-medical-students-arrested-nine-suspended-seven-hour-hostel-assault-sidharthan-anti-ragging-bill-11005267/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T11:03:44.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Bihar newlywed arrested for allegedly biting off husband’s tongue over ‘forced marriage’",
+   "link": "https://indianexpress.com/article/india/bihar-newlywed-ara-sadar-arrested-biting-off-husband-tongue-bhojpur-11005107/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T10:58:54.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Rahul Gandhi as chameleon, Stalin&#8217;s &#8216;Khaki plot twist&#8217;: Congress, DMK spar with AI videos",
+   "link": "https://indianexpress.com/article/india/rahul-gandhi-as-chameleon-stalins-khaki-plot-twist-congress-dmk-spar-with-ai-videos-11005025/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T09:32:48.000Z",
+   "topic": "tech"
+  },
+  {
+   "title": "At Miami G20, Modi and Burnham agree to push India-UK trade deal forward",
+   "link": "https://indianexpress.com/article/india/narendra-modi-andy-burnham-meeting-india-uk-trade-target-2030-11005152/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T09:27:16.000Z",
+   "topic": "world"
+  },
+  {
+   "title": "इंडिगो की 287 उड़ानें रद्द, सरकार को सोमवार शाम तक ऑपरेशन सामान्य होने की उम्मीद",
+   "link": "https://www.bbc.com/hindi/articles/cm782041v7pgo?at_medium=RSS&at_campaign=rss",
+   "source": "BBC Hindi",
+   "sourceId": "bbchindi",
+   "published": "2026-12-14T09:20:42.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "Rajasthan assembly clears Uniform Civil Code Bill amid Opposition boycott",
+   "link": "https://indianexpress.com/article/india/rajasthan-assembly-clears-uniform-civil-code-bill-amid-congress-walkout-opposition-boycott-11005124/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T09:08:48.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "&#8216;Fake news&#8217;: BJP hits out at Congress over red carpet row during PM&#8217;s US visit",
+   "link": "https://indianexpress.com/article/india/bjp-hits-back-congress-red-carpet-row-pm-modi-miami-arrival-g20-summit-11005109/",
+   "source": "Indian Express",
+   "sourceId": "indianexpress",
+   "published": "2026-12-14T09:04:31.000Z",
+   "topic": "world"
+  },
+  {
+   "title": "'टच द कार चैलेंज' में श्याम कुमार बने चैंपियन, 16 लाख की कार जीती, रनर-अप को भी मिली गाड़ी",
+   "link": "https://www.bbc.com/hindi/articles/cmrrgv7y0jggo?at_medium=RSS&at_campaign=rss",
+   "source": "BBC Hindi",
+   "sourceId": "bbchindi",
+   "published": "2026-12-13T16:15:30.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "'मैंने 10 हफ़्तों में अपनी बायोलॉजिकल उम्र 10 साल कम करने की कोशिश की', जानिए कैसे",
+   "link": "https://www.bbc.com/hindi/articles/cq702gp5k7z1o?at_medium=RSS&at_campaign=rss",
+   "source": "BBC Hindi",
+   "sourceId": "bbchindi",
+   "published": "2026-12-13T09:58:03.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "'मॉक संसद' में राहुल गांधी का दावा- 2024 का लोकसभा चुनाव 'अवैध' था",
+   "link": "https://www.bbc.com/hindi/articles/cmd6dp134v65o?at_medium=RSS&at_campaign=rss",
+   "source": "BBC Hindi",
+   "sourceId": "bbchindi",
+   "published": "2026-10-31T14:46:23.000Z",
+   "topic": "india"
+  },
+  {
+   "title": "जी20 शिखर सम्मेलन में पहुंचे पीएम मोदी समेत ये नेता, तस्वीरों में देखिए",
+   "link": "https://www.bbc.co.uk/hindi/live/cq9vw9rg9mp1t?at_medium=RSS&at_campaign=rss",
+   "source": "BBC Hindi",
+   "sourceId": "bbchindi",
+   "published": null,
+   "topic": "india"
+  }
+ ],
+ "errors": []
+}

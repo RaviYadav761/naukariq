@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import TrafficDashboard, { type Traffic } from '@/components/TrafficDashboard';
 import {
   GH_DEFAULTS, commitEntries, newId, readFile, readJson, removeEntry, slugFor, upsertEntry, verifyToken, writeFile,
@@ -66,7 +66,9 @@ export default function AdminPage() {
   const [connected, setConnected] = useState(false);
   const [entries, setEntries] = useState<ManualEntry[]>([]);
   const [recent, setRecent] = useState<Record<string, number>>({});
-  const [view, setView] = useState<View>('dashboard');
+  const [view, setView] = useState<View>('traffic');
+  const [showToken, setShowToken] = useState(false);
+  const pendingRef = useRef<null | (() => void)>(null);
   const [form, setForm] = useState<ManualEntry>(emptyForm());
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -135,6 +137,12 @@ export default function AdminPage() {
 
   const saveConfig = async () => {
     if (!config) return;
+    if (!token.trim()) {
+      pendingRef.current = () => { void saveConfig(); };
+      setShowToken(true);
+      setConfigMsg({ text: 'Saving settings needs the GitHub token. Paste it in the box below.', kind: 'err' });
+      return;
+    }
     setBusy(true);
     setConfigMsg({ text: 'Saving site settings…', kind: 'info' });
     try {
@@ -170,15 +178,14 @@ export default function AdminPage() {
     }
   };
 
+  // Read views load with no token: the repo is public, so GitHub answers anonymous reads.
   useEffect(() => {
-    if (connected) { load(); loadTraffic(); loadConfig(); }
+    if (!ready) return;
+    load();
+    loadTraffic();
+    loadConfig();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [connected]);
-
-  useEffect(() => {
-    if (connected) load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [connected]);
+  }, [ready, connected, repo, branch, path]);
 
   const connect = async () => {
     if (!token.trim()) {
@@ -198,6 +205,9 @@ export default function AdminPage() {
       localStorage.setItem(LS.path, path);
       setSetupMsg(null);
       setConnected(true);
+      const retry = pendingRef.current;
+      pendingRef.current = null;
+      if (retry) setTimeout(retry, 0);
     } catch (err) {
       setSetupMsg({ text: (err as Error).message, kind: 'err' });
     }
@@ -232,6 +242,12 @@ export default function AdminPage() {
   };
 
   const publish = async () => {
+    if (!token.trim()) {
+      pendingRef.current = () => { void publish(); };
+      setShowToken(true);
+      setNote({ text: 'Publishing needs the GitHub token. Paste it in the box below - it stays in this browser.', kind: 'err' });
+      return;
+    }
     if (!form.name.trim()) return setNote({ text: 'Title is required.', kind: 'err' });
     if (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(form.url.trim())) return setNote({ text: 'URL should start with https:// and include a domain.', kind: 'err' });
     const entry: ManualEntry = { ...form, id: form.id || newId(), name: form.name.trim(), url: form.url.trim() };
@@ -262,6 +278,12 @@ export default function AdminPage() {
 
   const doRemove = async (entry: ManualEntry) => {
     setConfirmEntry(null);
+    if (!token.trim()) {
+      pendingRef.current = () => { void doRemove(entry); };
+      setShowToken(true);
+      setNote({ text: 'Deleting needs the GitHub token. Paste it in the box below, then delete again.', kind: 'err' });
+      return;
+    }
     setBusy(true);
     setNote({ text: 'Deleting…', kind: 'info' });
     try {
@@ -292,81 +314,78 @@ export default function AdminPage() {
   const pendingList = entries.filter((e) => recent[e.id] && Date.now() - recent[e.id] < 30 * 60 * 1000);
   const shown = view === 'pending' ? pendingList : [...entries].reverse();
 
-  if (!ready) return <div className="p-10 text-sm text-[#6B6B66]">Loading…</div>;
+  if (!ready) return <div className="p-10 text-sm text-dim">Loading…</div>;
 
-  if (!connected) {
-    return (
-      <div className="flex min-h-screen items-center justify-center p-5">
-        <div className="w-full max-w-[520px] rounded-[28px] border border-[#EAE5DC] bg-white p-7">
-          <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#171717] text-[15px] font-bold text-white">N</span>
-            <div>
-              <div className="text-[17px] font-semibold leading-tight">NaukriQ admin</div>
-              <div className="text-[12px] text-[#6B6B66]">Connect your GitHub token once</div>
-            </div>
-          </div>
-          <p className="mt-4 rounded-2xl bg-[#F2F0EA] px-4 py-3 text-[12.5px] leading-relaxed text-[#4B4B47]">
-            Ye sirf ek baar karna hai. Ek baar GitHub connect ho gaya, phir ye page seedha khulega - koi password nahi.
-          </p>
-          <p className="mt-3 text-[12.5px] leading-relaxed text-[#8A867E]">
-            Publish karte waqt changes <span className="font-medium text-[#4B4B47]">{path}</span> me commit hote hain, seedha is browser se. Token sirf is browser me rehta hai aur sirf GitHub ko bhejta hai.
-          </p>
-          <label className="mt-5 block text-[11px] font-medium uppercase tracking-wide text-[#8A867E]">GitHub token</label>
-          <input
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-            type="password"
-            placeholder="github_pat_… or ghp_…"
-            spellCheck={false}
-            className="mt-1.5 w-full rounded-2xl border border-[#EAE5DC] bg-[#FBFAF7] px-4 py-3 text-[14px] outline-none focus:border-[#171717]"
-          />
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-[11px] font-medium uppercase tracking-wide text-[#8A867E]">Repository</label>
-              <input value={repo} onChange={(e) => setRepo(e.target.value)} spellCheck={false} className="mt-1.5 w-full rounded-2xl border border-[#EAE5DC] bg-[#FBFAF7] px-4 py-3 text-[14px] outline-none focus:border-[#171717]" />
-            </div>
-            <div>
-              <label className="block text-[11px] font-medium uppercase tracking-wide text-[#8A867E]">Branch</label>
-              <input value={branch} onChange={(e) => setBranch(e.target.value)} spellCheck={false} className="mt-1.5 w-full rounded-2xl border border-[#EAE5DC] bg-[#FBFAF7] px-4 py-3 text-[14px] outline-none focus:border-[#171717]" />
-            </div>
-          </div>
-          <label className="mt-3 block text-[11px] font-medium uppercase tracking-wide text-[#8A867E]">File in the repo</label>
-          <input value={path} onChange={(e) => setPath(e.target.value)} spellCheck={false} className="mt-1.5 w-full rounded-2xl border border-[#EAE5DC] bg-[#FBFAF7] px-4 py-3 text-[14px] outline-none focus:border-[#171717]" />
-          <button onClick={connect} className="mt-5 w-full rounded-full bg-[#171717] px-5 py-3.5 text-[14px] font-semibold text-white hover:bg-black">
-            Save and check
-          </button>
-          <p className="mt-2 text-center text-[11.5px] text-[#8A867E]">Ek baar ho gaya to phir kabhi nahi poochhega.</p>
-          {setupMsg ? (
-            <p className={`mt-3 rounded-2xl px-4 py-3 text-[12.5px] leading-relaxed ${setupMsg.kind === 'err' ? 'bg-[#FDECEC] text-[#B42318]' : setupMsg.kind === 'ok' ? 'bg-[#E9F3EA] text-[#2F6B3F]' : 'bg-[#F2F0EA] text-[#6B6B66]'}`}>
-              {setupMsg.text}
-            </p>
-          ) : null}
-          <div className="mt-4 rounded-2xl bg-[#FBFAF7] px-4 py-3">
-            <div className="text-[12.5px] font-semibold text-[#171717]">Token kahan se milega</div>
-            <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[12.5px] leading-relaxed text-[#6B6B66]">
-              <li>GitHub kholo, apne account me login karo (jo account repo RaviYadav761/naukariq ka owner hai).</li>
-              <li>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.</li>
-              <li>Token name: NaukriQ admin. Expiration: 90 days.</li>
-              <li>Repository access: Only select repositories → RaviYadav761/naukariq.</li>
-              <li>Permissions → Repository permissions → Contents: Read and write. Baaki kuch na do.</li>
-              <li>Generate token dabao, token copy karo (ek hi baar dikhta hai), aur upar wale box me paste kar do.</li>
-            </ol>
-            <p className="mt-2 text-[11.5px] leading-relaxed text-[#8A867E]">
-              Owner account nahi hai to classic token use karo: Personal access tokens → Tokens (classic) → Generate new token → scope me sirf <span className="font-mono">repo</span> tick karo. 403 aaye to matlab token wale account ke paas repo ka write access nahi hai.
-            </p>
-          </div>
+  const TokenPanel = (
+    <div className="mt-4 rounded-[24px] border border-line bg-surf p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-[14px] font-semibold">GitHub token</h2>
+        <span className={`rounded-full px-3 py-1 text-[11px] ${connected ? 'bg-okbg text-okfg' : 'bg-chip text-dim'}`}>
+          {connected ? 'Saved in this browser' : 'Not added - read only'}
+        </span>
+      </div>
+      <p className="mt-1.5 text-[12px] leading-relaxed text-dim">
+        Dashboard, Traffic, All Launches aur Pending bina token khulte hain. Token sirf publish, edit aur delete ke liye chahiye. Ek baar paste karo: is browser me rehta hai aur sirf GitHub ko jaata hai.
+      </p>
+      <label className="mt-4 block text-[11px] font-medium uppercase tracking-wide text-dim">GitHub token</label>
+      <input
+        value={token}
+        onChange={(e) => setToken(e.target.value)}
+        type="password"
+        placeholder="github_pat_… or ghp_…"
+        spellCheck={false}
+        className="mt-1.5 w-full rounded-2xl border border-line bg-surf2 px-4 py-3 text-[14px] outline-none focus:border-ink"
+      />
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div>
+          <label className="block text-[11px] font-medium uppercase tracking-wide text-dim">Repository</label>
+          <input value={repo} onChange={(e) => setRepo(e.target.value)} spellCheck={false} className="mt-1.5 w-full rounded-2xl border border-line bg-surf2 px-3 py-2.5 text-[13px] outline-none focus:border-ink" />
+        </div>
+        <div>
+          <label className="block text-[11px] font-medium uppercase tracking-wide text-dim">Branch</label>
+          <input value={branch} onChange={(e) => setBranch(e.target.value)} spellCheck={false} className="mt-1.5 w-full rounded-2xl border border-line bg-surf2 px-3 py-2.5 text-[13px] outline-none focus:border-ink" />
+        </div>
+        <div>
+          <label className="block text-[11px] font-medium uppercase tracking-wide text-dim">File in the repo</label>
+          <input value={path} onChange={(e) => setPath(e.target.value)} spellCheck={false} className="mt-1.5 w-full rounded-2xl border border-line bg-surf2 px-3 py-2.5 text-[13px] outline-none focus:border-ink" />
         </div>
       </div>
-    );
-  }
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button onClick={connect} className="rounded-full bg-ink px-5 py-2.5 text-[13px] font-semibold text-onink hover:opacity-90">Save and check</button>
+        {connected ? (
+          <button onClick={forget} className="rounded-full border border-line px-4 py-2.5 text-[12.5px] text-dim hover:bg-chip">Forget token</button>
+        ) : null}
+        <button onClick={() => { setShowToken(false); setSetupMsg(null); }} className="rounded-full px-4 py-2.5 text-[12.5px] text-dim hover:text-mut">Close</button>
+      </div>
+      {setupMsg ? (
+        <p className={`mt-3 rounded-2xl px-4 py-3 text-[12.5px] leading-relaxed ${setupMsg.kind === 'err' ? 'bg-errbg text-errfg' : setupMsg.kind === 'ok' ? 'bg-okbg text-okfg' : 'bg-chip text-dim'}`}>
+          {setupMsg.text}
+        </p>
+      ) : null}
+      <details className="mt-4 rounded-2xl bg-surf2 px-4 py-3">
+        <summary className="cursor-pointer text-[12.5px] font-semibold text-txt">Token kahan se milega</summary>
+        <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[12.5px] leading-relaxed text-dim">
+          <li>GitHub kholo, apne account me login karo (jo account repo RaviYadav761/naukariq ka owner hai).</li>
+          <li>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.</li>
+          <li>Token name: NaukriQ admin. Expiration: 90 days.</li>
+          <li>Repository access: Only select repositories → RaviYadav761/naukariq.</li>
+          <li>Permissions → Repository permissions → Contents: Read and write. Baaki kuch na do.</li>
+          <li>Generate token dabao, token copy karo (ek hi baar dikhta hai), aur upar wale box me paste kar do.</li>
+        </ol>
+        <p className="mt-2 text-[11.5px] leading-relaxed text-dim">
+          Owner account nahi hai to classic token use karo: Personal access tokens → Tokens (classic) → Generate new token → scope me sirf <span className="font-mono">repo</span> tick karo. 403 aaye to matlab token wale account ke paas repo ka write access nahi hai.
+        </p>
+      </details>
+    </div>
+  );
 
   const Sidebar = (
-    <aside className="flex h-full w-[250px] shrink-0 flex-col rounded-[28px] border border-[#EAE5DC] bg-white p-4">
+    <aside className="flex h-full w-[250px] shrink-0 flex-col rounded-[28px] border border-line bg-surf p-4">
       <div className="flex items-center gap-2.5 px-1 py-1">
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#171717] text-[14px] font-bold text-white">N</span>
+        <span className="grid h-9 w-9 place-items-center rounded-xl bg-ink text-[14px] font-bold text-onink">N</span>
         <div className="leading-tight">
           <div className="text-[15px] font-semibold">NaukriQ</div>
-          <div className="text-[11px] text-[#8A867E]">admin</div>
+          <div className="text-[11px] text-dim">admin</div>
         </div>
       </div>
       <nav className="mt-5 space-y-1">
@@ -376,67 +395,67 @@ export default function AdminPage() {
             <button
               key={key}
               onClick={() => { setView(key as View); setDrawer(false); if (key === 'add') { setForm(emptyForm()); setEditing(false); } }}
-              className={`flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-left text-[13.5px] transition-colors ${on ? 'bg-[#171717] font-semibold text-white' : 'text-[#4B4B47] hover:bg-[#F5F3ED]'}`}
+              className={`flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-left text-[13.5px] transition-colors ${on ? 'bg-ink font-semibold text-onink' : 'text-mut hover:bg-chip'}`}
             >
               <Icon name={key} />
               {label}
               {key === 'pending' && pendingList.length ? (
-                <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] ${on ? 'bg-white/20 text-white' : 'bg-[#F1EFE8] text-[#6B6B66]'}`}>{pendingList.length}</span>
+                <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] ${on ? 'bg-onink/20 text-onink' : 'bg-chip text-dim'}`}>{pendingList.length}</span>
               ) : null}
             </button>
           );
         })}
       </nav>
       <div className="mt-auto space-y-2 pt-4">
-        <button onClick={forget} className="w-full rounded-full border border-[#EAE5DC] px-4 py-2.5 text-[12.5px] text-[#6B6B66] hover:bg-[#F5F3ED]">
+        <button onClick={forget} className="w-full rounded-full border border-line px-4 py-2.5 text-[12.5px] text-dim hover:bg-chip">
           Forget token
         </button>
-        <div className="flex items-center gap-2 rounded-2xl bg-[#FBFAF7] px-3 py-2">
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-[#171717] text-[11px] font-bold text-white">D</span>
+        <div className="flex items-center gap-2 rounded-2xl bg-surf2 px-3 py-2">
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-[11px] font-bold text-onink">D</span>
           <div className="min-w-0 leading-tight">
             <div className="truncate text-[12px] font-medium">Deepanshu</div>
-            <div className="truncate text-[10.5px] text-[#8A867E]">{repo.split('/')[1]}</div>
+            <div className="truncate text-[10.5px] text-dim">{repo.split('/')[1]}</div>
           </div>
         </div>
       </div>
     </aside>
   );
 
-  const field = 'mt-1.5 w-full rounded-2xl border border-[#EAE5DC] bg-[#FBFAF7] px-4 py-2.5 text-[13.5px] outline-none focus:border-[#171717]';
-  const labelCls = 'block text-[11px] font-medium uppercase tracking-wide text-[#8A867E]';
+  const field = 'mt-1.5 w-full rounded-2xl border border-line bg-surf2 px-4 py-2.5 text-[13.5px] outline-none focus:border-ink';
+  const labelCls = 'block text-[11px] font-medium uppercase tracking-wide text-dim';
 
   const DetailPanel = (
-    <div className="rounded-[28px] border border-[#EAE5DC] bg-white p-5">
+    <div className="rounded-[28px] border border-line bg-surf p-5">
       <div className="flex items-center justify-between">
         <h2 className="text-[15px] font-semibold">{view === 'add' ? (editing ? 'Edit launch' : 'New launch') : 'Launch detail'}</h2>
         {view === 'add' ? (
-          <button onClick={() => { setForm(emptyForm()); setEditing(false); }} className="rounded-full border border-[#EAE5DC] px-3 py-1 text-[11.5px] text-[#6B6B66]">Clear</button>
+          <button onClick={() => { setForm(emptyForm()); setEditing(false); }} className="rounded-full border border-line px-3 py-1 text-[11.5px] text-dim">Clear</button>
         ) : null}
       </div>
 
       {view !== 'add' ? (
         form.name ? (
           <div className="mt-4 space-y-3">
-            <div className="rounded-2xl bg-[#FBFAF7] p-3">
+            <div className="rounded-2xl bg-surf2 p-3">
               <div className="text-[14px] font-semibold leading-snug">{form.name}</div>
-              <a href={form.url} target="_blank" rel="noreferrer" className="mt-1 block truncate text-[11.5px] text-[#6B6B66] underline decoration-[#EAE5DC]">{form.url}</a>
+              <a href={form.url} target="_blank" rel="noreferrer" className="mt-1 block truncate text-[11.5px] text-dim underline decoration-[#EAE5DC]">{form.url}</a>
             </div>
             {[['Category', CATS.find(([k]) => k === form.category)?.[1] || 'Other'], ['Launched', form.date], ['Pricing', PRICING.find(([k]) => k === form.pricing)?.[1] || 'Not stated'], ['Announced on', form.source || 'NaukriQ'], ['Description', form.desc || '—']].map(([k, v]) => (
               <div key={k} className="flex gap-3 text-[12.5px]">
-                <span className="w-[92px] shrink-0 text-[#8A867E]">{k}</span>
-                <span className="min-w-0 flex-1 text-[#171717]">{v}</span>
+                <span className="w-[92px] shrink-0 text-dim">{k}</span>
+                <span className="min-w-0 flex-1 text-txt">{v}</span>
               </div>
             ))}
             <div className="flex gap-2 pt-1">
-              <button onClick={() => startEdit(form)} className="flex-1 rounded-full bg-[#171717] px-4 py-2.5 text-[12.5px] font-semibold text-white hover:bg-black">Edit</button>
-              <button onClick={() => remove(form)} className="rounded-full bg-[#FDECEC] px-4 py-2.5 text-[12.5px] font-semibold text-[#B42318] hover:bg-[#FBDCDC]">Delete</button>
+              <button onClick={() => startEdit(form)} className="flex-1 rounded-full bg-ink px-4 py-2.5 text-[12.5px] font-semibold text-onink hover:opacity-90">Edit</button>
+              <button onClick={() => remove(form)} className="rounded-full bg-errbg px-4 py-2.5 text-[12.5px] font-semibold text-errfg hover:opacity-90">Delete</button>
             </div>
-            <p className="text-[11px] leading-relaxed text-[#8A867E]">Live page: /site/{slugFor(form.name)}/ after the next build.</p>
+            <p className="text-[11px] leading-relaxed text-dim">Live page: /site/{slugFor(form.name)}/ after the next build.</p>
           </div>
         ) : (
-          <div className="mt-6 rounded-2xl bg-[#FBFAF7] p-5 text-center">
-            <p className="text-[12.5px] leading-relaxed text-[#6B6B66]">Select a launch on the left to see it here, or add a new one.</p>
-            <button onClick={startNew} className="mt-3 rounded-full bg-[#171717] px-4 py-2.5 text-[12.5px] font-semibold text-white">Add launch</button>
+          <div className="mt-6 rounded-2xl bg-surf2 p-5 text-center">
+            <p className="text-[12.5px] leading-relaxed text-dim">Select a launch on the left to see it here, or add a new one.</p>
+            <button onClick={startNew} className="mt-3 rounded-full bg-ink px-4 py-2.5 text-[12.5px] font-semibold text-onink">Add launch</button>
           </div>
         )
       ) : (
@@ -477,14 +496,14 @@ export default function AdminPage() {
             <label className={labelCls}>Description</label>
             <textarea value={form.desc} onChange={(e) => setForm({ ...form, desc: e.target.value })} rows={3} className={field} placeholder="Two lines on what it does." />
           </div>
-          <button onClick={publish} disabled={busy} className="w-full rounded-full bg-[#171717] px-4 py-3 text-[13.5px] font-semibold text-white hover:bg-black disabled:opacity-60">
+          <button onClick={publish} disabled={busy} className="w-full rounded-full bg-ink px-4 py-3 text-[13.5px] font-semibold text-onink hover:opacity-90 disabled:opacity-60">
             {busy ? 'Working…' : editing ? 'Save changes' : 'Publish'}
           </button>
         </div>
       )}
 
       {note ? (
-        <p className={`mt-3 rounded-2xl px-4 py-3 text-[12px] leading-relaxed ${note.kind === 'err' ? 'bg-[#FDECEC] text-[#B42318]' : note.kind === 'ok' ? 'bg-[#E9F3EA] text-[#2F6B3F]' : 'bg-[#F2F0EA] text-[#6B6B66]'}`}>
+        <p className={`mt-3 rounded-2xl px-4 py-3 text-[12px] leading-relaxed ${note.kind === 'err' ? 'bg-errbg text-errfg' : note.kind === 'ok' ? 'bg-okbg text-okfg' : 'bg-chip text-dim'}`}>
           {note.text}
         </p>
       ) : null}
@@ -503,79 +522,94 @@ export default function AdminPage() {
 
       <main className="min-w-0 flex-1 pb-28 md:pb-0">
         <div className="flex items-center gap-3 md:hidden">
-          <button onClick={() => setDrawer(true)} className="grid h-10 w-10 place-items-center rounded-full border border-[#EAE5DC] bg-white"><Icon name="menu" /></button>
+          <button onClick={() => setDrawer(true)} className="grid h-10 w-10 place-items-center rounded-full border border-line bg-surf"><Icon name="menu" /></button>
           <div className="text-[15px] font-semibold">NaukriQ admin</div>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-2 md:mt-0">
           <h1 className="text-[24px] font-semibold tracking-tight">{NAV.find(([k]) => k === view)?.[1]}</h1>
-          <span className="rounded-full border border-[#EAE5DC] bg-white px-3 py-1 text-[11px] text-[#6B6B66]">{repo} · {branch}</span>
+          <span className="rounded-full border border-line bg-surf px-3 py-1 text-[11px] text-dim">{repo} · {branch}</span>
         </div>
 
         <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
           {stats.map((s) => (
-            <div key={s.label} className="min-w-0 rounded-[20px] border border-[#EAE5DC] bg-white p-2.5 sm:rounded-[24px] sm:p-4">
-              <div className="truncate text-[10px] uppercase tracking-wide text-[#8A867E] sm:text-[11px]">{s.label}</div>
+            <div key={s.label} className="min-w-0 rounded-[20px] border border-line bg-surf p-2.5 sm:rounded-[24px] sm:p-4">
+              <div className="truncate text-[10px] uppercase tracking-wide text-dim sm:text-[11px]">{s.label}</div>
               <div className="mt-1 text-[20px] font-semibold leading-none sm:text-[26px]">{s.value}</div>
-              <div className="mt-1.5 hidden text-[11px] text-[#8A867E] sm:block">{s.hint}</div>
+              <div className="mt-1.5 hidden text-[11px] text-dim sm:block">{s.hint}</div>
             </div>
           ))}
         </div>
 
+        {showToken ? TokenPanel : (
+          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-full border border-line bg-surf px-3 py-2">
+            <span className={`h-2 w-2 shrink-0 rounded-full ${connected ? 'bg-[#2F6B3F]' : 'bg-[#C4BEB1]'}`} />
+            <span className="min-w-0 flex-1 text-[11.5px] leading-snug text-dim">
+              {connected
+                ? 'Token saved in this browser - publish, edit and delete are enabled.'
+                : 'Read-only mode. Dashboard, Traffic, All Launches aur Pending bina token chalte hain.'}
+            </span>
+            <button onClick={() => setShowToken(true)} className="shrink-0 rounded-full bg-ink px-3 py-1.5 text-[11.5px] font-semibold text-onink hover:opacity-90">
+              {connected ? 'Manage token' : 'Add token'}
+            </button>
+          </div>
+        )}
+
         {view === 'settings' ? (
           <div className="mt-4 space-y-3">
-            <div className="rounded-[24px] border border-[#EAE5DC] bg-white p-5">
+            <div className="rounded-[24px] border border-line bg-surf p-5">
               <h2 className="text-[14px] font-semibold">Site settings</h2>
-              <p className="mt-1 text-[12px] leading-relaxed text-[#8A867E]">
-                Saved to <span className="font-medium text-[#4B4B47]">site/config.json</span> and used by the build: page title, meta description and the social links in the footer.
+              <p className="mt-1 text-[12px] leading-relaxed text-dim">
+                Saved to <span className="font-medium text-mut">site/config.json</span> and used by the build: page title, meta description and the social links in the footer.
               </p>
               <div className="mt-4 space-y-3">
                 <div>
-                  <label className="block text-[11px] font-medium uppercase tracking-wide text-[#8A867E]">Site title</label>
-                  <input value={config?.title ?? ''} onChange={(e) => setConfig({ ...(config || {}), title: e.target.value })} className="mt-1.5 w-full rounded-2xl border border-[#EAE5DC] bg-[#FBFAF7] px-4 py-2.5 text-[13.5px] outline-none focus:border-[#171717]" placeholder="NaukriQ: new launches, ranked by launch traction" />
+                  <label className="block text-[11px] font-medium uppercase tracking-wide text-dim">Site title</label>
+                  <input value={config?.title ?? ''} onChange={(e) => setConfig({ ...(config || {}), title: e.target.value })} className="mt-1.5 w-full rounded-2xl border border-line bg-surf2 px-4 py-2.5 text-[13.5px] outline-none focus:border-ink" placeholder="NaukriQ: new launches, ranked by launch traction" />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium uppercase tracking-wide text-[#8A867E]">Tagline</label>
-                  <input value={config?.tagline ?? ''} onChange={(e) => setConfig({ ...(config || {}), tagline: e.target.value })} className="mt-1.5 w-full rounded-2xl border border-[#EAE5DC] bg-[#FBFAF7] px-4 py-2.5 text-[13.5px] outline-none focus:border-[#171717]" placeholder="New launches, ranked by traction." />
+                  <label className="block text-[11px] font-medium uppercase tracking-wide text-dim">Tagline</label>
+                  <input value={config?.tagline ?? ''} onChange={(e) => setConfig({ ...(config || {}), tagline: e.target.value })} className="mt-1.5 w-full rounded-2xl border border-line bg-surf2 px-4 py-2.5 text-[13.5px] outline-none focus:border-ink" placeholder="New launches, ranked by traction." />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium uppercase tracking-wide text-[#8A867E]">Meta description</label>
-                  <textarea rows={3} value={config?.meta_description ?? ''} onChange={(e) => setConfig({ ...(config || {}), meta_description: e.target.value })} className="mt-1.5 w-full rounded-2xl border border-[#EAE5DC] bg-[#FBFAF7] px-4 py-2.5 text-[13.5px] outline-none focus:border-[#171717]" placeholder="One sentence for Google and social cards." />
+                  <label className="block text-[11px] font-medium uppercase tracking-wide text-dim">Meta description</label>
+                  <textarea rows={3} value={config?.meta_description ?? ''} onChange={(e) => setConfig({ ...(config || {}), meta_description: e.target.value })} className="mt-1.5 w-full rounded-2xl border border-line bg-surf2 px-4 py-2.5 text-[13.5px] outline-none focus:border-ink" placeholder="One sentence for Google and social cards." />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   {(['x', 'github', 'linkedin', 'producthunt'] as const).map((key) => (
                     <div key={key}>
-                      <label className="block text-[11px] font-medium uppercase tracking-wide text-[#8A867E]">{key === 'x' ? 'X / Twitter' : key === 'producthunt' ? 'Product Hunt' : key}</label>
-                      <input value={(config?.social && config.social[key]) || ''} onChange={(e) => setConfig({ ...(config || {}), social: { ...(config?.social || {}), [key]: e.target.value } })} className="mt-1.5 w-full rounded-2xl border border-[#EAE5DC] bg-[#FBFAF7] px-4 py-2.5 text-[13.5px] outline-none focus:border-[#171717]" placeholder="https://…" />
+                      <label className="block text-[11px] font-medium uppercase tracking-wide text-dim">{key === 'x' ? 'X / Twitter' : key === 'producthunt' ? 'Product Hunt' : key}</label>
+                      <input value={(config?.social && config.social[key]) || ''} onChange={(e) => setConfig({ ...(config || {}), social: { ...(config?.social || {}), [key]: e.target.value } })} className="mt-1.5 w-full rounded-2xl border border-line bg-surf2 px-4 py-2.5 text-[13.5px] outline-none focus:border-ink" placeholder="https://…" />
                     </div>
                   ))}
                 </div>
-                <button onClick={saveConfig} disabled={busy} className="w-full rounded-full bg-[#171717] px-4 py-3 text-[13.5px] font-semibold text-white hover:bg-black disabled:opacity-60">
+                <button onClick={saveConfig} disabled={busy} className="w-full rounded-full bg-ink px-4 py-3 text-[13.5px] font-semibold text-onink hover:opacity-90 disabled:opacity-60">
                   {busy ? 'Saving…' : 'Save settings'}
                 </button>
                 {configMsg ? (
-                  <p className={`rounded-2xl px-4 py-3 text-[12px] leading-relaxed ${configMsg.kind === 'err' ? 'bg-[#FDECEC] text-[#B42318]' : configMsg.kind === 'ok' ? 'bg-[#E9F3EA] text-[#2F6B3F]' : 'bg-[#F2F0EA] text-[#6B6B66]'}`}>{configMsg.text}</p>
+                  <p className={`rounded-2xl px-4 py-3 text-[12px] leading-relaxed ${configMsg.kind === 'err' ? 'bg-errbg text-errfg' : configMsg.kind === 'ok' ? 'bg-okbg text-okfg' : 'bg-chip text-dim'}`}>{configMsg.text}</p>
                 ) : null}
               </div>
             </div>
+            {TokenPanel}
           </div>
         ) : null}
 
         {view === 'traffic' ? <TrafficDashboard traffic={traffic === undefined ? null : traffic} loading={traffic === undefined} error={trafficError} /> : null}
 
-        <div className={`mt-4 rounded-[28px] border border-[#EAE5DC] bg-white p-4 ${view === 'traffic' || view === 'settings' ? 'hidden' : ''}`}>
+        <div className={`mt-4 rounded-[28px] border border-line bg-surf p-4 ${view === 'traffic' || view === 'settings' ? 'hidden' : ''}`}>
           <div className="flex items-center justify-between px-1">
             <h2 className="text-[14px] font-semibold">{view === 'pending' ? 'Waiting for the build' : view === 'all' ? 'All launches posted here' : 'Recent launches'}</h2>
-            <span className="text-[11px] text-[#8A867E]">{shown.length} entries</span>
+            <span className="text-[11px] text-dim">{shown.length} entries</span>
           </div>
 
           {note && view !== 'add' ? (
-            <p className={`mx-1 mt-2 rounded-2xl px-4 py-2.5 text-[12px] ${note.kind === 'err' ? 'bg-[#FDECEC] text-[#B42318]' : note.kind === 'ok' ? 'bg-[#E9F3EA] text-[#2F6B3F]' : 'bg-[#F2F0EA] text-[#6B6B66]'}`}>{note.text}</p>
+            <p className={`mx-1 mt-2 rounded-2xl px-4 py-2.5 text-[12px] ${note.kind === 'err' ? 'bg-errbg text-errfg' : note.kind === 'ok' ? 'bg-okbg text-okfg' : 'bg-chip text-dim'}`}>{note.text}</p>
           ) : null}
 
-          <div className="mt-2 divide-y divide-[#F1EFE8]">
+          <div className="mt-2 divide-y divide-line">
             {shown.length === 0 ? (
-              <p className="px-1 py-6 text-center text-[12.5px] leading-relaxed text-[#8A867E]">
+              <p className="px-1 py-6 text-center text-[12.5px] leading-relaxed text-dim">
                 {view === 'pending'
                   ? 'Nothing waiting. NaukriQ has no draft state: a published launch goes live on the next build, about a minute.'
                   : 'Nothing posted from here yet. Use Add Launch, or the quick add bar below.'}
@@ -587,14 +621,14 @@ export default function AdminPage() {
                   <button
                     key={e.id || e.url}
                     onClick={() => { setForm({ ...emptyForm(), ...e }); setView(view === 'add' ? 'dashboard' : view); setEditing(false); }}
-                    className={`flex w-full items-center gap-3 rounded-2xl px-2 py-3 text-left transition-colors hover:bg-[#FBFAF7] ${active ? 'bg-[#FBFAF7]' : ''}`}
+                    className={`flex w-full items-center gap-3 rounded-2xl px-2 py-3 text-left transition-colors hover:bg-surf2 ${active ? 'bg-surf2' : ''}`}
                   >
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#F5F3ED] text-[13px] font-semibold text-[#6B6B66]">{(e.name || '?').charAt(0).toUpperCase()}</span>
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-chip text-[13px] font-semibold text-dim">{(e.name || '?').charAt(0).toUpperCase()}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13.5px] font-medium">{e.name}</span>
-                      <span className="mt-0.5 block truncate text-[11.5px] text-[#8A867E]">{CATS.find(([k]) => k === e.category)?.[1] || 'Other'} · {PRICING.find(([k]) => k === e.pricing)?.[1] || 'Not stated'} · {e.date}</span>
+                      <span className="mt-0.5 block truncate text-[11.5px] text-dim">{CATS.find(([k]) => k === e.category)?.[1] || 'Other'} · {PRICING.find(([k]) => k === e.pricing)?.[1] || 'Not stated'} · {e.date}</span>
                     </span>
-                    <span className="hidden shrink-0 items-center gap-1 rounded-full bg-[#F5F3ED] px-2.5 py-1 text-[11px] text-[#6B6B66] sm:flex">
+                    <span className="hidden shrink-0 items-center gap-1 rounded-full bg-chip px-2.5 py-1 text-[11px] text-dim sm:flex">
                       <Icon name="edit" className="h-3.5 w-3.5" /> Edit
                     </span>
                   </button>
@@ -606,12 +640,12 @@ export default function AdminPage() {
 
         {confirmEntry ? (
           <div className="fixed inset-0 z-40 grid place-items-center bg-black/30 p-5">
-            <div className="w-full max-w-[420px] rounded-[24px] border border-[#EAE5DC] bg-white p-5 shadow-[0_20px_60px_rgba(23,23,23,0.18)]">
-              <h2 className="text-[15px] font-semibold text-[#141414]">Delete {confirmEntry.name}?</h2>
-              <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#6B665C]">Ye entry site/manual.json se hat jayegi. Agli build ke baad uska page bhi hat jayega.</p>
+            <div className="w-full max-w-[420px] rounded-[24px] border border-line bg-surf p-5 shadow-[0_20px_60px_rgba(23,23,23,0.18)]">
+              <h2 className="text-[15px] font-semibold text-txt">Delete {confirmEntry.name}?</h2>
+              <p className="mt-1.5 text-[12.5px] leading-relaxed text-dim">Ye entry site/manual.json se hat jayegi. Agli build ke baad uska page bhi hat jayega.</p>
               <div className="mt-4 flex gap-2">
-                <button onClick={() => setConfirmEntry(null)} className="flex-1 rounded-full border border-[#EAE5DC] px-4 py-2.5 text-[13px] font-medium text-[#3D3A34] hover:bg-[#FBFAF7]">Cancel</button>
-                <button onClick={() => doRemove(confirmEntry)} className="flex-1 rounded-full bg-[#B42318] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#981b12]">Delete</button>
+                <button onClick={() => setConfirmEntry(null)} className="flex-1 rounded-full border border-line px-4 py-2.5 text-[13px] font-medium text-mut hover:bg-surf2">Cancel</button>
+                <button onClick={() => doRemove(confirmEntry)} className="flex-1 rounded-full bg-errfg px-4 py-2.5 text-[13px] font-semibold text-white hover:opacity-90">Delete</button>
               </div>
             </div>
           </div>
@@ -620,18 +654,18 @@ export default function AdminPage() {
         {view === 'traffic' || view === 'settings' || view === 'add' ? null : (
         <form
           onSubmit={(ev) => { ev.preventDefault(); if (form.name.trim() && form.url.trim()) { setEditing(false); publish(); } else { startNew(); } }}
-          className="fixed bottom-4 left-4 right-4 z-20 mx-auto flex max-w-[560px] items-center gap-2 rounded-full border border-[#EAE5DC] bg-white px-2 py-2 shadow-[0_8px_30px_rgba(23,23,23,0.08)] md:static md:mt-4 md:max-w-none"
+          className="fixed bottom-4 left-4 right-4 z-20 mx-auto flex max-w-[560px] items-center gap-2 rounded-full border border-line bg-surf px-2 py-2 shadow-[0_8px_30px_rgba(23,23,23,0.08)] md:static md:mt-4 md:max-w-none"
         >
-          <button type="button" onClick={startNew} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#171717] text-white">
+          <button type="button" onClick={startNew} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-onink">
             <Icon name="add" />
           </button>
           <input
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             placeholder="Naya launch add karo…"
-            className="min-w-0 flex-1 bg-transparent px-2 text-[13.5px] outline-none placeholder:text-[#A8A49B]"
+            className="min-w-0 flex-1 bg-transparent px-2 text-[13.5px] outline-none placeholder:text-dim"
           />
-          <button type="submit" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#171717] text-white">
+          <button type="submit" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-onink">
             <Icon name="arrow" />
           </button>
         </form>

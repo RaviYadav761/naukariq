@@ -1,6 +1,4 @@
-// Puts the site's nav and footer on the games hub after a build.
-// The link sets here point only at routes this site actually serves (the archive this came
-// from listed /rankings/, /news/, /cricket/, /demo/, /submit/ and six tools that do not exist here)., so the hub keeps
+// Puts the site's nav and footer on the games hub after a build, so the hub keeps
 // the same chrome as the rest of naukriq.me. Idempotent: it marks what it adds and
 // skips the file if the marker is already there, which means swapping public/games/
 // for a new batch and rebuilding is all that is needed.
@@ -55,16 +53,17 @@ const nav = `
 <nav class="nq-nav">
   <a class="nq-brand" href="/"><span>N</span>naukriq.me</a>
   <div class="nq-links">
-    <a href="/this-week/">This week</a>
     <a href="/latest/">Latest</a>
+    <a href="/rankings/">Rankings</a>
+    <a href="/tools/">Tools</a>
     <a href="/games/">Games</a>
     <a href="/play/">Play</a>
-    <a href="/category/games/">Gaming</a>
-    <a href="/tools/">Tools</a>
+    <a href="/news/">News</a>
+    <a href="/cricket/">Cricket</a>
+    <a href="/demo/">Demo</a>
     <a href="/apis/">Free APIs</a>
-    <a href="/top/">Top</a>
   </div>
-  <a class="nq-cta" href="/search/">Search launches</a>
+  <a class="nq-cta" href="/submit/">Submit a launch</a>
 </nav>`;
 
 const playBand = `
@@ -78,12 +77,12 @@ const tools = `
   <h2>Tools that go with the games</h2>
   <p>The same site runs small browser tools that need no install. Nothing here uploads your files.</p>
   <ul>
-    <li><a href="/tools/calculator/">Calculator</a> - add, subtract, multiply and divide with buttons or the keyboard.</li>
-    <li><a href="/tools/image-to-pdf/">Image to PDF</a> - turn one or more images into a single PDF in the tab.</li>
-    <li><a href="/tools/qr-code/">QR code</a> - make a QR code from any text or link and download the PNG.</li>
-    <li><a href="/tools/password-generator/">Password generator</a> - a strong password without sending anything anywhere.</li>
-    <li><a href="/tools/word-counter/">Word counter</a> - words, characters and reading time as you type.</li>
-    <li><a href="/tools/unit-converter/">Unit converter</a> - length, weight, temperature and data sizes.</li>
+    <li><a href="/tools/video-maker/">Video maker</a> - trim, crop and export a clip in the tab.</li>
+    <li><a href="/tools/image-generator/">Image generator</a> - 512 px images from a prompt, with 16:9, 9:16, 1:1 and 4:5 crops.</li>
+    <li><a href="/tools/screen-recorder/">Screen recorder</a> - record a tab, window or screen to a file.</li>
+    <li><a href="/tools/text-to-speech/">Text to speech</a> - listen to any text in the browser voice.</li>
+    <li><a href="/tools/pdf-compress/">PDF compress</a> - shrink a PDF without sending it anywhere.</li>
+    <li><a href="/tools/notes/">Notes</a> - a scratchpad that stays in this browser.</li>
   </ul>
   <p><a href="/tools/">All tools</a></p>
 </section>`;
@@ -91,7 +90,7 @@ const tools = `
 const foot = `
 <div class="nq-foot">
   <p style="margin:0">${count} browser games, built to run on a phone with no download, no login and no ads inside the games. Scores stay on your device.</p>
-  <p style="margin:10px 0 0"><a href="/">Home</a><a href="/latest/">Latest</a><a href="/this-week/">This week</a><a href="/top/">Top</a><a href="/games/">Games</a><a href="/play/">Play</a><a href="/category/games/">Gaming</a><a href="/tools/">Tools</a><a href="/apis/">Free APIs</a><a href="/about/">About</a></p>
+  <p style="margin:10px 0 0"><a href="/">Home</a><a href="/latest/">Latest</a><a href="/rankings/">Rankings</a><a href="/news/">News</a><a href="/play/">Play</a><a href="/cricket/">Cricket</a><a href="/demo/">Demo</a><a href="/tools/">Tools</a><a href="/sitemap/">Sitemap</a><a href="/about/">About</a></p>
   <p style="margin:10px 0 0;color:#6E6A5E">naukriq.me - a directory of newly launched websites and tools, ranked by launch traction.</p>
 </div>`;
 

@@ -2,11 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ORDER, ROWS, metricLabel, tierOf } from '@/lib/data';
 import { Crumbs, Eyebrow, H1, Lede, Note, Shell, Tagline } from '@/components/ui';
+import { JsonLd, listLd } from '@/components/JsonLd';
 
 export const metadata: Metadata = {
   title: 'Launch tiers: S to D by launch traction | NaukriQ',
   description: `All ${ROWS.length} launches sorted into S, A, B, C and D tiers by the traction each one got at launch, with the platform score behind every place.`,
-  alternates: { canonical: '/tiers/' },
+  alternates: { canonical: '/tiers/', types: { 'application/rss+xml': '/feed.xml' } },
 };
 
 const TIERS = ['S', 'A', 'B', 'C', 'D'];
@@ -20,7 +21,14 @@ export default function TiersPage() {
   return (
     <Shell active="/tiers/">
       <Crumbs items={[['/', 'NaukriQ'], ['', 'Tiers']]} />
-      <Eyebrow>Tiers</Eyebrow>
+      <JsonLd
+        data={listLd({
+          name: 'Launch tiers: S to D by launch traction',
+          description: `All ${ROWS.length} launches sorted into S, A, B, C and D tiers by the traction each one got at launch.`,
+          url: 'https://naukriq.me/tiers/',
+          items: ORDER.map((x) => ({ name: x.name, url: `https://naukriq.me/site/${x.slug}/` })),
+        })}
+      />      <Eyebrow>Tiers</Eyebrow>
       <H1>Every launch, in a tier.</H1>
       <Lede>
         The same traction order, grouped into tiers so it is readable at a glance: the top 3% are S, then A, B, C, and D
@@ -35,7 +43,7 @@ export default function TiersPage() {
             </div>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {g.items.slice(0, 40).map((x) => (
-                <Link key={x.slug} href={`/site/${x.slug}/`} className="rounded-lg border border-line bg-surf2 p-2.5 hover:border-[#CFC9BC]">
+                <Link key={x.slug} href={`/site/${x.slug}/`} className="rounded-lg border border-line bg-surf2 p-2.5 hover:border-line">
                   <b className="block truncate text-[12.5px] text-txt">{x.name}</b>
                   <span className="mt-0.5 block truncate text-[11px] text-dim">#{x.trank} · {metricLabel(x)}</span>
                 </Link>
@@ -58,7 +66,7 @@ export default function TiersPage() {
       <Tagline>
         <Link href="/top/" className="hover:text-txt">Full ranking</Link>
         {' · '}
-        <Link href="/this-week/" className="hover:text-txt">New this week</Link>
+        <Link href="/latest/?range=week" className="hover:text-txt">New this week</Link>
         {' · '}
         <Link href="/compare/" className="hover:text-txt">Compare two launches</Link>
       </Tagline>

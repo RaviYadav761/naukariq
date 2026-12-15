@@ -15,21 +15,18 @@ const MAX_NEW = 20;
 const HOURS = Number(process.env.AUTO_WINDOW_HOURS || 12);
 
 const root = process.cwd();
-
-// Clips feed (naukriq.me/clips/): runs first so the early exits below can never skip it,
-// and never fails this job. What it does is in scripts/clips-cron.mjs.
-if (WRITE && process.env.GITHUB_TOKEN) {
-  const { spawnSync } = await import('node:child_process');
-  const clips = spawnSync(process.execPath, [path.join(root, 'scripts', 'clips-cron.mjs')], {
-    stdio: 'inherit',
-    timeout: 330000,
-    env: { ...process.env, CLIPS_LIMIT: process.env.CLIPS_LIMIT || '3' },
-  });
-  if (clips.status !== 0) console.log(`[auto-launch] clips hook exited ${clips.status}, continuing`);
-}
 const firstExisting = (candidates) => candidates.map((p) => path.join(root, p)).find((p) => fs.existsSync(p)) || null;
 const DATA_PATH = firstExisting(['site/data.json', 'data/data.json']);
 const MANUAL_PATH = firstExisting(['site/manual.json', 'content/manual.json', 'data/manual.json']) || path.join(root, 'site/manual.json');
+
+const decodeEntities = (v) =>
+  String(v).replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (m, g) => {
+    if (g.startsWith('#')) {
+      const code = g[1] === 'x' || g[1] === 'X' ? parseInt(g.slice(2), 16) : parseInt(g.slice(1), 10);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : m;
+    }
+    return ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' })[g] ?? m;
+  });
 
 const readJson = (p, fallback) => {
   try {
@@ -62,20 +59,25 @@ const SHARED = ['github.com', 'gitlab.com', 'github.io', 'vercel.app', 'netlify.
 const isShared = (d) => SHARED.some((s) => d === s || d.endsWith(`.${s}`));
 
 function clean(text, max = 180) {
-  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  const t = String(text || '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (t.length <= max) return t;
   return `${t.slice(0, max).split(' ').slice(0, -1).join(' ')}…`;
 }
 
 function guessCategory(text) {
-  const t = String(text || '').toLowerCase();
+  const t = ` ${String(text || '').toLowerCase()} `;
+  // Order matters: the specific signal wins over the generic one.
   const rules = [
-    ['video', ['video', 'ffmpeg', 'subtitle', 'stream', 'codec', 'film', 'footage']],
-    ['design', ['design', 'figma', 'ui ', 'ux', 'font', 'typography', 'icon', 'color palette', 'mockup']],
-    ['dev', ['cli', 'compiler', 'library', 'sdk', 'api', 'debugger', 'terminal', 'database', 'rust', 'golang', 'python package', 'framework', 'git ']],
-    ['security', ['security', 'encrypt', 'cve', 'vulnerab', 'malware', 'auth', 'password', 'privacy']],
-    ['productivity', ['note', 'todo', 'task', 'calendar', 'habit', 'spreadsheet', 'inbox', 'planner']],
-    ['ai', ['llm', 'gpt', 'model', 'neural', 'ai ', 'agent', 'embedding', 'transformer', 'diffusion', 'inference']],
+    ['security', ['vulnerab', 'cve-', 'cve ', 'malware', 'phishing', 'firewall', 'encrypt', 'authenticat', 'zero-day', 'xss', 'exploit', 'security']],
+    ['dev', ['cli', 'sdk', 'api', 'library', 'compiler', 'framework', 'database', 'terminal', 'debugger', 'self-hosted', 'mail server', 'smtp', 'regex', 'shell script', 'npm', 'docker', 'linter', 'parser', 'typescript', 'python package']],
+    ['ai', ['llm', 'gpt', 'neural', ' ai ', 'ai-', 'agent', 'embedding', 'transformer', 'diffusion', 'inference', 'machine learning']],
+    ['design', ['3d', 'render', 'webgl', 'shader', 'graphics', 'typography', 'font', 'illustration', 'photo', 'gallery', 'visuali', 'svg', 'icon set', 'low-poly', 'pixel art', 'figma', 'ui kit', 'design']],
+    ['video', ['video', 'ffmpeg', 'subtitle', 'codec', 'film', 'footage', 'cinemat']],
+    ['productivity', ['note', 'todo', 'task', 'calendar', 'habit', 'spreadsheet', 'planner', 'inbox', 'productivity', 'workflow', 'bookmark', 'rss']],
   ];
   for (const [cat, words] of rules) if (words.some((w) => t.includes(w))) return cat;
   return 'other';
@@ -83,7 +85,8 @@ function guessCategory(text) {
 
 const slug = (name) => String(name || '')
   .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
-  .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase().slice(0, 60).replace(/-+$/, '') || 'launch';
+  .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase()
+  .slice(0, 60).replace(/-+$/, '').split('-').slice(0, 8).join('-') || 'launch';
 
 const newId = () => `a-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
@@ -92,6 +95,75 @@ async function getJson(url, headers = {}) {
   if (!res.ok) throw new Error(`${url} -> ${res.status}`);
   return res.json();
 }
+
+// ---------- carry forward ----------
+// A Vercel build starts from a clean checkout, so the entries collected by earlier
+// builds are not in the repo. Without this step every rebuild would only show the
+// last AUTO_WINDOW_HOURS of launches and older ones would vanish from the site.
+// The previous build publishes its collected entries at /collected.json.
+const CARRY_FROM = process.env.CARRY_FROM || 'https://naukriq.me/collected.json';
+if (!args.includes('--no-carry')) {
+  try {
+    const prev = await getJson(CARRY_FROM);
+    let carried = 0;
+    for (const e of prev.entries || []) {
+      const u = String(e.url || '').trim().replace(/\/$/, '').toLowerCase();
+      const d = host(u);
+      if (!u || knownUrls.has(u) || (d && knownDomains.has(d))) continue;
+      manual.entries = manual.entries || [];
+      manual.entries.push(e);
+      knownUrls.add(u);
+      if (d) knownDomains.add(d);
+      carried += 1;
+    }
+    console.log(`carry-forward: ${carried} earlier launches kept from ${CARRY_FROM}`);
+  } catch (e) {
+    console.log(`carry-forward skipped: ${e.message}`);
+  }
+}
+
+// A launch's description should say what the thing is, not carry the poster's own
+// first-person text. For Hacker News entries we read the site's own meta
+// description; if the site has none, we write a short factual line instead.
+async function siteMeta(url) {
+  try {
+    const res = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 naukriq-auto-launch' }, signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return {};
+    const html = (await res.text()).slice(0, 120000);
+    const titleM = html.match(/<title[^>]*>([^<]{2,200})<\/title>/i);
+    const title = titleM ? clean(decodeEntities(titleM[1]), 70).split(/\s+[|·—–-]\s+/)[0].trim() : '';
+    const descPatterns = [
+      /<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']{20,400})["']/i,
+      /<meta[^>]+content=["']([^"']{20,400})["'][^>]+property=["']og:description["']/i,
+      /<meta[^>]+name=["']description["'][^>]+content=["']([^"']{20,400})["']/i,
+      /<meta[^>]+content=["']([^"']{20,400})["'][^>]+name=["']description["']/i,
+      /<meta[^>]+name=["']twitter:description["'][^>]+content=["']([^"']{20,400})["']/i,
+    ];
+    let desc = '';
+    for (const re of descPatterns) {
+      const m = html.match(re);
+      if (m) {
+        const t = clean(decodeEntities(m[1]), 240);
+        if (t.length >= 20) { desc = t; break; }
+      }
+    }
+    return { title: title.length >= 3 ? title : '', desc };
+  } catch {
+    return {};
+  }
+}
+
+const CATWORD = { ai: 'AI', design: 'design', dev: 'developer', video: 'video', productivity: 'productivity', security: 'security', other: '' };
+function factualLine(c) {
+  const kind = CATWORD[c.category] ? `${CATWORD[c.category]} tool` : 'launch';
+  const where = /hacker news/i.test(String(c.source || '')) ? 'Hacker News' : 'its launch platform';
+  // no numbers here: the page already shows the platform's own figure, and a second
+  // number derived from our 0-100 score would read as a contradiction
+  return `A ${kind} announced on ${where}.`;
+}
+
+const isSentenceTitle = (t) => /^(i|we|my|our)\b/i.test(String(t || '')) || String(t || '').length > 70;
+const isHN = (src) => /hacker news/i.test(String(src || ''));
 
 // ---------- sources ----------
 async function fromHackerNews() {
@@ -102,14 +174,15 @@ async function fromHackerNews() {
     const target = h.url || `https://news.ycombinator.com/item?id=${h.objectID}`;
     const title = String(h.title || '').replace(/^Show HN:\s*/i, '');
     return {
-      name: clean(title, 90),
+      name: clean(decodeEntities(title), 90),
       url: target,
       date: String(h.created_at || '').slice(0, 10),
       category: guessCategory(`${title} ${h.story_text || ''}`),
       pricing: 'unknown',
       source: 'auto: hacker news',
       source_url: `https://news.ycombinator.com/item?id=${h.objectID}`,
-      desc: clean(h.story_text || title, 200),
+      desc: '',
+      needs_desc: true,
       score: Number(h.points || 0),
       metric: 'HN points',
     };
@@ -154,6 +227,53 @@ async function fromLobsters() {
     }));
 }
 
+
+// Links from feeds often carry campaign parameters, and a few sources hand back
+// things that are not launches at all (awesome-lists, repo pages with no site,
+// research or community pages). Both get filtered here so the directory stays
+// a list of real, visitable products.
+function cleanUrl(raw) {
+  try {
+    const p = new URL(String(raw).trim());
+    for (const k of [...p.searchParams.keys()]) {
+      if (/^(utm_|ref$|source$|fbclid$|gclid$|mc_)/i.test(k)) p.searchParams.delete(k);
+    }
+    p.hash = '';
+    return p.toString().replace(/\/$/, '');
+  } catch {
+    return '';
+  }
+}
+
+// Hosts that never make a real launch: throwaway tunnels, chat links, loopback.
+const BLOCK_HOSTS = [
+  'trycloudflare.com', 'loca.lt', 'ngrok.io', 'ngrok-free.app', 'ngrok.app',
+  't.me', 'telegram.me', 'localhost', '127.0.0.1', '0.0.0.0',
+];
+// Names that are almost always a bot or a scam rather than a product.
+const BLOCK_NAME = /(sniper\s*bot|trading\s*bot|airdrop\s*bot|solana\s*sniper|free\s*crypto|seed\s*phrase)/i;
+
+function isBlockedHost(url) {
+  try {
+    const h = new URL(url).hostname.toLowerCase();
+    return BLOCK_HOSTS.some((b) => h === b || h.endsWith(`.${b}`));
+  } catch {
+    return false;
+  }
+}
+
+function isJunk(c) {
+  const name = String(c.name || '').toLowerCase();
+  const url = String(c.url || '');
+  if (/^awesome[- ]/.test(name) || /awesome list/.test(name)) return true;
+  if (/awesome-/.test(url)) return true;
+  if (/^https?:\/\/(www\.)?github\.com\//i.test(url)) return true;
+  if (/\/(research|community|awesome)\//i.test(url)) return true;
+  if (isBlockedHost(url)) return true;
+  if (BLOCK_NAME.test(String(c.name || ''))) return true;
+  return false;
+}
+
 // ---------- collect ----------
 const results = await Promise.allSettled([fromHackerNews(), fromGitHub(), fromLobsters()]);
 const sources = ['hacker news', 'github', 'lobsters'];
@@ -168,6 +288,8 @@ const picked = [];
 const seenThisRun = new Set();
 for (const c of candidates.sort((a, b) => b.score - a.score)) {
   if (picked.length >= MAX_NEW) break;
+  if (isJunk(c)) continue;
+  c.url = cleanUrl(c.url);
   const u = String(c.url || '').trim().replace(/\/$/, '');
   const d = host(u);
   if (!u || !d || !/^https?:\/\//.test(u)) continue;
@@ -177,6 +299,17 @@ for (const c of candidates.sort((a, b) => b.score - a.score)) {
   if (!(c.score > 0)) continue;
   seenThisRun.add(u.toLowerCase());
   seenThisRun.add(d);
+  // a story headline ("I rebuilt X...") is not a product name: use the site's own title
+  if (isSentenceTitle(c.name) || c.needs_desc) {
+    const meta = await siteMeta(u);
+    if (isSentenceTitle(c.name) && meta.title) {
+      c.story_title = c.name;
+      c.name = meta.title;
+    }
+    if (c.needs_desc) c.desc = meta.desc || factualLine({ ...c, name: c.name });
+  }
+  delete c.needs_desc;
+  delete c.story_title;
   picked.push({
     id: newId(),
     name: c.name,

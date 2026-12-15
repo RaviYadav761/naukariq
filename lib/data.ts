@@ -29,9 +29,12 @@ export type Row = {
   rank_domain: string;
   pos: number;
   logo: boolean;
+  body?: string;
+  related?: { name: string; slug: string }[];
   manual?: boolean;
   slug: string;
   trank: number;
+  hasShot?: boolean;
 };
 
 export type Api = {
@@ -63,7 +66,6 @@ export const CATS: [string, string][] = [
   ['ai', 'AI'],
   ['design', 'Design'],
   ['dev', 'Dev tools'],
-  ['games', 'Gaming apps'],
   ['video', 'Video'],
   ['productivity', 'Productivity'],
   ['security', 'Security'],
@@ -84,7 +86,7 @@ export const API_CATS: [string, string][] = [
 ];
 export const API_CATNAME: Record<string, string> = Object.fromEntries(API_CATS);
 
-export const UPDATED: string = DATA.updated || '';
+const DATA_UPDATED: string = DATA.updated || '';
 
 function slugify(s: string): string {
   const ascii = String(s || '')
@@ -95,20 +97,85 @@ function slugify(s: string): string {
     .replace(/[^a-zA-Z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .toLowerCase();
-  return base.slice(0, 60).replace(/-+$/, '') || 'launch';
+  // Cut at 60 characters, but at a word boundary: a slug that stops mid-word
+  // ("...runs-linu") reads like a bug in the link. Fall back to the hard cut
+  // only when the first word is longer than the limit.
+  if (base.length <= 60) return base || 'launch';
+  const cut = base.slice(0, 60);
+  const at = cut.lastIndexOf('-');
+  let out = (at > 20 ? cut.slice(0, at) : cut).replace(/-+$/, '');
+  // A cut that lands on a whole word can still leave a dangling "and" or "the",
+  // which reads like a truncated URL. Drop those, but never the whole slug.
+  const STOP = new Set(['and', 'the', 'with', 'for', 'of', 'to', 'in', 'on', 'at', 'by', 'from', 'a', 'an', 'but', 'is', 'are']);
+  const parts = out.split('-');
+  while (parts.length > 2 && STOP.has(parts[parts.length - 1])) parts.pop();
+  out = parts.join('-');
+  return out || 'launch';
 }
 
-// Entries posted from the admin dashboard live in site/manual.json in the repo.
+// Source feeds (Hacker News) hand back HTML-escaped text, so unescape it once
+// before it reaches a page or a meta tag. Without this an apostrophe renders as
+// the literal text "&#x27;".
+const decodeEntities = (v: string): string =>
+  v.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (m, g: string) => {
+    if (g.startsWith('#')) {
+      const code = g[1] === 'x' || g[1] === 'X' ? parseInt(g.slice(2), 16) : parseInt(g.slice(1), 10);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : m;
+    }
+    const named: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+    return named[g] ?? m;
+  });
+
+// Collected and hand-added entries can live in site/manual.json (repo), content/manual.json
+// or data/manual.json. Read every file that exists and merge them, so whichever one a
+// collector or the admin dashboard writes is always picked up by the build.
 const MANUAL = (() => {
+  const entries: Record<string, unknown>[] = [];
   for (const f of ['site/manual.json', 'content/manual.json', 'data/manual.json']) {
     try {
-      return JSON.parse(fs.readFileSync(path.join(process.cwd(), f), 'utf8'));
+      const parsed = JSON.parse(fs.readFileSync(path.join(process.cwd(), f), 'utf8')) as {
+        entries?: Record<string, unknown>[];
+      };
+      if (Array.isArray(parsed.entries)) entries.push(...parsed.entries);
     } catch {
-      /* try the next location */
+      /* file missing or unreadable: skip it */
     }
   }
-  return { entries: [] };
+  return { entries };
 })();
+
+// Manual and collected entries arrive with the raw platform figure in `score`
+// (Hacker News points, GitHub stars...), which is not the 0-100 scale the rest of
+// the directory uses and would sort a 1201-star repository above every launch.
+// Place them on the same scale by interpolating against rows that carry the same
+// metric and a real score: log-linear between the two nearest neighbours, clamped
+// to the range that metric actually spans. Nothing is invented; the value is read
+// off the scores already in the data.
+const SCORE_PAIRS: Record<string, [number, number][]> = {};
+for (const r of DATA.rows as Row[]) {
+  const m = String(r.metric || '');
+  if (!m || !r.metric_value || !r.score) continue;
+  (SCORE_PAIRS[m] ||= []).push([r.metric_value, r.score]);
+}
+for (const m of Object.keys(SCORE_PAIRS)) SCORE_PAIRS[m].sort((a, b) => a[0] - b[0]);
+
+function scoreForMetric(metric: string, value: number): number | null {
+  const pairs = SCORE_PAIRS[metric];
+  if (!pairs || !pairs.length || !value) return null;
+  const lo = pairs[0];
+  const hi = pairs[pairs.length - 1];
+  if (value <= lo[0]) return lo[1];
+  if (value >= hi[0]) return hi[1];
+  for (let i = 1; i < pairs.length; i++) {
+    const [v1, s1] = pairs[i - 1];
+    const [v2, s2] = pairs[i];
+    if (value <= v2) {
+      const t = (Math.log(value) - Math.log(v1)) / (Math.log(v2) - Math.log(v1) || 1);
+      return Math.round((s1 + t * (s2 - s1)) * 10) / 10;
+    }
+  }
+  return hi[1];
+}
 
 const seenUrls = new Set<string>((DATA.rows as Row[]).map((r) => String(r.url || '').replace(/\/$/, '')));
 const MANUAL_ROWS: Row[] = [];
@@ -122,19 +189,26 @@ for (const e of (MANUAL.entries || []) as Record<string, unknown>[]) {
     host = '';
   }
   if (!host) continue;
-  const score = Number(e.score || 0);
+  const raw = Number(e.score || 0);
+  const metricName = String(e.metric || 'Editor entry');
+  // Interpolated when the metric has scored rows to read from; otherwise the
+  // value is kept as given (an editor's own 0-100 score).
+  const score = scoreForMetric(metricName, raw) ?? (raw > 100 ? 100 : raw);
   MANUAL_ROWS.push({
-    name: String(e.name || host),
+    name: decodeEntities(String(e.name || host)),
     url: u,
     domain: String(e.domain || host),
     date: String(e.date || new Date().toISOString().slice(0, 10)),
     category: String(e.category || 'other'),
     pricing: String(e.pricing || 'unknown'),
-    metric: String(e.metric || 'Editor entry'),
-    metric_value: score,
+    metric: metricName,
+    metric_value: raw || score,
     source: String(e.source || 'NaukriQ'),
-    source_url: u,
-    desc: String(e.desc || ''),
+    // The thread or repo the launch was announced on, when the entry names one.
+    // Falling back to the product URL made "Announced on: Show HN" link at the
+    // product's own site instead of the Hacker News thread.
+    source_url: String(e.source_url || u),
+    desc: decodeEntities(String(e.desc || '')),
     traffic: null,
     prev_traffic: null,
     score,
@@ -170,14 +244,69 @@ function loadDescOverrides(): Record<string, string> {
 }
 const DESC_OVERRIDES = loadDescOverrides();
 
-// A launch whose name or domain says it is a game belongs in Games, whatever it was tagged
-// with upstream. New launches are classified the same way, so the section stays current.
-const GAME_RE = /\b(games?|gaming|puzzle|arcade|quiz|trivia|cricket|karaoke|chess)\b/i;
+// Longer, hand-written bodies for launch pages, keyed by slug. Applied at build
+// time so a re-scrape of the source data cannot wipe them.
+type BodyEntry = { content: string; related?: { name: string; slug: string }[] };
+
+function loadBodies(): Record<string, BodyEntry> {
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'overrides.json'), 'utf8'));
+    const out: Record<string, BodyEntry> = {};
+    for (const [slug, v] of Object.entries((raw.bodies || {}) as Record<string, unknown>)) {
+      if (typeof v === 'string') out[slug] = { content: v };
+      else if (v && typeof v === 'object') out[slug] = v as BodyEntry;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+// The written bodies end with a plain "Related launches in the same category:
+// A, B, C." line. The page renders those as real links instead, so the plain
+// sentence is dropped here to keep the text from saying it twice.
+function splitBody(content: string): string {
+  return String(content || '')
+    .replace(/\s*Related launches in[^:]*:[\s\S]*$/i, '')
+    .trim();
+}
+const BODY_OVERRIDES = loadBodies();
 
 // Slugs and traction order must match the previous build exactly, or URLs break.
+// Feed text sometimes carries raw HTML (<p>, &amp;). Strip it once, here, so no
+// page ever renders markup from a source as literal text.
+function plainText(v: string): string {
+  return String(v || '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const SHOTS = (() => {
+  try {
+    return new Set(
+      fs.readdirSync(path.join(process.cwd(), 'public', 'shots-w'))
+        .filter((f) => f.endsWith('.webp'))
+        .map((f) => f.slice(0, -5))
+    );
+  } catch {
+    return new Set<string>();
+  }
+})();
+
 const used = new Map<string, string>();
 export const ROWS: Row[] = [...(DATA.rows as Row[]), ...MANUAL_ROWS].map((r) => {
-  let base = slugify(r.name);
+  // A row may pin its slug. That lets a display name be cleaned up later
+  // without moving a URL that is already live and indexed.
+  // A pinned slug is deliberate (it can be shorter or longer than the auto one), so
+  // it is used as written. Only generated slugs get the word-boundary cut.
+  let base = r.slug ? String(r.slug) : slugify(r.name);
   if (base.length < 4 || used.has(base)) base = slugify(r.domain);
   let s = base;
   let n = 2;
@@ -187,21 +316,66 @@ export const ROWS: Row[] = [...(DATA.rows as Row[]), ...MANUAL_ROWS].map((r) => 
   }
   used.set(s, r.domain);
   const curated = DESC_OVERRIDES[s];
+  const body = BODY_OVERRIDES[s];
   return {
     ...r,
+    name: plainText(r.name),
     slug: s,
     trank: 0,
-    desc: curated ? curated : r.desc,
-    category: GAME_RE.test(`${r.name} ${r.domain}`) ? 'games' : r.category,
+    desc: curated ? curated : plainText(r.desc),
+    body: body ? splitBody(body.content) : '',
+    hasShot: SHOTS.has(s),
+    related: body && Array.isArray(body.related) ? body.related : [],
   };
 });
+
+// Related-launch links only ever point at pages that exist in this build, and
+// never at the page itself.
+const SLUG_SET = new Set(ROWS.map((r) => r.slug));
+for (const r of ROWS) {
+  const keep: { name: string; slug: string }[] = [];
+  const seenRel = new Set<string>([r.slug]);
+  for (const x of r.related || []) {
+    if (!x || !SLUG_SET.has(x.slug) || seenRel.has(x.slug)) continue;
+    seenRel.add(x.slug);
+    keep.push({ name: x.name, slug: x.slug });
+  }
+  r.related = keep;
+}
 
 // Traction order: score desc, then the earlier launch date first on ties (matches the previous build exactly).
 const byTraction = [...ROWS].sort((a, b) => b.score - a.score || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 byTraction.forEach((r, i) => {
   r.trank = i + 1;
 });
+// "Data updated" is the newest launch we actually carry, not just the feed
+// file's own stamp: a launch added by the daily collector moves it even when
+// data.json's updated field lags behind.
+export const UPDATED: string = (() => {
+  const newest = ROWS.reduce((m, r) => (String(r.date) > m ? String(r.date) : m), DATA_UPDATED);
+  return newest || DATA_UPDATED;
+})();
+
 export const ORDER: Row[] = byTraction;
+
+// Rank neighbours, so every launch page links to the one just above and just
+// below it in traction order. That chains all launch pages together and gives
+// crawlers a path into pages that no listing page happens to surface.
+// Only the strongest slice of launch pages stays indexable. The rest are thin
+// (~150 words) and dilute crawl budget, so they get noindex,follow and stay out of
+// the sitemap while remaining reachable for readers.
+export const INDEX_CUTOFF = 100;
+// Every launch page is indexable and listed in the sitemap. The earlier split
+// (top 100 indexable, the rest noindex and out of the sitemap) was reversed on
+// 13 Dec: a page that is noindex cannot be submitted through a sitemap, and the
+// launch detail pages are the directory's core inventory. INDEX_CUTOFF stays so
+// the earlier tiers (S/A/B) and any future split still have a reference point.
+export const INDEXABLE = new Set(ORDER.map((r) => r.slug));
+
+export const NEIGHBOURS: Record<string, { prev: Row | null; next: Row | null }> = {};
+for (let i = 0; i < ORDER.length; i += 1) {
+  NEIGHBOURS[ORDER[i].slug] = { prev: ORDER[i - 1] || null, next: ORDER[i + 1] || null };
+}
 
 export const NAME_COUNT: Record<string, number> = {};
 for (const r of ROWS) NAME_COUNT[r.name] = (NAME_COUNT[r.name] || 0) + 1;
@@ -250,7 +424,10 @@ export function rankLine(r: Row): string {
 export function shortDesc(r: Row, limit = 150): string {
   const d = (r.desc || '').trim().replace(/^(Show HN|Launch HN):\s*/, '');
   if (!d) return r.name;
-  if (d.length <= limit && /[.!?]$/.test(d)) return d;
+  // Nothing was cut, so nothing should be elided: a stored description that
+  // simply lacks a full stop is not a truncated one, and a trailing ellipsis
+  // here ends up in the meta description that search engines show.
+  if (d.length <= limit) return /[.!?]$/.test(d) ? d : `${d}.`;
   const cut = d.slice(0, limit).split(' ').slice(0, -1).join(' ').replace(/[,;:·-]+$/, '');
   return `${cut}…`;
 }
@@ -270,10 +447,22 @@ export function monthName(ym: string): string {
 export const SRC_SLUG: Record<string, string> = {
   'Show HN': 'show-hn',
   'Launch HN': 'launch-hn',
+  'auto: hacker news': 'show-hn',
   Lobsters: 'lobsters',
+  'auto: lobsters': 'lobsters',
   'toolhype.dev': 'toolhype',
   GitHub: 'github',
+  'auto: github': 'github',
 };
+
+// Entries collected by the scheduled script carry an internal "auto: " prefix.
+// Readers see the plain source name; the raw string stays the lookup key.
+const SRC_DISPLAY: Record<string, string> = {
+  'auto: hacker news': 'Show HN',
+  'auto: lobsters': 'Lobsters',
+  'auto: github': 'GitHub',
+};
+export const sourceLabel = (s: string): string => SRC_DISPLAY[s] || s;
 
 export const PRICING: Record<string, string> = { free: 'Free', paid: 'Paid', freemium: 'Freemium' };
 
@@ -289,6 +478,33 @@ export function alternatives(r: Row, n = 6): Row[] {
 }
 
 export const TODAY = new Date().toISOString().slice(0, 10);
+// Baseline of every launch's platform score, so a later build can show change
+// without inventing a history it never stored. The file is data/rank-snapshot.json.
+type SnapshotFile = { taken_at?: string; rows?: Record<string, { metric?: string; value?: number; score?: number; trank?: number }> };
+function loadSnapshot(): { takenAt: string; rows: Record<string, { value: number }> } {
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'rank-snapshot.json'), 'utf8')) as SnapshotFile;
+    const rows: Record<string, { value: number }> = {};
+    for (const [slug, v] of Object.entries(raw.rows || {})) {
+      if (v && typeof v.value === 'number') rows[slug] = { value: v.value };
+    }
+    return { takenAt: raw.taken_at || '', rows };
+  } catch {
+    return { takenAt: '', rows: {} };
+  }
+}
+const SNAPSHOT = loadSnapshot();
+export const SNAPSHOT_TAKEN_AT = SNAPSHOT.takenAt;
+
+// Change in the platform's own count since the baseline snapshot. Null when the
+// snapshot has no entry for this launch, so the page can print a dash instead of
+// a number it cannot support.
+export function scoreChange(r: Row): number | null {
+  const base = SNAPSHOT.rows[r.slug];
+  if (!base) return null;
+  return r.metric_value - base.value;
+}
+
 export const WEEK_START = new Date(Date.parse(`${TODAY}T00:00:00Z`) - 6 * 864e5).toISOString().slice(0, 10);
 
 // ---------- collections shared by the long-tail pages ----------

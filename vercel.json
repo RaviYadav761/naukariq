@@ -86,6 +86,3981 @@
       "source": "/admin/:path*",
       "destination": "/",
       "statusCode": 301
+    },
+    {
+      "source": "/this-month/",
+      "destination": "/latest/?range=month",
+      "statusCode": 301
+    },
+    {
+      "source": "/this-month",
+      "destination": "/latest/?range=month",
+      "statusCode": 301
+    },
+    {
+      "source": "/this-week/",
+      "destination": "/latest/?range=week",
+      "statusCode": 301
+    },
+    {
+      "source": "/this-week",
+      "destination": "/latest/?range=week",
+      "statusCode": 301
+    },
+    {
+      "source": "/new/",
+      "destination": "/latest/",
+      "statusCode": 301
+    },
+    {
+      "source": "/new",
+      "destination": "/latest/",
+      "statusCode": 301
+    },
+    {
+      "source": "/coding/",
+      "destination": "/use/coding/",
+      "statusCode": 301
+    },
+    {
+      "source": "/coding",
+      "destination": "/use/coding/",
+      "statusCode": 301
+    },
+    {
+      "source": "/CodingArtical/",
+      "destination": "/use/coding/",
+      "statusCode": 301
+    },
+    {
+      "source": "/CodingArtical",
+      "destination": "/use/coding/",
+      "statusCode": 301
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy-policy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/privacy/",
+      "destination": "/privacy-policy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tools/cgpa-percentage",
+      "destination": "/tools/cgpa-to-percentage/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tools/cgpa-percentage/",
+      "destination": "/tools/cgpa-to-percentage/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/i-rebuilt-haraka-my-programmable-mail-server-as-a-full-mail",
+      "destination": "/site/haraka/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/i-rebuilt-haraka-my-programmable-mail-server-as-a-full-mail/",
+      "destination": "/site/haraka/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/i-scored-12k-stays-near-national-parks-for-dark-skies-and-quiet",
+      "destination": "/site/unplug-stays/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/i-scored-12k-stays-near-national-parks-for-dark-skies-and-quiet/",
+      "destination": "/site/unplug-stays/",
+      "statusCode": 301
+    },
+    {
+      "source": "/compare/anatomy-vs-elephant-goldfish-model",
+      "destination": "/compare/",
+      "statusCode": 301
+    },
+    {
+      "source": "/compare/anatomy-vs-elephant-goldfish-model/",
+      "destination": "/compare/",
+      "statusCode": 301
+    },
+    {
+      "source": "/compare/ideogram-4-6-dev-vs-elephant-goldfish-model",
+      "destination": "/compare/",
+      "statusCode": 301
+    },
+    {
+      "source": "/compare/ideogram-4-6-dev-vs-elephant-goldfish-model/",
+      "destination": "/compare/",
+      "statusCode": 301
+    },
+    {
+      "source": "/compare/make-cursed-fonts-like-times-new-bastard-vs-elephant-goldfish-model",
+      "destination": "/compare/",
+      "statusCode": 301
+    },
+    {
+      "source": "/compare/make-cursed-fonts-like-times-new-bastard-vs-elephant-goldfish-model/",
+      "destination": "/compare/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/a-competition-for-small-neural-networks-that-play-strategy-g/",
+      "destination": "/site/a-competition-for-small-neural-networks-that-play-strategy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/a-competition-for-small-neural-networks-that-play-strategy-g",
+      "destination": "/site/a-competition-for-small-neural-networks-that-play-strategy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/a-decent-text-to-image-model-trained-for-20k-apache-2-0-weig/",
+      "destination": "/site/a-decent-text-to-image-model-trained-for-20k-apache-2-0/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/a-decent-text-to-image-model-trained-for-20k-apache-2-0-weig",
+      "destination": "/site/a-decent-text-to-image-model-trained-for-20k-apache-2-0/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ai-era-an-open-timeline-of-artificial-intelligence-since-170/",
+      "destination": "/site/ai-era-an-open-timeline-of-artificial-intelligence-since/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ai-era-an-open-timeline-of-artificial-intelligence-since-170",
+      "destination": "/site/ai-era-an-open-timeline-of-artificial-intelligence-since/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/alloy-css-dialogs-menus-and-tabs-that-work-with-javascript-o/",
+      "destination": "/site/alloy-css-dialogs-menus-and-tabs-that-work-with-javascript/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/alloy-css-dialogs-menus-and-tabs-that-work-with-javascript-o",
+      "destination": "/site/alloy-css-dialogs-menus-and-tabs-that-work-with-javascript/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/an-agent-skill-that-optimizes-code-with-falsifiable-hypothes/",
+      "destination": "/site/an-agent-skill-that-optimizes-code-with-falsifiable/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/an-agent-skill-that-optimizes-code-with-falsifiable-hypothes",
+      "destination": "/site/an-agent-skill-that-optimizes-code-with-falsifiable/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/carrier-explode-iphone-pixel-and-galaxy-carrier-settings-dec/",
+      "destination": "/site/carrier-explode-iphone-pixel-and-galaxy-carrier-settings/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/carrier-explode-iphone-pixel-and-galaxy-carrier-settings-dec",
+      "destination": "/site/carrier-explode-iphone-pixel-and-galaxy-carrier-settings/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/certcheck-firefox-extension-to-quickly-identify-websites-usi/",
+      "destination": "/site/certcheck-firefox-extension-to-quickly-identify-websites/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/certcheck-firefox-extension-to-quickly-identify-websites-usi",
+      "destination": "/site/certcheck-firefox-extension-to-quickly-identify-websites/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/death-plan-switch-a-self-hosted-dead-man-s-switch-for-solo-d/",
+      "destination": "/site/death-plan-switch-a-self-hosted-dead-man-s-switch-for-solo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/death-plan-switch-a-self-hosted-dead-man-s-switch-for-solo-d",
+      "destination": "/site/death-plan-switch-a-self-hosted-dead-man-s-switch-for-solo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/every-satellite-that-passed-over-any-place-this-week-and-its/",
+      "destination": "/site/every-satellite-that-passed-over-any-place-this-week-and/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/every-satellite-that-passed-over-any-place-this-week-and-its",
+      "destination": "/site/every-satellite-that-passed-over-any-place-this-week-and/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/fast-deterministic-natural-language-search-for-openstreetmap/",
+      "destination": "/site/fast-deterministic-natural-language-search-for/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/fast-deterministic-natural-language-search-for-openstreetmap",
+      "destination": "/site/fast-deterministic-natural-language-search-for/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hacker-times-a-new-york-times-inspired-version-of-hacker-new/",
+      "destination": "/site/hacker-times-a-new-york-times-inspired-version-of-hacker/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hacker-times-a-new-york-times-inspired-version-of-hacker-new",
+      "destination": "/site/hacker-times-a-new-york-times-inspired-version-of-hacker/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/happy-hangul-day-an-rnn-for-generating-korean-handwriting-st/",
+      "destination": "/site/happy-hangul-day-an-rnn-for-generating-korean-handwriting/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/happy-hangul-day-an-rnn-for-generating-korean-handwriting-st",
+      "destination": "/site/happy-hangul-day-an-rnn-for-generating-korean-handwriting/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/live-map-of-u-s-flights-during-tonight-s-faa-nationwide-grou/",
+      "destination": "/site/live-map-of-u-s-flights-during-tonight-s-faa-nationwide/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/live-map-of-u-s-flights-during-tonight-s-faa-nationwide-grou",
+      "destination": "/site/live-map-of-u-s-flights-during-tonight-s-faa-nationwide/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ozbrain-a-shared-brain-for-knowledge-between-agents-and-your/",
+      "destination": "/site/ozbrain-a-shared-brain-for-knowledge-between-agents-and/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ozbrain-a-shared-brain-for-knowledge-between-agents-and-your",
+      "destination": "/site/ozbrain-a-shared-brain-for-knowledge-between-agents-and/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/parseable-an-open-observability-datalake-handles-100m-time-s/",
+      "destination": "/site/parseable-an-open-observability-datalake-handles-100m-time/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/parseable-an-open-observability-datalake-handles-100m-time-s",
+      "destination": "/site/parseable-an-open-observability-datalake-handles-100m-time/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/real-time-solar-system-with-526k-asteroids-and-all-tracked-s/",
+      "destination": "/site/real-time-solar-system-with-526k-asteroids-and-all-tracked/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/real-time-solar-system-with-526k-asteroids-and-all-tracked-s",
+      "destination": "/site/real-time-solar-system-with-526k-asteroids-and-all-tracked/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/snapdrop-instantly-share-files-between-devices-no-setup-no-s/",
+      "destination": "/site/snapdrop-instantly-share-files-between-devices-no-setup-no/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/snapdrop-instantly-share-files-between-devices-no-setup-no-s",
+      "destination": "/site/snapdrop-instantly-share-files-between-devices-no-setup-no/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/texttile-a-multiplayer-blog-engine-for-people-who-write-toge/",
+      "destination": "/site/texttile-a-multiplayer-blog-engine-for-people-who-write/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/texttile-a-multiplayer-blog-engine-for-people-who-write-toge",
+      "destination": "/site/texttile-a-multiplayer-blog-engine-for-people-who-write/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/the-last-complication-a-zachtronics-style-watchmaking-puzzle/",
+      "destination": "/site/the-last-complication-a-zachtronics-style-watchmaking/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/the-last-complication-a-zachtronics-style-watchmaking-puzzle",
+      "destination": "/site/the-last-complication-a-zachtronics-style-watchmaking/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/the-zelda-timeline-to-catch-up-before-the-ocarina-of-time-re/",
+      "destination": "/site/the-zelda-timeline-to-catch-up-before-the-ocarina-of-time/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/the-zelda-timeline-to-catch-up-before-the-ocarina-of-time-re",
+      "destination": "/site/the-zelda-timeline-to-catch-up-before-the-ocarina-of-time/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/three-linux-vms-in-a-browser-tab-each-running-a-different-br/",
+      "destination": "/site/three-linux-vms-in-a-browser-tab-each-running-a-different/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/three-linux-vms-in-a-browser-tab-each-running-a-different-br",
+      "destination": "/site/three-linux-vms-in-a-browser-tab-each-running-a-different/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/uncracked-city-detective-game-where-you-question-llm-suspect/",
+      "destination": "/site/uncracked-city-detective-game-where-you-question-llm/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/uncracked-city-detective-game-where-you-question-llm-suspect",
+      "destination": "/site/uncracked-city-detective-game-where-you-question-llm/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/underlay-arch-linux-full-screen-on-a-mac-without-dual-bootin/",
+      "destination": "/site/underlay-arch-linux-full-screen-on-a-mac-without-dual/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/underlay-arch-linux-full-screen-on-a-mac-without-dual-bootin",
+      "destination": "/site/underlay-arch-linux-full-screen-on-a-mac-without-dual/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/krea.ai/",
+      "destination": "/site/krea-3/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/krea.ai",
+      "destination": "/site/krea-3/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/luacad.ad-si.com/",
+      "destination": "/site/luacad/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/luacad.ad-si.com",
+      "destination": "/site/luacad/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/fireflyk64.github.io/",
+      "destination": "/site/after-a-decade-of-reversing-i-got-co-op-working-in-dos-wing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/fireflyk64.github.io",
+      "destination": "/site/after-a-decade-of-reversing-i-got-co-op-working-in-dos-wing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/kimi.com/",
+      "destination": "/site/kimi/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/kimi.com",
+      "destination": "/site/kimi/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/space.bl2.net/",
+      "destination": "/site/real-time-solar-system-with-526k-asteroids-and-all-tracked/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/space.bl2.net",
+      "destination": "/site/real-time-solar-system-with-526k-asteroids-and-all-tracked/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/rivendell.dmitrybrant.com/",
+      "destination": "/site/what-if-the-speed-of-light-was-5-km-h/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/rivendell.dmitrybrant.com",
+      "destination": "/site/what-if-the-speed-of-light-was-5-km-h/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/lieflat.work/",
+      "destination": "/site/lieflat-less-ai-tone/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/lieflat.work",
+      "destination": "/site/lieflat-less-ai-tone/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/egm.dev/",
+      "destination": "/site/elephant-goldfish-model/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/egm.dev",
+      "destination": "/site/elephant-goldfish-model/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/pipod.dev/",
+      "destination": "/site/pi-pod/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/pipod.dev",
+      "destination": "/site/pi-pod/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hangul.ink/",
+      "destination": "/site/happy-hangul-day-an-rnn-for-generating-korean-handwriting/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hangul.ink",
+      "destination": "/site/happy-hangul-day-an-rnn-for-generating-korean-handwriting/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/aircad.com/",
+      "destination": "/site/aircad/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/aircad.com",
+      "destination": "/site/aircad/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/gettogether.dev/",
+      "destination": "/site/get-together/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/gettogether.dev",
+      "destination": "/site/get-together/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/vester.si/",
+      "destination": "/site/bodily-oddities/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/vester.si",
+      "destination": "/site/bodily-oddities/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/thoreaubasic.com/",
+      "destination": "/site/thoreau-basic/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/thoreaubasic.com",
+      "destination": "/site/thoreau-basic/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/isometricsf.com/",
+      "destination": "/site/isometric-sf/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/isometricsf.com",
+      "destination": "/site/isometric-sf/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/celphase.github.io/",
+      "destination": "/site/high-quality-duck-audio-synthesizer/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/celphase.github.io",
+      "destination": "/site/high-quality-duck-audio-synthesizer/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/cornholenews.news/",
+      "destination": "/site/cornhole-news/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/cornholenews.news",
+      "destination": "/site/cornhole-news/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/playground.archlang.uk/",
+      "destination": "/site/archlang/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/playground.archlang.uk",
+      "destination": "/site/archlang/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/epoyraz.github.io/",
+      "destination": "/site/nes-contra-1987-port-asm/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/epoyraz.github.io",
+      "destination": "/site/nes-contra-1987-port-asm/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/bouncemarket.minhanhday.com/",
+      "destination": "/site/bouncemarket/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/bouncemarket.minhanhday.com",
+      "destination": "/site/bouncemarket/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/freemytv.io/",
+      "destination": "/site/free-my-tv/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/freemytv.io",
+      "destination": "/site/free-my-tv/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/speko.ai/",
+      "destination": "/site/speko-yc-s26/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/speko.ai",
+      "destination": "/site/speko-yc-s26/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/niklasroy.com/",
+      "destination": "/site/glashutte-trash-clock/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/niklasroy.com",
+      "destination": "/site/glashutte-trash-clock/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/math.pansgo.com/",
+      "destination": "/site/cn-math-taxonomy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/math.pansgo.com",
+      "destination": "/site/cn-math-taxonomy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/meowdisplay.app/",
+      "destination": "/site/meowdisplay-is-iphone-mirroring-but-in-reverse/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/meowdisplay.app",
+      "destination": "/site/meowdisplay-is-iphone-mirroring-but-in-reverse/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/genspark.ai/",
+      "destination": "/site/genspark/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/genspark.ai",
+      "destination": "/site/genspark/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/d.erenrich.net/",
+      "destination": "/site/an-image-only-some-users-can-see/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/d.erenrich.net",
+      "destination": "/site/an-image-only-some-users-can-see/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/digup.arahim.dev/",
+      "destination": "/site/digup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/digup.arahim.dev",
+      "destination": "/site/digup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/minireel.github.io/",
+      "destination": "/site/hghub/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/minireel.github.io",
+      "destination": "/site/hghub/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/simedw.com/",
+      "destination": "/site/i-trained-a-125m-model-to-autocomplete-piano-on-device/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/simedw.com",
+      "destination": "/site/i-trained-a-125m-model-to-autocomplete-piano-on-device/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/gally.net/",
+      "destination": "/site/pelican-bicycle-alternatives/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/gally.net",
+      "destination": "/site/pelican-bicycle-alternatives/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/kevs3d.co.uk/",
+      "destination": "/site/i-rebuilt-my-old-canvas-3d-library-as-a-small-webgl-2-librar/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/kevs3d.co.uk",
+      "destination": "/site/i-rebuilt-my-old-canvas-3d-library-as-a-small-webgl-2-librar/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/draftmux.raine.dev/",
+      "destination": "/site/a-gui-for-polishing-the-text-your-coding-agent-writes/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/draftmux.raine.dev",
+      "destination": "/site/a-gui-for-polishing-the-text-your-coding-agent-writes/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/anthropic.com/",
+      "destination": "/site/claude-fable-5-2/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/anthropic.com",
+      "destination": "/site/claude-fable-5-2/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/basaltllm.com/",
+      "destination": "/site/basalt/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/basaltllm.com",
+      "destination": "/site/basalt/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/onurgumus.github.io/",
+      "destination": "/site/zero-c/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/onurgumus.github.io",
+      "destination": "/site/zero-c/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/unplugstays.com/",
+      "destination": "/site/unplug-stays/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/unplugstays.com",
+      "destination": "/site/unplug-stays/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/deathplanswitch.com/",
+      "destination": "/site/death-plan-switch-a-self-hosted-dead-man-s-switch-for-solo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/deathplanswitch.com",
+      "destination": "/site/death-plan-switch-a-self-hosted-dead-man-s-switch-for-solo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/lemomo-ai.github.io/",
+      "destination": "/site/lemo-opuscar/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/lemomo-ai.github.io",
+      "destination": "/site/lemo-opuscar/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/artmuseum.artfrompixels.com/",
+      "destination": "/site/a-walkable-3d-art-history-museum-built-from-wikipedia/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/artmuseum.artfrompixels.com",
+      "destination": "/site/a-walkable-3d-art-history-museum-built-from-wikipedia/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/open.bot/",
+      "destination": "/site/open-bot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/open.bot",
+      "destination": "/site/open-bot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/corgi.computer/",
+      "destination": "/site/corgi-a-helpful-agent-terminal-multiplexer/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/corgi.computer",
+      "destination": "/site/corgi-a-helpful-agent-terminal-multiplexer/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/terminal-code.com/",
+      "destination": "/site/terminal-code/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/terminal-code.com",
+      "destination": "/site/terminal-code/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/bastardica.mitpit.com/",
+      "destination": "/site/make-cursed-fonts-like-times-new-bastard/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/bastardica.mitpit.com",
+      "destination": "/site/make-cursed-fonts-like-times-new-bastard/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/thomasahle.com/",
+      "destination": "/site/compute-polynomials-twice-as-fast/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/thomasahle.com",
+      "destination": "/site/compute-polynomials-twice-as-fast/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hnpredictions.com/",
+      "destination": "/site/analysis-of-hacker-news-predictions-since-2008/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hnpredictions.com",
+      "destination": "/site/analysis-of-hacker-news-predictions-since-2008/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/loficities.com/",
+      "destination": "/site/lofi-cities/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/loficities.com",
+      "destination": "/site/lofi-cities/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/dsbot.app/",
+      "destination": "/site/ds-bot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/dsbot.app",
+      "destination": "/site/ds-bot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/getartcraft.com/",
+      "destination": "/site/artcraft/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/getartcraft.com",
+      "destination": "/site/artcraft/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/guitarist.tools/",
+      "destination": "/site/open-source-guitar-practice-studio-with-stem-extraction-and/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/guitarist.tools",
+      "destination": "/site/open-source-guitar-practice-studio-with-stem-extraction-and/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/dominikscholz.github.io/",
+      "destination": "/site/open-bot-avatar/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/dominikscholz.github.io",
+      "destination": "/site/open-bot-avatar/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hongguo.235698.xyz/",
+      "destination": "/site/hongguo-player/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hongguo.235698.xyz",
+      "destination": "/site/hongguo-player/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/clova.email/",
+      "destination": "/site/i-wrote-an-email-app-that-accepts-only-one-sender-per-inbox/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/clova.email",
+      "destination": "/site/i-wrote-an-email-app-that-accepts-only-one-sender-per-inbox/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/chatjevs.com/",
+      "destination": "/site/jev-chat-jarvis/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/chatjevs.com",
+      "destination": "/site/jev-chat-jarvis/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/haydenschmitty.github.io/",
+      "destination": "/site/floorplan/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/haydenschmitty.github.io",
+      "destination": "/site/floorplan/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ghanastreetgames.com/",
+      "destination": "/site/ghanaian-street-games-you-can-play-in-the-browser/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ghanastreetgames.com",
+      "destination": "/site/ghanaian-street-games-you-can-play-in-the-browser/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/getplexo.app/",
+      "destination": "/site/plexo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/getplexo.app",
+      "destination": "/site/plexo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/pryzmera.com/",
+      "destination": "/site/pryzmera/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/pryzmera.com",
+      "destination": "/site/pryzmera/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/starskirmish.com/",
+      "destination": "/site/gemini-4-argon-plays-starcraft/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/starskirmish.com",
+      "destination": "/site/gemini-4-argon-plays-starcraft/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/blumify.io/",
+      "destination": "/site/i-built-a-tool-to-track-what-ai-leaders-say-and-how-their-vi/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/blumify.io",
+      "destination": "/site/i-built-a-tool-to-track-what-ai-leaders-say-and-how-their-vi/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/qwencloud.com/",
+      "destination": "/site/happywan/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/qwencloud.com",
+      "destination": "/site/happywan/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/flat.social/",
+      "destination": "/site/i-built-a-new-version-of-my-fun-spatial-3d-online-meeting-ap/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/flat.social",
+      "destination": "/site/i-built-a-new-version-of-my-fun-spatial-3d-online-meeting-ap/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/cleanyour.tv/",
+      "destination": "/site/cleanyourtv/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/cleanyour.tv",
+      "destination": "/site/cleanyourtv/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/designway.md/",
+      "destination": "/site/logo-design-skill/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/designway.md",
+      "destination": "/site/logo-design-skill/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/argustask.com/",
+      "destination": "/site/argus/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/argustask.com",
+      "destination": "/site/argus/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/v01.io/",
+      "destination": "/site/texttile-a-multiplayer-blog-engine-for-people-who-write/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/v01.io",
+      "destination": "/site/texttile-a-multiplayer-blog-engine-for-people-who-write/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/jigsawhaiku.com/",
+      "destination": "/site/jigsaw-haiku/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/jigsawhaiku.com",
+      "destination": "/site/jigsaw-haiku/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/scottbezek.blogspot.com/",
+      "destination": "/site/making-a-flexible-neon-t-shirt-with-led-filaments/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/scottbezek.blogspot.com",
+      "destination": "/site/making-a-flexible-neon-t-shirt-with-led-filaments/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/treg.to/",
+      "destination": "/site/treg/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/treg.to",
+      "destination": "/site/treg/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/claude.com/",
+      "destination": "/site/claude-ship/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/claude.com",
+      "destination": "/site/claude-ship/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/stillwet.art/",
+      "destination": "/site/giving-opus-5-5-a-simulated-paint-canvas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/stillwet.art",
+      "destination": "/site/giving-opus-5-5-a-simulated-paint-canvas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/anishathalye.com/",
+      "destination": "/site/running-an-optimal-trace/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/anishathalye.com",
+      "destination": "/site/running-an-optimal-trace/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/indigene.app/",
+      "destination": "/site/indigene/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/indigene.app",
+      "destination": "/site/indigene/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/asmbots.io/",
+      "destination": "/site/asm-bots-core-war-in-real-8086-machine-code/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/asmbots.io",
+      "destination": "/site/asm-bots-core-war-in-real-8086-machine-code/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/idroid.run/",
+      "destination": "/site/idroid/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/idroid.run",
+      "destination": "/site/idroid/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/watched.earth/",
+      "destination": "/site/every-satellite-that-passed-over-any-place-this-week-and/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/watched.earth",
+      "destination": "/site/every-satellite-that-passed-over-any-place-this-week-and/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/labs.google/",
+      "destination": "/site/genie-4/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/labs.google",
+      "destination": "/site/genie-4/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/chatgpt.com/",
+      "destination": "/site/openai-codex/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/chatgpt.com",
+      "destination": "/site/openai-codex/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/opentrailpaper.com/",
+      "destination": "/site/open-source-eink-bike-computer/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/opentrailpaper.com",
+      "destination": "/site/open-source-eink-bike-computer/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/skills.wheresryan.sh/",
+      "destination": "/site/anatomy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/skills.wheresryan.sh",
+      "destination": "/site/anatomy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/manina.ai/",
+      "destination": "/site/esp32-iphone-agent/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/manina.ai",
+      "destination": "/site/esp32-iphone-agent/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/rustanything.ai/",
+      "destination": "/site/rust-anything/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/rustanything.ai",
+      "destination": "/site/rust-anything/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/uncracked.city/",
+      "destination": "/site/uncracked-city-detective-game-where-you-question-llm/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/uncracked.city",
+      "destination": "/site/uncracked-city-detective-game-where-you-question-llm/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/aboutamazon.com/",
+      "destination": "/site/amazon-ergo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/aboutamazon.com",
+      "destination": "/site/amazon-ergo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/praveenperera.com/",
+      "destination": "/site/warpspec/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/praveenperera.com",
+      "destination": "/site/warpspec/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/heylinger.com/",
+      "destination": "/site/linger/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/heylinger.com",
+      "destination": "/site/linger/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/proa.so/",
+      "destination": "/site/proa/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/proa.so",
+      "destination": "/site/proa/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/scissor.studio/",
+      "destination": "/site/free-alternative-to-graphics-design-giants/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/scissor.studio",
+      "destination": "/site/free-alternative-to-graphics-design-giants/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/zcode.z.ai/",
+      "destination": "/site/zcode/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/zcode.z.ai",
+      "destination": "/site/zcode/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/diagramdesign.dev/",
+      "destination": "/site/diagram-design/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/diagramdesign.dev",
+      "destination": "/site/diagram-design/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/carrierexplode.com/",
+      "destination": "/site/carrier-explode-iphone-pixel-and-galaxy-carrier-settings/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/carrierexplode.com",
+      "destination": "/site/carrier-explode-iphone-pixel-and-galaxy-carrier-settings/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/lab.specr.net/",
+      "destination": "/site/how-random-are-you/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/lab.specr.net",
+      "destination": "/site/how-random-are-you/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/seg6.space/",
+      "destination": "/site/underlay-arch-linux-full-screen-on-a-mac-without-dual/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/seg6.space",
+      "destination": "/site/underlay-arch-linux-full-screen-on-a-mac-without-dual/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/poltora.dev/",
+      "destination": "/site/redis-city/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/poltora.dev",
+      "destination": "/site/redis-city/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hicreator.ai/",
+      "destination": "/site/hicreator/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hicreator.ai",
+      "destination": "/site/hicreator/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/typebase.io/",
+      "destination": "/site/typebase/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/typebase.io",
+      "destination": "/site/typebase/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hippomaps.ch/",
+      "destination": "/site/fast-deterministic-natural-language-search-for/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hippomaps.ch",
+      "destination": "/site/fast-deterministic-natural-language-search-for/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/easylang.online/",
+      "destination": "/site/easylang-a-simple-browser-based-programming-language-in-the/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/easylang.online",
+      "destination": "/site/easylang-a-simple-browser-based-programming-language-in-the/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/mygo.run/",
+      "destination": "/site/mygo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/mygo.run",
+      "destination": "/site/mygo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/voronoigo.com/",
+      "destination": "/site/voronoi-go/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/voronoigo.com",
+      "destination": "/site/voronoi-go/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/alterauth.com/",
+      "destination": "/site/alter-yc-s25/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/alterauth.com",
+      "destination": "/site/alter-yc-s25/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/levmiseri.com/",
+      "destination": "/site/jev-powered-autocorrection/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/levmiseri.com",
+      "destination": "/site/jev-powered-autocorrection/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/trynotched.com/",
+      "destination": "/site/tinnitus-frequency-finder-and-audio-notch-tool/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/trynotched.com",
+      "destination": "/site/tinnitus-frequency-finder-and-audio-notch-tool/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/landbase.com/",
+      "destination": "/site/landbase/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/landbase.com",
+      "destination": "/site/landbase/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/docs.aws.amazon.com/",
+      "destination": "/site/aws-emulator/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/docs.aws.amazon.com",
+      "destination": "/site/aws-emulator/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/projecthub.arduino.cc/",
+      "destination": "/site/jbr-001/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/projecthub.arduino.cc",
+      "destination": "/site/jbr-001/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/reefinfra.ai/",
+      "destination": "/site/reef/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/reefinfra.ai",
+      "destination": "/site/reef/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/mysetup.ai/",
+      "destination": "/site/share-your-ai-setup-learn-from-others/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/mysetup.ai",
+      "destination": "/site/share-your-ai-setup-learn-from-others/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/grounds.top/",
+      "destination": "/site/live-map-of-u-s-flights-during-tonight-s-faa-nationwide/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/grounds.top",
+      "destination": "/site/live-map-of-u-s-flights-during-tonight-s-faa-nationwide/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/oss.lsantos.dev/",
+      "destination": "/site/proton-drive-for-linux/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/oss.lsantos.dev",
+      "destination": "/site/proton-drive-for-linux/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/destroy.spritefusion.com/",
+      "destination": "/site/destroy-any-website-with-stickman/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/destroy.spritefusion.com",
+      "destination": "/site/destroy-any-website-with-stickman/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/outcrop.rocks/",
+      "destination": "/site/point-your-camera-at-a-landscape-to-learn-about-its-geology/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/outcrop.rocks",
+      "destination": "/site/point-your-camera-at-a-landscape-to-learn-about-its-geology/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/inflightsimulator.com/",
+      "destination": "/site/i-made-a-flight-simulator-except-you-re-just-a-passenger/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/inflightsimulator.com",
+      "destination": "/site/i-made-a-flight-simulator-except-you-re-just-a-passenger/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/taan.ai/",
+      "destination": "/site/taan/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/taan.ai",
+      "destination": "/site/taan/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/superspl.at/",
+      "destination": "/site/gaussian-splat-of-a-blue-morpho-didius/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/superspl.at",
+      "destination": "/site/gaussian-splat-of-a-blue-morpho-didius/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/firenook.dev/",
+      "destination": "/site/firenook/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/firenook.dev",
+      "destination": "/site/firenook/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ui-sdk.dev/",
+      "destination": "/site/ui-sdk-dev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ui-sdk.dev",
+      "destination": "/site/ui-sdk-dev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/stealmybitcoin.com/",
+      "destination": "/site/steal-my-bitcoin/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/stealmybitcoin.com",
+      "destination": "/site/steal-my-bitcoin/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/raea.io/",
+      "destination": "/site/raea/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/raea.io",
+      "destination": "/site/raea/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ishamf.dev/",
+      "destination": "/site/llm-attention-visualization/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ishamf.dev",
+      "destination": "/site/llm-attention-visualization/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/cms-sfx-demo.apeleg.com/",
+      "destination": "/site/air-gapped-file-encryption-as-self-decrypting-html-page/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/cms-sfx-demo.apeleg.com",
+      "destination": "/site/air-gapped-file-encryption-as-self-decrypting-html-page/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/shaders.com/",
+      "destination": "/site/shaders/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/shaders.com",
+      "destination": "/site/shaders/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/machtiani.chat/",
+      "destination": "/site/the-shell-email/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/machtiani.chat",
+      "destination": "/site/the-shell-email/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/brut.sh/",
+      "destination": "/site/brut-the-brutal-router-for-unix-tools/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/brut.sh",
+      "destination": "/site/brut-the-brutal-router-for-unix-tools/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/betterwispr.com/",
+      "destination": "/site/betterwispr/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/betterwispr.com",
+      "destination": "/site/betterwispr/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/bigwords.page/",
+      "destination": "/site/bigwords-page/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/bigwords.page",
+      "destination": "/site/bigwords-page/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/linum.ai/",
+      "destination": "/site/a-decent-text-to-image-model-trained-for-20k-apache-2-0/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/linum.ai",
+      "destination": "/site/a-decent-text-to-image-model-trained-for-20k-apache-2-0/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/aihot.news/",
+      "destination": "/site/aihot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/aihot.news",
+      "destination": "/site/aihot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/p.migdal.pl/",
+      "destination": "/site/warsaw-in-voxels/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/p.migdal.pl",
+      "destination": "/site/warsaw-in-voxels/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/wallhop.io/",
+      "destination": "/site/wallhop/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/wallhop.io",
+      "destination": "/site/wallhop/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/100toolkit.com/",
+      "destination": "/site/qwen3-4b-with-the-ai-writing-tics-trained-out/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/100toolkit.com",
+      "destination": "/site/qwen3-4b-with-the-ai-writing-tics-trained-out/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/orca.dev/",
+      "destination": "/site/orca/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/orca.dev",
+      "destination": "/site/orca/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/browser-use.com/",
+      "destination": "/site/jev-ultrafast/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/browser-use.com",
+      "destination": "/site/jev-ultrafast/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/astrohelm.app/",
+      "destination": "/site/astrohelm/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/astrohelm.app",
+      "destination": "/site/astrohelm/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/machine0.io/",
+      "destination": "/site/machine0-yc-s26/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/machine0.io",
+      "destination": "/site/machine0-yc-s26/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/masteranza.github.io/",
+      "destination": "/site/weedout/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/masteranza.github.io",
+      "destination": "/site/weedout/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/unkernel.dev/",
+      "destination": "/site/unkernel/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/unkernel.dev",
+      "destination": "/site/unkernel/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/pcdealcheck.com/",
+      "destination": "/site/i-built-a-tool-that-prices-a-pre-built-pc-part-by-part/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/pcdealcheck.com",
+      "destination": "/site/i-built-a-tool-that-prices-a-pre-built-pc-part-by-part/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ledge.sh/",
+      "destination": "/site/ledge-sh/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ledge.sh",
+      "destination": "/site/ledge-sh/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/rustyfiles.com/",
+      "destination": "/site/rustyfiles/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/rustyfiles.com",
+      "destination": "/site/rustyfiles/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/eraofai.org/",
+      "destination": "/site/ai-era-an-open-timeline-of-artificial-intelligence-since/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/eraofai.org",
+      "destination": "/site/ai-era-an-open-timeline-of-artificial-intelligence-since/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/threeui.com/",
+      "destination": "/site/threeui/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/threeui.com",
+      "destination": "/site/threeui/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hcker.news/",
+      "destination": "/site/hacker-news-without-ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hcker.news",
+      "destination": "/site/hacker-news-without-ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/developers.google.com/",
+      "destination": "/site/medgemma-2/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/developers.google.com",
+      "destination": "/site/medgemma-2/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/micdrop.gg/",
+      "destination": "/site/mic-drop-a-real-time-multiplayer-karaoke-game/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/micdrop.gg",
+      "destination": "/site/mic-drop-a-real-time-multiplayer-karaoke-game/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/gmays.com/",
+      "destination": "/site/make-math-automatic-with-mathy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/gmays.com",
+      "destination": "/site/make-math-automatic-with-mathy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/norirobotics.com/",
+      "destination": "/site/nori-robotics-yc-s26/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/norirobotics.com",
+      "destination": "/site/nori-robotics-yc-s26/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/usealmanac.com/",
+      "destination": "/site/almanac-yc-s26/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/usealmanac.com",
+      "destination": "/site/almanac-yc-s26/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/swarkentin.github.io/",
+      "destination": "/site/synth-patch-hero/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/swarkentin.github.io",
+      "destination": "/site/synth-patch-hero/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/parseable.com/",
+      "destination": "/site/parseable-an-open-observability-datalake-handles-100m-time/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/parseable.com",
+      "destination": "/site/parseable-an-open-observability-datalake-handles-100m-time/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/obvious.ai/",
+      "destination": "/site/obvious/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/obvious.ai",
+      "destination": "/site/obvious/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/opusjake.ai/",
+      "destination": "/site/replica-skill/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/opusjake.ai",
+      "destination": "/site/replica-skill/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/llmspeed.dev/",
+      "destination": "/site/llmspeed/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/llmspeed.dev",
+      "destination": "/site/llmspeed/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ponytail.dev/",
+      "destination": "/site/ponytail/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ponytail.dev",
+      "destination": "/site/ponytail/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/wikihack.netlify.app/",
+      "destination": "/site/wikihack/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/wikihack.netlify.app",
+      "destination": "/site/wikihack/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/microsoft.github.io/",
+      "destination": "/site/freehand/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/microsoft.github.io",
+      "destination": "/site/freehand/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/dragdropmath.com/",
+      "destination": "/site/dragdropmath/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/dragdropmath.com",
+      "destination": "/site/dragdropmath/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/legendofhyrule.com/",
+      "destination": "/site/the-zelda-timeline-to-catch-up-before-the-ocarina-of-time/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/legendofhyrule.com",
+      "destination": "/site/the-zelda-timeline-to-catch-up-before-the-ocarina-of-time/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/simultrans.vuilabs.ai/",
+      "destination": "/site/luna-translator/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/simultrans.vuilabs.ai",
+      "destination": "/site/luna-translator/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/lastcomplication.com/",
+      "destination": "/site/the-last-complication-a-zachtronics-style-watchmaking/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/lastcomplication.com",
+      "destination": "/site/the-last-complication-a-zachtronics-style-watchmaking/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ahmadhassan-bted.github.io/",
+      "destination": "/site/jantt/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ahmadhassan-bted.github.io",
+      "destination": "/site/jantt/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/koi.rest/",
+      "destination": "/site/koi-rest/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/koi.rest",
+      "destination": "/site/koi-rest/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/chszlab.github.io/",
+      "destination": "/site/an-agent-skill-that-optimizes-code-with-falsifiable/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/chszlab.github.io",
+      "destination": "/site/an-agent-skill-that-optimizes-code-with-falsifiable/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/tinyaiarena.com/",
+      "destination": "/site/tinyaiarena-watch-ai-agents-battle-it-out/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/tinyaiarena.com",
+      "destination": "/site/tinyaiarena-watch-ai-agents-battle-it-out/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/openidea.sh/",
+      "destination": "/site/openidea/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/openidea.sh",
+      "destination": "/site/openidea/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/themouseless.dev/",
+      "destination": "/site/i-wrote-an-entire-vim-manual-over-4-years/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/themouseless.dev",
+      "destination": "/site/i-wrote-an-entire-vim-manual-over-4-years/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/storm-passage.pages.dev/",
+      "destination": "/site/storm-passage/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/storm-passage.pages.dev",
+      "destination": "/site/storm-passage/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ersinkoc.github.io/",
+      "destination": "/site/phonebox/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ersinkoc.github.io",
+      "destination": "/site/phonebox/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/gpu-demo-gallery.pages.dev/",
+      "destination": "/site/old-nvidia-and-ati-tech-demos-running-again-in-the-browser/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/gpu-demo-gallery.pages.dev",
+      "destination": "/site/old-nvidia-and-ati-tech-demos-running-again-in-the-browser/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/openfilm.dev/",
+      "destination": "/site/openfilm/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/openfilm.dev",
+      "destination": "/site/openfilm/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/petal.live/",
+      "destination": "/site/petal-open-source-coscreen-screenhero-finally-free/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/petal.live",
+      "destination": "/site/petal-open-source-coscreen-screenhero-finally-free/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/papertrade.xyz/",
+      "destination": "/site/papertrade/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/papertrade.xyz",
+      "destination": "/site/papertrade/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/frostyard.github.io/",
+      "destination": "/site/frostyard-github-io/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/frostyard.github.io",
+      "destination": "/site/frostyard-github-io/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/tinybrains.dev/",
+      "destination": "/site/a-competition-for-small-neural-networks-that-play-strategy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/tinybrains.dev",
+      "destination": "/site/a-competition-for-small-neural-networks-that-play-strategy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/readrare.com/",
+      "destination": "/site/the-rarest-tech-books-and-docs-you-ve-probably-never-read/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/readrare.com",
+      "destination": "/site/the-rarest-tech-books-and-docs-you-ve-probably-never-read/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/huasheng.ai/",
+      "destination": "/site/huashu-art-motion/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/huasheng.ai",
+      "destination": "/site/huashu-art-motion/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/helsinki.catjam.fi/",
+      "destination": "/site/low-poly-version-of-helsinki/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/helsinki.catjam.fi",
+      "destination": "/site/low-poly-version-of-helsinki/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/base44.com/",
+      "destination": "/site/base44/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/base44.com",
+      "destination": "/site/base44/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hackeratlas.com/",
+      "destination": "/site/hacker-atlas-a-map-of-what-hacker-news-talks-about/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hackeratlas.com",
+      "destination": "/site/hacker-atlas-a-map-of-what-hacker-news-talks-about/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/glassbox.codecanary.org/",
+      "destination": "/site/glassbox/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/glassbox.codecanary.org",
+      "destination": "/site/glassbox/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/bojieli.github.io/",
+      "destination": "/site/ai-infra-book/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/bojieli.github.io",
+      "destination": "/site/ai-infra-book/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/leonxlnx.github.io/",
+      "destination": "/site/earshot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/leonxlnx.github.io",
+      "destination": "/site/earshot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/peach.video/",
+      "destination": "/site/peach/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/peach.video",
+      "destination": "/site/peach/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/foolscap.works/",
+      "destination": "/site/foolscap/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/foolscap.works",
+      "destination": "/site/foolscap/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/answer-me-with-html.com/",
+      "destination": "/site/answer-me-with-html/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/answer-me-with-html.com",
+      "destination": "/site/answer-me-with-html/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/delightql.org/",
+      "destination": "/site/the-delightql-query-language/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/delightql.org",
+      "destination": "/site/the-delightql-query-language/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/bkovac.github.io/",
+      "destination": "/site/hacking-a-20-4g-wireless-hotspot-into-a-texting-device/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/bkovac.github.io",
+      "destination": "/site/hacking-a-20-4g-wireless-hotspot-into-a-texting-device/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/agx.cool/",
+      "destination": "/site/game-anything/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/agx.cool",
+      "destination": "/site/game-anything/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/wheretoretire.app/",
+      "destination": "/site/a-map-of-where-your-savings-would-last-a-lifetime/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/wheretoretire.app",
+      "destination": "/site/a-map-of-where-your-savings-would-last-a-lifetime/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/termsheetplease.com/",
+      "destination": "/site/i-recreated-papers-please-but-you-re-deciding-which-yc-start/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/termsheetplease.com",
+      "destination": "/site/i-recreated-papers-please-but-you-re-deciding-which-yc-start/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/mailaccess.pro/",
+      "destination": "/site/mailaccess/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/mailaccess.pro",
+      "destination": "/site/mailaccess/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/kobi.music/",
+      "destination": "/site/i-made-an-audio-to-midi-model-60x-more-efficient/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/kobi.music",
+      "destination": "/site/i-made-an-audio-to-midi-model-60x-more-efficient/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/devicedaw.github.io/",
+      "destination": "/site/device-a-free-open-source-daw-for-mac-windows-and-linux/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/devicedaw.github.io",
+      "destination": "/site/device-a-free-open-source-daw-for-mac-windows-and-linux/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/tinyvalencia.com/",
+      "destination": "/site/valencia-spain-in-sim-city-isometric-view/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/tinyvalencia.com",
+      "destination": "/site/valencia-spain-in-sim-city-isometric-view/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/w1379.com/",
+      "destination": "/site/edinburgh-through-the-lens/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/w1379.com",
+      "destination": "/site/edinburgh-through-the-lens/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/defyallchallenges.com/",
+      "destination": "/site/i-found-a-dead-microsoft-url-on-a-3-shirt-and-registered-it/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/defyallchallenges.com",
+      "destination": "/site/i-found-a-dead-microsoft-url-on-a-3-shirt-and-registered-it/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/pulseos.finance/",
+      "destination": "/site/pulse-local-a-mac-budgeting-app-whose-ai-models-run-on-your/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/pulseos.finance",
+      "destination": "/site/pulse-local-a-mac-budgeting-app-whose-ai-models-run-on-your/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/liquidglass.onemorethink.dev/",
+      "destination": "/site/liquid-glass/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/liquidglass.onemorethink.dev",
+      "destination": "/site/liquid-glass/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/sphinx-six-theta.vercel.app/",
+      "destination": "/site/sphinx/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/sphinx-six-theta.vercel.app",
+      "destination": "/site/sphinx/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/snapdrop.me/",
+      "destination": "/site/snapdrop-instantly-share-files-between-devices-no-setup-no/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/snapdrop.me",
+      "destination": "/site/snapdrop-instantly-share-files-between-devices-no-setup-no/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/routeup.dev/",
+      "destination": "/site/routeup-stable-local-https-urls-and-opt-in-public-tunnels/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/routeup.dev",
+      "destination": "/site/routeup-stable-local-https-urls-and-opt-in-public-tunnels/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ssx360.github.io/",
+      "destination": "/site/a-techno-machine-in-one-html-file-with-verifiable-renders/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ssx360.github.io",
+      "destination": "/site/a-techno-machine-in-one-html-file-with-verifiable-renders/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/headroomlabs.ai/",
+      "destination": "/site/headroom/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/headroomlabs.ai",
+      "destination": "/site/headroom/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/shihabal3amri.github.io/",
+      "destination": "/site/diplay/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/shihabal3amri.github.io",
+      "destination": "/site/diplay/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/visualskills.dev/",
+      "destination": "/site/ip-as-logo-skill/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/visualskills.dev",
+      "destination": "/site/ip-as-logo-skill/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/michidk.github.io/",
+      "destination": "/site/three-linux-vms-in-a-browser-tab-each-running-a-different/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/michidk.github.io",
+      "destination": "/site/three-linux-vms-in-a-browser-tab-each-running-a-different/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/pypi.org/",
+      "destination": "/site/laya-mlx/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/pypi.org",
+      "destination": "/site/laya-mlx/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/harakamail.com/",
+      "destination": "/site/haraka/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/harakamail.com",
+      "destination": "/site/haraka/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/museumofages.org/",
+      "destination": "/site/a-guided-3d-leonardo-da-vinci-museum-built-in-code/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/museumofages.org",
+      "destination": "/site/a-guided-3d-leonardo-da-vinci-museum-built-in-code/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/pantsforbirds.com/",
+      "destination": "/site/we-built-the-smallest-dual-band-aircraft-tracker/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/pantsforbirds.com",
+      "destination": "/site/we-built-the-smallest-dual-band-aircraft-tracker/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/var0xyz.github.io/",
+      "destination": "/site/syrinx-a-censorship-resistant-communications-platform/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/var0xyz.github.io",
+      "destination": "/site/syrinx-a-censorship-resistant-communications-platform/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/createos.sh/",
+      "destination": "/site/createos-sandbox/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/createos.sh",
+      "destination": "/site/createos-sandbox/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/edge0.ai/",
+      "destination": "/site/edge0/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/edge0.ai",
+      "destination": "/site/edge0/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/spotifast.rocks/",
+      "destination": "/site/spotifast/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/spotifast.rocks",
+      "destination": "/site/spotifast/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/comfy.org/",
+      "destination": "/site/comfyui/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/comfy.org",
+      "destination": "/site/comfyui/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/patch-gg.github.io/",
+      "destination": "/site/pixelfx/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/patch-gg.github.io",
+      "destination": "/site/pixelfx/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/myclaw.ai/",
+      "destination": "/site/myclaw-3-0/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/myclaw.ai",
+      "destination": "/site/myclaw-3-0/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/tarjan.itch.io/",
+      "destination": "/site/i-wrote-a-basic-interpreter-that-boots-on-uefi-machines/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/tarjan.itch.io",
+      "destination": "/site/i-wrote-a-basic-interpreter-that-boots-on-uefi-machines/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/againstallodds.games/",
+      "destination": "/site/our-space-game-has-a-built-in-risc-v-emulator-that-runs-linu/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/againstallodds.games",
+      "destination": "/site/our-space-game-has-a-built-in-risc-v-emulator-that-runs-linu/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/phoneuse.dev/",
+      "destination": "/site/phone-use/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/phoneuse.dev",
+      "destination": "/site/phone-use/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/codeberg.org/",
+      "destination": "/site/zopt-low-ceremony-command-line-parsing-for-zig/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/codeberg.org",
+      "destination": "/site/zopt-low-ceremony-command-line-parsing-for-zig/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/fastanything.com/",
+      "destination": "/site/fast-anything/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/fastanything.com",
+      "destination": "/site/fast-anything/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/droprun.sh/",
+      "destination": "/site/drop/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/droprun.sh",
+      "destination": "/site/drop/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/coveragecat.com/",
+      "destination": "/site/coverage-cat-yc-s22/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/coveragecat.com",
+      "destination": "/site/coverage-cat-yc-s22/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/adventofcve.com/",
+      "destination": "/site/advent-of-cve-24-daily-security-puzzles-on-a-100-static-site/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/adventofcve.com",
+      "destination": "/site/advent-of-cve-24-daily-security-puzzles-on-a-100-static-site/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/11charts.xyz/",
+      "destination": "/site/11charts-app/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/11charts.xyz",
+      "destination": "/site/11charts-app/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/openllm.sh/",
+      "destination": "/site/openllm/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/openllm.sh",
+      "destination": "/site/openllm/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/zebra.rodeo/",
+      "destination": "/site/marelleo-an-open-source-story-box-i-built-for-my-kids-using/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/zebra.rodeo",
+      "destination": "/site/marelleo-an-open-source-story-box-i-built-for-my-kids-using/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/enigma.design/",
+      "destination": "/site/a-working-3d-model-of-an-enigma-machine/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/enigma.design",
+      "destination": "/site/a-working-3d-model-of-an-enigma-machine/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/concatapp.com/",
+      "destination": "/site/concat/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/concatapp.com",
+      "destination": "/site/concat/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/neobrutalism.dev/",
+      "destination": "/site/neobrutalism-dev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/neobrutalism.dev",
+      "destination": "/site/neobrutalism-dev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/jrcpl.us/",
+      "destination": "/site/vegetable-gardening-for-engineers/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/jrcpl.us",
+      "destination": "/site/vegetable-gardening-for-engineers/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/tinysfo.com/",
+      "destination": "/site/i-made-a-tiny-live-replica-of-sfo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/tinysfo.com",
+      "destination": "/site/i-made-a-tiny-live-replica-of-sfo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hackertv.org/",
+      "destination": "/site/hackertv/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hackertv.org",
+      "destination": "/site/hackertv/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/antigravity.google/",
+      "destination": "/site/google-antigravity/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/antigravity.google",
+      "destination": "/site/google-antigravity/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/filee.sh/",
+      "destination": "/site/filee/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/filee.sh",
+      "destination": "/site/filee/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/typefighter2.com/",
+      "destination": "/site/type-fighter-2/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/typefighter2.com",
+      "destination": "/site/type-fighter-2/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/monid.ai/",
+      "destination": "/site/monid/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/monid.ai",
+      "destination": "/site/monid/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/nod.n8n.io/",
+      "destination": "/site/nod-n8n-io/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/nod.n8n.io",
+      "destination": "/site/nod-n8n-io/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/titleart.dvy.io/",
+      "destination": "/site/titleart/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/titleart.dvy.io",
+      "destination": "/site/titleart/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/playhorizon.dev/",
+      "destination": "/site/horizon/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/playhorizon.dev",
+      "destination": "/site/horizon/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/revolutionarygamesstudio.com/",
+      "destination": "/site/thrive-free-open-source-game-about-the-evolution-of-life/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/revolutionarygamesstudio.com",
+      "destination": "/site/thrive-free-open-source-game-about-the-evolution-of-life/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/varun.ca/",
+      "destination": "/site/gully-cricket/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/varun.ca",
+      "destination": "/site/gully-cricket/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/wisprflow.ai/",
+      "destination": "/site/wispr-flow/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/wisprflow.ai",
+      "destination": "/site/wispr-flow/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hnmatchmaker.com/",
+      "destination": "/site/hn-match-maker/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hnmatchmaker.com",
+      "destination": "/site/hn-match-maker/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/rea.tools/",
+      "destination": "/site/rea-tools/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/rea.tools",
+      "destination": "/site/rea-tools/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/get-ryze.ai/",
+      "destination": "/site/open-seo-mcp-claude-skills/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/get-ryze.ai",
+      "destination": "/site/open-seo-mcp-claude-skills/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/blood-lang.org/",
+      "destination": "/site/blood/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/blood-lang.org",
+      "destination": "/site/blood/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/pdftomp3.com/",
+      "destination": "/site/use-your-openai-subscription-to-create-audiobooks/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/pdftomp3.com",
+      "destination": "/site/use-your-openai-subscription-to-create-audiobooks/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/masondata.ai/",
+      "destination": "/site/mason/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/masondata.ai",
+      "destination": "/site/mason/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/withcapsule.app/",
+      "destination": "/site/capsule/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/withcapsule.app",
+      "destination": "/site/capsule/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/desktopcolors.com/",
+      "destination": "/site/desktopcolors-com/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/desktopcolors.com",
+      "destination": "/site/desktopcolors-com/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/copperhead.sh/",
+      "destination": "/site/copperhead/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/copperhead.sh",
+      "destination": "/site/copperhead/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/louisabraham.github.io/",
+      "destination": "/site/the-load-bearing-vocabulary-of-claude/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/louisabraham.github.io",
+      "destination": "/site/the-load-bearing-vocabulary-of-claude/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/narilabs.com/",
+      "destination": "/site/nari-qwen3-tts-and-qwen3-asr/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/narilabs.com",
+      "destination": "/site/nari-qwen3-tts-and-qwen3-asr/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/skillry.dev/",
+      "destination": "/site/awesome-opus5-5-videos/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/skillry.dev",
+      "destination": "/site/awesome-opus5-5-videos/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/niubigeo.ai/",
+      "destination": "/site/niubigeo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/niubigeo.ai",
+      "destination": "/site/niubigeo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/openbot.run/",
+      "destination": "/site/openbot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/openbot.run",
+      "destination": "/site/openbot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/quin.fyi/",
+      "destination": "/site/how-winhelp-files-work/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/quin.fyi",
+      "destination": "/site/how-winhelp-files-work/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/relai.ai/",
+      "destination": "/site/relai-agent-eval-loop/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/relai.ai",
+      "destination": "/site/relai-agent-eval-loop/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/droid-deck.dev/",
+      "destination": "/site/droiddeck/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/droid-deck.dev",
+      "destination": "/site/droiddeck/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/twin-desk.vercel.app/",
+      "destination": "/site/twindesk/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/twin-desk.vercel.app",
+      "destination": "/site/twindesk/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/wilsonharper.net/",
+      "destination": "/site/nfc-energy-harvesting-pcb-business-card-with-an-mcu/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/wilsonharper.net",
+      "destination": "/site/nfc-energy-harvesting-pcb-business-card-with-an-mcu/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/webosarchive.org/",
+      "destination": "/site/i-restored-palm-s-last-device-and-brought-its-os-to-other-pl/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/webosarchive.org",
+      "destination": "/site/i-restored-palm-s-last-device-and-brought-its-os-to-other-pl/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/bla.tools/",
+      "destination": "/site/bla-tools/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/bla.tools",
+      "destination": "/site/bla-tools/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/viktor.com/",
+      "destination": "/site/viktor/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/viktor.com",
+      "destination": "/site/viktor/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/macos-beta.telegram.org/",
+      "destination": "/site/dictator/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/macos-beta.telegram.org",
+      "destination": "/site/dictator/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/benwinding.github.io/",
+      "destination": "/site/encarta-95-web/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/benwinding.github.io",
+      "destination": "/site/encarta-95-web/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/qingjian.app/",
+      "destination": "/site/qingjian/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/qingjian.app",
+      "destination": "/site/qingjian/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/rshekhar.com/",
+      "destination": "/site/take-voyager-1-apart-down-to-a-single-memory-chip/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/rshekhar.com",
+      "destination": "/site/take-voyager-1-apart-down-to-a-single-memory-chip/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/signalandnoise.email/",
+      "destination": "/site/gpt-6-3-astra-and-gemini-made-geb-videos-and-playgrounds/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/signalandnoise.email",
+      "destination": "/site/gpt-6-3-astra-and-gemini-made-geb-videos-and-playgrounds/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/soduwork.ai/",
+      "destination": "/site/soduwork/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/soduwork.ai",
+      "destination": "/site/soduwork/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/bigwhalehunting.com/",
+      "destination": "/site/i-put-employees-inside-s-p-500-market-cap-bubbles/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/bigwhalehunting.com",
+      "destination": "/site/i-put-employees-inside-s-p-500-market-cap-bubbles/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/printfilm.com/",
+      "destination": "/site/printfilm/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/printfilm.com",
+      "destination": "/site/printfilm/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hyperframes.studio/",
+      "destination": "/site/hyperframes/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hyperframes.studio",
+      "destination": "/site/hyperframes/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/archive95.net/",
+      "destination": "/site/archive95-an-independent-archive-of-the-early-web/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/archive95.net",
+      "destination": "/site/archive95-an-independent-archive-of-the-early-web/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/benchmarkheaven.com/",
+      "destination": "/site/jevbench-a-reproducible-benchmark-for-typed-decision-models/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/benchmarkheaven.com",
+      "destination": "/site/jevbench-a-reproducible-benchmark-for-typed-decision-models/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ideogram.ai/",
+      "destination": "/site/ideogram-4-6-dev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ideogram.ai",
+      "destination": "/site/ideogram-4-6-dev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hackertimes.ca/",
+      "destination": "/site/hacker-times-a-new-york-times-inspired-version-of-hacker/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hackertimes.ca",
+      "destination": "/site/hacker-times-a-new-york-times-inspired-version-of-hacker/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/radius.to/",
+      "destination": "/site/radius/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/radius.to",
+      "destination": "/site/radius/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/higgsfield.ai/",
+      "destination": "/site/higgsfield/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/higgsfield.ai",
+      "destination": "/site/higgsfield/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/aerial.qust.me/",
+      "destination": "/site/aerial-tv/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/aerial.qust.me",
+      "destination": "/site/aerial-tv/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/vespper.com/",
+      "destination": "/site/vespper-yc-f24/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/vespper.com",
+      "destination": "/site/vespper-yc-f24/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/permit.petercai.com/",
+      "destination": "/site/simcity-but-with-permits/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/permit.petercai.com",
+      "destination": "/site/simcity-but-with-permits/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/larpcity.xyz/",
+      "destination": "/site/larp/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/larpcity.xyz",
+      "destination": "/site/larp/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/cherwellvalleymotorclub.app/",
+      "destination": "/site/drive-around-my-village-in-3d/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/cherwellvalleymotorclub.app",
+      "destination": "/site/drive-around-my-village-in-3d/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/runkiri.com/",
+      "destination": "/site/kiri/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/runkiri.com",
+      "destination": "/site/kiri/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/jev-pokemon.vercel.app/",
+      "destination": "/site/jev-plays-pokemon-red/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/jev-pokemon.vercel.app",
+      "destination": "/site/jev-plays-pokemon-red/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/no-slop-ui.dev/",
+      "destination": "/site/no-slop-ui/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/no-slop-ui.dev",
+      "destination": "/site/no-slop-ui/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/solidcraft.io/",
+      "destination": "/site/solidcraft/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/solidcraft.io",
+      "destination": "/site/solidcraft/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/eglantine-emu.org/",
+      "destination": "/site/eglantine/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/eglantine-emu.org",
+      "destination": "/site/eglantine/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/louis-cfm.github.io/",
+      "destination": "/site/coucou/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/louis-cfm.github.io",
+      "destination": "/site/coucou/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/eternity4719.github.io/",
+      "destination": "/site/howtolivebetter/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/eternity4719.github.io",
+      "destination": "/site/howtolivebetter/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ai-pose-gallery.anhao.app/",
+      "destination": "/site/ai-pose-gallery-zh/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ai-pose-gallery.anhao.app",
+      "destination": "/site/ai-pose-gallery-zh/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hn.watch/",
+      "destination": "/site/hn-watch/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hn.watch",
+      "destination": "/site/hn-watch/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/kling.ai/",
+      "destination": "/site/kling-ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/kling.ai",
+      "destination": "/site/kling-ai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/olumino.app/",
+      "destination": "/site/olumino-a-markdown-notes-and-spaced-repetition-app/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/olumino.app",
+      "destination": "/site/olumino-a-markdown-notes-and-spaced-repetition-app/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hexby.ai/",
+      "destination": "/site/hexby/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hexby.ai",
+      "destination": "/site/hexby/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/syscall.sh/",
+      "destination": "/site/i-ve-updated-my-linux-system-call-website-and-api/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/syscall.sh",
+      "destination": "/site/i-ve-updated-my-linux-system-call-website-and-api/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/momentic.ai/",
+      "destination": "/site/momentic-yc-w24/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/momentic.ai",
+      "destination": "/site/momentic-yc-w24/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/chenxiachan.github.io/",
+      "destination": "/site/thoughtdag/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/chenxiachan.github.io",
+      "destination": "/site/thoughtdag/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/lee-xeo.github.io/",
+      "destination": "/site/claude-cage/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/lee-xeo.github.io",
+      "destination": "/site/claude-cage/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/misterdownloadmanager.com/",
+      "destination": "/site/misterdownloadmanager/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/misterdownloadmanager.com",
+      "destination": "/site/misterdownloadmanager/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/magicpatterns.com/",
+      "destination": "/site/magic-patterns/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/magicpatterns.com",
+      "destination": "/site/magic-patterns/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/cactuscompute.com/",
+      "destination": "/site/cactus-needle-3-8-29mb-automation-models-can-match-deepseek/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/cactuscompute.com",
+      "destination": "/site/cactus-needle-3-8-29mb-automation-models-can-match-deepseek/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/unfenced.land/",
+      "destination": "/site/unfenced/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/unfenced.land",
+      "destination": "/site/unfenced/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/risklytics.com/",
+      "destination": "/site/risklytics-yc-s26/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/risklytics.com",
+      "destination": "/site/risklytics-yc-s26/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/picomq.com/",
+      "destination": "/site/picomq/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/picomq.com",
+      "destination": "/site/picomq/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/scene.p10node.org/",
+      "destination": "/site/scene-p10node/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/scene.p10node.org",
+      "destination": "/site/scene-p10node/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/exitpath-ruddy.vercel.app/",
+      "destination": "/site/exitpath/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/exitpath-ruddy.vercel.app",
+      "destination": "/site/exitpath/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/1in8b.life/",
+      "destination": "/site/801-1-in-8-billion/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/1in8b.life",
+      "destination": "/site/801-1-in-8-billion/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/openhiggsfield.ai/",
+      "destination": "/site/open-higgsfield/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/openhiggsfield.ai",
+      "destination": "/site/open-higgsfield/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/modelmap.cc/",
+      "destination": "/site/interactive-animated-architecture-of-any-huggingface-models/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/modelmap.cc",
+      "destination": "/site/interactive-animated-architecture-of-any-huggingface-models/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/guitoro.com/",
+      "destination": "/site/guitoro-a-virtual-guitar-you-strum-with-your-keyboard/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/guitoro.com",
+      "destination": "/site/guitoro-a-virtual-guitar-you-strum-with-your-keyboard/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/danielvaughn.dev/",
+      "destination": "/site/huzzah/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/danielvaughn.dev",
+      "destination": "/site/huzzah/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/nvidia.com/",
+      "destination": "/site/nvidia-nemotron-3-5/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/nvidia.com",
+      "destination": "/site/nvidia-nemotron-3-5/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/raemond.com/",
+      "destination": "/site/german-enigma-machine-walkthrough/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/raemond.com",
+      "destination": "/site/german-enigma-machine-walkthrough/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/omlahore.github.io/",
+      "destination": "/site/removemacai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/omlahore.github.io",
+      "destination": "/site/removemacai/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/quake-srp.pages.dev/",
+      "destination": "/site/quake-ported-to-safe-rust-playable-in-browser/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/quake-srp.pages.dev",
+      "destination": "/site/quake-ported-to-safe-rust-playable-in-browser/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/someonewashere.app/",
+      "destination": "/site/someone-was-here/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/someonewashere.app",
+      "destination": "/site/someone-was-here/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/tng.episodle.com/",
+      "destination": "/site/to-honor-sir-patrick-stewart-enjoy-the-tng-episode-guessing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/tng.episodle.com",
+      "destination": "/site/to-honor-sir-patrick-stewart-enjoy-the-tng-episode-guessing/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/usemagpie.ai/",
+      "destination": "/site/magpie/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/usemagpie.ai",
+      "destination": "/site/magpie/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/laser.consti.de/",
+      "destination": "/site/laser-graffiti/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/laser.consti.de",
+      "destination": "/site/laser-graffiti/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/unslop.news/",
+      "destination": "/site/unslop-news/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/unslop.news",
+      "destination": "/site/unslop-news/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/vapinetwork.ai/",
+      "destination": "/site/vapi-network/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/vapinetwork.ai",
+      "destination": "/site/vapi-network/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/alloyhtml.com/",
+      "destination": "/site/alloy-css-dialogs-menus-and-tabs-that-work-with-javascript/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/alloyhtml.com",
+      "destination": "/site/alloy-css-dialogs-menus-and-tabs-that-work-with-javascript/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ozbrain.com/",
+      "destination": "/site/ozbrain-a-shared-brain-for-knowledge-between-agents-and/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ozbrain.com",
+      "destination": "/site/ozbrain-a-shared-brain-for-knowledge-between-agents-and/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hackerbooks.org/",
+      "destination": "/site/hackerbooks/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/hackerbooks.org",
+      "destination": "/site/hackerbooks/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/lnkiai.github.io/",
+      "destination": "/site/m3e-canvas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/lnkiai.github.io",
+      "destination": "/site/m3e-canvas/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/dental-scope.com/",
+      "destination": "/site/dental-scope/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/dental-scope.com",
+      "destination": "/site/dental-scope/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/uberblok.storagebits.workers.dev/",
+      "destination": "/site/uberblok/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/uberblok.storagebits.workers.dev",
+      "destination": "/site/uberblok/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/scriptor-pro.github.io/",
+      "destination": "/site/luciole-mono/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/scriptor-pro.github.io",
+      "destination": "/site/luciole-mono/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/huggingface.co/",
+      "destination": "/site/qwen4-35b-a3b/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/huggingface.co",
+      "destination": "/site/qwen4-35b-a3b/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/notactuallytreyanastasio.github.io/",
+      "destination": "/site/shoehorn/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/notactuallytreyanastasio.github.io",
+      "destination": "/site/shoehorn/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/mikaphone.com/",
+      "destination": "/site/mika/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/mikaphone.com",
+      "destination": "/site/mika/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/lnpandy.github.io/",
+      "destination": "/site/nx2apple/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/lnpandy.github.io",
+      "destination": "/site/nx2apple/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ptree.org/",
+      "destination": "/site/interactive-tree-of-life/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ptree.org",
+      "destination": "/site/interactive-tree-of-life/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/reavideo.ai/",
+      "destination": "/site/rea-video/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/reavideo.ai",
+      "destination": "/site/rea-video/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/fat16.asciitweezers.com/",
+      "destination": "/site/understanding-fat16/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/fat16.asciitweezers.com",
+      "destination": "/site/understanding-fat16/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/canva.dev/",
+      "destination": "/site/canva-mcp/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/canva.dev",
+      "destination": "/site/canva-mcp/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/addons.mozilla.org/",
+      "destination": "/site/certcheck-firefox-extension-to-quickly-identify-websites/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/addons.mozilla.org",
+      "destination": "/site/certcheck-firefox-extension-to-quickly-identify-websites/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/galaxium.app/",
+      "destination": "/site/galaxium-an-experimental-webgpu-space-explorer/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/galaxium.app",
+      "destination": "/site/galaxium-an-experimental-webgpu-space-explorer/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/wonderhop.io/",
+      "destination": "/site/wonderhop/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/wonderhop.io",
+      "destination": "/site/wonderhop/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/owntime.app/",
+      "destination": "/site/owntime/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/owntime.app",
+      "destination": "/site/owntime/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/news.ycombinator.com/",
+      "destination": "/site/hackerhack/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/news.ycombinator.com",
+      "destination": "/site/hackerhack/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/rdui.app/",
+      "destination": "/site/rdui-reaction-diffusion-sandbox-webgpu/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/rdui.app",
+      "destination": "/site/rdui-reaction-diffusion-sandbox-webgpu/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/easylang-a-simple-browser-based-programming-language-in-the/",
+      "destination": "/site/easylang-a-simple-browser-based-programming-language/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/easylang-a-simple-browser-based-programming-language-in-the",
+      "destination": "/site/easylang-a-simple-browser-based-programming-language/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/every-satellite-that-passed-over-any-place-this-week-and/",
+      "destination": "/site/every-satellite-that-passed-over-any-place-this-week/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/every-satellite-that-passed-over-any-place-this-week-and",
+      "destination": "/site/every-satellite-that-passed-over-any-place-this-week/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/fast-deterministic-natural-language-search-for/",
+      "destination": "/site/fast-deterministic-natural-language-search/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/fast-deterministic-natural-language-search-for",
+      "destination": "/site/fast-deterministic-natural-language-search/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/open-source-guitar-practice-studio-with-stem-extraction-and/",
+      "destination": "/site/open-source-guitar-practice-studio-with-stem-extraction/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/open-source-guitar-practice-studio-with-stem-extraction-and",
+      "destination": "/site/open-source-guitar-practice-studio-with-stem-extraction/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ozbrain-a-shared-brain-for-knowledge-between-agents-and/",
+      "destination": "/site/ozbrain-a-shared-brain-for-knowledge-between-agents/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/ozbrain-a-shared-brain-for-knowledge-between-agents-and",
+      "destination": "/site/ozbrain-a-shared-brain-for-knowledge-between-agents/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/technomachina-a-techno-music-generator-running-in-the/",
+      "destination": "/site/technomachina-a-techno-music-generator-running/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/technomachina-a-techno-music-generator-running-in-the",
+      "destination": "/site/technomachina-a-techno-music-generator-running/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/bla/",
+      "destination": "/site/bla-tools/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/nsl/",
+      "destination": "/site/frostyard-github-io/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/flat-social/",
+      "destination": "/site/i-built-a-new-version-of-my-fun-spatial-3d-online-meeting-ap/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/pc-deal-check/",
+      "destination": "/site/i-built-a-tool-that-prices-a-pre-built-pc-part-by-part/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/blumify-ai-leaders-tracked/",
+      "destination": "/site/i-built-a-tool-to-track-what-ai-leaders-say-and-how-their-vi/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/defy-all-challenges/",
+      "destination": "/site/i-found-a-dead-microsoft-url-on-a-3-shirt-and-registered-it/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/inflightsimulator/",
+      "destination": "/site/i-made-a-flight-simulator-except-you-re-just-a-passenger/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/tiny-sfo/",
+      "destination": "/site/i-made-a-tiny-live-replica-of-sfo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/dettato/",
+      "destination": "/site/i-made-an-audio-to-midi-model-60x-more-efficient/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/s-p-500-market-cap-vs-employees/",
+      "destination": "/site/i-put-employees-inside-s-p-500-market-cap-bubbles/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/phoria2/",
+      "destination": "/site/i-rebuilt-my-old-canvas-3d-library-as-a-small-webgl-2-librar/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/term-sheet-please/",
+      "destination": "/site/i-recreated-papers-please-but-you-re-deciding-which-yc-start/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/webos-archive-pivot/",
+      "destination": "/site/i-restored-palm-s-last-device-and-brought-its-os-to-other-pl/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/piano-autocomplete-on-device/",
+      "destination": "/site/i-trained-a-125m-model-to-autocomplete-piano-on-device/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/linux-system-call-tables/",
+      "destination": "/site/i-ve-updated-my-linux-system-call-website-and-api/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/clova-email/",
+      "destination": "/site/i-wrote-an-email-app-that-accepts-only-one-sender-per-inbox/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/the-mouseless-dev/",
+      "destination": "/site/i-wrote-an-entire-vim-manual-over-4-years/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/nod/",
+      "destination": "/site/nod-n8n-io/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/pasriscv-emulator/",
+      "destination": "/site/our-space-game-has-a-built-in-risc-v-emulator-that-runs-linu/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/rea/",
+      "destination": "/site/rea-tools/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/pants-for-birds-ads-b-receiver/",
+      "destination": "/site/we-built-the-smallest-dual-band-aircraft-tracker/",
+      "statusCode": 301
     }
   ],
   "headers": [

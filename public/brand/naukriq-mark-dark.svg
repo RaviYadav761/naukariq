@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="NaukriQ">
+  <path d="M112 0 H400 A112 112 0 0 1 512 112 V400 A112 112 0 0 1 400 512 H112 A112 112 0 0 1 0 400 V112 A112 112 0 0 1 112 0 Z" fill="#C7EE6E"/>
+  <path d="M126 150 H184 L386 362 H328 Z" fill="#16180F"/>
+  <rect x="126" y="150" width="58" height="213" fill="#16180F"/>
+  <rect x="328" y="150" width="58" height="213" fill="#16180F"/>
+</svg>

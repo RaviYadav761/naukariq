@@ -6,7 +6,7 @@ import { ApiRow, Crumbs, Eyebrow, H1, Lede, SectionTitle, Shell, Tagline } from 
 export const metadata: Metadata = {
   title: `${API_NOSIGNUP} free APIs with no signup and no API key | NaukriQ`,
   description: `${API_NOSIGNUP} APIs that answer without an account, an API key or a credit card, grouped by category, with a checked docs link for each.`,
-  alternates: { canonical: '/apis/free-no-signup/' },
+  alternates: { canonical: '/apis/free-no-signup/', types: { 'application/rss+xml': '/feed.xml' } },
 };
 
 export default function NoSignupPage() {

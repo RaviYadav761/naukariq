@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { BY_MONTH, MONTHS, monthName, prettyDate } from '@/lib/data';
 import { Btn, Crumbs, Eyebrow, H1, Lede, MonthLinks, RowList, Shell } from '@/components/ui';
+import { JsonLd, listLd } from '@/components/JsonLd';
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -30,7 +31,14 @@ export default async function MonthPage({ params }: { params: Promise<{ ym: stri
   return (
     <Shell active="/latest/">
       <Crumbs items={[['/', 'NaukriQ'], ['/latest/', 'Latest'], ['', monthName(ym)]]} />
-      <Eyebrow>Month</Eyebrow>
+      <JsonLd
+        data={listLd({
+          name: `Launches in ${monthName(ym)}`,
+          description: `${items.length} launches announced in ${monthName(ym)}, ordered by launch traction.`,
+          url: `https://naukriq.me/month/${ym}/`,
+          items: items.map((x) => ({ name: x.name, url: `https://naukriq.me/site/${x.slug}/` })),
+        })}
+      />      <Eyebrow>Month</Eyebrow>
       <H1>New launches in {monthName(ym)}</H1>
       <Lede>
         {items.length} websites and tools announced in {monthName(ym)}, ordered by the traction each one got at launch.

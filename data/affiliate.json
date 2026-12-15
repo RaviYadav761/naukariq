@@ -1,0 +1,12 @@
+{
+  "_comment": "Affiliate slots. `url` stays empty until the tracking link exists; an empty url renders nothing, so a slot can be mapped now and go live by editing this file only. `slots` maps a page path (no leading or trailing slash, e.g. apis/elevenlabs) to at most two program keys. No cloaked redirect: the href is the program's own tracking URL.",
+  "programs": {
+    "hostinger": { "label": "Hostinger", "url": "", "cta": "Hostinger plans" },
+    "elevenlabs": { "label": "ElevenLabs", "url": "", "cta": "ElevenLabs plans" },
+    "murf": { "label": "Murf", "url": "", "cta": "Murf plans" }
+  },
+  "slots": {
+    "apis/elevenlabs": ["elevenlabs"],
+    "apis/murf-api": ["murf"]
+  }
+}

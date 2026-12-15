@@ -1,27 +1,231 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   NaukriQ design system, v3.
+   Two fonts: Bricolage Grotesque for display, Inter for everything read.
+   Palette stays the brand's: paper cream, ink black, lime accent.
+   ------------------------------------------------------------------ */
 @theme {
-  /* Taskly-style light palette: cream page, white cards, dark text, lime only as a small accent. */
-  --color-bg: #F5F3ED;
+  --color-bg: #F4F2EC;
+  --color-bg2: #ECE9DF;
   --color-surf: #FFFFFF;
-  --color-surf2: #FBFAF7;
-  --color-line: #EAE5DC;
-  --color-txt: #141414;
-  --color-mut: #3D3A34;
-  --color-dim: #6B665C;
-  --color-lime: #B9E64A;
-  --color-accent: #46610F;
-  --color-ink: #171717;
-  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --color-surf2: #FAF8F3;
+  --color-line: #E3DED2;
+  --color-line2: #D5CEBD;
+  --color-txt: #12140F;
+  --color-mut: #45443C;
+  --color-dim: #6E6A5E;
+  --color-lime: #C7EE6E;
+  --color-lime2: #B9E64A;
+  --color-accent: #4F6A16;
+  --color-ink: #12140F;
+  --color-onink: #F7F7F2;
+  --color-chip: #EFECE3;
+  --color-errbg: #FDECEC;
+  --color-errfg: #B42318;
+  --color-okbg: #E9F3EA;
+  --color-okfg: #2F6B3F;
+
+  --font-sans: var(--font-inter), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: var(--font-display), "Inter Tight", Inter, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-html { background: var(--color-bg); }
+html { background: var(--color-bg); scroll-behavior: smooth; }
+
 body {
   background: var(--color-bg);
   color: var(--color-txt);
   font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  line-height: 1.6;
+  letter-spacing: -0.006em;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
-/* No color here: a plain `a { color: inherit }` overrides Tailwind text-* utilities on links. */
+
+/* Display type: tight, slightly narrow, and only for headings and numbers. */
+/* Numbers: tabular mono, the one place a monospace face is used. */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.disp {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  font-variation-settings: "wdth" 100;
+}
+h1, h2, h3 { letter-spacing: -0.03em; line-height: 1.1; font-family: var(--font-display); font-weight: 700; }
+h1 { letter-spacing: -0.04em; }
+p { text-wrap: pretty; }
 a { text-decoration: none; }
-::selection { background: var(--color-lime); color: #141414; }
+::selection { background: var(--color-lime); color: #12140F; }
+
+/* The accent word in a headline: a rule under it, not a highlighter swipe across it. */
+.accent-word {
+  text-decoration: underline;
+  text-decoration-color: var(--color-lime2);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.12em;
+}
+.dark .accent-word { text-decoration-color: var(--color-lime); }
+
+/* Focus ring that reads on paper and on ink. */
+:where(a, button, input, summary):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ---------------------------------------------------------------
+   Texture + light. A faint grain stops the flat card-on-cream look,
+   and the mesh glow sits behind the hero only.
+   --------------------------------------------------------------- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.32;
+  background-image: radial-gradient(1100px 560px at 82% -10%, rgba(199, 238, 110, 0.26), transparent 62%);
+}
+.dark body::before {
+  background-image: radial-gradient(1100px 560px at 82% -10%, rgba(120, 168, 60, 0.18), transparent 62%);
+  opacity: 0.9;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.28;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+}
+
+/* ---------------------------------------------------------------
+   Motion: one rule, one easing. Elements lift 12px and fade in once,
+   staggered by --d. Nothing loops, nothing bounces.
+   --------------------------------------------------------------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 620ms cubic-bezier(0.22, 0.7, 0.2, 1), transform 620ms cubic-bezier(0.22, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+  will-change: opacity, transform;
+}
+.reveal.is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
+}
+
+/* Hero stage: a tilted product panel. The transform is written by JS;
+   with no JS it simply sits flat. */
+.stage {
+  transform-style: preserve-3d;
+  transition: transform 420ms cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+.stage-inner { transform: translateZ(28px); }
+
+/* Card hover: lift, not colour flip. */
+.lift {
+  transition: transform 220ms cubic-bezier(0.22, 0.7, 0.2, 1), box-shadow 220ms ease, border-color 220ms ease;
+}
+@media (hover: hover) {
+  .lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 36px -22px rgba(18, 20, 15, 0.35);
+    border-color: var(--color-line2);
+  }
+}
+
+/* Underline that draws in on hover, for inline links. */
+.link-u {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 240ms ease;
+}
+.link-u:hover { background-size: 100% 1px; }
+
+/* Score bar: width comes from the data, so it is honest by construction. */
+.bar { height: 5px; border-radius: 999px; background: var(--color-line); overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: 999px; background: var(--color-ink); }
+
+/* Marquee for the source strip. Slow, pauses on hover, off for reduced motion. */
+@keyframes nq-slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee { animation: nq-slide 42s linear infinite; }
+.marquee-wrap:hover .marquee { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .marquee { animation: none; }
+}
+
+/* Skeleton shimmer, used while a favicon or a client list is still loading. */
+@keyframes nq-shimmer { 100% { background-position: 200% 0; } }
+.skel {
+  background: linear-gradient(90deg, var(--color-chip) 25%, var(--color-surf2) 37%, var(--color-chip) 63%);
+  background-size: 200% 100%;
+  animation: nq-shimmer 1.4s linear infinite;
+}
+
+/* Dark theme: same tokens, darker values. The toggle adds .dark to <html>. */
+.dark {
+  --color-bg: #0E100C;
+  --color-bg2: #14170F;
+  --color-surf: #171A13;
+  --color-surf2: #1D2117;
+  --color-line: #2C3125;
+  --color-line2: #3B4231;
+  --color-txt: #F2F0E8;
+  --color-mut: #D3D0C4;
+  --color-dim: #A19D8F;
+  --color-ink: #F2F0E8;
+  --color-onink: #10120D;
+  --color-chip: #23281C;
+  --color-accent: #C7EE6E;
+  --color-errbg: #3A1E1B;
+  --color-errfg: #FF9E93;
+  --color-okbg: #1B2E1F;
+  --color-okfg: #8ED9A2;
+  color-scheme: dark;
+}
+.dark .bar > i { background: var(--color-lime); }
+
+/* Brand mark: ink tile on light pages, lime tile on dark ones. */
+.brand-mark-dark { display: none; }
+.dark .brand-mark-light { display: none; }
+.dark .brand-mark-dark { display: block; }
+
+/* Native form controls inside tools: the file picker and sliders should look like
+   the rest of the site rather than like the browser default. One rule here keeps
+   every tool consistent without touching each component. */
+input[type='file'] {
+  color: var(--color-mut);
+  font-size: 12.5px;
+}
+input[type='file']::file-selector-button {
+  margin-right: 12px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-onink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+input[type='file']::file-selector-button:hover { opacity: 0.9; }
+input[type='file']:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 10px; }
+.dark input[type='file']::file-selector-button { background: var(--color-lime); color: #12140F; }
+
+input[type='range'] { accent-color: var(--color-accent); height: 22px; }
+.dark input[type='range'] { accent-color: var(--color-lime); }

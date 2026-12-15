@@ -26,8 +26,27 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat: 
   const n = CATNAME[cat];
   if (!n) notFound();
   const rows = ORDER.filter((r) => r.category === cat);
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${n} launches, ranked by launch traction`,
+    url: `https://naukriq.me/category/${cat}/`,
+    isPartOf: { '@type': 'WebSite', name: 'NaukriQ', url: 'https://naukriq.me/' },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: rows.length,
+      itemListOrder: 'https://schema.org/ItemListOrderDescending',
+      itemListElement: rows.slice(0, 50).map((r, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: r.name,
+        url: `https://naukriq.me/site/${r.slug}/`,
+      })),
+    },
+  };
   return (
     <Shell>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <Crumbs items={[['/', 'NaukriQ'], ['', n]]} />
       <Eyebrow>Category</Eyebrow>
       <H1>{n} launches</H1>

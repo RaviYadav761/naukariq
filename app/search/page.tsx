@@ -6,7 +6,7 @@ import SearchClient, { type SearchRow } from '@/components/SearchClient';
 export const metadata: Metadata = {
   title: 'Search the launch directory | NaukriQ',
   description: `Search ${ROWS.length} newly launched websites and tools by name, category or date. Results show the launch traction rank, the platform score and the launch date.`,
-  alternates: { canonical: '/search/' },
+  alternates: { canonical: '/search/', types: { 'application/rss+xml': '/feed.xml' } },
 };
 
 export default function SearchPage() {

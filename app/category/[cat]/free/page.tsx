@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CATNAME, FREE_CATS, FREE_ROWS } from '@/lib/data';
 import { Crumbs, Eyebrow, H1, Lede, RowList, Shell } from '@/components/ui';
+import { JsonLd, listLd } from '@/components/JsonLd';
 
 export const dynamicParams = false;
 
@@ -30,7 +31,14 @@ export default async function FreeCatPage({ params }: { params: Promise<{ cat: s
   return (
     <Shell>
       <Crumbs items={[['/', 'NaukriQ'], [`/category/${cat}/`, n], ['', 'Free']]} />
-      <Eyebrow>{n} · Free</Eyebrow>
+      <JsonLd
+        data={listLd({
+          name: `Free ${n.toLowerCase()} launches`,
+          description: `${items.length} free ${n.toLowerCase()} launches, ordered by launch traction.`,
+          url: `https://naukriq.me/category/${cat}/free/`,
+          items: items.map((x) => ({ name: x.name, url: `https://naukriq.me/site/${x.slug}/` })),
+        })}
+      />      <Eyebrow>{n} · Free</Eyebrow>
       <H1>Free {n} launches</H1>
       <Lede>
         {items.length} free {n} launches, ordered by launch traction.{' '}

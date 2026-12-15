@@ -1,0 +1,18 @@
+{
+ "source": "openrouter.ai/rankings",
+ "usage_through": "2026-12-11",
+ "read_at": "2026-12-12",
+ "note": "Ranked by tokens processed through the OpenRouter API in the last week, as the leaderboard reports it. OpenRouter publishes token volume, not a share of all AI traffic.",
+ "models": [
+  { "rank": 1, "model": "DeepSeek V4.1 Flash 1017", "author": "deepseek", "tokens": "73.2T", "tokens_num": 73.2, "change": "-32%" },
+  { "rank": 2, "model": "GLM 5.3 Flash", "author": "z-ai", "tokens": "14.2T", "tokens_num": 14.2, "change": "+17%" },
+  { "rank": 3, "model": "DeepSeek V4.1 Flash", "author": "deepseek", "tokens": "12.7T", "tokens_num": 12.7, "change": "-5%" },
+  { "rank": 4, "model": "Claude Opus 5.5", "author": "anthropic", "tokens": "11.6T", "tokens_num": 11.6, "change": "+42%" },
+  { "rank": 5, "model": "GPT-6 Luna", "author": "openai", "tokens": "7.99T", "tokens_num": 7.99, "change": "+10%" },
+  { "rank": 6, "model": "Kimi K3.1 Pro", "author": "moonshotai", "tokens": "7.59T", "tokens_num": 7.59, "change": "+60%" },
+  { "rank": 7, "model": "Muse Ember 1.1 (free)", "author": "meta", "tokens": "7.5T", "tokens_num": 7.5, "change": "new" },
+  { "rank": 8, "model": "Hy4 flash", "author": "tencent", "tokens": "7.4T", "tokens_num": 7.4, "change": "-46%" },
+  { "rank": 9, "model": "MiniMax M3.1 Flash", "author": "minimax", "tokens": "4.47T", "tokens_num": 4.47, "change": "-7%" },
+  { "rank": 10, "model": "Nemotron 3 Ultra (free)", "author": "nvidia", "tokens": "4.18T", "tokens_num": 4.18, "change": "-8%" }
+ ]
+}

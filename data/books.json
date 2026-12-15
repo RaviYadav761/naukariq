@@ -1,0 +1,1760 @@
+{
+ "source": "gutenberg.org top downloads (Project Gutenberg)",
+ "fetched_at": "2026-12-12",
+ "books": [
+  {
+   "id": 1342,
+   "title": "Pride and Prejudice",
+   "author": "Jane Austen",
+   "category": "Romance",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Harvard Classics",
+    "Romance",
+    "Novels",
+    "Classics of Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/1342.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/1342.txt.utf-8",
+   "downloads": 45411
+  },
+  {
+   "id": 84,
+   "title": "Frankenstein; or, The modern Prometheus",
+   "author": "Mary Wollstonecraft Shelley",
+   "category": "Sci-fi",
+   "tags": [
+    "Readers also downloaded",
+    "Precursors of Science Fiction",
+    "Gothic Fiction",
+    "Movie Books",
+    "Science Fiction by Women",
+    "Science-Fiction &amp; Fantasy"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/84.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/84.txt.utf-8",
+   "downloads": 33849
+  },
+  {
+   "id": 2701,
+   "title": "Moby Dick; Or, The Whale",
+   "author": "Herman Melville",
+   "category": "Adventure",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Adventure",
+    "Novels",
+    "Classics of Literature",
+    "American Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/2701.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/2701.txt.utf-8",
+   "downloads": 29740
+  },
+  {
+   "id": 11,
+   "title": "Alice's Adventures in Wonderland",
+   "author": "Lewis Carroll",
+   "category": "Children",
+   "tags": [
+    "Readers also downloaded",
+    "Children's Literature",
+    "Children &amp; Young Adult Reading",
+    "Novels",
+    "Classics of Literature",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/11.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/11.txt.utf-8",
+   "downloads": 29214
+  },
+  {
+   "id": 1661,
+   "title": "The Adventures of Sherlock Holmes",
+   "author": "Arthur Conan Doyle",
+   "category": "Mystery",
+   "tags": [
+    "Readers also downloaded",
+    "Detective Fiction",
+    "Contemporary Reviews",
+    "Banned Books from Anne Haight's list",
+    "Short Stories",
+    "Crime, Thrillers and Mystery"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/1661.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/1661.txt.utf-8",
+   "downloads": 20509
+  },
+  {
+   "id": 345,
+   "title": "Dracula",
+   "author": "Bram Stoker",
+   "category": "Gothic & horror",
+   "tags": [
+    "Readers also downloaded",
+    "Horror",
+    "Gothic Fiction",
+    "Mystery Fiction",
+    "Movie Books",
+    "Science-Fiction &amp; Fantasy"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/345.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/345.txt.utf-8",
+   "downloads": 16693
+  },
+  {
+   "id": 100,
+   "title": "The Complete Works of William Shakespeare",
+   "author": "William Shakespeare",
+   "category": "Poetry",
+   "tags": [
+    "Readers also downloaded",
+    "Plays",
+    "Poetry",
+    "Plays/Films/Dramas",
+    "Classics of Literature",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/100.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/100.txt.utf-8",
+   "downloads": 14949
+  },
+  {
+   "id": 46,
+   "title": "A Christmas Carol in Prose; Being a Ghost Story of Christmas",
+   "author": "Charles Dickens",
+   "category": "Children",
+   "tags": [
+    "Readers also downloaded",
+    "Children's Literature",
+    "Christmas",
+    "Novels",
+    "Classics of Literature",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/46.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/46.txt.utf-8",
+   "downloads": 14836
+  },
+  {
+   "id": 98,
+   "title": "A Tale of Two Cities",
+   "author": "Charles Dickens",
+   "category": "Historical fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Historical Fiction",
+    "Historical Novels",
+    "Classics of Literature",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/98.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/98.txt.utf-8",
+   "downloads": 14222
+  },
+  {
+   "id": 145,
+   "title": "Middlemarch",
+   "author": "George Eliot",
+   "category": "Historical fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Historical Fiction",
+    "Best Books Ever Listings",
+    "Novels",
+    "Classics of Literature",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/145.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/145.txt.utf-8",
+   "downloads": 13501
+  },
+  {
+   "id": 1513,
+   "title": "Romeo and Juliet",
+   "author": "William Shakespeare",
+   "category": "Romance",
+   "tags": [
+    "Readers also downloaded",
+    "Romance",
+    "Plays/Films/Dramas",
+    "Classics of Literature",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/1513.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/1513.txt.utf-8",
+   "downloads": 13365
+  },
+  {
+   "id": 174,
+   "title": "The Picture of Dorian Gray",
+   "author": "Oscar Wilde",
+   "category": "Gothic & horror",
+   "tags": [
+    "Readers also downloaded",
+    "Gothic Fiction",
+    "Movie Books",
+    "Novels",
+    "Classics of Literature",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/174.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/174.txt.utf-8",
+   "downloads": 12887
+  },
+  {
+   "id": 64317,
+   "title": "The Great Gatsby by F. Scott Fitzgerald",
+   "author": "F. Scott  Fitzgerald",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Novels",
+    "Classics of Literature",
+    "American Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/64317.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/64317.txt.utf-8",
+   "downloads": 12377
+  },
+  {
+   "id": 1260,
+   "title": "Jane Eyre: An Autobiography",
+   "author": "Charlotte Brontë",
+   "category": "Romance",
+   "tags": [
+    "Readers also downloaded",
+    "Romance",
+    "Novels",
+    "Classics of Literature",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/1260.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/1260.txt.utf-8",
+   "downloads": 12114
+  },
+  {
+   "id": 205,
+   "title": "Walden, and On The Duty Of Civil Disobedience",
+   "author": "Henry David Thoreau",
+   "category": "Philosophy",
+   "tags": [
+    "Readers also downloaded",
+    "Essays, Letters &amp; Speeches",
+    "American Literature",
+    "Philosophy &amp; Ethics"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/205.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/205.txt.utf-8",
+   "downloads": 11397
+  },
+  {
+   "id": 2680,
+   "title": "Meditations",
+   "author": "Emperor of Rome Marcus Aurelius",
+   "category": "Philosophy",
+   "tags": [
+    "Readers also downloaded",
+    "Harvard Classics",
+    "Biographies",
+    "Classics of Literature",
+    "Philosophy &amp; Ethics"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/2680.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/2680.txt.utf-8",
+   "downloads": 11281
+  },
+  {
+   "id": 1232,
+   "title": "The Prince",
+   "author": "Niccolò Machiavelli",
+   "category": "Philosophy",
+   "tags": [
+    "Readers also downloaded",
+    "Politics",
+    "Harvard Classics",
+    "Philosophy",
+    "Banned Books from Anne Haight's list",
+    "History - Early Modern (c. 1450-1750)"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/1232.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/1232.txt.utf-8",
+   "downloads": 11110
+  },
+  {
+   "id": 5200,
+   "title": "Metamorphosis",
+   "author": "Franz Kafka",
+   "category": "Gothic & horror",
+   "tags": [
+    "Readers also downloaded",
+    "Horror",
+    "Novels",
+    "Classics of Literature",
+    "German Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/5200.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/5200.txt.utf-8",
+   "downloads": 11036
+  },
+  {
+   "id": 43,
+   "title": "The strange case of Dr. Jekyll and Mr. Hyde",
+   "author": "Robert Louis Stevenson",
+   "category": "Sci-fi",
+   "tags": [
+    "Readers also downloaded",
+    "Precursors of Science Fiction",
+    "Horror",
+    "Movie Books",
+    "Crime, Thrillers and Mystery",
+    "Novels"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/43.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/43.txt.utf-8",
+   "downloads": 10851
+  },
+  {
+   "id": 1400,
+   "title": "Great Expectations",
+   "author": "Charles Dickens",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Novels",
+    "Classics of Literature",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/1400.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/1400.txt.utf-8",
+   "downloads": 10605
+  },
+  {
+   "id": 2554,
+   "title": "Crime and Punishment",
+   "author": "Fyodor Dostoyevsky",
+   "category": "Mystery",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Crime Fiction",
+    "Harvard Classics",
+    "Crime, Thrillers and Mystery",
+    "Novels"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/2554.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/2554.txt.utf-8",
+   "downloads": 10428
+  },
+  {
+   "id": 2600,
+   "title": "War and Peace",
+   "author": "graf Leo Tolstoy",
+   "category": "Historical fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Napoleonic(Bookshelf)",
+    "Opera",
+    "Historical Fiction",
+    "Best Books Ever Listings",
+    "Movie Books"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/2600.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/2600.txt.utf-8",
+   "downloads": 10334
+  },
+  {
+   "id": 2641,
+   "title": "A Room with a View by E. M. Forster",
+   "author": "E. M.  Forster",
+   "category": "Romance",
+   "tags": [
+    "Readers also downloaded",
+    "Italy",
+    "Romance",
+    "Novels",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/2641.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/2641.txt.utf-8",
+   "downloads": 10001
+  },
+  {
+   "id": 37106,
+   "title": "Little Women; Or, Meg, Jo, Beth, and Amy",
+   "author": "Louisa May Alcott",
+   "category": "Children",
+   "tags": [
+    "Readers also downloaded",
+    "Children &amp; Young Adult Reading",
+    "Novels",
+    "Classics of Literature",
+    "American Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/37106.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/37106.txt.utf-8",
+   "downloads": 9943
+  },
+  {
+   "id": 1184,
+   "title": "The Count of Monte Cristo",
+   "author": "Alexandre Dumas and Auguste Maquet",
+   "category": "Adventure",
+   "tags": [
+    "Readers also downloaded",
+    "Adventure",
+    "Movie Books",
+    "Adventure",
+    "Novels",
+    "Classics of Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/1184.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/1184.txt.utf-8",
+   "downloads": 9651
+  },
+  {
+   "id": 74,
+   "title": "The Adventures of Tom Sawyer, Complete",
+   "author": "Mark Twain",
+   "category": "Adventure",
+   "tags": [
+    "Readers also downloaded",
+    "Banned Books from Anne Haight's list",
+    "Banned Books List from the American Library Association",
+    "Adventure",
+    "Novels",
+    "Classics of Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/74.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/74.txt.utf-8",
+   "downloads": 9373
+  },
+  {
+   "id": 1952,
+   "title": "The Yellow Wallpaper",
+   "author": "Charlotte Perkins Gilman",
+   "category": "Gothic & horror",
+   "tags": [
+    "Readers also downloaded",
+    "Gothic Fiction",
+    "Short Stories",
+    "American Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/1952.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/1952.txt.utf-8",
+   "downloads": 8949
+  },
+  {
+   "id": 67979,
+   "title": "The Blue Castle: a novel by L. M. Montgomery",
+   "author": "L. M.  Montgomery",
+   "category": "Romance",
+   "tags": [
+    "Readers also downloaded",
+    "Romance",
+    "Novels"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/67979.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/67979.txt.utf-8",
+   "downloads": 8880
+  },
+  {
+   "id": 1080,
+   "title": "A Modest Proposal",
+   "author": "Jonathan Swift",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Essays, Letters &amp; Speeches",
+    "Classics of Literature",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/1080.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/1080.txt.utf-8",
+   "downloads": 8388
+  },
+  {
+   "id": 16389,
+   "title": "The Enchanted April",
+   "author": "Elizabeth Von Arnim",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Bestsellers, American, 1895-1923",
+    "Novels",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/16389.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/16389.txt.utf-8",
+   "downloads": 8374
+  },
+  {
+   "id": 394,
+   "title": "Cranford",
+   "author": "Elizabeth Cleghorn Gaskell",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Novels",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/394.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/394.txt.utf-8",
+   "downloads": 8372
+  },
+  {
+   "id": 1727,
+   "title": "The Odyssey",
+   "author": "Homer",
+   "category": "Poetry",
+   "tags": [
+    "Readers also downloaded",
+    "Classical Antiquity",
+    "Harvard Classics",
+    "Poetry",
+    "Mythology, Legends &amp; Folklore",
+    "Classics of Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/1727.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/1727.txt.utf-8",
+   "downloads": 8217
+  },
+  {
+   "id": 768,
+   "title": "Wuthering Heights",
+   "author": "Emily Brontë",
+   "category": "Gothic & horror",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Gothic Fiction",
+    "Movie Books",
+    "Novels",
+    "Classics of Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/768.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/768.txt.utf-8",
+   "downloads": 8211
+  },
+  {
+   "id": 6593,
+   "title": "History of Tom Jones, a Foundling",
+   "author": "Henry Fielding",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Harvard Classics",
+    "Movie Books",
+    "Banned Books from Anne Haight's list",
+    "Novels"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/6593.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/6593.txt.utf-8",
+   "downloads": 8149
+  },
+  {
+   "id": 76,
+   "title": "Adventures of Huckleberry Finn",
+   "author": "Mark Twain",
+   "category": "Adventure",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Banned Books from Anne Haight's list",
+    "Banned Books List from the American Library Association",
+    "Adventure",
+    "Novels"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/76.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/76.txt.utf-8",
+   "downloads": 8055
+  },
+  {
+   "id": 55,
+   "title": "The Wonderful Wizard of Oz by L. Frank Baum",
+   "author": "L. Frank  Baum",
+   "category": "Fantasy",
+   "tags": [
+    "Readers also downloaded",
+    "Children's Literature",
+    "Fantasy",
+    "Children &amp; Young Adult Reading",
+    "Science-Fiction &amp; Fantasy",
+    "Adventure"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/55.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/55.txt.utf-8",
+   "downloads": 8027
+  },
+  {
+   "id": 844,
+   "title": "The Importance of Being Earnest: A Trivial Comedy for Serious People",
+   "author": "Oscar Wilde",
+   "category": "Drama",
+   "tags": [
+    "Readers also downloaded",
+    "Plays",
+    "Plays/Films/Dramas",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/844.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/844.txt.utf-8",
+   "downloads": 7976
+  },
+  {
+   "id": 2160,
+   "title": "The Expedition of Humphry Clinker by T. Smollett",
+   "author": "T.  Smollett",
+   "category": "Historical fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Historical Fiction",
+    "Best Books Ever Listings",
+    "Humour",
+    "Novels",
+    "Essays, Letters &amp; Speeches"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/2160.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/2160.txt.utf-8",
+   "downloads": 7970
+  },
+  {
+   "id": 35,
+   "title": "The Time Machine by H. G. Wells",
+   "author": "H. G.  Wells",
+   "category": "Sci-fi",
+   "tags": [
+    "Readers also downloaded",
+    "Science Fiction",
+    "Movie Books",
+    "Science-Fiction &amp; Fantasy",
+    "Novels",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/35.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/35.txt.utf-8",
+   "downloads": 7949
+  },
+  {
+   "id": 3207,
+   "title": "Leviathan",
+   "author": "Thomas Hobbes",
+   "category": "Philosophy",
+   "tags": [
+    "Readers also downloaded",
+    "Politics",
+    "Harvard Classics",
+    "History - Early Modern (c. 1450-1750)",
+    "Philosophy &amp; Ethics"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/3207.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/3207.txt.utf-8",
+   "downloads": 7715
+  },
+  {
+   "id": 6761,
+   "title": "The Adventures of Ferdinand Count Fathom — Complete by T. Smollett",
+   "author": "T.  Smollett",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Novels",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/6761.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/6761.txt.utf-8",
+   "downloads": 7696
+  },
+  {
+   "id": 1259,
+   "title": "Twenty years after",
+   "author": "Alexandre Dumas and Auguste Maquet",
+   "category": "Adventure",
+   "tags": [
+    "Readers also downloaded",
+    "Adventure",
+    "Historical Fiction",
+    "Movie Books",
+    "Historical Novels",
+    "Adventure"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/1259.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/1259.txt.utf-8",
+   "downloads": 7662
+  },
+  {
+   "id": 120,
+   "title": "Treasure Island",
+   "author": "Robert Louis Stevenson",
+   "category": "Adventure",
+   "tags": [
+    "Readers also downloaded",
+    "Children's Literature",
+    "Historical Fiction",
+    "Best Books Ever Listings",
+    "Pirates, Buccaneers, Corsairs, etc.",
+    "Adventure"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/120.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/120.txt.utf-8",
+   "downloads": 7643
+  },
+  {
+   "id": 4085,
+   "title": "The Adventures of Roderick Random by T. Smollett",
+   "author": "T.  Smollett",
+   "category": "Historical fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Historical Fiction",
+    "Best Books Ever Listings",
+    "Novels",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/4085.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/4085.txt.utf-8",
+   "downloads": 7615
+  },
+  {
+   "id": 4300,
+   "title": "Ulysses",
+   "author": "James Joyce",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Erotic Fiction",
+    "Banned Books from Anne Haight's list",
+    "Banned Books List from the American Library Association",
+    "Novels"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/4300.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/4300.txt.utf-8",
+   "downloads": 7555
+  },
+  {
+   "id": 3296,
+   "title": "The Confessions of St. Augustine",
+   "author": "Saint of Hippo Augustine",
+   "category": "Philosophy",
+   "tags": [
+    "Readers also downloaded",
+    "Christianity",
+    "Classical Antiquity",
+    "Harvard Classics",
+    "Biographies",
+    "Classics of Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/3296.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/3296.txt.utf-8",
+   "downloads": 7211
+  },
+  {
+   "id": 5197,
+   "title": "My Life — Volume 1",
+   "author": "Richard Wagner",
+   "category": "Biography",
+   "tags": [
+    "Readers also downloaded",
+    "Biographies",
+    "Music"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/5197.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/5197.txt.utf-8",
+   "downloads": 7185
+  },
+  {
+   "id": 2542,
+   "title": "A Doll's House : a play",
+   "author": "Henrik Ibsen",
+   "category": "Drama",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Plays/Films/Dramas",
+    "Classics of Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/2542.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/2542.txt.utf-8",
+   "downloads": 7119
+  },
+  {
+   "id": 45,
+   "title": "Anne of Green Gables by L. M. Montgomery",
+   "author": "L. M.  Montgomery",
+   "category": "Children",
+   "tags": [
+    "Readers also downloaded",
+    "Canada",
+    "Children's Literature",
+    "Children &amp; Young Adult Reading",
+    "Novels",
+    "Classics of Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/45.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/45.txt.utf-8",
+   "downloads": 7107
+  },
+  {
+   "id": 28054,
+   "title": "The Brothers Karamazov",
+   "author": "Fyodor Dostoyevsky",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Novels",
+    "Classics of Literature",
+    "Russian Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/28054.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/28054.txt.utf-8",
+   "downloads": 7100
+  },
+  {
+   "id": 10,
+   "title": "The King James Version of the Bible",
+   "author": "",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Banned Books List from the American Library Association",
+    "Classics of Literature",
+    "Religion/Spirituality"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/10.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/10.txt.utf-8",
+   "downloads": 7065
+  },
+  {
+   "id": 2591,
+   "title": "Grimms' Fairy Tales",
+   "author": "Jacob Grimm and Wilhelm Grimm",
+   "category": "Children",
+   "tags": [
+    "Readers also downloaded",
+    "Short Stories",
+    "Children &amp; Young Adult Reading",
+    "Mythology, Legends &amp; Folklore",
+    "German Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/2591.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/2591.txt.utf-8",
+   "downloads": 7017
+  },
+  {
+   "id": 158,
+   "title": "Emma",
+   "author": "Jane Austen",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Novels",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/158.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/158.txt.utf-8",
+   "downloads": 6736
+  },
+  {
+   "id": 514,
+   "title": "Little Women",
+   "author": "Louisa May Alcott",
+   "category": "Children",
+   "tags": [
+    "Readers also downloaded",
+    "Children's Literature",
+    "Novels",
+    "Classics of Literature",
+    "American Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/514.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/514.txt.utf-8",
+   "downloads": 6683
+  },
+  {
+   "id": 25344,
+   "title": "The Scarlet Letter",
+   "author": "Nathaniel Hawthorne",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Banned Books from Anne Haight's list",
+    "Novels",
+    "Classics of Literature",
+    "American Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/25344.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/25344.txt.utf-8",
+   "downloads": 6636
+  },
+  {
+   "id": 59131,
+   "title": "The Natural History of Pliny, Volume 3 (of 6)",
+   "author": "the Elder Pliny",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Classics of Literature",
+    "History - Ancient",
+    "Science - Biology",
+    "Nature/Gardening/Animals"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/59131.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/59131.txt.utf-8",
+   "downloads": 6604
+  },
+  {
+   "id": 1497,
+   "title": "The Republic",
+   "author": "Plato",
+   "category": "Philosophy",
+   "tags": [
+    "Readers also downloaded",
+    "Philosophy",
+    "Classics of Literature",
+    "Philosophy &amp; Ethics"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/1497.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/1497.txt.utf-8",
+   "downloads": 6565
+  },
+  {
+   "id": 23,
+   "title": "Narrative of the Life of Frederick Douglass, an American Slave by Douglass",
+   "author": "Frederick Douglass",
+   "category": "Biography",
+   "tags": [
+    "Readers also downloaded",
+    "Slavery",
+    "African American Writers",
+    "Biographies",
+    "History - American"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/23.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/23.txt.utf-8",
+   "downloads": 6503
+  },
+  {
+   "id": 62704,
+   "title": "The Natural History of Pliny, Volume 6 (of 6)",
+   "author": "the Elder Pliny",
+   "category": "",
+   "tags": [
+    "Readers also downloaded",
+    "History - Ancient",
+    "Health &amp; Medicine",
+    "Nature/Gardening/Animals",
+    "Environmental Issues"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/62704.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/62704.txt.utf-8",
+   "downloads": 6371
+  },
+  {
+   "id": 3300,
+   "title": "An Inquiry into the Nature and Causes of the Wealth of Nations",
+   "author": "Adam Smith",
+   "category": "",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Harvard Classics",
+    "History - Early Modern (c. 1450-1750)",
+    "Economics"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/3300.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/3300.txt.utf-8",
+   "downloads": 6279
+  },
+  {
+   "id": 1998,
+   "title": "Thus Spake Zarathustra: A Book for All and None",
+   "author": "Friedrich Wilhelm Nietzsche",
+   "category": "Philosophy",
+   "tags": [
+    "Readers also downloaded",
+    "Philosophy",
+    "Classics of Literature",
+    "German Literature",
+    "Philosophy &amp; Ethics"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/1998.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/1998.txt.utf-8",
+   "downloads": 6132
+  },
+  {
+   "id": 60230,
+   "title": "The Natural History of Pliny, Volume 2 (of 6)",
+   "author": "the Elder Pliny",
+   "category": "",
+   "tags": [
+    "Readers also downloaded",
+    "History - Ancient",
+    "Science - Earth/Agricultural/Farming",
+    "Nature/Gardening/Animals",
+    "Archaeology &amp; Anthropology",
+    "Encyclopedias/Dictionaries/Reference"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/60230.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/60230.txt.utf-8",
+   "downloads": 6004
+  },
+  {
+   "id": 1228,
+   "title": "On the Origin of Species By Means of Natural Selection",
+   "author": "Charles Darwin",
+   "category": "",
+   "tags": [
+    "Readers also downloaded",
+    "Harvard Classics",
+    "Biology",
+    "Banned Books from Anne Haight's list",
+    "Science - Biology"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/1228.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/1228.txt.utf-8",
+   "downloads": 5988
+  },
+  {
+   "id": 132,
+   "title": "The Art of War",
+   "author": "active 6th century B.C. Sunzi",
+   "category": "",
+   "tags": [
+    "Readers also downloaded",
+    "History - Ancient",
+    "History - Warfare"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/132.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/132.txt.utf-8",
+   "downloads": 5950
+  },
+  {
+   "id": 135,
+   "title": "Les Misérables",
+   "author": "Victor Hugo",
+   "category": "Historical fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Historical Fiction",
+    "Banned Books from Anne Haight's list",
+    "Historical Novels",
+    "Novels",
+    "Classics of Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/135.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/135.txt.utf-8",
+   "downloads": 5943
+  },
+  {
+   "id": 36,
+   "title": "The war of the worlds by H. G. Wells",
+   "author": "H. G.  Wells",
+   "category": "Sci-fi",
+   "tags": [
+    "Readers also downloaded",
+    "Science Fiction",
+    "Movie Books",
+    "Science-Fiction &amp; Fantasy",
+    "Novels",
+    "Classics of Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/36.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/36.txt.utf-8",
+   "downloads": 5820
+  },
+  {
+   "id": 7370,
+   "title": "Second Treatise of Government",
+   "author": "John Locke",
+   "category": "Philosophy",
+   "tags": [
+    "Readers also downloaded",
+    "Politics",
+    "Philosophy",
+    "History - Early Modern (c. 1450-1750)",
+    "Philosophy &amp; Ethics",
+    "Politics"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/7370.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/7370.txt.utf-8",
+   "downloads": 5718
+  },
+  {
+   "id": 219,
+   "title": "Heart of Darkness",
+   "author": "Joseph Conrad",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Movie Books",
+    "Novels",
+    "Classics of Literature",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/219.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/219.txt.utf-8",
+   "downloads": 5662
+  },
+  {
+   "id": 16,
+   "title": "Peter Pan :  [Peter and Wendy] by J. M. Barrie",
+   "author": "J. M.  Barrie",
+   "category": "Adventure",
+   "tags": [
+    "Readers also downloaded",
+    "Children's Literature",
+    "Movie Books",
+    "Children &amp; Young Adult Reading",
+    "Adventure",
+    "Novels"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/16.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/16.txt.utf-8",
+   "downloads": 5629
+  },
+  {
+   "id": 408,
+   "title": "The Souls of Black Folk by W. E. B. Du Bois",
+   "author": "W. E. B.  Du Bois",
+   "category": "Essays & letters",
+   "tags": [
+    "Readers also downloaded",
+    "African American Writers",
+    "Essays, Letters &amp; Speeches",
+    "History - American",
+    "Sociology",
+    "Politics"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/408.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/408.txt.utf-8",
+   "downloads": 5611
+  },
+  {
+   "id": 8492,
+   "title": "The King in Yellow by Robert W. Chambers",
+   "author": "Robert W.  Chambers",
+   "category": "Gothic & horror",
+   "tags": [
+    "Readers also downloaded",
+    "Horror",
+    "Short Stories",
+    "Science-Fiction &amp; Fantasy",
+    "Crime, Thrillers and Mystery",
+    "American Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/8492.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/8492.txt.utf-8",
+   "downloads": 5454
+  },
+  {
+   "id": 161,
+   "title": "Sense and Sensibility",
+   "author": "Jane Austen",
+   "category": "Romance",
+   "tags": [
+    "Readers also downloaded",
+    "Romance",
+    "Novels",
+    "Classics of Literature",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/161.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/161.txt.utf-8",
+   "downloads": 5403
+  },
+  {
+   "id": 34901,
+   "title": "On Liberty",
+   "author": "John Stuart Mill",
+   "category": "Philosophy",
+   "tags": [
+    "Readers also downloaded",
+    "Philosophy",
+    "Philosophy &amp; Ethics"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/34901.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/34901.txt.utf-8",
+   "downloads": 5311
+  },
+  {
+   "id": 4363,
+   "title": "Beyond Good and Evil",
+   "author": "Friedrich Wilhelm Nietzsche",
+   "category": "Philosophy",
+   "tags": [
+    "Readers also downloaded",
+    "Philosophy",
+    "Atheism",
+    "Philosophy &amp; Ethics"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/4363.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/4363.txt.utf-8",
+   "downloads": 5188
+  },
+  {
+   "id": 26184,
+   "title": "Simple Sabotage Field Manual",
+   "author": "United States. Office of Strategic Services",
+   "category": "",
+   "tags": [
+    "Readers also downloaded",
+    "History - Modern (1750+)",
+    "History - Warfare"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/26184.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/26184.txt.utf-8",
+   "downloads": 5153
+  },
+  {
+   "id": 16328,
+   "title": "Beowulf: An Anglo-Saxon Epic Poem",
+   "author": "",
+   "category": "Poetry",
+   "tags": [
+    "Readers also downloaded",
+    "Poetry",
+    "Poetry",
+    "Mythology, Legends &amp; Folklore",
+    "Classics of Literature",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/16328.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/16328.txt.utf-8",
+   "downloads": 5074
+  },
+  {
+   "id": 2852,
+   "title": "The Hound of the Baskervilles",
+   "author": "Arthur Conan Doyle",
+   "category": "Mystery",
+   "tags": [
+    "Readers also downloaded",
+    "Detective Fiction",
+    "Bestsellers, American, 1895-1923",
+    "Crime, Thrillers and Mystery",
+    "Novels",
+    "Classics of Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/2852.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/2852.txt.utf-8",
+   "downloads": 4968
+  },
+  {
+   "id": 20203,
+   "title": "Autobiography of Benjamin Franklin",
+   "author": "Benjamin Franklin",
+   "category": "Biography",
+   "tags": [
+    "Readers also downloaded",
+    "Harvard Classics",
+    "Biographies",
+    "American Literature",
+    "History - American"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/20203.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/20203.txt.utf-8",
+   "downloads": 4929
+  },
+  {
+   "id": 2000,
+   "title": "Don Quijote",
+   "author": "Miguel de Cervantes Saavedra",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Harvard Classics",
+    "6 Best Loved Spanish Literary Classics",
+    "Novels",
+    "Classics of Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/2000.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/2000.txt.utf-8",
+   "downloads": 4887
+  },
+  {
+   "id": 1399,
+   "title": "Anna Karenina",
+   "author": "graf Leo Tolstoy",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Harvard Classics",
+    "Movie Books",
+    "Novels",
+    "Classics of Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/1399.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/1399.txt.utf-8",
+   "downloads": 4814
+  },
+  {
+   "id": 996,
+   "title": "Don Quixote",
+   "author": "Miguel de Cervantes Saavedra",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Harvard Classics",
+    "Novels",
+    "Classics of Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/996.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/996.txt.utf-8",
+   "downloads": 4811
+  },
+  {
+   "id": 50883,
+   "title": "Narrative and Critical History of America, Vol. 2 (of 8)",
+   "author": "",
+   "category": "",
+   "tags": [
+    "Readers also downloaded",
+    "History - American",
+    "History - European",
+    "History - Early Modern (c. 1450-1750)"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/50883.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/50883.txt.utf-8",
+   "downloads": 4759
+  },
+  {
+   "id": 36034,
+   "title": "White nights, and other stories",
+   "author": "Fyodor Dostoyevsky",
+   "category": "Short stories",
+   "tags": [
+    "Readers also downloaded",
+    "Short Stories",
+    "Russian Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/36034.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/36034.txt.utf-8",
+   "downloads": 4703
+  },
+  {
+   "id": 244,
+   "title": "A Study in Scarlet",
+   "author": "Arthur Conan Doyle",
+   "category": "Mystery",
+   "tags": [
+    "Readers also downloaded",
+    "Detective Fiction",
+    "Crime, Thrillers and Mystery",
+    "Novels",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/244.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/244.txt.utf-8",
+   "downloads": 4682
+  },
+  {
+   "id": 7256,
+   "title": "The Gift of the Magi",
+   "author": "O. Henry",
+   "category": "Short stories",
+   "tags": [
+    "Readers also downloaded",
+    "Christmas",
+    "Short Stories",
+    "American Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/7256.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/7256.txt.utf-8",
+   "downloads": 4605
+  },
+  {
+   "id": 2148,
+   "title": "The Works of Edgar Allan Poe — Volume 2",
+   "author": "Edgar Allan Poe",
+   "category": "Gothic & horror",
+   "tags": [
+    "Readers also downloaded",
+    "Detective Fiction",
+    "Horror",
+    "Gothic Fiction",
+    "Mystery Fiction",
+    "Short Stories"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/2148.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/2148.txt.utf-8",
+   "downloads": 4577
+  },
+  {
+   "id": 41,
+   "title": "The Legend of Sleepy Hollow",
+   "author": "Washington Irving",
+   "category": "Children",
+   "tags": [
+    "Readers also downloaded",
+    "Children's Literature",
+    "Harvard Classics",
+    "Short Stories",
+    "Mythology, Legends &amp; Folklore",
+    "American Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/41.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/41.txt.utf-8",
+   "downloads": 4549
+  },
+  {
+   "id": 113,
+   "title": "The Secret Garden",
+   "author": "Frances Hodgson Burnett",
+   "category": "Children",
+   "tags": [
+    "Readers also downloaded",
+    "Children's Literature",
+    "Children &amp; Young Adult Reading",
+    "Novels",
+    "Classics of Literature",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/113.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/113.txt.utf-8",
+   "downloads": 4548
+  },
+  {
+   "id": 105,
+   "title": "Persuasion",
+   "author": "Jane Austen",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Novels",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/105.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/105.txt.utf-8",
+   "downloads": 4507
+  },
+  {
+   "id": 41445,
+   "title": "Frankenstein; or, The modern Prometheus",
+   "author": "Mary Wollstonecraft Shelley",
+   "category": "Sci-fi",
+   "tags": [
+    "Readers also downloaded",
+    "Precursors of Science Fiction",
+    "Science Fiction by Women",
+    "Science-Fiction &amp; Fantasy",
+    "Novels",
+    "Classics of Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/41445.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/41445.txt.utf-8",
+   "downloads": 4392
+  },
+  {
+   "id": 33283,
+   "title": "Calculus Made Easy",
+   "author": "Silvanus P.  Thompson",
+   "category": "",
+   "tags": [
+    "Readers also downloaded",
+    "Mathematics"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/33283.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/33283.txt.utf-8",
+   "downloads": 4372
+  },
+  {
+   "id": 67098,
+   "title": "Winnie-the-Pooh by A. A. Milne",
+   "author": "A. A.  Milne",
+   "category": "Children",
+   "tags": [
+    "Readers also downloaded",
+    "Children &amp; Young Adult Reading",
+    "Humour",
+    "Novels",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/67098.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/67098.txt.utf-8",
+   "downloads": 4366
+  },
+  {
+   "id": 2814,
+   "title": "Dubliners",
+   "author": "James Joyce",
+   "category": "Short stories",
+   "tags": [
+    "Readers also downloaded",
+    "Banned Books from Anne Haight's list",
+    "Short Stories",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/2814.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/2814.txt.utf-8",
+   "downloads": 4346
+  },
+  {
+   "id": 42324,
+   "title": "Frankenstein; or, The modern Prometheus",
+   "author": "Mary Wollstonecraft Shelley",
+   "category": "Sci-fi",
+   "tags": [
+    "Readers also downloaded",
+    "Precursors of Science Fiction",
+    "Science Fiction by Women",
+    "Science-Fiction &amp; Fantasy",
+    "Novels",
+    "Classics of Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/42324.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/42324.txt.utf-8",
+   "downloads": 4331
+  },
+  {
+   "id": 12,
+   "title": "Through the Looking-Glass",
+   "author": "Lewis Carroll",
+   "category": "Children",
+   "tags": [
+    "Readers also downloaded",
+    "Children's Literature",
+    "Best Books Ever Listings",
+    "Children &amp; Young Adult Reading",
+    "Novels",
+    "British Literature"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/12.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/12.txt.utf-8",
+   "downloads": 4300
+  },
+  {
+   "id": 3600,
+   "title": "Essays of Michel de Montaigne — Complete",
+   "author": "Michel de Montaigne",
+   "category": "",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Banned Books from Anne Haight's list"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/3600.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/3600.txt.utf-8",
+   "downloads": 4275
+  },
+  {
+   "id": 829,
+   "title": "Gulliver's Travels into Several Remote Nations of the World",
+   "author": "Jonathan Swift",
+   "category": "Fantasy",
+   "tags": [
+    "Readers also downloaded",
+    "Best Books Ever Listings",
+    "Banned Books from Anne Haight's list",
+    "Science-Fiction &amp; Fantasy",
+    "Adventure",
+    "Novels"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/829.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/829.txt.utf-8",
+   "downloads": 4264
+  },
+  {
+   "id": 37134,
+   "title": "The Elements of Style",
+   "author": "William Strunk",
+   "category": "",
+   "tags": [
+    "Readers also downloaded",
+    "How To ...",
+    "Language &amp; Communication",
+    "Encyclopedias/Dictionaries/Reference",
+    "Journalism/Media/Writing"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/37134.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/37134.txt.utf-8",
+   "downloads": 4155
+  },
+  {
+   "id": 45109,
+   "title": "The Enchiridion",
+   "author": "Epictetus",
+   "category": "Philosophy",
+   "tags": [
+    "Readers also downloaded",
+    "Classics of Literature",
+    "Philosophy &amp; Ethics"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/45109.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/45109.txt.utf-8",
+   "downloads": 4152
+  },
+  {
+   "id": 67423,
+   "title": "The Elizabethan Stage, Vol. 2 by E. K. Chambers",
+   "author": "E. K.  Chambers",
+   "category": "Drama",
+   "tags": [
+    "Readers also downloaded",
+    "Plays/Films/Dramas",
+    "History - British",
+    "History - Early Modern (c. 1450-1750)"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/67423.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/67423.txt.utf-8",
+   "downloads": 4137
+  },
+  {
+   "id": 48151,
+   "title": "A History of Inventions, Discoveries, and Origins, Volume 1 (of 2) by Beckmann",
+   "author": "Johann Beckmann",
+   "category": "",
+   "tags": [
+    "Readers also downloaded",
+    "History - Other"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/48151.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/48151.txt.utf-8",
+   "downloads": 3880
+  },
+  {
+   "id": 53092,
+   "title": "The Ancient Bronze Implements, Weapons, and Ornaments, of Great Britain and…",
+   "author": "John Evans",
+   "category": "",
+   "tags": [
+    "Readers also downloaded",
+    "History - British",
+    "History - European",
+    "History - Ancient",
+    "Archaeology &amp; Anthropology"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/53092.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/53092.txt.utf-8",
+   "downloads": 3317
+  },
+  {
+   "id": 25717,
+   "title": "The History of the Decline and Fall of the Roman Empire",
+   "author": "Edward Gibbon",
+   "category": "",
+   "tags": [
+    "Readers also downloaded",
+    "Banned Books from Anne Haight's list",
+    "History - European",
+    "History - Ancient"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/25717.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/25717.txt.utf-8",
+   "downloads": 2869
+  },
+  {
+   "id": 45612,
+   "title": "Sub la Meznokta Suno: Nordlandaj Rakontoj",
+   "author": "",
+   "category": "Adventure",
+   "tags": [
+    "Readers also downloaded",
+    "Esperanto",
+    "Adventure",
+    "Mythology, Legends &amp; Folklore"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/45612.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/45612.txt.utf-8",
+   "downloads": 2843
+  },
+  {
+   "id": 215,
+   "title": "The call of the wild",
+   "author": "Jack London",
+   "category": "Adventure",
+   "tags": [
+    "Readers also downloaded",
+    "Animals-Domestic",
+    "Adventure",
+    "Best Books Ever Listings",
+    "Movie Books",
+    "Banned Books from Anne Haight's list"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/215.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/215.txt.utf-8",
+   "downloads": 2446
+  },
+  {
+   "id": 44608,
+   "title": "The Bābur-nāma in English (Memoirs of Bābur)",
+   "author": "Emperor of Hindustan Babur",
+   "category": "Biography",
+   "tags": [
+    "Readers also downloaded",
+    "Biographies",
+    "History - Other",
+    "History - Early Modern (c. 1450-1750)"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/44608.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/44608.txt.utf-8",
+   "downloads": 1613
+  },
+  {
+   "id": 51143,
+   "title": "The Waterloo Roll Call",
+   "author": "Charles Dalton",
+   "category": "Biography",
+   "tags": [
+    "Readers also downloaded",
+    "Biographies",
+    "History - British",
+    "History - Warfare"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/51143.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/51143.txt.utf-8",
+   "downloads": 1041
+  },
+  {
+   "id": 2848,
+   "title": "Antiquities of the Jews",
+   "author": "Flavius Josephus",
+   "category": "",
+   "tags": [
+    "Readers also downloaded",
+    "Judaism",
+    "History - Ancient",
+    "History - Religious"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/2848.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/2848.txt.utf-8",
+   "downloads": 983
+  },
+  {
+   "id": 24264,
+   "title": "紅樓夢",
+   "author": "Xueqin Cao",
+   "category": "Fiction",
+   "tags": [
+    "Readers also downloaded",
+    "Novels"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/24264.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/24264.txt.utf-8",
+   "downloads": 980
+  },
+  {
+   "id": 47001,
+   "title": "De Officiis",
+   "author": "Marcus Tullius Cicero",
+   "category": "Philosophy",
+   "tags": [
+    "Readers also downloaded",
+    "Philosophy &amp; Ethics"
+   ],
+   "read": "https://www.gutenberg.org/ebooks/47001.html.images",
+   "txt": "https://www.gutenberg.org/ebooks/47001.txt.utf-8",
+   "downloads": 894
+  }
+ ]
+}

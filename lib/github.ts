@@ -47,11 +47,15 @@ function fail(message: string, status = 0): GhError {
 }
 
 function headers(token: string): Record<string, string> {
-  return {
-    Authorization: `Bearer ${token}`,
+  const h: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
   };
+  // Reads work without a token on a public repo (unauthenticated rate limit), so the
+  // dashboard views open with no token at all. Writes still need one.
+  const t = (token || '').trim();
+  if (t) h.Authorization = `Bearer ${t}`;
+  return h;
 }
 
 type Opts = { token: string; repo: string; branch?: string; path?: string; apiBase?: string };

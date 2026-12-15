@@ -5,7 +5,7 @@ import { Crumbs, Eyebrow, H1, Lede, RelCard, SectionTitle, Shell } from '@/compo
 export const metadata: Metadata = {
   title: 'Compare launches side by side | NaukriQ',
   description: `${CMP_PAIRS.length} side-by-side comparisons of launches in the same category, built only from the facts each launch published.`,
-  alternates: { canonical: '/compare/' },
+  alternates: { canonical: '/compare/', types: { 'application/rss+xml': '/feed.xml' } },
 };
 
 export default function CompareHub() {

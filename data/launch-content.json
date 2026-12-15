@@ -1,0 +1,2131 @@
+{
+ "nori-robotics-yc-s26": {
+  "what": "A two-armed home robot sold as the NORI A3 for $1,688 and assembled in San Francisco. The pitch is a general household helper rather than a single-purpose gadget: it is meant to be trained on the jobs you actually have.",
+  "maker": "Nori Robotics, assembled in San Francisco. The launch listing carries the name Nori Robotics (YC S26); the site itself does not name individual founders.",
+  "does": [
+   "Two arms, 7+1 degrees of freedom each, 1.5 kg payload per arm",
+   "Four 720p RGB cameras on the grippers, head and neck, up to 30 fps",
+   "Lidar with a 12 m range and 8-12 Hz scanning, 0.72 degree resolution at 10 Hz",
+   "Speaker and microphone for spoken commands",
+   "Six to eight hours of battery",
+   "A laptop app, Nori Lab, to train and operate it, plus a skills marketplace for sharing trained skills"
+  ],
+  "who": "People who want a household helper and are willing to train it themselves. The tasks the page names are kitchen help, tidying, fetching from the fridge, loading dishes, folding clothes and pouring ingredients.",
+  "take": "The price is the story: a bimanual robot at $1,688 sits far below the research arms it resembles, and the spec sheet is published plainly rather than hidden behind a demo request. What the page does not show is a working video of those household tasks, so the list reads as the intended range rather than something already proven. Shipping is quoted for late December 2026 to early January 2027, which is a promise at the time of writing, not a shipped product.",
+  "checked": "2026-12-14"
+ },
+ "simcity-but-with-permits": {
+  "what": "A city builder where you are an elected mayor instead of a god. Every apartment block, bus lane and factory has to get past hearings, neighbours, objections, lawsuits and appeals, and the economy underneath keeps moving while you are stuck in committee. Free in the browser.",
+  "maker": "Not stated on the page. The game is hosted on petercai.com, which is the address the launch listing points at.",
+  "does": [
+   "Hearings where you trade concessions to get a project through, for example height for parking",
+   "A seven-seat council to win votes on, and reelection every four years",
+   "Residents with ages, incomes and homes, and businesses that hire, grow and leave",
+   "Heatmaps, graphs and a local paper, The Gazette, that explain why voters are angry",
+   "Scenarios from a 200-resident hamlet upward, plus a sandbox with no campaign and no win screen",
+   "A running economy linking land values, rents, jobs, taxes and services"
+  ],
+  "who": "Players who like simulation systems and politics more than placement puzzles, and who are happy to lose an argument on purpose to see how the model reacts.",
+  "take": "The strongest part of the page is that failure is legible: it walks one rezoning from month 1 to month 48, where a 12-story building becomes 6 stories, the developer asks for a tax break, a lawsuit lands and the election arrives with rents still rising. That reads like a designer explaining a real mechanic rather than a marketing line. The risk is the usual one for political sims: if the economy underneath is thin, hearings turn into a dice roll with extra steps. The page says the economy is connected; that is a claim you can only check by playing.",
+  "checked": "2026-12-14"
+ },
+ "tsn-build": {
+  "what": "A compiler that takes TypeScript and npm packages and emits small native executables, positioned as near-Go speed without leaving TypeScript. It is a command-line tool, not an editor or a framework.",
+  "maker": "Not stated on the page. The source listing points at github.com/typenoon/tsn, which is where the compiler and its benchmark tables live.",
+  "does": [
+   "Compiles unmodified TypeScript, including npm packages, into standalone binaries",
+   "A fast default Forge backend with content hashing, and a --release --strip mode for the smallest PIE binaries",
+   "Publishes raw benchmark tables in the repository, with compiled output checked byte-identical to Node 24.22.2",
+   "Targets Linux on x86_64 and arm64, and macOS on arm64",
+   "Ships an Agent Skill for Claude Code, Codex, Cursor and Antigravity",
+   "Zero-config ESM with bundled Node types"
+  ],
+  "who": "TypeScript developers who want to ship a CLI or a service as one binary, and would rather not rewrite it in Go or Rust to get there.",
+  "take": "The numbers are the unusual part: 198 ms boot for an unmodified 198,000-line OpenCode server, 0.61 MB hello-world binaries, and every chart generated from committed raw tables rather than typed by hand. That is more checkable than most launch pages, and the repository is public. The caveat is scope: 41 libraries and a handful of large apps are a good sample, not proof that any given dependency graph compiles, and a TypeScript subset compiler can still meet a package it cannot handle.",
+  "checked": "2026-12-14"
+ },
+ "zopt-low-ceremony-command-line-parsing-for-zig": {
+  "what": "A command line argument parser for Zig that skips the schema step. Instead of declaring every flag up front, you ask zopt for the flags and options you want while the program runs, and it reads them out of argv at that moment.",
+  "maker": "Published on Codeberg under the account hgrsd. The repository names no company and no full author name; the newest README commit on the page is dated 4 October 2026.",
+  "does": [
+   "Reads options written as -O value, --output value, -O=value or --output=value",
+   "Reads flags as -F or --flag, and clusters them, so -abc means -a -b -c",
+   "Remembers what you asked for so positional arguments can be returned afterwards",
+   "Returns error.MissingValue when an option is the last token in argv, or the last before a -- terminator",
+   "Adds debug-build assertions for shadowed short and long names and for querying after positionals",
+   "Installs with zig fetch --save against the repo; the README lists tag v0.0.18 and says it supports Zig 0.17"
+  ],
+  "who": "Zig programmers building small tools with a handful of options, who would rather not declare a schema or pull in a full argument framework.",
+  "take": "The trade is stated plainly: without a schema there is no upfront validation, so a command line like --output -F is both the value of output and the flag F, and the README leaves that check to application code. That is a fair price for a tool with five options and a real problem for one with fifty.",
+  "checked": "2026-12-14"
+ },
+ "howtolivebetter": {
+  "what": "A Chinese-language book published as a website: 35 sections and 785 short entries on spending as little money, time and willpower as possible to get back health, money and freedom. Every entry states its cost, what it returns, an evidence grade and the original source.",
+  "maker": "The page refers to an author and asks readers to open an issue when something is wrong, but it does not name the person. It is served from a GitHub Pages address, eternity4719.github.io.",
+  "does": [
+   "Covers survival and health first, then time, money, legal exposure, work, family and emergencies across 35 sections",
+   "Tags each entry with what it costs in money, hours and willpower, and grades its evidence A, B or C",
+   "Sorts returns by who benefits: you, spouse and close family, friends and colleagues, strangers",
+   "Filters by your own situation, by section, by cost and by evidence grade, with a controversy-only view",
+   "Explains jargon inline and links each entry to the source it came from",
+   "Publishes the text under CC BY 4.0, with the body kept in 35 files in the repository"
+  ],
+  "who": "Chinese readers making ordinary life decisions on a tight budget: insurance, renting, seeing a doctor, quitting a job, handling a death in the family.",
+  "take": "The evidence grading is the honest part, and the site warns that policy varies by city and that local officials, doctors and lawyers win over the book. The warning that the author has not managed most of it either is a useful calibration of what this is: a checklist, not a record.",
+  "checked": "2026-12-14"
+ },
+ "hackerbooks": {
+  "what": "A catalogue of books mentioned in Hacker News comments, ranked by how many commenters actually recommended them rather than by how often the title appeared. Each book gets a cover, a count such as 10 of 17 HNers recommended it in October, and an Amazon link.",
+  "maker": "Not stated on the page. The front page shows no author, company or about section.",
+  "does": [
+   "Collects book recommendations from Hacker News comment threads",
+   "Shows, per title, how many of the people who mentioned it recommended it and in which month",
+   "Ranks a Top recommended list, with 15,737 books in the pool",
+   "Reshuffles a Today's shelf from the well-loved books every day",
+   "Links each title to an Amazon purchase page"
+  ],
+  "who": "People who want a reading list from Hacker News but do not want to read the threads, and who care about the ratio of praise to mentions.",
+  "take": "Counting recommenders out of mentioners is a better signal than raw mentions, and showing the month keeps old threads from propping up a book forever. What the page does not show is how a mention is classified as a recommendation, so treat the ratio as the site's own judgement.",
+  "checked": "2026-12-14"
+ },
+ "happywan": {
+  "what": "A video generation model served from QwenCloud. It takes text, images, video and audio as references and returns a video, including single-pass clips up to 45 seconds, and it can edit or extend an existing clip.",
+  "maker": "Published in the QwenCloud model catalogue, which is operated by Intelligent Cloud Computing (Singapore) Private Limited, the company named in the page footer. The page does not name individual researchers.",
+  "does": [
+   "Accepts up to 70 multimodal reference inputs and infers the intended shot from them",
+   "Generates a clip in one pass up to 45 seconds long",
+   "Takes a first and a last frame and generates the video between them",
+   "Edits named time ranges and visual elements while keeping the rest of the clip",
+   "Extends a clip forward, backward or both ways",
+   "Rewrites short prompts through an LLM before generation, and handles dozens of languages and dialects"
+  ],
+  "who": "Video creators and teams building generation or editing into a product through the DashScope API, rather than people looking for a consumer editor.",
+  "take": "The price is the practical detail: 5 cents a second at 480p, 10 cents at 720p, 20 cents at 1080p, billed on input and output duration, with 5 concurrent jobs and a 500-task queue. A 45-second 1080p clip is therefore about 9 dollars of output before any input video, which makes iteration cost real.",
+  "checked": "2026-12-14"
+ },
+ "make-cursed-fonts-like-times-new-bastard": {
+  "what": "A font foundry that runs in the browser. You pick two or more fonts, set how they mix, stretch or squish, and download the result as an ordinary OpenType file.",
+  "maker": "Not named on the page beyond a contact address, hello@mitpit.com. It says it was inspired by Times New Bastard and Easy Pete.",
+  "does": [
+   "Mixes Google Fonts or any font you supply, with stride controls for how often each font appears",
+   "Runs entirely in the browser through Pyodide and fontTools, so fonts are not uploaded anywhere",
+   "Exports a normal OpenType font, with the swap stored as a liga contextual substitution that browsers enable by default",
+   "Offers Y-offset and scale effects to line mixed glyphs up",
+   "Adds all Google Fonts to the dropdowns on request, and links other free foundries to borrow from"
+  ],
+  "who": "Designers and typographers making display type or a joke that has to survive in print and design tools, not just on a web page.",
+  "take": "The advice on primes is the sign of someone who has used it: mix three or more fonts on non-prime strides and every 35th glyph collides, with the first font winning. The licensing warning is equally blunt, since a mix is a derivative work and the tool adds no terms of its own.",
+  "checked": "2026-12-14"
+ },
+ "cleanyourtv": {
+  "what": "A setup that strips ads and preinstalled bloat from an Android TV or Google TV set and replaces the home screen with a small launcher. Nothing is uninstalled, no root is needed, and one command puts the TV back.",
+  "maker": "Not stated as a person or company. The site links its repository as github.com/Gathin23/cleanyourtv, and the before-and-after photos are captioned as the author's parents' TV.",
+  "does": [
+   "Switches off sponsored rows and promoted apps on the stock launcher",
+   "Installs a clean home screen with a clock and a row of app tiles",
+   "Works by pasting a prompt into a coding assistant on a computer on the same Wi-Fi as the TV, which then drives the set over ADB",
+   "Requires enabling developer options and USB or network debugging on the TV first",
+   "Reverses with one command, and leaves the installed apps in place",
+   "Handles non-Android sets such as Samsung, LG and Roku through a separate page that turns tracking off with the remote"
+  ],
+  "who": "Owners of Android TV and Google TV sets from Xiaomi, TCL, Hisense, Sony, OnePlus, Realme, Nvidia Shield and similar, who are willing to run a shell session against their TV.",
+  "take": "The site's own counters, refreshed hourly from the repo, claim 64,500 stars, 8,500 forks, 440 contributors, 548 TV models tested from 149 brands and 621 press articles; those are the project's numbers, not an independent audit. The practical catch is in the instructions: some boxes cut power to the USB port once debugging is on, so a USB drive or Ethernet adapter dies mid-session.",
+  "checked": "2026-12-14"
+ },
+ "bigwords-page": {
+  "what": "A full-screen sign you build out of a URL. The link holds the message and the styling, so it can be bookmarked, texted or opened on any screen without an account or an app.",
+  "maker": "Not stated on the page. It shows no author or company name, only the tool and its documentation.",
+  "does": [
+   "Renders text full screen from whatever follows the hash in the URL",
+   "Takes settings as key=value pairs such as background, foreground, font and animation",
+   "Splits a message into slides with a double pipe and cycles them on a timer",
+   "Supports headings, bold text, line breaks, a countdown timer and an embedded QR code",
+   "Includes an editor that writes the URL for you and loads an existing link back in",
+   "Stores nothing on a server, so the link is the whole display"
+  ],
+  "who": "Anyone who needs a quick sign on a phone or a TV: an arrivals board at the airport, a countdown in a classroom, the Wi-Fi password at a front desk.",
+  "take": "Putting the state in the fragment is the right call, because the browser never sends it to a server. It also means long messages make long links, and a link with a QR image in it is far too long to type, so the copy button is doing more work than it looks.",
+  "checked": "2026-12-14"
+ },
+ "the-load-bearing-vocabulary-of-claude": {
+  "what": "A running measurement of how one cluster of words spread through GitHub pull requests. It scrapes 1,000 pull requests a day, groups the vocabulary into clusters, and charts the words that moved fastest.",
+  "maker": "Published from the GitHub account louisabraham, with the code and methodology linked from the page. No company is named.",
+  "does": [
+   "Scrapes 1,000 GitHub pull requests every day and analyses their text",
+   "Reports the corpus so far as 700 days, 557,140 pull requests and 73,518,003 words",
+   "Clusters vocabulary with KL-divergence k-means and tracks each cluster over time",
+   "Charts per-word frequency against the day, with a multiplier such as 26.3x more frequent in the cluster",
+   "Lets you search the word list and step through weeks",
+   "Ships a detector tool for checking a piece of writing against the pattern"
+  ],
+  "who": "People who want evidence for a hunch about how AI-written code and PR descriptions read, rather than another list of banned words.",
+  "take": "The headline finding is a cluster that appeared in 2026 and covers 43% of human-attributed pull requests last month, which is a much stronger claim than a style gripe. The caveat is attribution: the page counts a pull request as human-attributed, and that label is inherited from the scrape, not verified person by person.",
+  "checked": "2026-12-14"
+ },
+ "qwen4-35b-a3b": {
+  "what": "Open weights for a 35B-parameter model from the Qwen4 family, built for cheap inference. The repository holds the post-trained weights in Transformers format, and the model card describes a hybrid attention design aimed at long inputs.",
+  "maker": "The Qwen team, publishing under the Qwen organisation on Hugging Face. The card also points to Qwen Cloud, which serves the same model under the name qwen4-35b-a3b.",
+  "does": [
+   "Combines linear attention with sparse attention, which the card says cuts the cache footprint and allows a native 1,000,000-token context",
+   "Uses n-gram embeddings to lift quality without extra compute or accelerator memory",
+   "Ships weights that load in Transformers, vLLM, SGLang and TokenSpeed",
+   "Had its Multi-Token Prediction module updated on 7 December 2026 for generation speed, with the main weights left unchanged",
+   "Is also offered as a managed endpoint through Qwen Cloud, with built-in tools",
+   "Supports fine-tuning, batch inference, evaluation and 4-bit quantisation through Hugging Face Jobs, with prompts for a coding agent on the card"
+  ],
+  "who": "Teams self-hosting a mid-size open model for agent work, and anyone who wants to quantise or fine-tune it rather than call an API.",
+  "take": "The interesting claim is the 1M context at a 35B size, since that is usually where cache memory makes long contexts unaffordable. Nothing on the card shows a benchmark table in the part we read, so the context window is documented but its quality at that length is not.",
+  "checked": "2026-12-14"
+ },
+ "magpie": {
+  "what": "A Mac app that pools every AI subscription you already pay for, plus the free ones, and lets any coding agent draw on the whole pool. When one plan runs out of quota, the next one takes over.",
+  "maker": "Not named on the page. It lists a sponsorship contact address, yetoneful@gmail.com, and says it is free and open source.",
+  "does": [
+   "Adds your existing plans, for example Claude Max or ChatGPT Pro, into one pool",
+   "Points many agents at that pool: Claude Code, Codex, Gemini CLI, OpenCode, Cursor CLI, Copilot CLI, VS Code, Goose, Devin and others",
+   "Switches to the next plan automatically when the current one hits its limit",
+   "Runs on macOS 12 and later, with other versions offered",
+   "Costs nothing and publishes its source"
+  ],
+  "who": "Developers who already pay for two or more coding subscriptions and keep hitting limits on one while another sits idle.",
+  "take": "Pooling plans is useful and also the obvious thing a provider might dislike, since it moves usage between accounts and products. Whether it survives that friction is the question, and the page does not address terms of service at all.",
+  "checked": "2026-12-14"
+ },
+ "i-made-a-tiny-live-replica-of-sfo": {
+  "what": "A small live model of San Francisco airport you can watch in the browser. Aircraft, trains and air traffic control are driven by real feeds, and you can look up a specific flight by number, callsign or tail number.",
+  "maker": "Eliot Hertenstein, named on the page as the creator.",
+  "does": [
+   "Plots live aircraft positions and next flights for each plane, with model, tail number and age",
+   "Shows departures with destination, gate and status",
+   "Pulls ATIS and tower and ground audio feeds",
+   "Draws BART and Caltrain routes, with Caltrain positions estimated from the timetable rather than tracked live",
+   "Credits its sources: OpenStreetMap, adsb.fi for aircraft, flysfo.com for flights, atis.info, FAA NASR for runway lighting and the BART API",
+   "Has a TV mode and hidden easter eggs"
+  ],
+  "who": "Aviation people and anyone who likes watching a real airport work, more than people planning a trip.",
+  "take": "The attribution list is unusually specific, including the one thing that is not live: Caltrain positions are estimated from the GTFS timetable, and the Millbrae stop is left off the map. That is the kind of honesty most live dashboards skip.",
+  "checked": "2026-12-14"
+ },
+ "what-if-the-speed-of-light-was-5-km-h": {
+  "what": "A walking simulator where the speed of light is 5 km/h, so relativistic effects show up at human pace. Walk forward and the world blueshifts and compresses; turn around and it reds and stretches.",
+  "maker": "Dmitry Brant, credited on the page in 2026, with the source code linked.",
+  "does": [
+   "Sets c to 5 km/h and shows your speed, beta, the Lorentz factor and the length contraction as you move",
+   "Runs two clocks side by side, yours and the world's, so time dilation is visible while you walk",
+   "Applies relativistic aberration, Doppler shift at the crosshair and transverse Doppler on moving objects",
+   "Includes Terrell rotation and a toggle to switch aberration off for a Galilean comparison",
+   "Is driven by the arrow keys or WASD plus the mouse, with keys to toggle effects, reset and pause",
+   "Comes with a field guide that explains which effect causes which thing you see"
+  ],
+  "who": "Anyone who has read about special relativity and wants to feel it rather than solve for it, and teachers who need a demo that runs in a browser.",
+  "take": "The physics is claimed to be accurate for the reduced value of c, which makes the demo more than an animation. The gap is scale: at 5 km/h the effects are real but gentle, so the strongest ones need you to look at the numbers while you walk rather than at the scenery.",
+  "checked": "2026-12-14"
+ },
+ "filee": {
+  "what": "A file converter for Windows, macOS and Linux that runs on your own machine. You hold a key, drag files onto a format, and the converted copy appears next to the original, with no upload and no account.",
+  "maker": "Not named on the page. It says the app is free and open source and shows its own interface in the demo clips rather than mock-ups.",
+  "does": [
+   "Converts images, PDFs, Word, Excel and PowerPoint files, video, audio, e-books and archives locally",
+   "Opens a ring of formats at the cursor when you drag files with Ctrl held, and a second ring when you rest on a group",
+   "Flips the ring with Tab or the mouse wheel for crop, rotate, grayscale, background removal, merge to one PDF or pack to one ZIP",
+   "Accepts files dragged straight out of a browser, saving both the original and the conversion",
+   "Unpacks password-protected ZIP, 7Z and RAR archives since 2.6, and converts DVD ISO images with selectable titles, audio and subtitles",
+   "Handles HWP files without needing Hancom Office, and has keyboard-only operation"
+  ],
+  "who": "People who convert files regularly and would rather not upload them to a website, including anyone working with documents they cannot send out.",
+  "take": "Doing the work locally is the whole point and also the limit: there is no server to handle a format your machine cannot decode. The version tags on each demo clip are a small but real sign the page is maintained rather than launched and abandoned.",
+  "checked": "2026-12-14"
+ },
+ "steal-my-bitcoin": {
+  "what": "A cryptography challenge with money behind it. Each edition publishes an encrypted message holding the keys to a Bitcoin wallet, and whoever decrypts it takes the balance.",
+  "maker": "Not named on the page. The files are signed by an organiser certificate, and the page links the prize wallet and the first edition winner's write-up.",
+  "does": [
+   "Publishes a CMS envelope encrypted with P-256 key agreement and AES-128-GCM, plus the recipient certificate and an organiser signature",
+   "Gives the exact OpenSSL commands to reproduce the envelope yourself and to verify the signature",
+   "Keeps the wallet live while the challenge runs, so the prize is whatever the balance is when someone wins",
+   "Records the outcome of each edition: the first was won on 25 October 2026 at 15:47 UTC after 19.28 hours, with a pot of 0.02511679 BTC, then about $2,021",
+   "Names the second edition's wallet as worth about $500 at the time of writing"
+  ],
+  "who": "People who know their way around CMS, elliptic curve key agreement and OpenSSL, and want a puzzle with a real payoff rather than a flag on a scoreboard.",
+  "take": "The design is honest about how it can be beaten: the recipient certificate is public, so the weakness has to be in how the envelope was made, not in the curve. The first edition falling in under a day is the useful evidence that this is solvable, and the smaller second pot says the organiser learned what a fast win costs.",
+  "checked": "2026-12-14"
+ },
+ "landbase": {
+  "what": "A data layer for AI agents that combines a large graph of people and companies with your own records, so an agent can answer questions that neither source answers alone.",
+  "maker": "Landbase, with a Palo Alto address on the page and a 2026 copyright notice. No individual founders are named.",
+  "does": [
+   "Computes signals such as hiring focus or team mix across millions of companies and ranks matches",
+   "Accepts your CRM, company or candidate lists, matches every record and adds what your data cannot show on its own",
+   "Flags records that are out of date, who moved or changed roles, and which accounts lost their contact",
+   "Covers 800M+ people, 40M+ companies and 1,500+ enrichment fields, per the page",
+   "Takes plain-language requests from an agent, with examples such as ranking employers by clinical operations hiring",
+   "Shows community-built use cases for market research, CRM refresh, recruiting and lead generation"
+  ],
+  "who": "Sales, recruiting and research teams that already run an agent and want it to reason over people and company data instead of the open web.",
+  "take": "The pitch is the join between private records and a public graph, which is where most enrichment tools stop short. The page gives no price and no coverage detail for smaller markets, and the record counts are the company's own figures.",
+  "checked": "2026-12-14"
+ },
+ "i-trained-a-125m-model-to-autocomplete-piano-on-device": {
+  "what": "A write-up of building a 125M-parameter model that continues a piano performance as you play it, running on the phone itself. You play a few notes and it plays on in the same style.",
+  "maker": "Simon Edwardsson, who wrote the post on his own blog on 20 August 2026 and ships the model inside an app called RollTab.",
+  "does": [
+   "Autocompletes MIDI piano input in real time at about 108 notes per second on an iPhone 15",
+   "Runs on device rather than calling a server",
+   "Was built over fourteen experiments, with the biggest gains from the MIDI representation, aggressive data cleaning and DPO post-training",
+   "Explains what a MIDI file actually contains, as events rather than recorded sound",
+   "Ships as a free iPhone and iPad app for people with a MIDI keyboard, with sample prompts and continuations in the post"
+  ],
+  "who": "People with a MIDI keyboard and an iPhone or iPad who want to play with a model that answers their playing, plus anyone training a small model who wants a worked account of what mattered.",
+  "take": "Training a model to continue music is easy to fake with a long enough context and a memorised corpus, and the post is specific about the parts that made the difference instead. The honest limit is in the demo: a short prompt and a style match are shown, not a full piece that holds together for minutes.",
+  "checked": "2026-12-14"
+ },
+ "anatomy": {
+  "what": "A skill for Claude Code that turns an idea into a drawing of a machine that does it. You name the idea in one line and Claude builds an isometric figure out of small solid parts that you can turn, press and read.",
+  "maker": "Not named on the page. It is published from a personal domain, skills.wheresryan.sh, and the page credits Claude for building the examples.",
+  "does": [
+   "Takes a one-line request such as explain how a mechanical watch keeps time, interactive",
+   "Invents a machine whose moving parts behave the way the idea does, instead of drawing boxes and arrows",
+   "Builds each figure from dozens to hundreds of small solid parts",
+   "Drives every number it displays from the same model that moves the parts",
+   "Lets you interact with the result: wind a watch with the crown, slow time to a hundredth, lift the bridges off",
+   "Ships worked examples including a watch movement, a desk computer, hash map collisions, a bloom filter and temperature sampling"
+  ],
+  "who": "People who explain technical ideas and want a figure that shows motion, and Claude Code users looking for a skill that produces something other than text.",
+  "take": "The watch movement is the proof of concept and also the warning: the page says it took one hour and fifty-four minutes of the agent working in one pass. That is a good result for a demo and a real cost if you wanted twelve figures.",
+  "checked": "2026-12-14"
+ },
+ "guitoro-a-virtual-guitar-you-strum-with-your-keyboard": {
+  "what": "A guitar you play in the browser with your keyboard or your finger. Your left hand holds the chords, your right hand strums, and it also plays songs back at you slowly so you can learn the part.",
+  "maker": "Not stated on the page. It shows no author or company name, and every note is described as a recording of a real instrument.",
+  "does": [
+   "Offers four instruments: steel-string acoustic, classical, electric and a four-string bass",
+   "Plays with the keyboard, with the left hand on chords and the right on strums, or by swiping strings on a touchscreen",
+   "Gives 15 chords in every key, 56 strum and picking patterns and 15 drum styles",
+   "Plays a song's best-known part stroke for stroke, with strings lighting up as they are hit and the fingering shown on the neck",
+   "Slows a song to 20 percent and waits for you at each chord change if you play along",
+   "Needs no download and no account"
+  ],
+  "who": "Beginners who want to see and hear a part before playing it, and anyone without a guitar who wants to try the shapes on a keyboard.",
+  "take": "The page contradicts itself on how much music there is: the prose says 73 songs to play along with and the stats list right below says 51. Everything else is unusually concrete for a browser toy, and the slowed-down playback with per-string lighting is the part a chord chart cannot do.",
+  "checked": "2026-12-14"
+ },
+ "i-found-a-dead-microsoft-url-on-a-3-shirt-and-registered-it": {
+  "what": "A revived piece of web history. A 2007 Microsoft Visual Studio campaign address, printed on the back of conference T-shirts, had been dead for years; someone bought one of those shirts for three dollars, found the domain unregistered, and put a site back on it.",
+  "maker": "Not named on the page. The author describes themselves as a collector of pre-2010 tech T-shirts and writes in the first person without giving a name.",
+  "does": [
+   "Tells how www.defyallchallenges.com was a 2007 Visual Studio ad campaign that dramatised developer problems as video games",
+   "Shows the front and back of the thrift-store shirt that carried the address",
+   "Notes the campaign's cameo at the Visual Studio Island launch in Second Life",
+   "Links Microsoft's own 2007 blog post about the campaign and the Second Life launch video",
+   "Says the address works again, so anyone who still owns the shirt can type it in"
+  ],
+  "who": "People who like old web artefacts and developer-culture ephemera, and anyone who finds one of these shirts in a drawer.",
+  "take": "The joke is in the execution rather than the concept, and the page has the one thing a domain-squatting joke usually lacks: documented provenance, with the campaign's own blog post and launch video linked. The cost of the whole project was three dollars and a domain fee.",
+  "checked": "2026-12-14"
+ },
+ "lemo-opuscar": {
+  "what": "A library of 99 film styles packaged for coding agents. Pick a style, describe your story, and the agent makes the film; each style comes with a short film that was itself made in code.",
+  "maker": "Not named on the page. It is published from a GitHub Pages site under the account lemomo-ai and shows no company or author names.",
+  "does": [
+   "Organises 99 film styles into 15 stations, from edit and documentary through painting and illustration",
+   "Includes a finished short film for every style, each made entirely in code",
+   "Covers documentary forms such as caption news, city symphony, constructivist montage and a 1920s newsreel",
+   "Gives the running time of each example, mostly between 50 seconds and a minute",
+   "Works with Claude Code and other coding agents"
+  ],
+  "who": "People making short video with a coding agent who want a defined look to aim at, rather than a prompt written from scratch.",
+  "take": "Attaching a finished film to each style is what makes this usable, because a style name alone means nothing to a model. The open question is how closely an agent reproduces a look when it applies the style to new footage, which the page does not show.",
+  "checked": "2026-12-14"
+ },
+ "brut-the-brutal-router-for-unix-tools": {
+  "what": "A single-file POSIX shell script that turns a folder of small commands into one program. It looks at its own name and the first argument, then runs the matching executable, the way git hands off to git-commit.",
+  "maker": "Not named on the page. It is presented as a cornerstone of the Brutal Unix project, and the page itself is the annotated source.",
+  "does": [
+   "Dispatches on filename and first argument, so myprog build runs myprog-build from the program's libexec directory",
+   "Extends PATH itself before handing off, so the subcommands are found without user setup",
+   "Stays inside POSIX.1-2024 utilities, so it runs on Linux, BSD, macOS and small single-board computers without a language runtime",
+   "Encourages splitting a program into many small executables and shared library files in a conventional layout",
+   "Publishes the whole thing as annotated source you can read top to bottom"
+  ],
+  "who": "People writing shell tools that have grown past a couple of hundred lines, and anyone who wants one program to work identically across Unix systems.",
+  "take": "The argument is sound: each command becomes its own process with its own exit status, so the pieces can be tested alone. The trade is process overhead and a directory layout to maintain, which is why most tools this size reach for a single script instead.",
+  "checked": "2026-12-14"
+ },
+ "hackertv": {
+  "what": "A television set for the browser. Channels are tuned with the number keys, a guide lists what is on, and the set has picture modes, captions, mute and a theatre view.",
+  "maker": "Not stated on the page. It shows no author or company name.",
+  "does": [
+   "Presents itself as a CRT-style TV with a channel dial and an on-screen remote",
+   "Tunes channels with the number keys and steps with the arrow keys, with PREV and ENT",
+   "Offers a guide, picture settings, mute, captions, an info panel and theatre mode",
+   "Goes fullscreen on a double-click of the screen",
+   "Needs a press of TURN ON before it starts"
+  ],
+  "who": "People who miss channel surfing and want something to leave running, rather than a site they search.",
+  "take": "What the channels actually play could not be read from the page, because the whole interface needs JavaScript and the readable text is only the remote. Worth opening in a browser before judging the content, since the shell is the confident part.",
+  "checked": "2026-12-14"
+ },
+ "ideogram-4-6-dev": {
+  "what": "Open weights for Ideogram's image editing model. You describe one change in a sentence and it makes that change while leaving the rest of the picture alone.",
+  "maker": "Ideogram, which publishes the weights on Hugging Face and runs the model page itself.",
+  "does": [
+   "Takes a single instruction per edit, such as making a lipstick tomato red or swapping hoops for record earrings",
+   "Keeps the rest of the image unchanged rather than regenerating it",
+   "Ships 9.3B parameters and fits on one 24 GB GPU",
+   "Downloads in three precisions: bf16 at 38 GB, fp8 at 21 GB and nf4 at 14 GB",
+   "Includes the text encoder, the VAE and the magic-prompt model in each download",
+   "Is free for businesses earning under one million dollars a year"
+  ],
+  "who": "Teams that need repeatable image edits and would rather run the model on their own hardware than send pictures to an API.",
+  "take": "The licence threshold is the unusual part: free under a million dollars of revenue, which puts it in reach of small studios and out of reach of anyone bigger without a conversation. The 24 GB fit is the other practical number, since that is one prosumer card rather than a cluster.",
+  "checked": "2026-12-14"
+ },
+ "elephant-goldfish-model": {
+  "what": "A review method packaged as a plugin for AI assistants. One assistant that knows all your context writes the plan; reviewers that never saw the conversation read only the plan and report what is missing.",
+  "maker": "Not named on the page. It describes itself as open source and is published at egm.dev.",
+  "does": [
+   "Drafts the plan with an assistant that knows the goal, the background and the whole conversation",
+   "Passes only the written plan to fresh reviewers, who start from zero",
+   "Returns findings such as a plan that names no person to staff a desk, or refers to opening hours it never states",
+   "Leaves the decision about what to change with you",
+   "Installs as a plugin in ChatGPT and Codex desktop and in Claude Cowork, with no software to write",
+   "Works on class projects, design briefs, delivery plans and software designs"
+  ],
+  "who": "Anyone whose plans get read by people who were not in the room: managers writing a brief, engineers writing a design, teachers writing instructions.",
+  "take": "The idea is a clean split of a known failure, which is that a writer cannot see their own unstated assumptions. The example on the page makes the case better than any claim would, because the three gaps it finds are exactly the kind a colleague would have to guess at.",
+  "checked": "2026-12-14"
+ },
+ "hacker-times-a-new-york-times-inspired-version-of-hacker": {
+  "what": "Hacker News laid out like a newspaper front page. Each story gets a headline, a one-line summary of what it actually says, the source, when it was posted and its point count.",
+  "maker": "Not stated on the page. No author or company is named.",
+  "does": [
+   "Ranks stories in a front-page layout rather than a list of links",
+   "Writes a short summary of each story's substance, such as the growth of a documentation team from four people to 40",
+   "Shows the original domain, the age of the post and the Hacker News score",
+   "Offers a Save story action on every item",
+   "Groups the page into a lead story and secondary stories"
+  ],
+  "who": "People who want the shape of the day's Hacker News in one screen, and who would rather read a sentence about each story than judge it from a title.",
+  "take": "The summaries are the whole product, and they are also the risk: a wrong one-liner is worse than a bare headline. The page gives no indication of whether they are written by a person or a model, which is the first thing a reader needs to know.",
+  "checked": "2026-12-14"
+ },
+ "i-made-a-flight-simulator-except-you-re-just-a-passenger": {
+  "what": "A flight simulator where you do not fly the plane. The listing presents it as a site for watching the world from a passenger seat; the site itself served only a copyright line to us.",
+  "maker": "Not stated. The site's only readable text is a 2026 copyright notice for the InFlightSimulator Community.",
+  "does": [
+   "Presented by the launch listing as a flight simulator with no controls, where the point is the view from the cabin",
+   "Could not be read further: the site returned only its footer, so features, platforms and price are not stated in anything we could open"
+  ],
+  "who": "Not stated on the page, since the page could not be read.",
+  "take": "We are describing this one from the listing plus a footer, which is thin evidence for a launch this high. Check it in a browser before relying on the description, and treat the missing detail as missing rather than as a small feature set.",
+  "checked": "2026-12-14"
+ },
+ "concat": {
+  "what": "A community hub for people who edit video in Concat. It collects effect packages, colour filters, text-to-speech voices, sound effects, stickers and stock assets, and adds a forum and a blog around them.",
+  "maker": "Not stated on the page. It sits at concatapp.com and shows no company name.",
+  "does": [
+   "Ships effect packages that change a clip's picture, with controls for light, blur, distortion, texture and motion",
+   "Adds colour filters with a single intensity slider each",
+   "Provides voices for text to speech, so Concat can read a script in the chosen voice",
+   "Supplies sound effects such as whooshes, hits, risers and ambience, singly or in packs",
+   "Offers animated sticker packs and image and vector assets for the timeline",
+   "Runs a forum with recent threads on keyframe graphics, install failures and Windows blocking the app, plus a blog anyone can write for"
+  ],
+  "who": "Concat editors who want extra looks and sounds without hunting for them, and who want to ask other users rather than read documentation.",
+  "take": "The forum is the honest signal here: the newest threads are people who cannot install the app or whose Windows blocks it, which says more about the state of the product than the effects catalogue does. The catalogue itself looks broad, with the same packaging across six kinds of asset.",
+  "checked": "2026-12-14"
+ },
+ "bouncemarket": {
+  "what": "A prediction market you play for points. Two sides, Left and Right, each with a share price that moves as people buy, and every winning share pays out one point.",
+  "maker": "minh-anh day, credited on the page as its creator.",
+  "does": [
+   "Prices Left and Right shares from how many have been bought on each side",
+   "Clears all buys together every tenth of a second at one price per side",
+   "Pays one point per winning share",
+   "Shows your balance and how many shares you hold on each side",
+   "Runs a leaderboard for the last 60 minutes and an overall board",
+   "Resets your position to 10 points"
+  ],
+  "who": "People who like prediction markets as a game and want to try one without money or an account.",
+  "take": "Clearing every tenth of a second is a strange choice for a prediction market, since it rewards reacting to a moving price rather than to an event. The capacity message at the top also shows the honest limit of a small server: it keeps retrying until there is room.",
+  "checked": "2026-12-14"
+ },
+ "carrier-explode-iphone-pixel-and-galaxy-carrier-settings": {
+  "what": "A decoded, searchable version of the carrier settings that ship inside iPhone, Pixel and Galaxy firmware. It lets you see a carrier's APNs, VoLTE, Wi-Fi Calling and 5G settings on each phone, and what a build changed.",
+  "maker": "Alec, reachable at alec@simplyalec.com, which the page gives for research collaboration. No company is named.",
+  "does": [
+   "Extracts carrier settings from iPhone, Pixel and Galaxy firmware and decodes them",
+   "Looks up a carrier's APNs, VoLTE, Wi-Fi Calling and 5G support on each phone",
+   "Filters carriers by the features you need",
+   "Compares any two versions or carriers and shows what each build changed",
+   "Publishes everything as JSON through an API, and as a daily CC0 dataset",
+   "Documents each format in a wiki, and notes release problems such as two iOS 27.2 builds"
+  ],
+  "who": "Network engineers, carrier staff and researchers who need to know what a phone is actually configured to do, rather than what a spec sheet claims.",
+  "take": "The CC0 dataset is the part that makes this more than a lookup tool, since it can be built on without asking. The site also admits when a phone release breaks its pipeline, which is a fair warning that a decoded value can lag the firmware it came from.",
+  "checked": "2026-12-14"
+ },
+ "dictator": {
+  "what": "An AI agent for Telegram and the Mac that types what you say. You hold the Option key in any app, speak, and the words land at the cursor.",
+  "maker": "Published on Telegram's macOS beta site, macos-beta.telegram.org, under the Dictator name. No individual authors are listed.",
+  "does": [
+   "Dictates into any app on the Mac while you hold the Option key",
+   "Uses your existing ChatGPT plan, Claude, OpenRouter, or a model running on the Mac itself",
+   "Runs the agent inside its own Linux machine, kept apart from your files",
+   "Connects to Claude Code, Xcode, Notion, Linear and others with a click",
+   "Asks you to allow, ask or never for each kind of Telegram action",
+   "Works as a Telegram client as well, with chats, groups and media in the same window"
+  ],
+  "who": "People who type slowly, dictate often, and want one assistant across their Mac apps and their Telegram messages.",
+  "take": "Isolating the agent in a separate Linux machine is the design detail worth noticing, because it is the opposite of the usual trade where convenience means handing an agent your whole filesystem. Whether the dictation is good enough to replace typing is the part a page cannot answer.",
+  "checked": "2026-12-14"
+ },
+ "jev-ultrafast": {
+  "what": "Browser infrastructure for AI agents, sold as a service. It offers stealth browsers that get through bot checks, a task endpoint that takes a task and returns JSON, and an open-source harness for coding agents.",
+  "maker": "Browser Use, the company behind the page. It does not name founders or staff on the page.",
+  "does": [
+   "Runs stealth browsers that pass bot checks, claimed at 90.5 percent on Stealth Bench V2 and first of seven tools tested",
+   "Charges 6 cents per browser hour for that browser service",
+   "Accepts a task and returns JSON, at a median of 0.6 cents per task",
+   "Ships a free, open-source browser harness for Claude Code and Codex",
+   "Offers on-premises deployment and states SOC 2 compliance",
+   "Lists customers and users including Google, OpenAI, Microsoft, Apple, Nous Research, Gumloop, Parallel and Cal.com"
+  ],
+  "who": "Teams automating work behind a login or a bot wall, and developers who want an agent to browse without building the browser layer.",
+  "take": "The benchmark figure is the company's own, run on its own benchmark, which is worth remembering when comparing it to a competitor's number. The open-source harness is the more useful signal: it is the piece you can try before paying anything.",
+  "checked": "2026-12-14"
+ },
+ "open-source-eink-bike-computer": {
+  "what": "Firmware that turns a LilyGO e-paper board into a bike computer. It shows ride data and offline maps, follows a GPX route, records FIT files and talks to Bluetooth sensors; you buy and protect the board yourself.",
+  "maker": "Not stated on the page. No author or company is named, and the page describes only the hardware and the app.",
+  "does": [
+   "Runs on the LilyGO T5S3 4.7-inch E-Paper PRO board",
+   "Shows ride data and offline maps on the e-paper screen",
+   "Follows GPX routes and records rides as FIT files",
+   "Connects to Bluetooth sensors",
+   "Ships iOS and Android companion apps that plan and transfer routes, build offline maps, copy recorded rides and install firmware updates over Bluetooth",
+   "Works without the phone during a ride"
+  ],
+  "who": "Cyclists who will source a development board and flash firmware to get a readable, long-battery head unit instead of buying one.",
+  "take": "E-paper suits a bike computer well, since the screen stays readable in sun and costs almost nothing to hold an image. The real cost is hardware: the page is firmware plus a companion app, so the build, the enclosure and the waterproofing are left to you.",
+  "checked": "2026-12-14"
+ },
+ "titleart": {
+  "what": "A browser tool for making text that looks like a 1997 video title. You add layers, pick a heavy font, stretch and rotate them, and export the result.",
+  "maker": "Not stated on the page. No author or company is named.",
+  "does": [
+   "Builds a title from separate layers you select and arrange",
+   "Controls font, bold and italic, size, spacing, alignment and line spacing per layer",
+   "Moves, rotates and resizes with the keyboard, with brackets to switch layers and Delete to remove one",
+   "Offers justify options including word and letter stretch",
+   "Lists every keyboard shortcut under the question mark key"
+  ],
+  "who": "People making a joke, a thumbnail or a retro video intro who want the look without opening a design app.",
+  "take": "A keyboard-driven editor is faster than dragging handles once you know the keys, and the shortcut sheet is right there. The page we could read showed no export options, so what you can leave with is the open question.",
+  "checked": "2026-12-14"
+ },
+ "droiddeck": {
+  "what": "A way to run a Steam library on Android. It puts a SteamOS-style gaming mode on a phone or handheld, with Proton for Windows games, other stores in the same library, and a Linux desktop behind it.",
+  "maker": "Not named on the page beyond a GitHub star count. It states that the project is fully open source, with 24.6 thousand stars, 1,264 forks and 140 contributors.",
+  "does": [
+   "Runs the real Steam client, with Big Picture, Steam Input, cloud saves, achievements and Remote Play",
+   "Runs Windows games through Proton",
+   "Puts GOG, Epic, Xbox, Battle.net, Amazon Games, itch.io and others in one library, with each store signed in once",
+   "Switches to a full KDE Plasma desktop with Firefox, a terminal and an app store",
+   "Shows an FPS, frame time, temperature and battery overlay",
+   "Adds local split-screen multiplayer, SteamVR on a Quest, and Xbox Cloud Gaming streaming"
+  ],
+  "who": "People with an Android handheld or a recent phone and a Steam library, who are willing to sideload an APK to get it.",
+  "take": "The numbers are large for a project released on 11 December 2026, with 2.45 million downloads already claimed, and the page says there are no ads and no telemetry. The requirements are the real filter: Android 9 or newer, a 106 MB APK, and a device whose chip can carry Proton.",
+  "checked": "2026-12-14"
+ },
+ "real-time-solar-system-with-526k-asteroids-and-all-tracked": {
+  "what": "A live 3D map of the Solar System in the browser. Planets, moons, asteroids, comets, the ISS and thousands of satellites sit where they actually are now, drawn from NASA JPL and CelesTrak data refreshed daily.",
+  "maker": "Not stated on the page. It is published at space.bl2.net as Belle Lune 2 and names no author or company.",
+  "does": [
+   "Draws the planets, their moons, asteroids, comets, the ISS and thousands of Earth satellites in 3D",
+   "Places every object at its current position rather than at a canned starting point",
+   "Updates its orbital data daily from NASA JPL and CelesTrak",
+   "Runs in the browser and needs JavaScript"
+  ],
+  "who": "People who want to see where things actually are right now, and anyone who likes spinning a Solar System around with real data behind it.",
+  "take": "The claim in the listing is 526 thousand asteroids, and the page we could read only describes the map without repeating that number, so the count is the listing's. Daily element updates are the part that makes a live map more than a pretty one.",
+  "checked": "2026-12-14"
+ },
+ "higgsfield": {
+  "what": "A creative suite built around AI models. It collects video and image generators in one place, sells credits to use them, and runs competitions around the output.",
+  "maker": "Higgsfield AI, which runs the site and names itself in the page title. No individual founders are named.",
+  "does": [
+   "Offers models including Nano Banana 3.0 and the Happy Wan video model",
+   "Sells discounted access to new models, such as 70 percent off Happy Wan at the time of writing",
+   "Runs paid hackathons, including Prompt Battle and RUN:TIME, each listed at 500,000 dollars",
+   "Offers cashback on some model usage, such as 100 percent on Seedance 2.5 for a limited period",
+   "Hosts a gallery of generated cards and prompts as the entry point"
+  ],
+  "who": "Creators making short AI video and images who want several models under one billing account rather than one subscription each.",
+  "take": "The economics are the story: the page leads with discounts, cashback and prize money rather than with the models. That is a promotional surface, so the honest check before paying is what a credit costs once the sale ends, which the page we read does not state.",
+  "checked": "2026-12-14"
+ },
+ "momentic-yc-w24": {
+  "what": "A testing tool that writes and runs regression tests for web, iOS and Android apps with an AI agent. You point it at a URL or a build and it finds bugs and keeps the tests up to date.",
+  "maker": "Momentic, which the listing identifies as a Y Combinator W24 company. The page names no individual founders.",
+  "does": [
+   "Finds bugs and runs regression tests on web, iOS and Android, with macOS desktop workflows for organisations that have access",
+   "Recovers from failures automatically, which the page counts as 159,539 prevented failures",
+   "Reports 97,211,119 test runs and 2,900,713,537 steps processed to date",
+   "Claims 3.1 times as many bugs found as Codex on QA Bench",
+   "Offers setup for agents as well as a free trial",
+   "Names Notion, Quora and Webflow among its customers, with quotes from Notion, Coframe and GPTZero"
+  ],
+  "who": "Teams shipping every day who want end-to-end tests that do not break on every UI change, and who already run tests on every pull request.",
+  "take": "The headline comparison is against Codex on a benchmark called QA Bench, which is a strong claim stated without the benchmark's methodology on the page. The customer quotes are more useful, because they describe the thing that actually hurts: maintaining end-to-end tests at pull-request frequency.",
+  "checked": "2026-12-14"
+ },
+ "giving-opus-5-5-a-simulated-paint-canvas": {
+  "what": "A gallery of paintings made by AI models on a simulated canvas. Each work shows the final painting and the stages it went through, with the model credited beside the title.",
+  "maker": "Not stated on the page. No author or company is named, and the works are attributed to models rather than people.",
+  "does": [
+   "Presents paintings with the model that made them, such as Claude Opus 5.5",
+   "Shows the painting's stages frame by frame, with pause and play",
+   "Groups the work into rooms, each with a different painter's sensibility, such as a Friedrich room",
+   "Includes the model's own note about a composition, for example which empty band of sky it deliberately left",
+   "Sells the idea as process rather than a single output image"
+  ],
+  "who": "People curious about how an image model gets to a picture, and anyone who wants to see model output presented with the working shown.",
+  "take": "Showing the stages is the interesting choice, because it turns a single impressive image into evidence of a process. Whether the stages are a real sequence of the model's own output or a rendering of one final image is not stated, and that distinction is the whole value of the format.",
+  "checked": "2026-12-14"
+ },
+ "misterdownloadmanager": {
+  "what": "A free, open-source download manager for Windows, macOS, Linux and Android, positioned as an alternative to Internet Download Manager. Web and torrent downloads share one list.",
+  "maker": "Not stated on the page. It gives the licence as GPL-3.0 and publishes installers for each platform, but names no author or company.",
+  "does": [
+   "Runs every connection at once and resumes downloads after a crash",
+   "Keeps web downloads and torrents in a single list with categories, sizes, progress and speeds",
+   "Ships as a Windows installer or portable zip, a macOS build for Apple Silicon and Intel, a Linux AppImage and deb or rpm packages",
+   "Offers an Android version, with the Play build omitting YouTube downloads and an APK version due in 0.6",
+   "Screenshots are shown unretouched, taken from version 0.5.2 on Windows 11"
+  ],
+  "who": "People who download large files regularly and want a manager that is free and open source rather than a paid licence.",
+  "take": "Saying the screenshots are unretouched and naming the version they came from is a small claim that most launch pages avoid. The honest gap is Android: the Play Store build cannot download from YouTube, so the full version arrives as an APK.",
+  "checked": "2026-12-14"
+ },
+ "huzzah": {
+  "what": "A blog post proposing a different way to work with coding agents, written by an engineer who is tired of describing every change in long prose and does not want to go back to writing all the code by hand.",
+  "maker": "Daniel Vaughn, who published it on his own site in August 2026.",
+  "does": [
+   "Argues that prompts are discarded, so there is no reliable record of what the human actually wanted",
+   "Describes the fatigue that sets in after months of describing every change in English",
+   "Sets out an experimental alternative to longform prompting, rather than a finished tool",
+   "Frames the goal as keeping insight and control over what the code is doing"
+  ],
+  "who": "Engineers who have been using coding agents long enough to feel the wall, and who care about the record of intent behind a change.",
+  "take": "The complaint is specific and matches what the tooling does: an agent's reasoning disappears with the session, and the commit history records the result rather than the request. The post is a proposal, so judge it on whether the alternative it sketches survives a week of real work.",
+  "checked": "2026-12-14"
+ },
+ "capsule": {
+  "what": "A document format that behaves like an app. A single file holds the interface, the assets and an embedded SQLite database, so a small tool can be built, shared and run without a server or a subscription.",
+  "maker": "Not stated on the page beyond the Capsule name. No company or founder is named.",
+  "does": [
+   "Builds a tool from a plain-language description, a template, or standard HTML, CSS and JavaScript",
+   "Packs the interface, assets and a SQLite database into one .capsule file",
+   "Runs locally on your machine, including without an internet connection",
+   "Lets you change features later with prompts or code",
+   "Shares by sending the file, as with the recipe example sent over WhatsApp",
+   "Works with an AI assistant of your choice, with prompt instructions provided"
+  ],
+  "who": "People who want a small internal tool without running a server, and who would rather own the file than rent a workspace.",
+  "take": "One file with its own database is the right shape for tools that one person uses, and it makes sharing trivial. The cost is everything a server would have given you: collaboration, sync between devices, and access control, none of which the page claims.",
+  "checked": "2026-12-14"
+ },
+ "how-winhelp-files-work": {
+  "what": "A write-up of reverse-engineering the Windows WinHelp format, and of the pure-Rust reader the author wrote to open .hlp files. It walks through the file structure from the magic number inward.",
+  "maker": "Published on quin.fyi on 25 November 2026 in the first person; the post does not give a full name, and credits Manfred Winterhoff's helpfile.txt as the source for an undocumented format.",
+  "does": [
+   "Explains that a .hlp file starts with the magic number 3F 5F 03 00 followed by the position of its internal directory",
+   "Shows that a help file is really an archive, with a directory of internal files such as |SYSTEM, |TOPIC, |FONT and |CONTEXT",
+   "Describes the directory and every other index as B+ trees with the same page layout",
+   "Documents where titles, settings, text, fonts, topic names and pictures live",
+   "Ships as libhlp, a pure-Rust reader, so an app like Paperback can open old help files",
+   "Credits Claude for writing a lot of the Rust while the author recovered from dental surgery"
+  ],
+  "who": "People who need to read legacy Windows help files, and anyone who enjoys a format teardown with real file offsets.",
+  "take": "The post is honest about where the knowledge came from: Microsoft never documented the format, and one person's notes plus poking at real files did the job. The line about writing the reader on painkillers makes the result easier to trust, not harder.",
+  "checked": "2026-12-14"
+ },
+ "solidcraft": {
+  "what": "Free, open-source parametric 3D CAD. Parts are built from constrained sketches and an editable feature history, and it covers assemblies, sheet metal, 2D drawings and STEP import and export.",
+  "maker": "Not stated on the page beyond the SolidCraft name. No company or author is named.",
+  "does": [
+   "Runs on Windows, macOS and Linux, and in a browser",
+   "Sketches lines, arcs, splines and text with dimensions and geometric constraints",
+   "Models with extrude, revolve, sweep, loft, fillet, chamfer, shell, holes and threads",
+   "Handles assemblies with joints, motion studies, interference checks and mass properties",
+   "Produces 2D drawings with views, dimensions and balloons, exported as PDF",
+   "Lets a dimension be a named parameter, so changing wall thickness rebuilds every feature that uses it",
+   "Imports and exports STEP, and keeps a timeline where any feature can be edited or suppressed"
+  ],
+  "who": "Hobbyists, students and small workshops that need parametric CAD without a per-seat licence, including people who want to work in a browser.",
+  "take": "Feature history plus named parameters is the pair that separates real parametric CAD from a mesh editor, and the enclosure demo changing height from 24 to 32 mm is the right way to show it. The page does not say how large an assembly it stays usable on, which is where free CAD usually breaks.",
+  "checked": "2026-12-14"
+ },
+ "old-nvidia-and-ati-tech-demos-running-again-in-the-browser": {
+  "what": "A gallery of the demos graphics cards shipped with between 1997 and 2014, rebuilt from the original files and running in the browser. You can watch a 3dfx Voodoo demo without owning the card.",
+  "maker": "Not stated on the page. Each entry credits the original demo group and vendor, and the site links its code on GitHub.",
+  "does": [
+   "Collects demos by vendor and by year from 1997 to 2014",
+   "Rebuilds them from the original files rather than recording video",
+   "Runs them in the browser, with a Play button and a GitHub link on each entry",
+   "Covers demos such as Demoroom, ATB-TV, Flip, Grand Bleu, Racing and Valley of Ra for 3dfx Voodoo",
+   "Describes what each demo does, such as a 73-frame movie playing on a curved screen"
+  ],
+  "who": "People who remember what shipped on a driver disc, and anyone who wants to see early real-time 3D without hunting for period hardware.",
+  "take": "Rebuilding from original files is far more interesting than uploading captures, because it shows what the hardware actually did. The gallery format also makes the period visible: a 1997 Voodoo demo next to a 2014 one is a history of real-time graphics in a few clicks.",
+  "checked": "2026-12-14"
+ },
+ "magic-patterns": {
+  "what": "A design workspace for prototyping with your own code. You bring a spec or a PRD, connect your design system and your agents, and generate interface directions to choose from before building.",
+  "maker": "Magic Patterns, which runs the site. No individual founders are named on the page.",
+  "does": [
+   "Turns a spec into a prototype and lets you explore several directions before deciding what to ship",
+   "Keeps PRDs, codebase and context in one workspace, with your own agents or theirs",
+   "Connects your design system so prototypes use your real components",
+   "Supports live multiplayer editing with teammates and customers",
+   "Offers enterprise controls, with SOC 2 and ISO 27001 stated",
+   "Shows community work, with over a million designs created"
+  ],
+  "who": "Product and design teams at companies with an existing design system, who want to try several interface directions quickly and show them to colleagues.",
+  "take": "The pitch is aimed squarely at teams that already have components, which is where generic AI design tools fall down. The compliance claims and the enterprise framing suggest the buyer is a company rather than an individual, and the page gives no price.",
+  "checked": "2026-12-14"
+ },
+ "openai-codex": {
+  "what": "OpenAI's coding agent, sold inside a ChatGPT plan. You give it an engineering task and it works in the cloud or locally, runs agents in parallel and reviews pull requests.",
+  "maker": "OpenAI, which runs the page. No individual engineers are named.",
+  "does": [
+   "Takes engineering tasks such as hard bugs, refactors and new features, with an emphasis on using fewer tokens",
+   "Runs many agents in parallel with computer and browser tools to verify its own work",
+   "Keeps working in the cloud when you close your laptop, with reusable environments per repository",
+   "Reviews pull requests automatically and surfaces findings",
+   "Is included in the Plus, Pro and Business ChatGPT plans rather than sold separately",
+   "Lets you follow progress and steer agents from another device"
+  ],
+  "who": "Teams already paying for ChatGPT that want agent work running against their repositories, and developers who want code review without a separate tool.",
+  "take": "Bundling it into the plan is the important detail, since it means the marginal cost of trying it is zero for existing subscribers. The page makes strong claims about quality per token without benchmarks, so the honest measure is the first week of pull requests it touches.",
+  "checked": "2026-12-14"
+ },
+ "kimi": {
+  "what": "Kimi is an AI assistant from Moonshot AI, served at kimi.com. The page we could open was a JavaScript app with only its headline in the HTML, so what the current version does beyond chat and coding could not be read.",
+  "maker": "Moonshot AI, whose Kimi assistant this is; the page title carries the product name and the model release, K3.1 Pro. No individual founders are named on the page.",
+  "does": [
+   "Runs as a web assistant at kimi.com, with the page announcing the K3.1 Pro release and its coding and agent capabilities",
+   "Could not be read further: the site renders its interface in JavaScript, so the features, limits and pricing are not stated in anything we could open"
+  ],
+  "who": "Not stated in the part of the page we could read.",
+  "take": "This one is here on the strength of the listing and a page title, not on a product tour. Treat the missing detail as unread rather than absent, and check the site in a browser before deciding anything about the plan or the model.",
+  "checked": "2026-12-14"
+ },
+ "every-satellite-that-passed-over-any-place-this-week": {
+  "what": "A page that answers a slightly unsettling question: which satellites passed over this spot in the last seven days, and what did they photograph. You type a place and it replays the week's orbits in the browser.",
+  "maker": "Not named on the page. The site shows no author or company, and says the orbit maths runs in your browser with no sign-up.",
+  "does": [
+   "Replays the last seven days of orbits for about 400 imaging, weather, radar and crewed satellites",
+   "Searches the Sentinel-2, Landsat and Sentinel-1 radar archives plus NASA and EUMETSAT weather imagery, and matches each image to the pass that took it",
+   "Checks whether the spot was under cloud for each image",
+   "Flies the satellite along its real track while its swath sweeps the place, then develops the photo line by line",
+   "Builds a time-lapse of one clear Sentinel-2 look a year since 2015 for the same 10 km square",
+   "Grades each pass as watched, likely watched, could have pointed here, or passed overhead"
+  ],
+  "who": "People curious about what is looking down at them, and anyone who wants free satellite imagery of a place without learning an archive's query syntax.",
+  "take": "The four-way grading is the honest part: a photo existing, a camera being overhead, and a steerable satellite having a choice are different claims, and the page keeps them apart. It also says the images are 10 metres a pixel at best, so nobody can be made out, and that archives publish hours to days late.",
+  "checked": "2026-12-14"
+ },
+ "amazon-ergo": {
+  "what": "Amazon's open-weights model for software engineering and agent work. The announcement puts it against the current frontier models on agentic benchmarks and argues it is among the fastest and cheapest to run.",
+  "maker": "Amazon Frontier Model Research, credited as the author on the announcement, published 1 December 2026 on Amazon's own site.",
+  "does": [
+   "Ships as fully open weights, so it can run on your own hardware or be customised with your data",
+   "Is aimed at enterprise agent and software development work",
+   "Reports results on DeepSWE, AutomationBench-AA and Terminal-Bench Science 0.1",
+   "Ranks first among US open-weights models on all seven coding benchmarks the post reports, and first or second among every open-weights model it compares",
+   "Scores 74.2 on DeepSWE pass@1, behind Kimi K3.1 Pro at 77.9 and ahead of Opus 5.5 at 71.3 and GPT-6 Astra at 71.2",
+   "Is presented on cost and speed as much as on quality"
+  ],
+  "who": "Teams that want a frontier-class coding model they can host or fine-tune themselves, rather than a closed API.",
+  "take": "Being second on the headline benchmark and first among US open models is the honest framing, and the comparison table includes the model that beats it. The claim that needs testing is the cost one, since a fast model that needs more attempts is not cheaper in practice.",
+  "checked": "2026-12-14"
+ },
+ "bodily-oddities": {
+  "what": "A collection of 169 strange things the human body can sometimes do, grouped by body part, each with how common it is and what is happening underneath.",
+  "maker": "Not stated on the page. It is published at vester.si and carries no author or company name.",
+  "does": [
+   "Lists 169 oddities, browsable by body region",
+   "Splits them by region with counts: brain 62, eyes 43, muscle 30, nerves 29, mouth and throat 21, ears 20, skin and hair 19, bones and joints 15, internal organs 12, heart and blood 12, nose 7",
+   "Gives a prevalence figure where one exists, such as 25 to 54 percent of people cracking their knuckles habitually",
+   "Files each entry under a system, such as bones and joints, with a short explanation"
+  ],
+  "who": "People who want to know why their body does something odd, and readers who like medical trivia with numbers attached.",
+  "take": "Grouping by body part is what makes it usable, since most people arrive with a location rather than a name. The prevalence ranges are the useful part and also the limit: where the page has a range it is telling you the research disagrees, not that the answer is vague.",
+  "checked": "2026-12-14"
+ },
+ "rea-video": {
+  "what": "A video tool listed as reavideo.ai. The site did not answer us: the request timed out, so what it does beyond the name could not be read.",
+  "maker": "Not stated. The page could not be loaded.",
+  "does": [
+   "Could not be read: the site timed out on every attempt, so features, pricing and platforms are not stated in anything we could open"
+  ],
+  "who": "Not stated on the page, since the page could not be read.",
+  "take": "This entry rests on the listing alone. Treat the missing detail as unread rather than absent, and open the site yourself before deciding anything about it.",
+  "checked": "2026-12-14"
+ },
+ "wikihack": {
+  "what": "A page that presents Wikipedia articles as they were linked from Hacker News. The site renders in JavaScript and gave us only its tagline, so the browsing itself could not be read.",
+  "maker": "Not stated. The page shows no author or company name in the part we could read.",
+  "does": [
+   "Presents itself as Wikipedia, as linked by Hacker News",
+   "Could not be read further: the site is a JavaScript app and returned only its title and tagline, so the list, filters and article view are not stated in anything we could open"
+  ],
+  "who": "Not stated in the part of the page we could read.",
+  "take": "The idea is clear from the tagline and the execution is not, which is not enough to judge. Open it in a browser before relying on this description.",
+  "checked": "2026-12-14"
+ },
+ "llmspeed": {
+  "what": "A way to see how fast a local model would feel on a particular machine before buying the hardware. You pick the device or the model and it shows the tokens per second you could expect.",
+  "maker": "Not stated on the page. It names no author or company, and credits community benchmarks as its source for measured numbers.",
+  "does": [
+   "Browses by hardware, with more than 30 devices from an RTX 3090 and a 4090 to Mac Studio M5 Ultra, Strix Halo and H100 in the cloud",
+   "Browses by model, covering 15 options including Qwen 3.6/3.8 27B, Gemma 4 26B A4B, GPT-OSS 20B and DeepSeek V4 Flash",
+   "Estimates speed for a short prompt on a single device",
+   "Takes measured numbers from community benchmarks such as r/LocalLLaMA and localscore.ai, and marks the rest as estimates"
+  ],
+  "who": "People about to spend on a GPU or a Mac for local models, who want a number before the purchase rather than after.",
+  "take": "Separating measured results from estimated ones is the right call, and the device list is broad enough to be useful. What it cannot tell you is memory pressure or long-context speed, which is where a machine that looks fast in a short-prompt table falls over.",
+  "checked": "2026-12-14"
+ },
+ "awesome-opus5-5-videos": {
+  "what": "A gallery of videos people made with Claude Opus 5.5, each shown with the exact prompt behind it and a live remake you can compare against the original.",
+  "maker": "Skillry, which runs the page and asks for GitHub stars on it, with 17.8 thousand at the time of writing. No individual authors are named.",
+  "does": [
+   "Collects 418 videos made with Opus 5.5",
+   "Publishes the full prompt each creator used, such as a 30-second motion design showreel brief with typefaces and hex colours spelled out",
+   "Renders a live remake next to the original for comparison",
+   "Tags each entry by kind, such as motion graphics, 3D scenes, Three.js or GLSL",
+   "Credits the creator handle with each clip and offers a copy-prompt button"
+  ],
+  "who": "People learning what prompts produce good video output, and anyone comparing a model's result against the prompt that produced it.",
+  "take": "Shipping the prompt is what makes this more than a showreel, and the remake is the honest test of whether the result was the model or the edit. Four hundred entries is also enough to see a house style forming, which is the thing worth noticing.",
+  "checked": "2026-12-14"
+ },
+ "warsaw-in-voxels": {
+  "what": "An interactive 3D map of central Warsaw built from voxels, in the browser. The page returned only its title to us, so the controls and coverage could not be read.",
+  "maker": "Not stated in the page we could read. It is hosted on p.migdal.pl, a personal domain.",
+  "does": [
+   "Presents an interactive 3D voxel model of Warsaw's city centre",
+   "Could not be read further: the page served only its title, so the area covered, the controls and the data behind it are not stated in anything we could open"
+  ],
+  "who": "Not stated in the part of the page we could read.",
+  "take": "A voxel city is a rendering project as much as a map, and the honest measure is how much of the centre is modelled and how heavy the page is. Neither could be checked, so open it before judging.",
+  "checked": "2026-12-14"
+ },
+ "lofi-cities": {
+  "what": "Pixel-art city nights with lofi music that never ends. You pick a city, and it runs a looping animated scene with its own weather and sounds while new tracks are composed in the browser.",
+  "maker": "Not stated on the page beyond the app's own accounts on X and YouTube. No company or individual is named.",
+  "does": [
+   "Offers 73 cities, each a 480 by 270 pixel animation that loops seamlessly every four minutes",
+   "Generates the lofi music live in the browser rather than streaming a playlist",
+   "Adds per-city weather, landmarks and city sounds, with an outside and inside view",
+   "Shows live counters: how many people are listening now, how many in your city, and 63,535 plays all time at the time of writing",
+   "Rents a billboard in each city, with a made-up local ad until a business takes it",
+   "Needs no account and no install, and works on phones and tablets",
+   "Adds cities on request, such as Edinburgh on an autumn night, added on 9 December"
+  ],
+  "who": "People who want background sound and something calm to look at while studying or working.",
+  "take": "The scenes are drawn by code that AI coding agents write, which the page says openly, and the city-per-request model is a nice way to grow the set. The billboard idea is the only revenue in sight, and the counters show the honest scale: thousands of plays, not millions.",
+  "checked": "2026-12-14"
+ },
+ "kiri": {
+  "what": "A container runtime for Mac, Windows and Linux that speaks Docker. It keeps your Dockerfiles and Compose files and replaces the daemon, then lets you share a running app through a public link.",
+  "maker": "Kiri, which runs the site and ships the app. No founders are named, and the product is free and in beta.",
+  "does": [
+   "Runs containers on macOS, Windows through WSL 2, and Linux desktops",
+   "Keeps Dockerfiles and Compose projects working, and answers the Docker API",
+   "Uses one daemon written in Rust, without dockerd, containerd, runc or per-container shims",
+   "Shares a local app with a public link",
+   "Plans plugins for 0.4.0, starting with Cloudflare Tunnel and Trivy, with an SDK to publish your own",
+   "Targets headless systemd servers in 0.3.3 and Kubernetes CRI in 0.4.0"
+  ],
+  "who": "Developers who find Docker Desktop heavy or awkward to license, and who want their existing compose files to keep working.",
+  "take": "Replacing the whole stack with one Rust daemon is a real architectural claim rather than a wrapper, and keeping the Docker API is what makes it adoptable. The gaps are stated plainly on the page: headless servers and Kubernetes are future versions, and plugins are not here yet.",
+  "checked": "2026-12-14"
+ },
+ "unfenced": {
+  "what": "Land for sale that touches public land. It maps parcels against official boundary data, so you can find property that opens onto forest, game lands or wilderness instead of a neighbour's fence.",
+  "maker": "Not stated on the page. It credits USGS The National Map for imagery and Land Records for parcel data, and names no company or author.",
+  "does": [
+   "Lists 25,619 properties that border public forest, game lands or wilderness",
+   "Checks each parcel against official boundary maps rather than listing descriptions",
+   "Shows the measured length of shared boundary, such as 21,174 feet along a national forest",
+   "Gives acreage, price, agency and address for each parcel, with a satellite view outlining the property and the public land",
+   "Browses by state on a map, with hover for counts and zoom and pan controls"
+  ],
+  "who": "Buyers who want direct access to public land for hunting, hiking or a cabin, and who would rather see a measured boundary than a claim in a listing.",
+  "take": "Measuring the shared boundary instead of trusting an agent's description is the whole value, and it turns a vague wish into a filter. What the page does not cover is access: a parcel can touch public land and still have no legal way in, which is the next thing a buyer has to check.",
+  "checked": "2026-12-14"
+ },
+ "i-wrote-an-entire-vim-manual-over-4-years": {
+  "what": "A book that teaches Vim as something to play with rather than a wall of commands, built from the author's near-decade of using it. The page is the book's landing page.",
+  "maker": "Matthieu Cneude, who introduces himself on the page as a hobby coder of 25 years and a professional of more than 15, with the book Learning to Play Vim.",
+  "does": [
+   "Takes a step-by-step path through Vim rather than a reference of every command",
+   "Includes no fewer than 170 exercises aimed at building muscle memory",
+   "Shows how to customise the editor for your own work",
+   "Argues the case for keeping your hands on the keyboard, on focus and productivity"
+  ],
+  "who": "People who have bounced off Vim once, and developers who use it daily but have never shaped it to their own work.",
+  "take": "The premise is the interesting part: the author thought Vim was not worth learning, tried anyway, and was editing within a couple of hours. A book built around 170 exercises is a different promise from a cheat sheet, and it only pays off if you actually do them.",
+  "checked": "2026-12-14"
+ },
+ "rust-anything": {
+  "what": "A tool for porting an app to Rust one piece at a time, with proof. It records real inputs and outputs from the original, replays them against the Rust version, and shows every difference before you trust the port.",
+  "maker": "Rust Anything, which runs the site and publishes the CLI. No individual authors are named.",
+  "does": [
+   "Records real inputs and outputs from the running original, then replays them against the Rust port",
+   "Shows each difference and gates the port until the replay passes",
+   "Runs as a free CLI on your machine, with or without a coding agent, installed with npm i -g rust-anything",
+   "Supports TypeScript, Python, Go and Java as source languages, through napi-rs, PyO3, cgo and JNI bridges",
+   "Reports 11 languages handled, eight with verified ports, with Kotlin, PowerShell and Swift tested end to end",
+   "Publishes case studies, such as Fuse.js matching 3,414 of 3,414 recorded cases, and json-server matching 514 of 514 HTTP cases at 3.5 MB idle memory against 74 MB in Node"
+  ],
+  "who": "Teams with a working service in TypeScript, Python, Go or Java who want the speed of Rust without a rewrite they cannot verify.",
+  "take": "Record-and-replay is the right shape for this problem, because it turns a rewrite into a test suite rather than an act of faith. The case studies are small enough to check and small enough to be unrepresentative, which is the honest limit of a porting tool's own marketing.",
+  "checked": "2026-12-14"
+ },
+ "i-made-an-audio-to-midi-model-60x-more-efficient": {
+  "what": "A small model that turns recorded audio into MIDI, the note-by-note instructions a synthesiser can play. It is 20 million parameters and the authors say it beats the best open model at 1.3 billion.",
+  "maker": "Kobi Music, publishing the work on its own research page on 16 November 2026. The post does not name individual authors in the part we read.",
+  "does": [
+   "Transcribes audio into MIDI, including onsets, frames, offsets and drum parts",
+   "Scores 60.8 composite, against 56.1 for Mirelo A2M v1.1 Pro, 47.4 for MuScriptor 1.3B and 45.7 for YourMT3+ 46M",
+   "Uses 20 million parameters, roughly 65 times fewer than MuScriptor",
+   "Was trained on no copyrighted recordings, according to the post",
+   "Is open source, with outputs usable commercially"
+  ],
+  "who": "Music producers and researchers who need transcription on their own machine, and anyone who wants a small model they can run rather than a paid API.",
+  "take": "Beating a 1.3B model with a 20M one is a strong result, and the post shows the per-measure table rather than a single composite, which is the honest way to present it. The training-data claim is the one worth checking in the release, since it is unusual enough to matter.",
+  "checked": "2026-12-14"
+ },
+ "wallhop": {
+  "what": "A paywall skipper. You paste an article link, or put a slash in front of any URL, and it returns the story without a signup.",
+  "maker": "Not stated on the page. It shows no author or company name.",
+  "does": [
+   "Takes an article link and returns the text, with no account",
+   "Works by prefixing any URL with a slash",
+   "Offers an iPhone Shortcut so it can be run from the share sheet",
+   "Provides a bookmarklet and raw and API endpoints for the same job"
+  ],
+  "who": "People sent a single article from a site they do not read, who do not want a subscription for one story.",
+  "take": "The page is unusually straight about the ethics: it tells you paywalls pay for journalism and asks you to subscribe to any site you read every day. Whether it keeps working is a different question, since this kind of tool is a moving target against each publisher's defences.",
+  "checked": "2026-12-14"
+ },
+ "a-decent-text-to-image-model-trained-for-20k-apache-2-0": {
+  "what": "A research release that trains a text-to-image model for about 21,000 dollars of compute and publishes the weights under Apache 2.0, as a step towards larger video models.",
+  "maker": "Sahil Chopra and Manu Chopra, co-CEOs of Linum, writing on the company's field notes on 4 November 2026.",
+  "does": [
+   "Trains the Pyramid-JiT architecture on 660 million samples for about 21,000 dollars in compute",
+   "Uses a pixel-space design that the earlier post says cut attention context windows by four times and converged in 11 times fewer samples",
+   "Releases model code on GitHub and weights on Hugging Face",
+   "Is licensed Apache 2.0",
+   "Publishes a sample gallery of generated images alongside the write-up"
+  ],
+  "who": "Researchers and small teams who want a capable image model they can run and modify, and who care about training cost as much as output.",
+  "take": "Naming the compute bill is rare and useful, because it turns a training recipe into something another lab can budget for. The post is a stepping stone towards video, so judge it as a checkpoint: the gallery is the authors' own picks, and the limitations section is where the real answer sits.",
+  "checked": "2026-12-14"
+ },
+ "larp": {
+  "what": "The home of two open-source projects built by volunteers, one an established codebase with stable releases and one a rewrite in C++. The page itself is the download and support hub.",
+  "maker": "The LarpCity project, which says both projects are built in the open by volunteers, with every change reviewed. No individuals are named.",
+  "does": [
+   "Publishes LarpCity as stable releases and release candidates for Windows, with NVIDIA, AMD and Intel Arc builds, and for Linux",
+   "Publishes LarpCity Neo, a ground-up C++ rewrite, as numbered test builds for early testers",
+   "Keeps each project's releases and issue tracker separate",
+   "Runs its own code server, with a read-only mirror, and warns that other copies are not theirs",
+   "Documents every exit code and crash it knows about, with the log line you will see and the steps that fix it",
+   "Covers installation, performance, graphics and upscalers, and Linux setup"
+  ],
+  "who": "Users of these builds who need to install, update and fix crashes, and testers willing to run the Neo builds and report what breaks.",
+  "take": "The support material is better than the front page: an exit-code wiki with the exact log line is what people actually need. What the software does is not stated in the text we could read, so this entry describes the project and its release channels rather than the product.",
+  "checked": "2026-12-14"
+ },
+ "easylang-a-simple-browser-based-programming-language": {
+  "what": "A programming language that runs in the browser, listed as EasyLang. The site returned no readable content to us, so its features and syntax could not be checked.",
+  "maker": "Not stated in anything we could open.",
+  "does": [
+   "Presented by the launch listing as a simple, browser-based programming language",
+   "Could not be read further: the site returned an empty page to our fetch, so the language, its editor and its documentation are not stated in anything we could open"
+  ],
+  "who": "Not stated on the page, since the page could not be read.",
+  "take": "A browser language with an online editor usually means the whole product is JavaScript, so a text fetch will miss it. Open it in a browser before judging the language itself.",
+  "checked": "2026-12-14"
+ },
+ "jev-plays-pokemon-red": {
+  "what": "An AI model playing Pokémon Red from the start to the Hall of Fame, with the run's numbers published as it goes.",
+  "maker": "Not stated on the page beyond the model's name, Jev. No company or individual is credited in the text we read.",
+  "does": [
+   "Plays Pokémon Red end to end with an AI decision model",
+   "Reports the full run: 37 hours 40 minutes, 16,150 decisions and about 39.2 million input tokens",
+   "Costs about 1.65 dollars for the whole run, at a median decision time of 0.4 seconds",
+   "Logs the failures too: 16 team wipes, 15 Elite Four attempts, and Victory Road as the toughest stretch",
+   "Shows the final team, led by a level 83 Charizard"
+  ],
+  "who": "People who enjoy watching a model struggle with a long game, and anyone interested in what an agent costs to run for dozens of hours.",
+  "take": "The cost and the decision count are the useful numbers, because they make an agent run comparable to other runs. The page also admits the model only knew where to go because it had a guide, which is the difference between playing a game and solving it.",
+  "checked": "2026-12-14"
+ },
+ "peach": {
+  "what": "A self-hosted library for films you already own, pulling local disks, cloud drives and creators you follow into one place. It runs on Windows, macOS or Docker and is open source.",
+  "maker": "Not named on the page beyond the Peach name and its own logo. No company is stated.",
+  "does": [
+   "Indexes films from local disks and online drives in one library",
+   "Follows creators and subscribes to new releases, tracking what you have watched",
+   "Analyses your taste from what you have watched",
+   "Ships themes and colour customisation",
+   "Has pages for creators, film details, playback, following and statistics",
+   "Runs on Windows, macOS and Docker as a self-hosted app"
+  ],
+  "who": "People with a large film collection across several disks and drives, who want one interface and no cloud service in the middle.",
+  "take": "Self-hosting is the point and also the work: you run the container and point it at your storage. The interface shown is in Chinese, so an English reader should check the language support before committing a library to it.",
+  "checked": "2026-12-14"
+ },
+ "archlang": {
+  "what": "A playground where you describe a building in code and get a floor plan back. It opens with a set of worked plans, from a single room to a two-level house.",
+  "maker": "Not stated on the page. It names no author or company, and publishes examples rather than a team page.",
+  "does": [
+   "Turns written code into floor plans in the browser",
+   "Ships a showcase plan, Riverside House, with two levels",
+   "Includes starting examples such as First Room, One Room, Studio, Tiny House, Laneway House and Garden Loft",
+   "Adds larger examples including Hillside Villa, City Apartment, Garden Cottage and Courtyard Home",
+   "Lets you filter the plan list by name"
+  ],
+  "who": "People curious about describing architecture as code, and anyone who wants a small house plan without learning a CAD package.",
+  "take": "Starting from named example plans is the right way in, because a language with no starting point is just a syntax reference. Whether the output is a real drawing or a diagram is the question, and the page we could read does not show the export.",
+  "checked": "2026-12-14"
+ },
+ "point-your-camera-at-a-landscape-to-learn-about-its-geology": {
+  "what": "A geology app that draws a geologic map over whatever your camera is pointing at. Hold the phone up to a canyon wall or a road cut and it names the rock and labels the peaks and lakes in view.",
+  "maker": "Not stated on the page. It is published at outcrop.rocks and credits its map data without naming a team.",
+  "does": [
+   "Overlays a geologic map on the camera view and names the rock at the centre of the screen",
+   "Labels nearby peaks and lakes along the skyline",
+   "Places each rock in Earth's history, from the Cenozoic to the Precambrian, on a timeline you can tap",
+   "Maps the geology of a photo you import",
+   "Works offline, according to the page",
+   "Reports what it sees in detail, such as Aztec Sandstone, Jurassic, laid down by wind, with 13 units in view"
+  ],
+  "who": "People walking through landscapes who want to know what the rock under them is, and students who learn better from the outcrop than the textbook.",
+  "take": "Working offline is the claim that matters here, since the best geology is usually where the signal is not. The screenshot shows the level of detail it aims for, which is far past naming a rock type.",
+  "checked": "2026-12-14"
+ },
+ "phonebox": {
+  "what": "A way to reuse an old Android phone as a control panel for your computer. The phone shows a grid of widgets you design, and the computer does the work behind them.",
+  "maker": "Not stated on the page beyond the PhoneBox name. The demo is published from a GitHub Pages address.",
+  "does": [
+   "Turns an Android phone into a desk panel for Windows, Linux or macOS",
+   "Offers 163 widgets and 33 templates on a 12 by 6 grid, with as many pages as you like",
+   "Shows clocks, weather, calendars, media, gauges, charts, processes, Docker and Podman, OBS, Home Assistant, timers, checklists and markets",
+   "Displays Claude, Codex and Antigravity quotas with a burn-rate forecast, plus coding sessions and GitHub reviews",
+   "Allows or denies Claude Code and OpenCode permission prompts from the phone",
+   "Adds a Control Deck for volume, microphone, media, OBS, dev servers and brightness, and webhooks and rules",
+   "Runs a browser demo of the real 0.11.3 panel with made-up data, so you can try the layout before installing"
+  ],
+  "who": "People with a drawer full of old Android phones and a desk setup they keep fiddling with, especially those running coding agents and wanting their quotas in sight.",
+  "take": "The security design is stated clearly: the phone sends IDs only and the commands stay on the computer, which is the right split for a device you might leave on a desk. Native audio and display controls are Windows only, so Mac and Linux users get less than the demo suggests.",
+  "checked": "2026-12-14"
+ },
+ "valencia-spain-in-sim-city-isometric-view": {
+  "what": "An isometric pixel-art map of València where every building is a real one. It covers the whole municipality, from the huerta to the Albufera, and you can move around it like a game.",
+  "maker": "Not stated on the page. It credits its data sources, including OpenStreetMap, Catastro, IGN and Google, and names no author.",
+  "does": [
+   "Paints the whole municipal area of València, block by block, at a fixed isometric angle",
+   "Renders real 3D city data and repaints it tile by tile with an image model trained on a hand-picked pixel-art style",
+   "Draws the sea, the port basins and the Albufera in the same style",
+   "Moves with drag, zooms with scroll or pinch, and jumps with keys: R for a random spot, G for play, M for metro, T for trains, P for planes, B for boats",
+   "Searches places with the slash key, and keeps the current view in the address bar so any link opens where you were"
+  ],
+  "who": "People who like maps, and anyone who wants to look at a city they know as a game board.",
+  "take": "The method is the interesting part: real geometry first, then a model repaints it tile by tile so neighbouring tiles continue each other. The gap is stated honestly too, since a few small huerta exclaves are left out where no 3D imagery exists to paint from.",
+  "checked": "2026-12-14"
+ },
+ "after-a-decade-of-reversing-i-got-co-op-working-in-dos-wing": {
+  "what": "A project that adds cooperative multiplayer to the DOS Wing Commander games, after eleven years of reverse engineering the original binaries. The page tells the story and links the videos.",
+  "maker": "danielrh, who writes the account in the first person and credits his brother Patrick for the childhood two-player workaround that started it.",
+  "does": [
+   "Adds co-op play to Wing Commander and Wing Commander II, with each player flying their own craft",
+   "Works by finding the memory locations that hold the player and wingman coordinates, then driving the wingman from network packets",
+   "Started in 2015 by dumping the game's memory in DOSBox, on the observation that the whole game fit in 640K",
+   "Documents the reverse engineering of the x86 assembly and memory layout",
+   "Links two videos: one on the co-op work, one on Wing Commander II with new ships"
+  ],
+  "who": "People who played these games as children and wanted to fly as wingmen, and anyone interested in how old DOS binaries can still be bent to new purposes.",
+  "take": "Eleven years is the whole story, and the write-up earns it by starting at the memory dump rather than the result. Driving a wingman over the network by writing its coordinates is a crude technique that works because the game never expected two pilots, which is why the account is worth reading.",
+  "checked": "2026-12-14"
+ },
+ "isometric-sf": {
+  "what": "An isometric pixel-art map of the San Francisco Bay Area, from the Golden Gate to San Jose, that you can zoom, search and share. Every tile was painted by an AI model from Google Maps 3D captures.",
+  "maker": "Justin Chavez, credited on the page as the owner of the tiles, with commercial licensing handled through him on X.",
+  "does": [
+   "Covers the whole Bay Area in isometric pixel art",
+   "Lets you zoom, search and share a view",
+   "Paints every tile with an AI model from Google Maps photorealistic 3D captures",
+   "Publishes its sources: OpenStreetMap for map data, ESA WorldCover for land cover, Copernicus WorldDEM-30 for elevation and Wikivoyage for places",
+   "Licenses the tiles CC BY-NC 4.0, free for non-commercial reuse with credit, and asks for a message for commercial use"
+  ],
+  "who": "People who like the Bay Area and pixel art, and designers looking for a stylised map they can use under a clear licence.",
+  "take": "The licence is clearer than most: non-commercial reuse with credit, commercial by arrangement. The one thing to know before publishing anything with it is that the imagery underneath came from Google's 3D tiles, which is a separate set of terms from the CC licence on the artwork.",
+  "checked": "2026-12-14"
+ },
+ "open-bot": {
+  "what": "A desktop workspace for AI agents that a company can host itself. You bring the agents your engineers build or use the bundled ones, and choose the models, tools and infrastructure they run on.",
+  "maker": "CopilotKit, credited on the page as the maker, with 15.8 thousand GitHub stars and logos of large customers including Cisco, Apple, Walmart and Disney.",
+  "does": [
+   "Runs as a modular, self-hostable agent workspace with what the page calls built-in governance",
+   "Deploys to AWS, Azure, Google Cloud or Kubernetes",
+   "Adds SSO, approvals and audit for enterprise control",
+   "Lets you use it as-is, white-label it, or customise it deeply",
+   "Accepts your own agents or the ones it ships with",
+   "Is the product of the team behind AG-UI, an agent interface standard"
+  ],
+  "who": "Engineering organisations that want agents inside their own infrastructure with approvals and audit, rather than a hosted chat product.",
+  "take": "The customer logos and the governance framing say the buyer is an enterprise platform team, and the open-source core is what makes that credible. The claim to check before adopting is how much of the governance is real policy enforcement and how much is a dashboard.",
+  "checked": "2026-12-14"
+ },
+ "speko-yc-s26": {
+  "what": "A voice AI platform that puts transcription, narration and phone calls behind one API, routing each job to whichever model handles that language best.",
+  "maker": "Speko, which the page identifies as backed by Y Combinator. No individual founders are named.",
+  "does": [
+   "Offers 120 or more voice models in one place, including OpenAI, Anthropic, Google, Deepgram, Cartesia, AssemblyAI, xAI, MiniMax and Azure",
+   "Handles transcription, text to speech and phone calls through the same platform",
+   "Routes by language, choosing the best model for each",
+   "Gives free credit on signup without a sales call",
+   "Reports live volume of 400,000 or more minutes of calls handled and 3.6 million monthly voice requests"
+  ],
+  "who": "Developers building voice features who would rather integrate one API than sign contracts with a dozen model providers.",
+  "take": "Aggregating voice models is useful and also a position that a provider can undercut by selling direct. The traffic figures are the company's own, and the useful question before building on it is what happens to a call when a provider changes its pricing or drops a voice.",
+  "checked": "2026-12-14"
+ },
+ "claude-fable-5-2": {
+  "what": "Anthropic's upgrade to its two top models, released as the same underlying model under two names: Fable for general use and Mythos for organisations that need fewer restrictions.",
+  "maker": "Anthropic, which published the announcement on 9 November 2026. The post does not name individual researchers.",
+  "does": [
+   "Improves coding, reasoning and vision over the previous versions",
+   "Was tested on software migrations, designing three working electronic devices, two open problems in black hole physics and robotics evaluations",
+   "Formalised the proof of Fermat's Last Theorem in 30 hours during prerelease testing",
+   "Ships Fable with cybersecurity and biology safeguards so it can be offered to everyone",
+   "Offers Mythos to organisations in beneficial cybersecurity or biomedical research, through Anthropic's verification programmes"
+  ],
+  "who": "Teams working on hard technical problems, and research organisations whose work the standard safeguards would block.",
+  "take": "Splitting one model into two release names by safeguard level is a policy choice as much as a product one, and the page is straightforward about it. The proofs and device designs are striking claims that need independent checking, since the post reports them as testing anecdotes rather than published benchmarks.",
+  "checked": "2026-12-14"
+ },
+ "claude-ship": {
+  "what": "A pull request service for Claude teams. It reviews a pull request when it opens, makes fixes, and applies the team's approval policy, so the human time goes to the changes that need judgement.",
+  "maker": "Anthropic, which runs claude.com and sells the product. No individual engineers are named.",
+  "does": [
+   "Reviews pull requests automatically when they open",
+   "Handles the fixes it finds, and applies a team's approval policy",
+   "Is available in beta to Claude Team and Enterprise plans",
+   "Can be tried in Claude Code with the /ship command by people who are not admins",
+   "Ships with customer quotes from TELUS, Carvana and others on review and fix workflows"
+  ],
+  "who": "Teams that already pay for Claude and have more pull requests than reviewers, and who want a human kept in the loop rather than removed from it.",
+  "take": "The TELUS quote is the useful part, because it describes review and fix running automatically on open while a human stays on the changes that matter. Approvals applied by a model is the part to test carefully, since a policy enforced wrongly is worse than no policy.",
+  "checked": "2026-12-14"
+ },
+ "google-antigravity": {
+  "what": "Google's agent-first development platform. It has an app for running several coding agents in parallel, a terminal surface for the same agents, and a work surface that runs in the browser.",
+  "maker": "Google, which runs the page and does not name individual engineers on it.",
+  "does": [
+   "Runs multiple local agents in parallel from a single app",
+   "Groups conversations into Projects and works across several workspaces",
+   "Schedules messages to automate routine tasks",
+   "Provides a CLI for autonomous coding agents, shell commands and background subagents",
+   "Is presented as one platform spanning an app, a CLI and a browser work surface",
+   "Puts Gemini models behind the agents"
+  ],
+  "who": "Developers already working with several coding agents who want one place to manage them, and teams inside Google Cloud's ecosystem.",
+  "take": "The pitch is management rather than a single stronger agent, which matches where the tooling actually hurts once you run more than one. The page describes surfaces and workflows more than results, so the honest test is a week on a real repository rather than a demo.",
+  "checked": "2026-12-14"
+ },
+ "gemini-4-argon-plays-starcraft": {
+  "what": "A benchmark where language models write StarCraft: Brood War bots. Each model gets one hour to write a Protoss bot in C++, then its bot is played against other models' bots and against established human-written ones.",
+  "maker": "Kai McPheeters, who published the v0.2 write-up on 15 October 2026 at starskirmish.com.",
+  "does": [
+   "Gives each model one hour of wall-clock time to write a Protoss bot in C++",
+   "Runs every model in its own lab's first-party CLI harness rather than a shared wrapper",
+   "Scores a model by its bot's win rate against competitive human-written and demo bots",
+   "Covers flagship models from OpenAI, Anthropic, Google and Meta in v0.2",
+   "Tests long-horizon reasoning and agentic coding, since a model has to use practice games to improve its bot"
+  ],
+  "who": "People comparing coding agents on a task with a clear winner, and anyone who wants a benchmark that is a game rather than a test suite.",
+  "take": "One hour to write a bot is a good constraint because it forces the model to work rather than to retry indefinitely. Running each model in its own first-party harness is the right call for fairness, and the win-rate scoring is far harder to game than a static test set.",
+  "checked": "2026-12-14"
+ },
+ "laser-graffiti": {
+  "what": "A browser app that turns a projector and a webcam into a wall you can draw on with a laser pointer. The projector paints your strokes back onto the wall, glowing, dripping or spinning in 3D.",
+  "maker": "Not stated on the page beyond the site's own domain. It credits an earlier laser tagging video as the inspiration.",
+  "does": [
+   "Uses a projector as the display and a webcam as the input, with no app to install",
+   "Calibrates itself by flashing markers into the projection corners for the camera to find",
+   "Paints strokes with different brushes, including neon glow, dripping ink and 3D spinning marks",
+   "Runs in two windows, one for control and one for the projector, with F for fullscreen",
+   "Has a mouse-and-finger demo on the page, including tic-tac-toe you play by drawing an X"
+  ],
+  "who": "People with a projector and a webcam who want an installation for an event, and anyone who wants to try the idea without the hardware.",
+  "take": "The self-calibration is the part that makes it usable, since lining a projector and a camera up by hand is the reason most of these projects stop at a demo video. The browser demo is a fair way to judge the brushes before hunting for a projector.",
+  "checked": "2026-12-14"
+ },
+ "sphinx": {
+  "what": "A Git hook that makes you answer a question about your own code before it ships. When an agent writes the change, it asks what the change actually does, and keeps asking until your answer is right.",
+  "maker": "Not stated on the page. It ships as the npm package sphinx-understand and names no author.",
+  "does": [
+   "Runs as a Git hook, so it fires on push rather than as a separate review step",
+   "Reads the diff and asks a question specific to that change, such as what happens on a duplicate webhook retry",
+   "Pushes back when the answer is wrong and follows up with a harder question",
+   "Runs on minimal tokens, through your existing coding agent, OpenRouter, or any OpenAI-compatible endpoint",
+   "Installs with npm install -g sphinx-understand"
+  ],
+  "who": "Developers shipping agent-written code who want to keep understanding what lands, and teams worried about review becoming a rubber stamp.",
+  "take": "The example question is the whole argument: a retry that double-charges a customer is exactly the bug a reviewer skims past, and answering it out loud is a different act from approving a diff. Whether it becomes a ritual people click through depends on how good the questions stay.",
+  "checked": "2026-12-14"
+ },
+ "exitpath": {
+  "what": "A guide to open-source replacements for 19 commercial tools, graded by how much work the move actually takes. You say who is moving and who runs the servers, and the grades and hours change to match.",
+  "maker": "Not stated on the page. It names no author or company.",
+  "does": [
+   "Covers 19 tools across office documents, file sync, and more, with the replacements worth considering for each",
+   "Grades each move from moderate to demanding, with an estimate in hours",
+   "Changes the grade based on whether it is one person, a small team or a larger team, and whether you self-host or use a managed service",
+   "Says what transfers and what does not for each replacement",
+   "Lets you plan several moves at once"
+  ],
+  "who": "People and small teams leaving a paid tool who want to know the real cost before starting, rather than a list of alternatives.",
+  "take": "The two questions that set the grade are the right two, because self-hosting a file sync tool alone is a weekend and for a team is a project. Naming what does not transfer is the part most alternative lists leave out.",
+  "checked": "2026-12-14"
+ },
+ "argus": {
+  "what": "A Windows task manager replacement, written in Rust with a GPU-drawn interface. It replaces Task Manager on Ctrl Shift Esc and puts processes, performance, services, startup items, network connections and file locks in one window.",
+  "maker": "Not stated on the page. It publishes version 0.8.0, released 7 December 2026, under AGPL-3.0 with no author or company named.",
+  "does": [
+   "Replaces the system Task Manager and opens on Ctrl Shift Esc",
+   "Reads Windows interfaces directly in Rust and draws its interface on the GPU",
+   "Shows CPU, memory, disk, network and GPU with temperatures and power draw",
+   "Lists processes with CPU, memory, disk read and write, I/O, GPU, network, threads and handles per row",
+   "Covers services, startup items, network connections and which process holds a file",
+   "Ships for Windows 10 and 11 on x64 and ARM64 as a 10.6 MiB installer, and is open source"
+  ],
+  "who": "Windows users who want more than Task Manager shows, and developers who need to know which process is holding a file or eating the GPU.",
+  "take": "Reading native interfaces directly instead of polling WMI is what makes a task manager fast enough to leave open, and GPU drawing keeps the interface smooth while the machine is loaded. The install size and the licence are both unusually modest for this kind of tool.",
+  "checked": "2026-12-14"
+ },
+ "diplay": {
+  "what": "An Android app that brings CarPlay to a car head unit running Android. You install it on the car, not the phone, and it shows maps, music and calls on the dashboard screen.",
+  "maker": "Not stated on the page beyond a GitHub Pages address, shihabal3amri.github.io. It says it needs no jailbreak, dongle, account or authentication server.",
+  "does": [
+   "Brings wired and wireless CarPlay to compatible Android head units, with a DiAuto-style interface",
+   "Installs on the head unit rather than the iPhone",
+   "Needs Android 7.0 or newer, with 7.0 to 8.1 support new and still awaiting vehicle testing",
+   "Supports wireless through the car hotspot, Wi-Fi Direct, or an existing network on the same LAN",
+   "Focuses on BYD cars, and says other brands are unsupported with no plans to add them"
+  ],
+  "who": "BYD owners with an Android head unit who want CarPlay without buying a dongle or a new stereo.",
+  "take": "No dongle and no authentication server is the useful claim, since those boxes are what usually break CarPlay setups. The support boundary is stated as plainly as it should be: other brands may work, but you are on your own, and Android 7 to 8.1 is not yet vehicle-tested.",
+  "checked": "2026-12-14"
+ },
+ "share-your-ai-setup-learn-from-others": {
+  "what": "A place to publish the AI setup you actually use and see other people's, plus a sync tool that keeps your chosen skills identical across your machines.",
+  "maker": "Not stated on the page beyond the mysetup.ai name. No company or author is named.",
+  "does": [
+   "Lets people post their setup so others can see what they are trying and what they moved on from",
+   "Follows other people's setups as they change",
+   "Syncs your chosen skills across all your computers through MySetup Sync",
+   "Shares skills with a team or a community",
+   "Shows profiles with what each person builds, such as one-take AI video clips of 4 to 30 seconds"
+  ],
+  "who": "People running coding agents who keep re-creating the same skills on each machine, and anyone curious how others have theirs arranged.",
+  "take": "Syncing skills is a real annoyance solved, and showing setups is a better discovery surface than a list of prompts. The open question is trust: copying a stranger's setup means running their instructions and tools on your machine.",
+  "checked": "2026-12-14"
+ },
+ "jev-powered-autocorrection": {
+  "what": "An autocorrect experiment listed as jev-powered-autocorrection. The page returned no readable content to us, so what it corrects and how could not be checked.",
+  "maker": "Not stated in anything we could open. It is hosted on levmiseri.com.",
+  "does": [
+   "Presented by the launch listing as autocorrection powered by the Jev model",
+   "Could not be read further: the site returned an empty page to our fetch, so the interface, the platforms and the behaviour are not stated in anything we could open"
+  ],
+  "who": "Not stated on the page, since the page could not be read.",
+  "take": "Autocorrect driven by a model is a different promise from a spell checker, since it can rewrite a sentence rather than fix a word. Whether it does that, and how it handles names and code, is exactly what could not be read.",
+  "checked": "2026-12-14"
+ },
+ "copperhead": {
+  "what": "An open-source AI agent for circuit board design. You give it a hardware requirement in words and it works towards a finished PCB, with simulation and verification built into the loop.",
+  "maker": "Not stated on the page beyond the Copperhead name. It lists backers including Microsoft for Startups, Google for Startups, Activate, Clerk, Supabase, Sarvam AI, Claude for Startups and Hugging Face.",
+  "does": [
+   "Takes hardware requirements as text and works towards an enterprise-grade PCB",
+   "Runs simulation and verification as part of the design loop",
+   "Produces KiCad projects with gerbers, with the schematic, layout and decision log public under an open licence",
+   "Publishes example boards, such as a 555 oscillator with USB-C, a trimmer, a range switch and a BNC connector",
+   "Has 755 GitHub stars and about 1,100 installs a month at the time of writing"
+  ],
+  "who": "Hardware engineers and hobbyists who want a first-pass board from a written brief, and anyone who wants to inspect how an AI agent makes design decisions.",
+  "take": "Publishing the decision log for each board is the honest move, because it lets you see where the agent guessed. Boards at this level are checkable by a person, which is the right scale to judge an agent's hardware work before trusting anything larger.",
+  "checked": "2026-12-14"
+ },
+ "i-recreated-papers-please-but-you-re-deciding-which-yc-start": {
+  "what": "A game built on Papers, Please where you are the one deciding which startups get funded. Documents pile up, a founder waits at the desk, and you approve or reject before the day ends.",
+  "maker": "Bo Lau, credited on the page as the creator.",
+  "does": [
+   "Puts you at a desk with a decision sheet, documents and a founder to interview",
+   "Uses a first-person presentation, with a shutter to raise and lower and an inspect action",
+   "Runs on a clock, with the scene dated a day after demo day and a time of 16:12 in the example",
+   "Offers a handbook of investment review notes to check the paperwork against",
+   "Works through numbered cases, starting with case 01"
+  ],
+  "who": "People who know the venture ritual well enough to laugh at it, and anyone who enjoyed Papers, Please's bureaucratic pressure.",
+  "take": "The joke works because the two bureaucracies rhyme: a term sheet and a visa stamp are both a stranger deciding your future from paper. What the page does not show is whether the decisions have consequences or the cases just repeat, which is the difference between a satire and a toy.",
+  "checked": "2026-12-14"
+ },
+ "aerial-tv": {
+  "what": "A replacement home screen for Chinese smart TVs: no ads, no recommendation feed, just your apps, a wallpaper and Apple TV's aerial screensavers.",
+  "maker": "Not stated on the page. It names no author or company.",
+  "does": [
+   "Replaces the stock launcher with a row of apps on a glass shelf over an aerial wallpaper",
+   "Hides the stock recommendation rows, membership badges and promotions",
+   "Shows hidden system apps such as the app centre and Mi Home",
+   "Arranges apps with a long press: move, put in a folder, hide, see info or uninstall",
+   "Opens a chosen app or input on power-on and on wake from standby",
+   "Adds a control centre for input, network, settings, volume and brightness, with HDMI pinnable to the home screen",
+   "Lets you choose four, five or more apps per row"
+  ],
+  "who": "Owners of Chinese-market smart TVs, particularly Xiaomi, who want a quiet home screen instead of the vendor's advertising.",
+  "take": "The screenshots make the argument: the stock screen is a wall of promotions and the replacement is five apps on a wallpaper. Being able to open straight into an app on power-on is the feature that changes daily use, since it skips the launcher entirely.",
+  "checked": "2026-12-14"
+ },
+ "to-honor-sir-patrick-stewart-enjoy-the-tng-episode-guessing": {
+  "what": "A daily guessing game built from Star Trek: The Next Generation episode stills. You get six attempts to name the episode, and each image clue is easier than the last.",
+  "maker": "Not stated on the page. It is published at tng.episodle.com and names no author.",
+  "does": [
+   "Shows episode images as clues and asks you to name the episode",
+   "Allows six attempts, with each clue getting easier",
+   "Tells you when the season is right even if the episode guess is wrong",
+   "Scores you on how few guesses it took",
+   "Runs one game a day, with a new one tomorrow",
+   "Keeps statistics on games played, wins, win percentage and average winning guess"
+  ],
+  "who": "People who have watched enough Next Generation to recognise an episode from one frame, and anyone who likes a daily puzzle.",
+  "take": "Giving partial credit for the right season is a smart touch, because it keeps a near-miss from feeling like a loss. The daily limit is what keeps a game like this from being solved by brute force in one sitting.",
+  "checked": "2026-12-14"
+ },
+ "openidea": {
+  "what": "An IDE rebuilt in Rust that keeps the habits of the one you already use: the same keymap, the same tool windows, the same search-everything behaviour, in a native app that opens in about a second.",
+  "maker": "Not stated on the page beyond the OpenIDEA name. It names no company or author.",
+  "does": [
+   "Keeps the keymap, tool windows and search behaviour of a JetBrains-style IDE",
+   "Runs natively on macOS, Windows and Linux",
+   "Offers API access to Codex, DeepSeek and Claude models from inside the editor",
+   "Opens a 770-file Python project in 0.9 seconds against 3.1 seconds in IntelliJ IDEA 2026.2.3",
+   "Reaches a settled CPU in 1.1 seconds against 13.2 seconds, uses 169 MB against 2,011 MB, and quits in 0.3 seconds against 5.9",
+   "Was measured on Windows 11 on a 32-core AMD machine with 62 GB of memory, median of five runs"
+  ],
+  "who": "Developers on a JetBrains-style workflow who want their machine's memory back, and anyone working on hardware where a full IDE is heavy.",
+  "take": "The comparison is unusually fair, since the page itself notes that IDEA analyses Python more deeply and that ready is not the same work on both sides. The memory difference, 169 MB against two gigabytes, is the number that will decide it for most people.",
+  "checked": "2026-12-14"
+ },
+ "quake-ported-to-safe-rust-playable-in-browser": {
+  "what": "Quake, ported to safe Rust and playable in the browser. It keeps id's original behaviour as a preset you can reset to, and adds its own set of options on top.",
+  "maker": "Not stated on the page. It names no author, and the port is published as a static site.",
+  "does": [
+   "Runs Quake in the browser with mouse capture or DOS-style arrow-and-Ctrl controls",
+   "Supports weapons, the scoreboard on Tab, and the full menu with video, mouse and always-run options",
+   "Lets you rebind keys and change screen size, brightness and the picture's size",
+   "Separates its own settings into a Slop Options menu",
+   "Resets to Classic, described as id's WinQuake exactly, or to the port's own defaults",
+   "Opens in classic mode from the URL with ?classic"
+  ],
+  "who": "People who want to play Quake without installing anything, and anyone curious about a memory-safe port behaving like the original.",
+  "take": "Keeping an exact Classic reset next to the port's own defaults is the honest way to ship a port, because it lets a player check whether a difference is the game or the port. The page also warns that browsers take over the Escape key in fullscreen, which is the sort of detail only a real session teaches.",
+  "checked": "2026-12-14"
+ },
+ "take-voyager-1-apart-down-to-a-single-memory-chip": {
+  "what": "An interactive page about the two Voyager spacecraft, showing where they are now and letting you take Voyager 1 apart down to a single memory chip.",
+  "maker": "Raj Shekhar, whose site hosts it. No company is named.",
+  "does": [
+   "Places both spacecraft on their current positions from 1977 towards the 2030s",
+   "Offers a guided tour of the spacecraft's parts, down to individual components",
+   "Includes a replay of the launch and the journey",
+   "Covers the famous repair, with a section on watching the fix",
+   "Lets you look around the model rather than only reading about it"
+  ],
+  "who": "People who follow the Voyager missions, and anyone who wants to understand how a 1977 machine is still being repaired from Earth.",
+  "take": "Taking the spacecraft apart is the right way to explain the memory-chip repair, since the story only makes sense once you can see which chip sits where. The timeline running to the 2030s is a reminder that the end of the mission is now within planning range.",
+  "checked": "2026-12-14"
+ },
+ "cornhole-news": {
+  "what": "A Hacker News-style feed of local news, tagged by state. Stories are listed with a source, a state label, points and comments, in the plain layout Hacker News readers know.",
+  "maker": "Not stated on the page. The stories are posted under the account Cornhole News.",
+  "does": [
+   "Lists local news stories in a ranked feed with points and comment counts",
+   "Tags each story with a state, such as Wisconsin, Michigan, Illinois or Minnesota",
+   "Labels the category alongside the source, such as Politics from wpr.org or reuters.com",
+   "Shows the posting account and the date on every item"
+  ],
+  "who": "People who want state and local reporting without a national feed's framing, and who like the Hacker News reading experience.",
+  "take": "Applying the Hacker News format to local news is a clean idea, and the state tag is the part that makes it browsable. The numbers show how early it is: most stories sit at zero or one point, so the ranking is not yet doing much work.",
+  "checked": "2026-12-14"
+ },
+ "hghub": {
+  "what": "A player for your own video library that takes its content from plugins. The app ships no sources of its own, and the page is the developer documentation for writing them.",
+  "maker": "Not stated on the page. It names no author or company, and publishes the app at version 0.0.10 with the plugin protocol at 1.0.0-dev.",
+  "does": [
+   "Keeps the management interface, playback, networking, isolation and the local library in the app, and leaves site data to plugins",
+   "Ships no built-in content sources and no official source list",
+   "Documents building a first plugin: import, search, detail and playback",
+   "Explains the host API for requests, storage and cancellation",
+   "Covers debugging, from a fake host to real QuickJS and the player",
+   "Adds import, listing, updates and subscriptions, and a route for having an agent help write a plugin"
+  ],
+  "who": "Developers who want to plug their own sources into a player, and users willing to write or install plugins rather than rely on bundled sources.",
+  "take": "Shipping no content sources is both the design and the legal position, and the page says so plainly. Calling the protocol a draft is honest, but it means anything written against 1.0.0-dev can break, which is worth knowing before investing in a plugin.",
+  "checked": "2026-12-14"
+ },
+ "a-techno-machine-in-one-html-file-with-verifiable-renders": {
+  "what": "A techno machine built in a single HTML file, with renders published so the output can be checked. The page returned no readable content to us, so the machine itself could not be inspected.",
+  "maker": "Not stated in anything we could open. It is published from a GitHub Pages address, ssx360.github.io.",
+  "does": [
+   "Presented by the launch listing as a techno machine in one HTML file with verifiable renders",
+   "Could not be read further: the page returned an empty document to our fetch, so the interface, the audio and the verification method are not stated in anything we could open"
+  ],
+  "who": "Not stated on the page, since the page could not be read.",
+  "take": "Verifiable renders is the interesting claim, since generated audio is hard to check and harder to reproduce. What that means in practice could not be read, so open it in a browser before relying on the description.",
+  "checked": "2026-12-14"
+ },
+ "pixelfx": {
+  "what": "A collection of pixel art effects, each a small piece of code. The page rendered its heading and the count as zero, so the effects themselves could not be seen.",
+  "maker": "Not stated on the page. It is published from a GitHub Pages address and names no author.",
+  "does": [
+   "Collects pixel art effects, each written as a small piece of code",
+   "Counted zero effects in the version our fetch received, so the gallery is either loaded in JavaScript or currently empty"
+  ],
+  "who": "Not stated in the part of the page we could read.",
+  "take": "A count of zero on a live page is worth flagging rather than smoothing over: either the effects load after the HTML, or the collection is not there yet. Open it in a browser to see which.",
+  "checked": "2026-12-14"
+ },
+ "obvious": {
+  "what": "An agent tool that tries to make each change checkable: it gathers evidence, runs a QA checklist and checks the change against your policies before calling the work done.",
+  "maker": "Obvious, which runs the page. No founders are named.",
+  "does": [
+   "Takes a request such as adding a search box that finds any customer, conversation or invoice",
+   "Shows the change as a branch with the number of pull requests, lines and files touched",
+   "Gathers evidence per change: a recording, before and after states, access log, latency trace and index lag",
+   "Runs a QA checklist with measured results, such as 84 ms at the 95th percentile against a 100 ms target",
+   "Checks the change against stated policies, such as no duplicate components and audit logs on data access",
+   "Runs on web, Mac, iPhone and CarPlay"
+  ],
+  "who": "Teams shipping with agents who need each change to arrive with proof, and who already have written policies a reviewer would otherwise check by hand.",
+  "take": "Attaching evidence and policy checks to each change is a better answer to agent-written code than another model comparison. The CarPlay target is the odd detail in an otherwise serious engineering pitch, and the numbers shown are one worked example rather than a benchmark.",
+  "checked": "2026-12-14"
+ },
+ "i-ve-updated-my-linux-system-call-website-and-api": {
+  "what": "Linux system call tables in one place, grouped by architecture. For each architecture it lists the syscalls with their numbers, arguments and registers, across kernel versions from 3.3 to 7.3.",
+  "maker": "Not stated on the page. It publishes a site and an API at syscall.sh and names no author.",
+  "does": [
+   "Covers 38 architectures, from x64 and arm64 to s390x and LoongArch",
+   "Gives each architecture's syscall count and the kernel version it starts from, such as 369 on x64 since 3.3 and 323 on loongarch64 since 5.19",
+   "Shows arguments and registers for every call, not just the number",
+   "Searches across every architecture at once, with the slash key as a shortcut",
+   "Exposes the same data through an API"
+  ],
+  "who": "People writing assembly, tracing syscalls, or porting software to an architecture they do not know by heart.",
+  "take": "Grouping by architecture with a version range is the right structure, because a syscall number is only meaningful next to both. Having the registers listed is what makes it usable while writing code rather than only while reading a strace.",
+  "checked": "2026-12-14"
+ },
+ "a-gui-for-polishing-the-text-your-coding-agent-writes": {
+  "what": "A Mac app for editing what your coding agent writes before it goes out: the pull request description, the issue, the Slack update. Markdown on the left, the rendered result in the middle, the agent on the right.",
+  "maker": "Not stated on the page beyond the raine.dev domain. It installs a command line tool so agents can call draftmux.",
+  "does": [
+   "Opens a document your agent wrote, with Markdown and its rendered preview side by side",
+   "Keeps the agent's chat in the same window, so you can ask for changes while editing",
+   "Installs a CLI so Pi and Claude Code can call draftmux directly",
+   "Installs from a shell script or a macOS download",
+   "Is aimed at pull request descriptions, issues and Slack updates rather than code"
+  ],
+  "who": "People whose agent writes their prose, who want to fix the tone and the missing context before a colleague reads it.",
+  "take": "The premise is fair: the agent has the context, so it should draft, but the last pass is a human judgement about tone. A tool that puts the preview next to the chat is a small idea that removes a real amount of copy-pasting.",
+  "checked": "2026-12-14"
+ },
+ "aihot": {
+  "what": "A Chinese-language AI news digest. It ranks the day's AI stories by heat, each with a headline, a summary and the outlets that covered it.",
+  "maker": "Not stated on the page. It names no author or company.",
+  "does": [
+   "Collects AI news stories and ranks them by a heat score",
+   "Shows how many outlets covered each story alongside the score",
+   "Carries summaries of each item rather than only a headline",
+   "Pulls favicons from the source outlets into the list",
+   "Publishes in Chinese"
+  ],
+  "who": "Chinese readers who want the day's AI news in one ranked list rather than across a dozen sites.",
+  "take": "Ranking by how many outlets picked a story up is a reasonable proxy for importance, and showing the coverage count makes the number checkable. The page is a digest, so the value depends on how it summarises, which one visit cannot settle.",
+  "checked": "2026-12-14"
+ },
+ "tinnitus-frequency-finder-and-audio-notch-tool": {
+  "what": "A guided four-minute pitch match to find the frequency of your tinnitus, followed by background sound with that frequency notched out.",
+  "maker": "Not stated on the page. It runs at trynotched.com and names no author or clinic.",
+  "does": [
+   "Sets safe, even levels for your ears before starting",
+   "Runs a guided pitch match and gives a frequency with a stated range rather than a single number",
+   "Checks for the classic one-octave mix-up in pitch matching",
+   "Plays rain, ocean and brown noise with a one-octave gap at your frequency",
+   "Runs entirely in the browser, with nothing recorded or sent anywhere",
+   "Says plainly that it is a pitch match, not a hearing test or a diagnosis"
+  ],
+  "who": "People with tinnitus who want to try notched sound, and who would rather start with something free and private than an app that asks for an account.",
+  "take": "Giving a range instead of a precise frequency is the honest choice, since pitch matching is imprecise. The safety step before playing tones, and the line that this is not a diagnosis, are the two things that make a hearing-adjacent tool responsible.",
+  "checked": "2026-12-14"
+ },
+ "cactus-needle-3-8-29mb-automation-models-can-match-deepseek": {
+  "what": "A foundation model small enough to ship inside an app. It comes as a single 8 to 29 MB binary for phones, wearables, robots, cars and microcontrollers, and is aimed at tool calls rather than open chat.",
+  "maker": "Cactus, which publishes the model and reports 496 thousand downloads a month and 21.7 thousand GitHub stars.",
+  "does": [
+   "Ships as one binary between 8 and 29 MB, with 29 to 121 million parameters over 2 to 20 layers",
+   "Runs at 400 to 4,000 decode tokens per second on a Raspberry Pi 5, per the page",
+   "Trades general chat ability to beat models 10 times its size on mobile tool calls",
+   "Matches models two to three times bigger on extraction tasks",
+   "Is built on the company's Simple Attention Network",
+   "Comes with a browser sandbox for trying it without installing anything"
+  ],
+  "who": "Developers putting tool-calling agents on small devices, where a multi-gigabyte model will not fit and the network may not be there.",
+  "take": "Choosing tool calls over chat is the decision that makes the size work, and saying so is more useful than claiming a small model is generally as good. The speed figures are the company's own, on named hardware, which at least makes them checkable.",
+  "checked": "2026-12-14"
+ },
+ "glashutte-trash-clock": {
+  "what": "A working mechanical clock built from rubbish found in Glashütte, Saxony. It runs for about half an hour, shows seconds and minutes, and strikes a gong when the minute hand reaches twelve.",
+  "maker": "Niklas Roy, a mechanical and media artist, who built it in Glashütte in 2026.",
+  "does": [
+   "Runs as a real clockwork made from discarded material found locally",
+   "Shows only seconds and minutes, because the mechanism runs for about half an hour",
+   "Strikes a gong on the minute hand reaching the twelve position",
+   "Triggers an external randomiser just before it runs out of energy",
+   "Doubles as the reference clock for GTC, a time scale the artist invented by blending GMT and UTC"
+  ],
+  "who": "People who like machines made from what was lying around, and anyone amused by a clock that admits its own limits.",
+  "take": "Limiting the dial to what the mechanism can actually keep is a small honest design decision, and the randomiser before it winds down is a nice joke about a clock that cannot be trusted overnight. Naming a time scale after a trash clock is the sort of thing that only works when the object is real.",
+  "checked": "2026-12-14"
+ },
+ "horizon": {
+  "what": "Minecraft: Java Edition, rewritten in Rust. It runs the same world and the same game logic, with the port checked against the vanilla game by differential harnesses.",
+  "maker": "Not stated on the page. It publishes a launcher at version 0.2.109 for Windows, macOS and Linux, with no author or company named.",
+  "does": [
+   "Rebuilds the Minecraft Java Edition 26.3 client and its game logic in Rust, one subsystem at a time",
+   "Checks the port against the vanilla game with differential harnesses, aiming for identical outputs from identical inputs",
+   "Claims 150 frames per second against 50 in the standard launcher on the same machine",
+   "Ships as a 83.9 MB launcher with 1,214,466 downloads at the time of writing",
+   "Lets you drag a slider to compare against your own frame rate"
+  ],
+  "who": "Minecraft players on hardware that struggles with the Java client, and anyone interested in a large port being verified rather than eyeballed.",
+  "take": "Differential testing against the original is the right way to claim a port behaves the same, and it is a much stronger statement than a frame-rate chart. The frame-rate number comes from the project itself on unnamed hardware, so treat 3x as the claim to test on your own machine.",
+  "checked": "2026-12-14"
+ },
+ "diagram-design": {
+  "what": "A skill that makes your coding agent draw editorial diagrams: 54 types, output as self-contained HTML and SVG, then matched to your site's brand in about a minute.",
+  "maker": "Not stated on the page beyond the project name. It is open source under MIT and reports more than 17 thousand GitHub stars and a first place on GitHub Trending.",
+  "does": [
+   "Gives a coding agent 54 diagram types to choose from",
+   "Draws each diagram as self-contained HTML and SVG, with no build step and no Figma",
+   "Brand-matches the output to your own site in about a minute",
+   "Shows the same content twice, with and without the skill, so the difference is visible",
+   "Works with six different agents"
+  ],
+  "who": "People who need a diagram for a post or a deck and can already get the content right but not the look.",
+  "take": "The side-by-side of the same content with and without the skill is the most persuasive thing on the page, because the failure mode of AI diagrams is visible immediately. No build step and plain SVG means the output can be dropped into a page, which is where most diagram tools lose people.",
+  "checked": "2026-12-14"
+ },
+ "createos-sandbox": {
+  "what": "A layer for putting AI agents into production: deploy, isolate, monitor and audit them, in the vendor's cloud, your own VPC or on-premise.",
+  "maker": "CreateOS, which runs the site. No founders are named.",
+  "does": [
+   "Sits under the tools you already build agents with, rather than replacing them",
+   "Deploys, isolates, monitors and audits agents in its cloud, your VPC or on-premise",
+   "Adds guardrails, with blocked replies logged, such as an off-topic answer stopped on a support triage agent",
+   "Indexes knowledge base documents and tracks policy libraries",
+   "Manages roles and permissions across a workspace",
+   "States ISO 27001 and SOC 2 Type II certification"
+  ],
+  "who": "Teams that have working agents and now need permissions, isolation and an audit trail before letting them touch real systems.",
+  "take": "The pitch is the unglamorous half of agents, which is where most deployments actually stall. The dashboard shown is a demo with made-up numbers, so the certifications and the isolation model are the parts worth checking rather than the guardrail count.",
+  "checked": "2026-12-14"
+ },
+ "asm-bots-core-war-in-real-8086-machine-code": {
+  "what": "Core War with real 8086 assembly. You write a bot in machine code, it loads into a shared 64 KB arena, and it fights other bots until one is left.",
+  "maker": "Not stated on the page. It publishes the game at asmbots.io and names no author.",
+  "does": [
+   "Loads every bot into one shared 64 KB core and runs the fight, with each battle replayable from a link",
+   "Has an editor for writing 8086 bots of varying sizes, in weight classes",
+   "Includes a debugger that steps a bot forward and back",
+   "Runs ladders that never close, where a bot's rank on the hill is its score",
+   "Holds tournaments: brackets, round robins, melees and a weekly championship per weight class",
+   "Documents the machine and every instruction, and offers an API and a skill so an AI agent can write and submit bots"
+  ],
+  "who": "Assembly programmers and Core War players, and anyone who wants a game where the contest is entirely in the code.",
+  "take": "Fighting inside a shared 64 KB core in real 8086 machine code is a much harsher constraint than a modern Core War variant, and it makes the weight classes meaningful. The agent route is the modern touch: the docs, a skill and API tokens, so a bot can be written without a human at the keyboard.",
+  "checked": "2026-12-14"
+ },
+ "nfc-energy-harvesting-pcb-business-card-with-an-mcu": {
+  "what": "A business card that lights up. It has no battery: tap it against a phone and NFC powers a small microcontroller and 21 LEDs through an animation.",
+  "maker": "Wilson Harper, who documents the build on his own site and publishes the repository. The project was discussed on Hacker News and featured by Adafruit, Hackaday and Microchip.",
+  "does": [
+   "Harvests power from a phone's NFC field to run an MCU and 21 LEDs",
+   "Plays an animation when the card is tapped against a phone",
+   "Needs no battery and no charging",
+   "Ships as an open repository with the design files",
+   "Started in May 2026 as a way to learn PCB design, and took three months"
+  ],
+  "who": "People who want a business card nobody throws away, and anyone learning PCB design who wants a project with a real constraint.",
+  "take": "Running an MCU and 21 LEDs from an NFC field is a tight power budget, which is what makes it a real design rather than a novelty. The write-up says the easy project was not easy, which is more useful to another beginner than a tidy result.",
+  "checked": "2026-12-14"
+ },
+ "the-zelda-timeline-to-catch-up-before-the-ocarina-of-time": {
+  "what": "A guide to the Zelda timeline for people who want to be caught up before playing Ocarina of Time. It follows Nintendo's official order and explains the branch after that game.",
+  "maker": "Not stated on the page. It runs at legendofhyrule.com and names no author.",
+  "does": [
+   "Presents Nintendo's official timeline rather than a fan theory",
+   "Explains the split after Ocarina of Time into the child, adult and fallen-hero eras",
+   "Retells each era's story in order, from Skyloft and Skyward Sword through the Picori Festival and the Four Sword",
+   "Is written as a catch-up, so a new player can start at Ocarina of Time without missing the setup"
+  ],
+  "who": "People about to play Ocarina of Time for the first time, and anyone who has played it and never understood the timeline split.",
+  "take": "Separating the official order from fan theories is the right call, since the timeline arguments are mostly about what Nintendo has not said. A catch-up that stops at Ocarina of Time is also a sensible scope, because everything after it is what the game itself explains.",
+  "checked": "2026-12-14"
+ },
+ "replica-skill": {
+  "what": "A one-person AI agent studio: agents built for founders and teams, plus a free lab that teaches leaders to build their own.",
+  "maker": "OpusJake, who introduces himself on the page in the first person as the builder of the agents and the teacher of the lab. No company is named.",
+  "does": [
+   "Builds and runs AI agents for founders and small teams",
+   "Shows the agent working in public, with each tool call and its timing visible",
+   "Offers Opus Lab, a free way for leaders to become more fluent with AI",
+   "Presents agents as doing the work of a full team, with a demo that drafts replies and reorganises an org chart"
+  ],
+  "who": "Founders and team leads who want agents built for them, and leaders who would rather learn to build them than buy them.",
+  "take": "Showing the tool calls with timings is a confident way to sell agent work, because it lets a buyer see the shape of the job instead of a claim. One person claiming the output of a full team is the line to test, and the demo itself includes a failed step, which is honest.",
+  "checked": "2026-12-14"
+ },
+ "koi-rest": {
+  "what": "A virtual koi pond: a small, calm page with painted koi you can watch. It was built by a developer between jobs as a replacement for the balcony zen garden he had not finished.",
+  "maker": "Paul Glushak, who introduces himself on the page as a developer with ADHD who was unemployed as of August and built the pond with AI rather than learning JavaScript first.",
+  "does": [
+   "Draws a koi pond with a digital painting as its base",
+   "Runs in the browser with nothing to install",
+   "Is meant to be left open as something calm to look at"
+  ],
+  "who": "Anyone who wants a quiet page in a browser tab, and people who like small personal projects with a story attached.",
+  "take": "The about page is the best part: he did not know JavaScript, could not face learning it, and used AI to make the thing anyway. That is a more honest account of how a lot of small projects get finished now than any tool announcement.",
+  "checked": "2026-12-14"
+ },
+ "petal-open-source-coscreen-screenhero-finally-free": {
+  "what": "Open-source pair programming over a screen share: low-latency, high-resolution sharing with remote control, so a colleague can click and type in your window.",
+  "maker": "The team behind CoScreen, who describe Petal as their open-source release. No individuals are named.",
+  "does": [
+   "Shares a screen at high resolution with low latency",
+   "Lets a collaborator click, scroll and type in any shared window as if it were theirs",
+   "Runs as a native app, with Linux support stated as coming next",
+   "Is free and open source",
+   "Handles code editing and browser windows in the same session, as the demo shows"
+  ],
+  "who": "Developers who pair remotely and find ordinary screen sharing too slow, and teams that cannot use a paid tool for it.",
+  "take": "Remote control per window rather than the whole screen is the detail that makes pairing work, because it keeps the rest of your desktop private. Linux not being ready yet is worth knowing before recommending it to a mixed team.",
+  "checked": "2026-12-14"
+ },
+ "machine0-yc-s26": {
+  "what": "Cloud computers for AI agents, sold by the minute. The machines stay on until you stop them, with up to 60 vCPUs, 240 GB of memory and GPUs, and are meant to be driven through a CLI or MCP.",
+  "maker": "machine0, which the listing identifies as a Y Combinator company. The page does not name founders, and shows customers and backers without explaining either list.",
+  "does": [
+   "Provides persistent virtual machines that remain on unless stopped or suspended",
+   "Scales to 60 vCPUs, 240 GB of memory and GPUs",
+   "Bills by the minute with dedicated resources and static IPs",
+   "Ships NixOS or Ubuntu images with tools pre-installed, with reproducible builds through Nix flakes or Ansible",
+   "Installs with a single shell command and is designed for CLI or MCP use by agents"
+  ],
+  "who": "People running long agent jobs that outlast a laptop session, and teams that want a reproducible machine an agent can drive.",
+  "take": "Persistence and per-minute billing are the two things that matter for agent work, since an agent that loses its machine loses its context. Reproducible images are the quiet selling point: an agent's environment is part of its result.",
+  "checked": "2026-12-14"
+ },
+ "hn-watch": {
+  "what": "The Hacker News front page with a short explainer video attached to every story. You click a title and watch instead of reading.",
+  "maker": "Not stated on the page. It shows no author or company name.",
+  "does": [
+   "Lists the Hacker News front page in order, with points, comments and age",
+   "Attaches a short video explainer to each story",
+   "Links the original article alongside the video",
+   "Opens the video when you click the title"
+  ],
+  "who": "People who would rather watch a minute of explanation than open ten tabs, and anyone scanning Hacker News on a phone.",
+  "take": "Attaching an explainer to every story is a large amount of production for a feed that turns over daily, so the question is how the videos are made. The page does not say, and that is the thing to know before trusting one over the article.",
+  "checked": "2026-12-14"
+ },
+ "spotifast": {
+  "what": "A Spotify client for Linux, macOS and Windows written in Rust. It replaces the desktop app's embedded Chromium with a native window, and adds a ten-band equaliser, Winamp skins and MilkDrop.",
+  "maker": "Not stated on the page beyond the project name. It reports 11,750 stars and is built on fastframe.",
+  "does": [
+   "Runs as a native program instead of drawing its interface with Chromium",
+   "Draws a frame of the Home screen in 0.166 ms, per the page",
+   "Ships a 14 MiB Windows installer for 0.17.3, with a 21 MiB DEB and a 36 MiB Mac build for both chips",
+   "Includes a ten-band equaliser",
+   "Supports Winamp skins and MilkDrop visualisations",
+   "Installs from a shell script"
+  ],
+  "who": "Spotify users on older or low-power machines who find the official app heavy, and anyone who misses Winamp skins.",
+  "take": "The argument is specific and testable: the official app is a browser in disguise, and a native window is smaller and faster. What the page does not address is the risk that comes with any unofficial client, since it sits between you and your account.",
+  "checked": "2026-12-14"
+ },
+ "betterwispr": {
+  "what": "Dictation for macOS that runs on the machine. You hold Option Space in any app and talk, and it removes the ums and false starts, spells names your way and writes in a style you set per app.",
+  "maker": "Not stated on the page beyond the BetterWispr name. It is open source and free, for macOS 14 and later.",
+  "does": [
+   "Dictates into any app with Option Space",
+   "Cleans up the transcript, dropping filler words and false starts",
+   "Learns the spelling of names you use and keeps it",
+   "Applies a different writing style for each app",
+   "Runs speech models locally, with no account and nothing sent off the machine",
+   "Includes meeting notes"
+  ],
+  "who": "Mac users who dictate often and do not want their speech going through a cloud service.",
+  "take": "Local models plus per-app styles is a combination the big dictation tools do not offer, and it is the reason to pick this one. The speed comparison on the page is labelled as an illustration rather than a benchmark, which is the right way to present a simulated number.",
+  "checked": "2026-12-14"
+ },
+ "live-map-of-u-s-flights-during-tonight-s-faa-nationwide": {
+  "what": "A live map of United States air traffic built around one event: the FAA's nationwide ground stop on 13 November 2026. It shows tracked flights now and replays the shutdown against the same time a week earlier.",
+  "maker": "Not stated on the page. It runs at grounds.top and names no author.",
+  "does": [
+   "Shows commercial flights over the U.S. live, split by altitude band",
+   "Compares departures in the last 30 minutes with the same window a week earlier",
+   "Replays the ground stop, which began at 3:54 PM Eastern on 13 November 2026",
+   "Counts departures missed since 3:30 pm and how far traffic is from normal",
+   "Offers a live view and a replay side by side"
+  ],
+  "who": "People who want to see what a ground stop actually looks like, and anyone tracking the effects of that day on air travel.",
+  "take": "Comparing against the same hour a week earlier is the right control, because a raw flight count says nothing without a baseline. Building a page around a single event also dates it honestly, since the live view and the replay will diverge as the memory fades.",
+  "checked": "2026-12-14"
+ },
+ "edge0": {
+  "what": "On-device AI models for language and speech, built to run on low-power hardware with no per-use cost. The claim is a 35-billion-parameter model running on modest devices by streaming expert weights from an SSD.",
+  "maker": "Edge0, which runs the site. No founders are named.",
+  "does": [
+   "Runs inference on the device rather than in the cloud, so data stays on the hardware",
+   "Streams expert weights from an SSD to run a 35-billion-parameter model with a small active memory footprint",
+   "Covers products from phones and laptops to earbuds, glasses and toys",
+   "Charges nothing per use, since there are no tokens to buy",
+   "Works offline",
+   "Covers both language and voice models"
+  ],
+  "who": "Hardware makers putting assistant features into devices, and teams that cannot send user data to a cloud model.",
+  "take": "Streaming experts from storage is a real technique for fitting a large model into small memory, and it is honest about the trade: the SSD becomes part of the inference path, so speed depends on storage. Whether a 35B model runs well on a toy's hardware is the claim to test.",
+  "checked": "2026-12-14"
+ },
+ "comfyui": {
+  "what": "Professional control of visual AI: a node-based interface where you build an image pipeline yourself instead of typing a prompt and hoping. The page shows camera angle and colour controls driving a generated image.",
+  "maker": "Comfy, which runs the site and publishes ComfyUI. No individual authors are named.",
+  "does": [
+   "Builds image generation as a graph of nodes rather than a single prompt box",
+   "Exposes controls such as 3D camera angle and hue, shown changing the output in place",
+   "Runs locally with open models, as the open-source ComfyUI does",
+   "Targets people who want reproducible, adjustable pipelines"
+  ],
+  "who": "People producing images at volume who need the same result twice, and anyone who wants to control a model's output rather than reroll it.",
+  "take": "Node graphs are the reason ComfyUI became the tool professionals use: the pipeline is explicit and repeatable. The cost is the same thing, since a graph is a program and most people would rather not write one.",
+  "checked": "2026-12-14"
+ },
+ "openbot": {
+  "what": "A desktop app for running a team of AI agents on your own computer. Each agent has a role and a workspace, and they hand work to each other while you watch the conversation.",
+  "maker": "Not stated on the page. It ships for macOS, Windows and Linux plus iOS and Android, and is free for personal use.",
+  "does": [
+   "Runs Codex, Claude, Gemini, Grok and your own models in one persistent workspace",
+   "Gives each agent its own role, instructions and workspace",
+   "Lets agents message one another, hand off tasks, share files and review each other's work",
+   "Runs on a subscription you already have, on your machine or a server",
+   "Shows the handoffs as a conversation, with named agents taking and returning tasks"
+  ],
+  "who": "People already paying for more than one model who want them working together on a job rather than in separate windows.",
+  "take": "Making handoffs visible is the part that matters, because a team of agents is only useful if you can see who took what and who approved it. Free for personal use and running on your existing subscriptions means the cost to try it is a download.",
+  "checked": "2026-12-14"
+ },
+ "hexby": {
+  "what": "A design tool that works inside your codebase, so coding agents get better at interface work. You connect a repo, see a map of its components, and design against the real components rather than a mock.",
+  "maker": "Not stated on the page beyond the Hexby name. No company or author is named.",
+  "does": [
+   "Connects to your repository and visualises its components",
+   "Lets you work on a single component or the whole page view",
+   "Has a design mode with generated alternatives to choose between",
+   "Updates every component from one chosen direction",
+   "Tours in five chapters: connect, visualise, design, review and ship",
+   "Works with AI coding agents rather than replacing them"
+  ],
+  "who": "Front-end teams whose agents write code but produce interfaces that look generic, and designers who want to work in the real component set.",
+  "take": "Designing against real components is the right constraint, since most AI design output fails when it meets an existing design system. Whether the generated alternatives respect the system's rules or just resemble them is the thing a demo cannot settle.",
+  "checked": "2026-12-14"
+ },
+ "medgemma-2": {
+  "what": "Google's open models for medical text and image understanding, built on Gemma 4. They come in two sizes, one for servers and one for edge devices, and add tool calling for clinical workflows.",
+  "maker": "Google, publishing through its Health AI Developer Foundations programme. The page does not name individual researchers.",
+  "does": [
+   "Handles medical text and images, including pathology, dermatology, ophthalmology and radiology",
+   "Adds native medical tool calling and grounding over the earlier MedGemma",
+   "Ships as a 26B mixture-of-experts model and a smaller E4B model for edge devices",
+   "Handles clinical audio through MedASR, natively on the E4B model only",
+   "Works with unstructured notes and FHIR records, and supports multi-step tool calls, code generation and document extraction"
+  ],
+  "who": "Developers building clinical applications who need an open model they can run themselves, including on device.",
+  "take": "Publishing two sizes with an edge variant is a practical decision, because clinical settings rarely have a data centre next to the patient. The page describes capabilities rather than accuracy on clinical tasks, which is the number a health developer actually needs before shipping.",
+  "checked": "2026-12-14"
+ },
+ "vegetable-gardening-for-engineers": {
+  "what": "A long guide to growing vegetables at home, written for people who want the detail a gardening book leaves out and the quiet that social media will not give them.",
+  "maker": "John Chang, who wrote it as a personal learning document and invites pull requests and email corrections.",
+  "does": [
+   "Explains how to grow vegetables at home from first principles",
+   "Pulls together agricultural extension material, commercial crop guides, biology courses, farmer training and workshop techniques",
+   "Collects the data and advice that popular books and videos leave scattered",
+   "Is published as an open document that accepts corrections"
+  ],
+  "who": "Engineers and other systems-minded people who want a reference with the reasoning shown, rather than a list of tips.",
+  "take": "Saying the document came from dissatisfaction with books that were too shallow and feeds that were too noisy is the right framing, and the source list is unusually broad. A personal learning document is also honest about its status: useful, not authoritative.",
+  "checked": "2026-12-14"
+ },
+ "claude-cage": {
+  "what": "A small Debian environment that runs Claude Code and Claude Desktop in isolation on macOS, Windows and Linux, with controlled access to your machine through MCP plugins instead of full access.",
+  "maker": "Not stated on the page beyond the Claude Cage name. It is published from a GitHub Pages site and names no author.",
+  "does": [
+   "Runs the official Claude Code and Claude Desktop in one Debian 13 environment across all three desktop platforms",
+   "Puts the terminal, browser, editor and plugin marketplace in one workspace",
+   "Shares project folders only as needed, and manages network access separately",
+   "Lets Claude call host capabilities through standard MCP plugins, with permission boundaries and a user confirmation for each call",
+   "Can connect to your own servers, or continue a session from a phone"
+  ],
+  "who": "People who want Claude working on their machine without giving an agent the keys to everything, and who are willing to run a small Linux environment to get it.",
+  "take": "The argument is stated well: Claude itself may be safe but its harness and the pages it reads are not. Isolating the harness and exposing capabilities as confirmed plugin calls is a stronger position than either a proxy or handing over SSH.",
+  "checked": "2026-12-14"
+ },
+ "how-random-are-you": {
+  "what": "A test of how random you are. You say numbers from 1 to 9 out loud and the page seals a guess before each one, then shows how your sequence compares with a psychology study.",
+  "maker": "Not stated on the page. It runs at lab.specr.net and names no author.",
+  "does": [
+   "Listens to spoken numbers in the browser, using a 31 MB speech pack that downloads once",
+   "Seals its guess in an envelope before each number, then opens it",
+   "Treats the first ten numbers as a warm-up",
+   "Compares your ticket with 206 people from a psychology study",
+   "Lets you type instead of speaking, with a note that typing changes the result",
+   "Keeps your audio in the page rather than sending it anywhere"
+  ],
+  "who": "People who like being measured, and anyone curious about how bad humans are at producing randomness.",
+  "take": "The sealed guess before each number is what makes this a test rather than a toy, since it rules out the page fitting your answers afterwards. Being upfront that typing changes the result is the sort of caveat most quiz pages leave out.",
+  "checked": "2026-12-14"
+ },
+ "alloy-css-dialogs-menus-and-tabs-that-work-with-javascript": {
+  "what": "A CSS library whose example is a working invoice screen: a table with statuses, totals and actions, plus dialogs, menus and tabs that behave correctly without JavaScript.",
+  "maker": "Not stated on the page beyond the Alloy name. No author or company is named.",
+  "does": [
+   "Ships an example invoice app with 24 invoices, totals, overdue counts and payment timing",
+   "Renders a data table with statuses, amounts and per-row actions such as edit, download and remind",
+   "Provides dialogs, menus and tabs that work without JavaScript",
+   "Is presented as a CSS library rather than a framework"
+  ],
+  "who": "Front-end developers who want interactive components that degrade properly, and anyone building an admin screen without a framework.",
+  "take": "Interactive components that work without JavaScript are harder than they look, and an invoice table is a fair demo because it exercises real layout. The example is a single screen, so the library's depth beyond tables and menus is what the page leaves you to find out.",
+  "checked": "2026-12-14"
+ },
+ "an-image-only-some-users-can-see": {
+  "what": "A demonstration page that is itself an image file, in a format only some browsers can display. Visitors on unsupported browsers see nothing, which is the point.",
+  "maker": "Not stated on the page. It is hosted on d.erenrich.net as a single image file.",
+  "does": [
+   "Serves an image file as the page itself rather than embedding one in HTML",
+   "Shows a message only to the visitors whose browser can decode the format",
+   "Could not be read as text by us, because the address returns an image rather than a document"
+  ],
+  "who": "People interested in how much of a page can be a single file, and anyone checking what their browser supports.",
+  "take": "The title is the whole argument: a page that some users cannot see is a real risk when the page is an image in a newer format. Worth opening in your own browser to see which side of that line you are on.",
+  "checked": "2026-12-14"
+ },
+ "open-seo-mcp-claude-skills": {
+  "what": "A way to connect Google Ads and Meta Ads accounts to Claude through MCP, so the assistant can audit accounts, create campaigns, schedule actions and optimise budgets from a chat.",
+  "maker": "Ryze AI, which publishes the guide on its own site. No individuals are named.",
+  "does": [
+   "Connects ad accounts to Claude in one click, per the page",
+   "Runs account audits and creates campaigns from a conversation",
+   "Schedules actions rather than only reporting",
+   "Offers a budget optimiser",
+   "Works across Google Ads and Meta Ads"
+  ],
+  "who": "Marketers already using Claude who want to act on ad accounts without switching tools, and agencies managing several accounts.",
+  "take": "Letting an assistant write to live ad accounts is a serious permission to grant, and the page frames it as convenience. Before connecting anything, the questions that matter are what the MCP server can read, whether it can spend, and how an action is confirmed.",
+  "checked": "2026-12-14"
+ },
+ "making-a-flexible-neon-t-shirt-with-led-filaments": {
+  "what": "A write-up of building a wearable neon sign: flexible LED filaments sewn into a shirt, designed and assembled in under a week for a neon-themed work event.",
+  "maker": "Scott Bezek, who wrote it up on his blog on 8 October 2026 and publishes the build files in a repository.",
+  "does": [
+   "Uses flexible LED filaments to make a shirt glow like a neon sign",
+   "Was built in a few days after the event was announced less than a week in advance",
+   "Includes a rough parts list and the assembly process",
+   "Shows photos and video of the finished shirt being worn",
+   "Publishes the build in an open repository"
+  ],
+  "who": "People who make wearables, and anyone who has a box of interesting parts waiting for an excuse.",
+  "take": "A deadline of under a week is the honest constraint here, and the write-up shows what that costs: a rough parts list rather than a polished kit. Filament LEDs are the right choice for a shirt because they bend with the fabric, which is why the result looks like neon rather than a circuit board.",
+  "checked": "2026-12-14"
+ },
+ "the-shell-email": {
+  "what": "An argument that email is the right interface for working with several AI agents at once. Each email thread becomes a session, and threads can hold a group.",
+  "maker": "Machtiani, which publishes the post and links what it built on GitHub. No individuals are named.",
+  "does": [
+   "Treats each email thread as an agent session",
+   "Supports group conversations inside a thread",
+   "Works from any device and in poor network conditions, which the post argues is the point",
+   "Compares email to the shell, as a composable interface that already solved asynchronous work"
+  ],
+  "who": "People running multiple agents who are tired of being tied to one vendor's app, and teams already living in email.",
+  "take": "The comparison is a good one: email already handles queues, threads and multiple participants, and an agent session needs all three. Whether email's latency is acceptable for an interactive agent is the question the post does not answer.",
+  "checked": "2026-12-14"
+ },
+ "mika": {
+  "what": "An AI assistant that lives on an Android phone and operates apps on a hidden background screen, so you can keep using the phone while it works.",
+  "maker": "Not stated on the page beyond the Mika name. It is open source, free, and needs no root, at version 0.1.52.",
+  "does": [
+   "Runs tasks on a background screen while you keep using the phone",
+   "Operates apps, browses the web, runs code, makes images and handles calls",
+   "Stops before checkout for your approval, as in the takeout reorder demo",
+   "Takes one spoken sentence as the instruction, through a capsule you tap",
+   "Shows real screen recordings of each capability rather than mock-ups"
+  ],
+  "who": "Android users who want an assistant that can actually drive apps, and who are willing to grant that level of access.",
+  "take": "A hidden background screen is the practical way to let an agent use real apps without hijacking the phone, and stopping before payment is the right default. Open source and no root make the permissions auditable, which matters for something that can read your screen.",
+  "checked": "2026-12-14"
+ },
+ "hacking-a-20-4g-wireless-hotspot-into-a-texting-device": {
+  "what": "A 20-dollar 4G hotspot converted into a texting device: the sort of small screen-and-keyboard gadget people buy as a minimalist phone, built from a cheap modem instead.",
+  "maker": "bkovac, who documents the build on a GitHub Pages site and explains it started from a desk full of parts he had not put away.",
+  "does": [
+   "Turns a cheap 4G hotspot into a device that can send and receive texts",
+   "Uses an MF800 modem, after trying other models that lacked a battery or enough space",
+   "Documents the hardware, the software and the dead ends",
+   "Is presented as a home-made alternative to a commercial minimalist communicator"
+  ],
+  "who": "People who want a distraction-free phone without paying for one, and anyone who enjoys a build that starts with parts already on the desk.",
+  "take": "The write-up names the models that did not work and why, which is the most useful part for anyone repeating it. Twenty dollars of hardware plus a weekend is a fair trade against a device that costs hundreds.",
+  "checked": "2026-12-14"
+ },
+ "device-a-free-open-source-daw-for-mac-windows-and-linux": {
+  "what": "A free digital audio workstation for recording, writing, arranging and mixing whole songs, with 44 built-in instruments and effects and support for your own plugins.",
+  "maker": "Not stated on the page beyond the Device DAW name. Version 0.5 runs on macOS, Windows and Linux and is free.",
+  "does": [
+   "Records, arranges and mixes a full song in a single window",
+   "Ships 44 built-in instruments and effects, with reverb and delay returns",
+   "Loads your own plugins",
+   "Includes a demo song, Night Drive, rendered entirely with the built-in instruments and effects",
+   "Has no subscription"
+  ],
+  "who": "People making music who do not want a subscription, and anyone learning production who needs a DAW that does not cost more than their interface.",
+  "take": "Rendering the demo song from the built-in instruments is a fair way to show what the DAW sounds like, since nothing is hidden behind third-party plugins. At version 0.5 it is early, so the question is stability during a long session rather than features.",
+  "checked": "2026-12-14"
+ },
+ "m3e-canvas": {
+  "what": "A canvas of Material 3 Expressive interface components, in Japanese, with sections for buttons, navigation, inputs, dialogs and layout.",
+  "maker": "Not stated on the page beyond a GitHub repository link. No author or company is named.",
+  "does": [
+   "Collects Material 3 Expressive components in one canvas",
+   "Groups them by part: buttons, navigation, toolbars, tabs, search, lists, inputs, dialogs and layout",
+   "Lets you favourite and share components, with layers, palette, rounded corners, text fields and animation controls",
+   "Offers translation and an auto-layout action",
+   "Links to its source on GitHub"
+  ],
+  "who": "Android and web developers exploring Material 3 Expressive, and designers who want to see the components before committing to the style.",
+  "take": "A canvas that shows every component at once is the fastest way to judge a design language, and Material 3 Expressive is new enough that most people have not seen it. The page is in Japanese, which is worth knowing before opening it.",
+  "checked": "2026-12-14"
+ },
+ "hacker-news-without-ai": {
+  "what": "A Hacker News reader with a filter for AI stories, so you can read the front page without them. It also lets readers mark a story as slop.",
+  "maker": "Not stated on the page. It runs at hcker.news and names no author.",
+  "does": [
+   "Reads Hacker News in a ranked list with time, upvotes and comments sortable",
+   "Excludes AI stories, with the filter visible in the URL",
+   "Lets you upvote, flag, favourite and hide stories",
+   "Adds a report-as-slop action with a yes or no choice",
+   "Groups stories by day, with an option to open all of today's stories"
+  ],
+  "who": "Hacker News readers who want the front page minus one recurring topic, and anyone who wants a hand in marking low-effort posts.",
+  "take": "A filter for one subject is a small feature that changes the whole experience for the people who want it. The slop report is the more interesting idea, since it puts the judgement in readers' hands rather than a classifier's, with all the inconsistency that implies.",
+  "checked": "2026-12-14"
+ },
+ "ledge-sh": {
+  "what": "Markdown notes that run things: shell commands, code, SQL and AI prompts, with each note holding its own workspace and saved profiles.",
+  "maker": "Not stated on the page beyond the Ledge name. No author or company is named.",
+  "does": [
+   "Runs shell commands inside a note and keeps the output with it",
+   "Supports code in several languages, SQL queries and AI prompts in the same document",
+   "Keeps workspaces and profiles, such as a Stripe profile holding an API key and a database URL",
+   "Shows a worked example querying the Stripe API and summarising subscription plans",
+   "Links notes together so a command can rely on context written in another note"
+  ],
+  "who": "Developers who keep a scratchpad of commands and queries, and who want the output to stay next to the command that produced it.",
+  "take": "Notes that execute are useful precisely because the result is recorded beside the command, which a terminal scrollback loses. Keeping credentials in a profile is convenient and also the thing to check carefully, since a note that runs code is a note that can run anything.",
+  "checked": "2026-12-14"
+ },
+ "aws-emulator": {
+  "what": "A local emulator of the AWS APIs. You point the AWS CLI or an SDK at it and run your code without calling AWS, with no account needed.",
+  "maker": "Amazon Web Services, which publishes it in its own documentation. No individual engineers are named.",
+  "does": [
+   "Serves an AWS API endpoint locally, on a development machine or in CI",
+   "Needs no AWS account, and requests go to the emulator rather than AWS",
+   "Has no graphical interface: you set environment variables to point the CLI or SDK at its endpoint",
+   "Can run in embedded mode",
+   "Costs nothing itself, since you only pay for real AWS resources when you deploy"
+  ],
+  "who": "Teams that want tests to run without network access or cloud spend, and CI pipelines that should not depend on a live account.",
+  "take": "An official emulator is a meaningful change, because the alternatives have been community projects with partial coverage. The honest caveat is coverage: an emulated API is not the real one, so tests can pass locally and still fail on a service the emulator does not model.",
+  "checked": "2026-12-14"
+ },
+ "gaussian-splat-of-a-blue-morpho-didius": {
+  "what": "A 3D scan of a blue morpho butterfly, viewable in the browser as a gaussian splat. The specimen was shot from 178 angles and rebuilt as a scene you can orbit.",
+  "maker": "Dany Bittel, posting as danylyon on SuperSplat, with the specimen sponsored by Chris Bennett. It was trained in Postshot.",
+  "does": [
+   "Shows a blue morpho butterfly as an interactive 3D gaussian splat",
+   "Was captured from 178 perspectives, each about 60 focus-stacked images",
+   "Stacks the focus in OpenFocus before training",
+   "Ships as a 290.93 MB scene that loads in the browser",
+   "Lets you orbit the model, with comments and replies under it"
+  ],
+  "who": "People interested in photogrammetry and gaussian splats, and anyone who wants to look closely at an iridescent wing.",
+  "take": "Focus stacking is the detail that makes this work, since a butterfly's wing has depth that a single shot cannot hold. The author answers a question about colour honestly, saying the correction was mainly to lift the darks rather than to fake the shine.",
+  "checked": "2026-12-14"
+ },
+ "niubigeo": {
+  "what": "A service that checks how AI assistants describe your product. You enter a website, app or repository and it reports what ChatGPT, Claude, Gemini and Perplexity say about it, and whether you are cited at all.",
+  "maker": "NiubiGEO, which runs the site. No founders are named.",
+  "does": [
+   "Asks the major assistants buyer-style questions such as what the best alternatives are",
+   "Reports per assistant whether your product was found, mentioned inaccurately or missing",
+   "Collects the evidence behind each verdict",
+   "Gives a free profile confirmation before anything paid",
+   "Continues into human testing, publishing, community distribution and product trials"
+  ],
+  "who": "Small teams who suspect AI assistants misdescribe them, and marketers moving budget from search to assistant visibility.",
+  "take": "Showing per-assistant verdicts with evidence is the right shape, because the useful finding is usually a specific wrong claim rather than a rank. Treat the report as a starting point: it tells you what one model said on one day, and those answers change.",
+  "checked": "2026-12-14"
+ },
+ "marelleo-an-open-source-story-box-i-built-for-my-kids-using": {
+  "what": "A story box for children: put a figurine on top and it plays that character's story. It was built by a parent who had never done electronics before.",
+  "maker": "The author of the Zebra Rodeo blog, writing on 15 October 2026 about building it for three children, and learning by breaking things.",
+  "does": [
+   "Plays a story when a figurine is placed on the box",
+   "Uses a 3D-printed cube with an engraved circle on top as the enclosure",
+   "Pairs painted wooden figurines with the stories they trigger",
+   "Was built from no prior electronics experience, with the mistakes documented",
+   "Started as a reaction to seeing a Toniebox on holiday"
+  ],
+  "who": "Parents who want a story player they control, and anyone who has looked at a commercial toy and thought they could build one.",
+  "take": "Admitting the build began from zero electronics knowledge is what makes this useful to another parent, since the interesting parts are the failures. A story box that plays whatever you load avoids the thing that annoys people about the commercial version: buying the content again.",
+  "checked": "2026-12-14"
+ },
+ "drop": {
+  "what": "A sandbox for Linux that isolates programs and coding agents at the operating system level, without moving you out of your normal working environment.",
+  "maker": "Not stated on the page beyond the Drop name. It publishes at droprun.sh and names no author.",
+  "does": [
+   "Runs coding agents with permission prompts disabled and enforces limits in the OS instead",
+   "Stops a hallucinated recursive delete from touching your home directory",
+   "Blocks access to files such as SSH keys, so a prompt injection finds nothing",
+   "Rejects connections to services listening on localhost",
+   "Isolates programs installed from PyPI, npm or anywhere else, so a compromised package cannot reach your account"
+  ],
+  "who": "People running agents that need broad permissions, and anyone installing unfamiliar packages who wants a boundary rather than trust.",
+  "take": "Moving enforcement from the agent's own permission prompts to the kernel is the right instinct, because a model can be talked out of a prompt and cannot be talked out of a mount namespace. Blocking localhost is a detail most sandboxes miss, and it is where a lot of damage would happen.",
+  "checked": "2026-12-14"
+ },
+ "cn-math-taxonomy": {
+  "what": "A knowledge graph of Chinese school maths and science, used to find the step a student actually missed. It asks questions along prerequisite chains and points back to what needs fixing first.",
+  "maker": "Not stated on the page. It runs at math.pansgo.com and names no author or school.",
+  "does": [
+   "Covers maths from primary year one to senior high, plus Chinese, English, physics, chemistry, biology, history and geography",
+   "Asks adaptive questions, stepping to an easier one when an answer is wrong and then following prerequisites backwards",
+   "Shows which prerequisite to fix first, ordered by year",
+   "Builds a seven-day catch-up plan with a retest on the seventh day",
+   "Collects wrong answers into a notebook that can be printed and practised again",
+   "Keeps its diagnostic records in the browser rather than on a server"
+  ],
+  "who": "Chinese parents and students working out why a topic is failing, rather than drilling more questions on the same topic.",
+  "take": "Following prerequisites backwards is the useful idea, because most practice apps keep asking the same level. Keeping the records in the browser is private and also means a cleared cache loses the diagnosis, which the page states plainly.",
+  "checked": "2026-12-14"
+ },
+ "the-rarest-tech-books-and-docs-you-ve-probably-never-read": {
+  "what": "A shelf of rare internal memos, leaked handbooks and forgotten books from the companies that built modern tech, all free to read or borrow.",
+  "maker": "Not stated on the page. It runs at readrare.com and credits each document's author and year.",
+  "does": [
+   "Collects 54 documents, 29 of them currently listed as documents",
+   "Includes a 1989 Word for Windows postmortem by Peter Jackson, a 1972 letter from Warren Buffett, a 1968 Intel convertible debentures memo and the 1977 Apple Marketing Philosophy",
+   "Adds investment memos such as Sequoia's 2005 YouTube memo and Mark Zuckerberg's 2012 Instagram emails",
+   "Lets you pick a document off a shelf and read or borrow it for free"
+  ],
+  "who": "People who like primary sources, and anyone who wants to read how decisions were actually argued at companies they know.",
+  "take": "Primary documents are worth more than commentary, and a 1972 Buffett letter next to a 2005 Sequoia memo is a good spread. The copyright position of republishing leaked internal documents is the question the page does not address.",
+  "checked": "2026-12-14"
+ },
+ "scene-p10node": {
+  "what": "A handbook of film technique: 158 camera angles, shots, moves, lenses, lighting and cuts, each with a small simulation and notes on why filmmakers use it.",
+  "maker": "Not stated on the page. It runs at scene.p10node.org and names no author.",
+  "does": [
+   "Covers 158 filmmaking techniques across 11 groups",
+   "Gives each technique a small animated simulation, such as a dolly zoom",
+   "Explains why the technique is used and how to try it in your own scenes",
+   "Groups the techniques by the question a filmmaker asks, from shot size to sound",
+   "Plays each demonstration in sequence, with a next-shot control"
+  ],
+  "who": "People learning filmmaking who want to see a technique rather than read its name, and directors looking for a vocabulary for a shot.",
+  "take": "Pairing each technique with a simulation is the right format, because the difference between a dolly zoom and a tracking shot is motion, not definition. Organising by the question rather than the term is what makes it usable while planning a scene.",
+  "checked": "2026-12-14"
+ },
+ "openfilm": {
+  "what": "An open-source video agent. It turns a coding agent into something that can make a film, and gives you an editor to change what it produced by hand.",
+  "maker": "Not stated on the page beyond the OpenFilm name. It publishes the spec and the tooling openly and installs through npx or npm.",
+  "does": [
+   "Works with Claude Code, Codex, Cursor or any agent that can run a command",
+   "Treats a film as a folder of web pages cut together by one more page, film.html",
+   "Lets you edit the result by hand after the agent writes it",
+   "Defines one spec for every film, so any video can be copied, remixed and rebuilt",
+   "Installs with npx skills add openfilm/openfilm"
+  ],
+  "who": "People who want a video they can edit and version like code, and developers who already work in a coding agent.",
+  "take": "Making a film a folder of web pages is the decision that makes the rest work, because it means the output is editable and diffable rather than a rendered file. Whether that produces good video or only editable video is what the demo has to answer.",
+  "checked": "2026-12-14"
+ },
+ "destroy-any-website-with-stickman": {
+  "what": "A browser game where you type in any address and a stickman shoots that website to pieces. It plays alone or with friends, and has a world map of sites other people have broken.",
+  "maker": "Sprite Fusion, which runs the site and holds the 2026 copyright, with a contact address on the page.",
+  "does": [
+   "Takes any website address as the thing to destroy",
+   "Puts a stickman on the page who shoots its content apart",
+   "Plays online with friends in team battles, with a lobby and a wait for the host",
+   "Keeps a world map of websites other players have destroyed",
+   "Installs to a phone home screen from the share menu",
+   "Asks for a wider window, since it needs a bigger screen to play"
+  ],
+  "who": "People who want a two-minute joke at a website's expense, and anyone who enjoys a shared, slightly destructive toy.",
+  "take": "Using the live page as the target is what makes the joke land, since you choose the victim. The multiplayer lobby is the more ambitious part, and the page is honest about the friction: it wants a big screen, which is the opposite of a phone game.",
+  "checked": "2026-12-14"
+ },
+ "unslop-news": {
+  "what": "A Hacker News front page with the noise taken out: the same stories, stripped to a plain table of titles, points, age and comments.",
+  "maker": "Not stated on the page. It runs at unslop.news and names no author.",
+  "does": [
+   "Lists Hacker News stories in a plain table with no decoration",
+   "Shows points, age and comment count for each story",
+   "Keeps the familiar ordering and links to the original sources",
+   "Includes Ask HN and Show HN posts alongside links"
+  ],
+  "who": "People who read Hacker News for the links and find the site's own styling and metadata distracting.",
+  "take": "Removing everything but the list is a real preference, not a feature, and the page is consistent about it. What it cannot do is filter what gets posted, so unslop here means the page rather than the stories.",
+  "checked": "2026-12-14"
+ }
+}

@@ -1,0 +1,2082 @@
+{
+ "_comment": "Baseline snapshot of the platform score for every launch, so later builds can show change without inventing it.",
+ "taken_at": "2026-12-13",
+ "rows": {
+  "blood": {
+   "metric": "GitHub stars",
+   "value": 1201,
+   "score": 1201,
+   "trank": 1
+  },
+  "nori-robotics-yc-s26": {
+   "metric": "HN points",
+   "value": 201,
+   "score": 100,
+   "trank": 2
+  },
+  "zopt-low-ceremony-command-line-parsing-for-zig": {
+   "metric": "Lobsters score",
+   "value": 37,
+   "score": 100,
+   "trank": 3
+  },
+  "howtolivebetter": {
+   "metric": "GitHub stars",
+   "value": 79061,
+   "score": 100,
+   "trank": 4
+  },
+  "hackerbooks": {
+   "metric": "HN points",
+   "value": 1870,
+   "score": 100,
+   "trank": 5
+  },
+  "happywan": {
+   "metric": "X Buzz Score",
+   "value": 79,
+   "score": 100,
+   "trank": 6
+  },
+  "simcity-but-with-permits": {
+   "metric": "HN points",
+   "value": 941,
+   "score": 99.4,
+   "trank": 7
+  },
+  "make-cursed-fonts-like-times-new-bastard": {
+   "metric": "HN points",
+   "value": 862,
+   "score": 98.9,
+   "trank": 8
+  },
+  "cleanyourtv": {
+   "metric": "GitHub stars",
+   "value": 64371,
+   "score": 98.9,
+   "trank": 9
+  },
+  "bigwords-page": {
+   "metric": "HN points",
+   "value": 728,
+   "score": 98.3,
+   "trank": 10
+  },
+  "the-load-bearing-vocabulary-of-claude": {
+   "metric": "HN points",
+   "value": 710,
+   "score": 97.8,
+   "trank": 11
+  },
+  "qwen4-35b-a3b": {
+   "metric": "X Buzz Score",
+   "value": 63,
+   "score": 97.8,
+   "trank": 12
+  },
+  "magpie": {
+   "metric": "GitHub stars",
+   "value": 47994,
+   "score": 97.7,
+   "trank": 13
+  },
+  "i-made-a-tiny-live-replica-of-sfo": {
+   "metric": "HN points",
+   "value": 638,
+   "score": 97.2,
+   "trank": 14
+  },
+  "what-if-the-speed-of-light-was-5-km-h": {
+   "metric": "HN points",
+   "value": 633,
+   "score": 96.6,
+   "trank": 15
+  },
+  "filee": {
+   "metric": "GitHub stars",
+   "value": 35624,
+   "score": 96.6,
+   "trank": 16
+  },
+  "steal-my-bitcoin": {
+   "metric": "HN points",
+   "value": 627,
+   "score": 96.1,
+   "trank": 17
+  },
+  "landbase": {
+   "metric": "X Buzz Score",
+   "value": 62,
+   "score": 95.6,
+   "trank": 19
+  },
+  "i-trained-a-125m-model-to-autocomplete-piano-on-device": {
+   "metric": "HN points",
+   "value": 598,
+   "score": 95.5,
+   "trank": 20
+  },
+  "anatomy": {
+   "metric": "GitHub stars",
+   "value": 31259,
+   "score": 95.4,
+   "trank": 21
+  },
+  "guitoro-a-virtual-guitar-you-strum-with-your-keyboard": {
+   "metric": "HN points",
+   "value": 573,
+   "score": 95,
+   "trank": 22
+  },
+  "i-found-a-dead-microsoft-url-on-a-3-shirt-and-registered-it": {
+   "metric": "HN points",
+   "value": 551,
+   "score": 94.4,
+   "trank": 23
+  },
+  "lemo-opuscar": {
+   "metric": "GitHub stars",
+   "value": 28598,
+   "score": 94.3,
+   "trank": 24
+  },
+  "brut-the-brutal-router-for-unix-tools": {
+   "metric": "Lobsters score",
+   "value": 36,
+   "score": 93.8,
+   "trank": 26
+  },
+  "hackertv": {
+   "metric": "HN points",
+   "value": 491,
+   "score": 93.3,
+   "trank": 27
+  },
+  "ideogram-4-6-dev": {
+   "metric": "X Buzz Score",
+   "value": 61,
+   "score": 93.3,
+   "trank": 28
+  },
+  "elephant-goldfish-model": {
+   "metric": "GitHub stars",
+   "value": 26847,
+   "score": 93.1,
+   "trank": 29
+  },
+  "i-made-a-flight-simulator-except-you-re-just-a-passenger": {
+   "metric": "HN points",
+   "value": 446,
+   "score": 92.2,
+   "trank": 31
+  },
+  "concat": {
+   "metric": "GitHub stars",
+   "value": 26564,
+   "score": 92,
+   "trank": 32
+  },
+  "bouncemarket": {
+   "metric": "HN points",
+   "value": 434,
+   "score": 91.6,
+   "trank": 33
+  },
+  "dictator": {
+   "metric": "X Buzz Score",
+   "value": 60,
+   "score": 91.1,
+   "trank": 35
+  },
+  "jev-ultrafast": {
+   "metric": "GitHub stars",
+   "value": 25009,
+   "score": 90.8,
+   "trank": 36
+  },
+  "open-source-eink-bike-computer": {
+   "metric": "HN points",
+   "value": 424,
+   "score": 90.5,
+   "trank": 37
+  },
+  "titleart": {
+   "metric": "HN points",
+   "value": 411,
+   "score": 89.9,
+   "trank": 38
+  },
+  "droiddeck": {
+   "metric": "GitHub stars",
+   "value": 24436,
+   "score": 89.7,
+   "trank": 39
+  },
+  "higgsfield": {
+   "metric": "X Buzz Score",
+   "value": 59,
+   "score": 88.9,
+   "trank": 41
+  },
+  "momentic-yc-w24": {
+   "metric": "HN points",
+   "value": 168,
+   "score": 88.9,
+   "trank": 42
+  },
+  "giving-opus-5-5-a-simulated-paint-canvas": {
+   "metric": "HN points",
+   "value": 392,
+   "score": 88.8,
+   "trank": 43
+  },
+  "misterdownloadmanager": {
+   "metric": "GitHub stars",
+   "value": 23638,
+   "score": 88.5,
+   "trank": 44
+  },
+  "huzzah": {
+   "metric": "HN points",
+   "value": 384,
+   "score": 88.3,
+   "trank": 45
+  },
+  "capsule": {
+   "metric": "HN points",
+   "value": 380,
+   "score": 87.7,
+   "trank": 46
+  },
+  "how-winhelp-files-work": {
+   "metric": "Lobsters score",
+   "value": 24,
+   "score": 87.5,
+   "trank": 47
+  },
+  "solidcraft": {
+   "metric": "GitHub stars",
+   "value": 21084,
+   "score": 87.4,
+   "trank": 48
+  },
+  "old-nvidia-and-ati-tech-demos-running-again-in-the-browser": {
+   "metric": "HN points",
+   "value": 358,
+   "score": 87.2,
+   "trank": 49
+  },
+  "magic-patterns": {
+   "metric": "X Buzz Score",
+   "value": 55,
+   "score": 86.7,
+   "trank": 50
+  },
+  "openai-codex": {
+   "metric": "X Buzz Score",
+   "value": 55,
+   "score": 86.7,
+   "trank": 51
+  },
+  "kimi": {
+   "metric": "X Buzz Score",
+   "value": 55,
+   "score": 86.7,
+   "trank": 52
+  },
+  "amazon-ergo": {
+   "metric": "X Buzz Score",
+   "value": 55,
+   "score": 86.7,
+   "trank": 53
+  },
+  "bodily-oddities": {
+   "metric": "HN points",
+   "value": 341,
+   "score": 86.6,
+   "trank": 54
+  },
+  "rea-video": {
+   "metric": "GitHub stars",
+   "value": 18285,
+   "score": 86.2,
+   "trank": 55
+  },
+  "wikihack": {
+   "metric": "HN points",
+   "value": 339,
+   "score": 86,
+   "trank": 56
+  },
+  "llmspeed": {
+   "metric": "HN points",
+   "value": 331,
+   "score": 85.5,
+   "trank": 57
+  },
+  "awesome-opus5-5-videos": {
+   "metric": "GitHub stars",
+   "value": 17596,
+   "score": 85.1,
+   "trank": 58
+  },
+  "warsaw-in-voxels": {
+   "metric": "HN points",
+   "value": 328,
+   "score": 84.9,
+   "trank": 59
+  },
+  "lofi-cities": {
+   "metric": "HN points",
+   "value": 320,
+   "score": 84.4,
+   "trank": 60
+  },
+  "kiri": {
+   "metric": "GitHub stars",
+   "value": 17534,
+   "score": 83.9,
+   "trank": 61
+  },
+  "unfenced": {
+   "metric": "HN points",
+   "value": 319,
+   "score": 83.8,
+   "trank": 62
+  },
+  "i-wrote-an-entire-vim-manual-over-4-years": {
+   "metric": "HN points",
+   "value": 315,
+   "score": 83.2,
+   "trank": 63
+  },
+  "11charts-app": {
+   "metric": "GitHub stars",
+   "value": 83,
+   "score": 83,
+   "trank": 64
+  },
+  "rust-anything": {
+   "metric": "GitHub stars",
+   "value": 16227,
+   "score": 82.8,
+   "trank": 65
+  },
+  "i-made-an-audio-to-midi-model-60x-more-efficient": {
+   "metric": "HN points",
+   "value": 312,
+   "score": 82.7,
+   "trank": 66
+  },
+  "wallhop": {
+   "metric": "HN points",
+   "value": 289,
+   "score": 82.1,
+   "trank": 67
+  },
+  "larp": {
+   "metric": "GitHub stars",
+   "value": 16221,
+   "score": 81.6,
+   "trank": 69
+  },
+  "jev-plays-pokemon-red": {
+   "metric": "HN points",
+   "value": 282,
+   "score": 81,
+   "trank": 71
+  },
+  "peach": {
+   "metric": "GitHub stars",
+   "value": 15947,
+   "score": 80.5,
+   "trank": 72
+  },
+  "archlang": {
+   "metric": "HN points",
+   "value": 273,
+   "score": 80.4,
+   "trank": 73
+  },
+  "point-your-camera-at-a-landscape-to-learn-about-its-geology": {
+   "metric": "HN points",
+   "value": 263,
+   "score": 79.9,
+   "trank": 74
+  },
+  "phonebox": {
+   "metric": "GitHub stars",
+   "value": 15409,
+   "score": 79.3,
+   "trank": 75
+  },
+  "valencia-spain-in-sim-city-isometric-view": {
+   "metric": "HN points",
+   "value": 262,
+   "score": 79.3,
+   "trank": 76
+  },
+  "after-a-decade-of-reversing-i-got-co-op-working-in-dos-wing": {
+   "metric": "HN points",
+   "value": 257,
+   "score": 78.8,
+   "trank": 77
+  },
+  "isometric-sf": {
+   "metric": "HN points",
+   "value": 257,
+   "score": 78.8,
+   "trank": 78
+  },
+  "open-bot": {
+   "metric": "GitHub stars",
+   "value": 15295,
+   "score": 78.2,
+   "trank": 79
+  },
+  "speko-yc-s26": {
+   "metric": "HN points",
+   "value": 118,
+   "score": 77.8,
+   "trank": 80
+  },
+  "claude-fable-5-2": {
+   "metric": "X Buzz Score",
+   "value": 54,
+   "score": 77.8,
+   "trank": 81
+  },
+  "claude-ship": {
+   "metric": "X Buzz Score",
+   "value": 54,
+   "score": 77.8,
+   "trank": 82
+  },
+  "google-antigravity": {
+   "metric": "X Buzz Score",
+   "value": 54,
+   "score": 77.8,
+   "trank": 83
+  },
+  "gemini-4-argon-plays-starcraft": {
+   "metric": "HN points",
+   "value": 254,
+   "score": 77.7,
+   "trank": 84
+  },
+  "laser-graffiti": {
+   "metric": "HN points",
+   "value": 253,
+   "score": 77.1,
+   "trank": 85
+  },
+  "sphinx": {
+   "metric": "HN points",
+   "value": 253,
+   "score": 77.1,
+   "trank": 86
+  },
+  "exitpath": {
+   "metric": "HN points",
+   "value": 253,
+   "score": 77.1,
+   "trank": 87
+  },
+  "argus": {
+   "metric": "GitHub stars",
+   "value": 14977,
+   "score": 77,
+   "trank": 88
+  },
+  "diplay": {
+   "metric": "GitHub stars",
+   "value": 14647,
+   "score": 75.9,
+   "trank": 89
+  },
+  "share-your-ai-setup-learn-from-others": {
+   "metric": "HN points",
+   "value": 251,
+   "score": 75.4,
+   "trank": 90
+  },
+  "jev-powered-autocorrection": {
+   "metric": "Lobsters score",
+   "value": 12,
+   "score": 75,
+   "trank": 91
+  },
+  "copperhead": {
+   "metric": "HN points",
+   "value": 250,
+   "score": 74.9,
+   "trank": 92
+  },
+  "i-recreated-papers-please-but-you-re-deciding-which-yc-start": {
+   "metric": "HN points",
+   "value": 250,
+   "score": 74.9,
+   "trank": 93
+  },
+  "aerial-tv": {
+   "metric": "GitHub stars",
+   "value": 14573,
+   "score": 74.7,
+   "trank": 94
+  },
+  "to-honor-sir-patrick-stewart-enjoy-the-tng-episode-guessing": {
+   "metric": "HN points",
+   "value": 245,
+   "score": 73.7,
+   "trank": 95
+  },
+  "openidea": {
+   "metric": "GitHub stars",
+   "value": 14184,
+   "score": 73.6,
+   "trank": 96
+  },
+  "quake-ported-to-safe-rust-playable-in-browser": {
+   "metric": "HN points",
+   "value": 241,
+   "score": 73.2,
+   "trank": 97
+  },
+  "take-voyager-1-apart-down-to-a-single-memory-chip": {
+   "metric": "HN points",
+   "value": 241,
+   "score": 73.2,
+   "trank": 98
+  },
+  "cornhole-news": {
+   "metric": "HN points",
+   "value": 241,
+   "score": 73.2,
+   "trank": 99
+  },
+  "hghub": {
+   "metric": "GitHub stars",
+   "value": 13936,
+   "score": 72.4,
+   "trank": 100
+  },
+  "a-techno-machine-in-one-html-file-with-verifiable-renders": {
+   "metric": "HN points",
+   "value": 240,
+   "score": 71.5,
+   "trank": 101
+  },
+  "pixelfx": {
+   "metric": "GitHub stars",
+   "value": 12334,
+   "score": 71.3,
+   "trank": 102
+  },
+  "obvious": {
+   "metric": "X Buzz Score",
+   "value": 50,
+   "score": 71.1,
+   "trank": 103
+  },
+  "i-ve-updated-my-linux-system-call-website-and-api": {
+   "metric": "HN points",
+   "value": 238,
+   "score": 70.9,
+   "trank": 104
+  },
+  "a-gui-for-polishing-the-text-your-coding-agent-writes": {
+   "metric": "HN points",
+   "value": 238,
+   "score": 70.9,
+   "trank": 105
+  },
+  "aihot": {
+   "metric": "GitHub stars",
+   "value": 12092,
+   "score": 70.1,
+   "trank": 106
+  },
+  "tinnitus-frequency-finder-and-audio-notch-tool": {
+   "metric": "HN points",
+   "value": 237,
+   "score": 69.8,
+   "trank": 107
+  },
+  "cactus-needle-3-8-29mb-automation-models-can-match-deepseek": {
+   "metric": "HN points",
+   "value": 236,
+   "score": 69.3,
+   "trank": 108
+  },
+  "glashutte-trash-clock": {
+   "metric": "HN points",
+   "value": 236,
+   "score": 69.3,
+   "trank": 109
+  },
+  "horizon": {
+   "metric": "GitHub stars",
+   "value": 12062,
+   "score": 69,
+   "trank": 110
+  },
+  "diagram-design": {
+   "metric": "X Buzz Score",
+   "value": 49,
+   "score": 68.9,
+   "trank": 111
+  },
+  "createos-sandbox": {
+   "metric": "X Buzz Score",
+   "value": 49,
+   "score": 68.9,
+   "trank": 112
+  },
+  "asm-bots-core-war-in-real-8086-machine-code": {
+   "metric": "Lobsters score",
+   "value": 10,
+   "score": 68.8,
+   "trank": 113
+  },
+  "nfc-energy-harvesting-pcb-business-card-with-an-mcu": {
+   "metric": "HN points",
+   "value": 231,
+   "score": 68.2,
+   "trank": 114
+  },
+  "replica-skill": {
+   "metric": "GitHub stars",
+   "value": 12054,
+   "score": 67.8,
+   "trank": 116
+  },
+  "koi-rest": {
+   "metric": "HN points",
+   "value": 228,
+   "score": 67,
+   "trank": 117
+  },
+  "petal-open-source-coscreen-screenhero-finally-free": {
+   "metric": "HN points",
+   "value": 228,
+   "score": 67,
+   "trank": 118
+  },
+  "edinburgh-through-the-lens": {
+   "metric": "GitHub stars",
+   "value": 67,
+   "score": 67,
+   "trank": 119
+  },
+  "machine0-yc-s26": {
+   "metric": "HN points",
+   "value": 83,
+   "score": 66.7,
+   "trank": 120
+  },
+  "open-seo-mcp-claude-skills": {
+   "metric": "GitHub stars",
+   "value": 11780,
+   "score": 66.7,
+   "trank": 121
+  },
+  "hn-watch": {
+   "metric": "HN points",
+   "value": 226,
+   "score": 65.9,
+   "trank": 122
+  },
+  "spotifast": {
+   "metric": "GitHub stars",
+   "value": 11735,
+   "score": 65.5,
+   "trank": 123
+  },
+  "making-a-flexible-neon-t-shirt-with-led-filaments": {
+   "metric": "HN points",
+   "value": 222,
+   "score": 65.4,
+   "trank": 124
+  },
+  "betterwispr": {
+   "metric": "HN points",
+   "value": 220,
+   "score": 64.8,
+   "trank": 125
+  },
+  "edge0": {
+   "metric": "GitHub stars",
+   "value": 11731,
+   "score": 64.4,
+   "trank": 127
+  },
+  "comfyui": {
+   "metric": "X Buzz Score",
+   "value": 48,
+   "score": 64.4,
+   "trank": 128
+  },
+  "openbot": {
+   "metric": "X Buzz Score",
+   "value": 48,
+   "score": 64.4,
+   "trank": 129
+  },
+  "hexby": {
+   "metric": "X Buzz Score",
+   "value": 48,
+   "score": 64.4,
+   "trank": 130
+  },
+  "medgemma-2": {
+   "metric": "X Buzz Score",
+   "value": 48,
+   "score": 64.4,
+   "trank": 131
+  },
+  "vegetable-gardening-for-engineers": {
+   "metric": "HN points",
+   "value": 219,
+   "score": 63.7,
+   "trank": 132
+  },
+  "claude-cage": {
+   "metric": "GitHub stars",
+   "value": 11488,
+   "score": 63.2,
+   "trank": 133
+  },
+  "how-random-are-you": {
+   "metric": "HN points",
+   "value": 217,
+   "score": 63.1,
+   "trank": 134
+  },
+  "an-image-only-some-users-can-see": {
+   "metric": "Lobsters score",
+   "value": 8,
+   "score": 62.5,
+   "trank": 136
+  },
+  "the-shell-email": {
+   "metric": "Lobsters score",
+   "value": 8,
+   "score": 62.5,
+   "trank": 137
+  },
+  "mika": {
+   "metric": "GitHub stars",
+   "value": 11297,
+   "score": 62.1,
+   "trank": 138
+  },
+  "hacking-a-20-4g-wireless-hotspot-into-a-texting-device": {
+   "metric": "HN points",
+   "value": 210,
+   "score": 62,
+   "trank": 139
+  },
+  "device-a-free-open-source-daw-for-mac-windows-and-linux": {
+   "metric": "HN points",
+   "value": 209,
+   "score": 61.5,
+   "trank": 140
+  },
+  "m3e-canvas": {
+   "metric": "GitHub stars",
+   "value": 11179,
+   "score": 60.9,
+   "trank": 141
+  },
+  "hacker-news-without-ai": {
+   "metric": "HN points",
+   "value": 207,
+   "score": 60.9,
+   "trank": 142
+  },
+  "ledge-sh": {
+   "metric": "HN points",
+   "value": 205,
+   "score": 60.3,
+   "trank": 143
+  },
+  "aws-emulator": {
+   "metric": "GitHub stars",
+   "value": 10886,
+   "score": 59.8,
+   "trank": 144
+  },
+  "destroy-any-website-with-stickman": {
+   "metric": "HN points",
+   "value": 199,
+   "score": 59.8,
+   "trank": 145
+  },
+  "unslop-news": {
+   "metric": "HN points",
+   "value": 198,
+   "score": 59.2,
+   "trank": 146
+  },
+  "gaussian-splat-of-a-blue-morpho-didius": {
+   "metric": "HN points",
+   "value": 196,
+   "score": 58.7,
+   "trank": 147
+  },
+  "niubigeo": {
+   "metric": "GitHub stars",
+   "value": 10885,
+   "score": 58.6,
+   "trank": 148
+  },
+  "marelleo-an-open-source-story-box-i-built-for-my-kids-using": {
+   "metric": "HN points",
+   "value": 195,
+   "score": 58.1,
+   "trank": 149
+  },
+  "drop": {
+   "metric": "HN points",
+   "value": 193,
+   "score": 57.5,
+   "trank": 150
+  },
+  "cn-math-taxonomy": {
+   "metric": "GitHub stars",
+   "value": 10868,
+   "score": 57.5,
+   "trank": 151
+  },
+  "the-rarest-tech-books-and-docs-you-ve-probably-never-read": {
+   "metric": "HN points",
+   "value": 191,
+   "score": 57,
+   "trank": 152
+  },
+  "scene-p10node": {
+   "metric": "HN points",
+   "value": 191,
+   "score": 57,
+   "trank": 153
+  },
+  "openfilm": {
+   "metric": "GitHub stars",
+   "value": 10737,
+   "score": 56.3,
+   "trank": 154
+  },
+  "luciole-mono": {
+   "metric": "HN points",
+   "value": 190,
+   "score": 55.9,
+   "trank": 155
+  },
+  "genspark": {
+   "metric": "X Buzz Score",
+   "value": 47,
+   "score": 55.6,
+   "trank": 157
+  },
+  "orca": {
+   "metric": "X Buzz Score",
+   "value": 47,
+   "score": 55.6,
+   "trank": 158
+  },
+  "viktor": {
+   "metric": "X Buzz Score",
+   "value": 47,
+   "score": 55.6,
+   "trank": 159
+  },
+  "alter-yc-s25": {
+   "metric": "HN points",
+   "value": 69,
+   "score": 55.6,
+   "trank": 160
+  },
+  "relai-agent-eval-loop": {
+   "metric": "X Buzz Score",
+   "value": 47,
+   "score": 55.6,
+   "trank": 161
+  },
+  "freehand": {
+   "metric": "GitHub stars",
+   "value": 10609,
+   "score": 55.2,
+   "trank": 162
+  },
+  "storm-passage": {
+   "metric": "GitHub stars",
+   "value": 55,
+   "score": 55,
+   "trank": 163
+  },
+  "redis-city": {
+   "metric": "HN points",
+   "value": 186,
+   "score": 54.7,
+   "trank": 164
+  },
+  "weedout": {
+   "metric": "HN points",
+   "value": 185,
+   "score": 54.2,
+   "trank": 165
+  },
+  "hackerhack": {
+   "metric": "HN points",
+   "value": 185,
+   "score": 54.2,
+   "trank": 166
+  },
+  "lieflat-less-ai-tone": {
+   "metric": "GitHub stars",
+   "value": 10600,
+   "score": 54,
+   "trank": 167
+  },
+  "zero-c": {
+   "metric": "HN points",
+   "value": 182,
+   "score": 53.1,
+   "trank": 168
+  },
+  "dragdropmath": {
+   "metric": "HN points",
+   "value": 182,
+   "score": 53.1,
+   "trank": 169
+  },
+  "soduwork": {
+   "metric": "GitHub stars",
+   "value": 10488,
+   "score": 52.9,
+   "trank": 170
+  },
+  "high-quality-duck-audio-synthesizer": {
+   "metric": "HN points",
+   "value": 180,
+   "score": 52,
+   "trank": 171
+  },
+  "ai-pose-gallery-zh": {
+   "metric": "GitHub stars",
+   "value": 10460,
+   "score": 51.7,
+   "trank": 172
+  },
+  "pryzmera": {
+   "metric": "HN points",
+   "value": 179,
+   "score": 51.4,
+   "trank": 173
+  },
+  "i-put-employees-inside-s-p-500-market-cap-bubbles": {
+   "metric": "HN points",
+   "value": 178,
+   "score": 50.8,
+   "trank": 174
+  },
+  "firenook": {
+   "metric": "HN points",
+   "value": 178,
+   "score": 50.8,
+   "trank": 175
+  },
+  "ds-bot": {
+   "metric": "GitHub stars",
+   "value": 10326,
+   "score": 50.6,
+   "trank": 176
+  },
+  "the-delightql-query-language": {
+   "metric": "Lobsters score",
+   "value": 7,
+   "score": 50,
+   "trank": 177
+  },
+  "llm-attention-visualization": {
+   "metric": "HN points",
+   "value": 177,
+   "score": 49.7,
+   "trank": 178
+  },
+  "nx2apple": {
+   "metric": "GitHub stars",
+   "value": 9725,
+   "score": 49.4,
+   "trank": 179
+  },
+  "german-enigma-machine-walkthrough": {
+   "metric": "HN points",
+   "value": 176,
+   "score": 49.2,
+   "trank": 180
+  },
+  "use-your-openai-subscription-to-create-audiobooks": {
+   "metric": "HN points",
+   "value": 175,
+   "score": 48.6,
+   "trank": 181
+  },
+  "zcode": {
+   "metric": "GitHub stars",
+   "value": 9170,
+   "score": 48.3,
+   "trank": 182
+  },
+  "a-walkable-3d-art-history-museum-built-from-wikipedia": {
+   "metric": "HN points",
+   "value": 174,
+   "score": 48,
+   "trank": 183
+  },
+  "radius": {
+   "metric": "HN points",
+   "value": 169,
+   "score": 47.5,
+   "trank": 184
+  },
+  "logo-design-skill": {
+   "metric": "GitHub stars",
+   "value": 9153,
+   "score": 47.1,
+   "trank": 185
+  },
+  "frostyard-github-io": {
+   "metric": "HN points",
+   "value": 167,
+   "score": 46.9,
+   "trank": 186
+  },
+  "nvidia-nemotron-3-5": {
+   "metric": "X Buzz Score",
+   "value": 46,
+   "score": 46.7,
+   "trank": 187
+  },
+  "hyperframes": {
+   "metric": "X Buzz Score",
+   "value": 46,
+   "score": 46.7,
+   "trank": 188
+  },
+  "open-bot-avatar": {
+   "metric": "X Buzz Score",
+   "value": 46,
+   "score": 46.7,
+   "trank": 189
+  },
+  "treg": {
+   "metric": "X Buzz Score",
+   "value": 46,
+   "score": 46.7,
+   "trank": 190
+  },
+  "desktopcolors-com": {
+   "metric": "HN points",
+   "value": 166,
+   "score": 46.4,
+   "trank": 191
+  },
+  "neobrutalism-dev": {
+   "metric": "HN points",
+   "value": 166,
+   "score": 46.4,
+   "trank": 192
+  },
+  "ui-sdk-dev": {
+   "metric": "GitHub stars",
+   "value": 8958,
+   "score": 46,
+   "trank": 193
+  },
+  "archive95-an-independent-archive-of-the-early-web": {
+   "metric": "HN points",
+   "value": 162,
+   "score": 45.3,
+   "trank": 194
+  },
+  "ai-infra-book": {
+   "metric": "GitHub stars",
+   "value": 8745,
+   "score": 44.8,
+   "trank": 195
+  },
+  "picomq": {
+   "metric": "HN points",
+   "value": 159,
+   "score": 44.7,
+   "trank": 196
+  },
+  "almanac-yc-s26": {
+   "metric": "HN points",
+   "value": 59,
+   "score": 44.4,
+   "trank": 197
+  },
+  "voronoi-go": {
+   "metric": "HN points",
+   "value": 158,
+   "score": 44.1,
+   "trank": 198
+  },
+  "qwen3-4b-with-the-ai-writing-tics-trained-out": {
+   "metric": "HN points",
+   "value": 158,
+   "score": 44.1,
+   "trank": 199
+  },
+  "routeup-stable-local-https-urls-and-opt-in-public-tunnels": {
+   "metric": "Lobsters score",
+   "value": 6,
+   "score": 43.8,
+   "trank": 200
+  },
+  "running-an-optimal-trace": {
+   "metric": "Lobsters score",
+   "value": 6,
+   "score": 43.8,
+   "trank": 201
+  },
+  "idroid": {
+   "metric": "GitHub stars",
+   "value": 8713,
+   "score": 43.7,
+   "trank": 202
+  },
+  "i-wrote-a-basic-interpreter-that-boots-on-uefi-machines": {
+   "metric": "HN points",
+   "value": 156,
+   "score": 43,
+   "trank": 203
+  },
+  "low-poly-version-of-helsinki": {
+   "metric": "HN points",
+   "value": 156,
+   "score": 43,
+   "trank": 204
+  },
+  "bla-tools": {
+   "metric": "GitHub stars",
+   "value": 8706,
+   "score": 42.5,
+   "trank": 205
+  },
+  "jev-chat-jarvis": {
+   "metric": "GitHub stars",
+   "value": 8651,
+   "score": 41.4,
+   "trank": 207
+  },
+  "jevbench-a-reproducible-benchmark-for-typed-decision-models": {
+   "metric": "HN points",
+   "value": 154,
+   "score": 41.3,
+   "trank": 208
+  },
+  "type-fighter-2": {
+   "metric": "HN points",
+   "value": 152,
+   "score": 40.8,
+   "trank": 209
+  },
+  "huashu-art-motion": {
+   "metric": "GitHub stars",
+   "value": 8607,
+   "score": 40.2,
+   "trank": 210
+  },
+  "encarta-95-web": {
+   "metric": "HN points",
+   "value": 151,
+   "score": 40.2,
+   "trank": 211
+  },
+  "synth-patch-hero": {
+   "metric": "HN points",
+   "value": 151,
+   "score": 40.2,
+   "trank": 212
+  },
+  "qingjian": {
+   "metric": "GitHub stars",
+   "value": 8336,
+   "score": 39.1,
+   "trank": 213
+  },
+  "free-alternative-to-graphics-design-giants": {
+   "metric": "HN points",
+   "value": 147,
+   "score": 39.1,
+   "trank": 214
+  },
+  "corgi-a-helpful-agent-terminal-multiplexer": {
+   "metric": "HN points",
+   "value": 142,
+   "score": 38,
+   "trank": 216
+  },
+  "mygo": {
+   "metric": "GitHub stars",
+   "value": 8207,
+   "score": 37.9,
+   "trank": 217
+  },
+  "wispr-flow": {
+   "metric": "X Buzz Score",
+   "value": 45,
+   "score": 37.8,
+   "trank": 218
+  },
+  "openllm": {
+   "metric": "X Buzz Score",
+   "value": 45,
+   "score": 37.8,
+   "trank": 219
+  },
+  "myclaw-3-0": {
+   "metric": "X Buzz Score",
+   "value": 45,
+   "score": 37.8,
+   "trank": 220
+  },
+  "compute-polynomials-twice-as-fast": {
+   "metric": "HN points",
+   "value": 139,
+   "score": 37.4,
+   "trank": 221
+  },
+  "open-higgsfield": {
+   "metric": "GitHub stars",
+   "value": 8137,
+   "score": 36.8,
+   "trank": 223
+  },
+  "galaxium-an-experimental-webgpu-space-explorer": {
+   "metric": "HN points",
+   "value": 137,
+   "score": 36.3,
+   "trank": 224
+  },
+  "thoughtdag": {
+   "metric": "HN points",
+   "value": 136,
+   "score": 35.8,
+   "trank": 225
+  },
+  "floorplan": {
+   "metric": "GitHub stars",
+   "value": 8025,
+   "score": 35.6,
+   "trank": 226
+  },
+  "pelican-bicycle-alternatives": {
+   "metric": "HN points",
+   "value": 133,
+   "score": 35.2,
+   "trank": 227
+  },
+  "dental-scope": {
+   "metric": "HN points",
+   "value": 133,
+   "score": 35.2,
+   "trank": 228
+  },
+  "jbr-001": {
+   "metric": "HN points",
+   "value": 133,
+   "score": 35.2,
+   "trank": 229
+  },
+  "foolscap": {
+   "metric": "HN points",
+   "value": 133,
+   "score": 35.2,
+   "trank": 230
+  },
+  "drive-around-my-village-in-3d": {
+   "metric": "HN points",
+   "value": 133,
+   "score": 35.2,
+   "trank": 231
+  },
+  "a-map-of-where-your-savings-would-last-a-lifetime": {
+   "metric": "HN points",
+   "value": 133,
+   "score": 35.2,
+   "trank": 232
+  },
+  "threeui": {
+   "metric": "GitHub stars",
+   "value": 7723,
+   "score": 34.5,
+   "trank": 233
+  },
+  "risklytics-yc-s26": {
+   "metric": "HN points",
+   "value": 54,
+   "score": 33.3,
+   "trank": 234
+  },
+  "coverage-cat-yc-s22": {
+   "metric": "HN points",
+   "value": 54,
+   "score": 33.3,
+   "trank": 235
+  },
+  "coucou": {
+   "metric": "GitHub stars",
+   "value": 7658,
+   "score": 33.3,
+   "trank": 236
+  },
+  "reef": {
+   "metric": "GitHub stars",
+   "value": 7567,
+   "score": 32.2,
+   "trank": 237
+  },
+  "glassbox": {
+   "metric": "HN points",
+   "value": 132,
+   "score": 31.8,
+   "trank": 238
+  },
+  "gully-cricket": {
+   "metric": "HN points",
+   "value": 131,
+   "score": 31.3,
+   "trank": 239
+  },
+  "krea-3": {
+   "metric": "X Buzz Score",
+   "value": 44,
+   "score": 31.1,
+   "trank": 241
+  },
+  "papertrade": {
+   "metric": "X Buzz Score",
+   "value": 44,
+   "score": 31.1,
+   "trank": 242
+  },
+  "nod-n8n-io": {
+   "metric": "GitHub stars",
+   "value": 7436,
+   "score": 31,
+   "trank": 243
+  },
+  "olumino-a-markdown-notes-and-spaced-repetition-app": {
+   "metric": "HN points",
+   "value": 130,
+   "score": 30.7,
+   "trank": 244
+  },
+  "analysis-of-hacker-news-predictions-since-2008": {
+   "metric": "HN points",
+   "value": 129,
+   "score": 30.2,
+   "trank": 246
+  },
+  "fast-anything": {
+   "metric": "GitHub stars",
+   "value": 7297,
+   "score": 29.9,
+   "trank": 247
+  },
+  "understanding-fat16": {
+   "metric": "HN points",
+   "value": 127,
+   "score": 29.1,
+   "trank": 248
+  },
+  "unkernel": {
+   "metric": "GitHub stars",
+   "value": 7279,
+   "score": 28.7,
+   "trank": 249
+  },
+  "uberblok": {
+   "metric": "HN points",
+   "value": 126,
+   "score": 28.5,
+   "trank": 250
+  },
+  "hn-match-maker": {
+   "metric": "HN points",
+   "value": 125,
+   "score": 27.9,
+   "trank": 251
+  },
+  "laya-mlx": {
+   "metric": "GitHub stars",
+   "value": 7155,
+   "score": 27.6,
+   "trank": 252
+  },
+  "wonderhop": {
+   "metric": "HN points",
+   "value": 124,
+   "score": 27.4,
+   "trank": 253
+  },
+  "mailaccess": {
+   "metric": "HN points",
+   "value": 122,
+   "score": 26.8,
+   "trank": 254
+  },
+  "proton-drive-for-linux": {
+   "metric": "HN points",
+   "value": 122,
+   "score": 26.8,
+   "trank": 255
+  },
+  "pulse-local-a-mac-budgeting-app-whose-ai-models-run-on-your": {
+   "metric": "HN points",
+   "value": 122,
+   "score": 26.8,
+   "trank": 256
+  },
+  "i-built-a-tool-that-prices-a-pre-built-pc-part-by-part": {
+   "metric": "HN points",
+   "value": 122,
+   "score": 26.8,
+   "trank": 257
+  },
+  "801-1-in-8-billion": {
+   "metric": "X Buzz Score",
+   "value": 43,
+   "score": 26.7,
+   "trank": 258
+  },
+  "kling-ai": {
+   "metric": "X Buzz Score",
+   "value": 43,
+   "score": 26.7,
+   "trank": 259
+  },
+  "artcraft": {
+   "metric": "X Buzz Score",
+   "value": 43,
+   "score": 26.7,
+   "trank": 260
+  },
+  "canva-mcp": {
+   "metric": "X Buzz Score",
+   "value": 43,
+   "score": 26.7,
+   "trank": 261
+  },
+  "hicreator": {
+   "metric": "X Buzz Score",
+   "value": 43,
+   "score": 26.7,
+   "trank": 262
+  },
+  "free-my-tv": {
+   "metric": "GitHub stars",
+   "value": 7129,
+   "score": 26.4,
+   "trank": 263
+  },
+  "printfilm": {
+   "metric": "GitHub stars",
+   "value": 7085,
+   "score": 25.3,
+   "trank": 264
+  },
+  "syrinx-a-censorship-resistant-communications-platform": {
+   "metric": "Lobsters score",
+   "value": 3,
+   "score": 25,
+   "trank": 266
+  },
+  "pi-pod": {
+   "metric": "HN points",
+   "value": 121,
+   "score": 24.6,
+   "trank": 267
+  },
+  "meowdisplay-is-iphone-mirroring-but-in-reverse": {
+   "metric": "HN points",
+   "value": 121,
+   "score": 24.6,
+   "trank": 268
+  },
+  "luna-translator": {
+   "metric": "GitHub stars",
+   "value": 7025,
+   "score": 24.1,
+   "trank": 269
+  },
+  "tinyaiarena-watch-ai-agents-battle-it-out": {
+   "metric": "HN points",
+   "value": 120,
+   "score": 23.5,
+   "trank": 270
+  },
+  "indigene": {
+   "metric": "HN points",
+   "value": 120,
+   "score": 23.5,
+   "trank": 271
+  },
+  "earshot": {
+   "metric": "GitHub stars",
+   "value": 6950,
+   "score": 23,
+   "trank": 272
+  },
+  "rdui-reaction-diffusion-sandbox-webgpu": {
+   "metric": "HN points",
+   "value": 23,
+   "score": 23,
+   "trank": 273
+  },
+  "typebase": {
+   "metric": "HN points",
+   "value": 119,
+   "score": 22.3,
+   "trank": 274
+  },
+  "i-built-a-tool-to-track-what-ai-leaders-say-and-how-their-vi": {
+   "metric": "HN points",
+   "value": 119,
+   "score": 22.3,
+   "trank": 275
+  },
+  "answer-me-with-html": {
+   "metric": "GitHub stars",
+   "value": 6935,
+   "score": 21.8,
+   "trank": 276
+  },
+  "owntime": {
+   "metric": "HN points",
+   "value": 118,
+   "score": 21.2,
+   "trank": 277
+  },
+  "jigsaw-haiku": {
+   "metric": "HN points",
+   "value": 118,
+   "score": 21.2,
+   "trank": 278
+  },
+  "a-working-3d-model-of-an-enigma-machine": {
+   "metric": "HN points",
+   "value": 118,
+   "score": 21.2,
+   "trank": 279
+  },
+  "ip-as-logo-skill": {
+   "metric": "GitHub stars",
+   "value": 6866,
+   "score": 20.7,
+   "trank": 280
+  },
+  "interactive-tree-of-life": {
+   "metric": "HN points",
+   "value": 117,
+   "score": 19.6,
+   "trank": 281
+  },
+  "ghanaian-street-games-you-can-play-in-the-browser": {
+   "metric": "HN points",
+   "value": 117,
+   "score": 19.6,
+   "trank": 282
+  },
+  "digup": {
+   "metric": "GitHub stars",
+   "value": 6851,
+   "score": 19.5,
+   "trank": 283
+  },
+  "monid": {
+   "metric": "GitHub stars",
+   "value": 6715,
+   "score": 18.4,
+   "trank": 284
+  },
+  "someone-was-here": {
+   "metric": "HN points",
+   "value": 116,
+   "score": 18.4,
+   "trank": 286
+  },
+  "haraka": {
+   "metric": "HN points",
+   "value": 18,
+   "score": 18,
+   "trank": 287
+  },
+  "i-wrote-an-email-app-that-accepts-only-one-sender-per-inbox": {
+   "metric": "HN points",
+   "value": 115,
+   "score": 17.3,
+   "trank": 288
+  },
+  "linger": {
+   "metric": "GitHub stars",
+   "value": 6691,
+   "score": 17.2,
+   "trank": 289
+  },
+  "mason": {
+   "metric": "HN points",
+   "value": 114,
+   "score": 16.8,
+   "trank": 290
+  },
+  "interactive-animated-architecture-of-any-huggingface-models": {
+   "metric": "HN points",
+   "value": 113,
+   "score": 16.2,
+   "trank": 291
+  },
+  "removemacai": {
+   "metric": "GitHub stars",
+   "value": 6554,
+   "score": 16.1,
+   "trank": 292
+  },
+  "no-slop-ui": {
+   "metric": "HN points",
+   "value": 16,
+   "score": 16,
+   "trank": 293
+  },
+  "base44": {
+   "metric": "X Buzz Score",
+   "value": 42,
+   "score": 15.6,
+   "trank": 295
+  },
+  "warpspec": {
+   "metric": "HN points",
+   "value": 111,
+   "score": 15.1,
+   "trank": 297
+  },
+  "vapi-network": {
+   "metric": "GitHub stars",
+   "value": 6480,
+   "score": 14.9,
+   "trank": 298
+  },
+  "terminal-code": {
+   "metric": "HN points",
+   "value": 108,
+   "score": 14,
+   "trank": 299
+  },
+  "unplug-stays": {
+   "metric": "HN points",
+   "value": 14,
+   "score": 14,
+   "trank": 300
+  },
+  "eglantine": {
+   "metric": "GitHub stars",
+   "value": 6461,
+   "score": 13.8,
+   "trank": 301
+  },
+  "get-together": {
+   "metric": "HN points",
+   "value": 107,
+   "score": 13.4,
+   "trank": 302
+  },
+  "proa": {
+   "metric": "HN points",
+   "value": 107,
+   "score": 13.4,
+   "trank": 303
+  },
+  "i-rebuilt-my-old-canvas-3d-library-as-a-small-webgl-2-librar": {
+   "metric": "HN points",
+   "value": 107,
+   "score": 13.4,
+   "trank": 304
+  },
+  "headroom": {
+   "metric": "X Buzz Score",
+   "value": 41,
+   "score": 13.3,
+   "trank": 305
+  },
+  "phone-use": {
+   "metric": "X Buzz Score",
+   "value": 41,
+   "score": 13.3,
+   "trank": 306
+  },
+  "genie-4": {
+   "metric": "X Buzz Score",
+   "value": 41,
+   "score": 13.3,
+   "trank": 307
+  },
+  "gpt-6-3-astra-and-gemini-made-geb-videos-and-playgrounds": {
+   "metric": "HN points",
+   "value": 13,
+   "score": 13,
+   "trank": 308
+  },
+  "hongguo-player": {
+   "metric": "GitHub stars",
+   "value": 6432,
+   "score": 12.6,
+   "trank": 309
+  },
+  "thrive-free-open-source-game-about-the-evolution-of-life": {
+   "metric": "Lobsters score",
+   "value": 2,
+   "score": 12.5,
+   "trank": 310
+  },
+  "luacad": {
+   "metric": "HN points",
+   "value": 106,
+   "score": 11.7,
+   "trank": 311
+  },
+  "rustyfiles": {
+   "metric": "GitHub stars",
+   "value": 6403,
+   "score": 11.5,
+   "trank": 312
+  },
+  "make-math-automatic-with-mathy": {
+   "metric": "HN points",
+   "value": 102,
+   "score": 11.2,
+   "trank": 313
+  },
+  "vespper-yc-f24": {
+   "metric": "HN points",
+   "value": 38,
+   "score": 11.1,
+   "trank": 314
+  },
+  "game-anything": {
+   "metric": "GitHub stars",
+   "value": 6296,
+   "score": 10.3,
+   "trank": 316
+  },
+  "astrohelm": {
+   "metric": "HN points",
+   "value": 100,
+   "score": 10.1,
+   "trank": 317
+  },
+  "shoehorn": {
+   "metric": "HN points",
+   "value": 99,
+   "score": 9.5,
+   "trank": 318
+  },
+  "twindesk": {
+   "metric": "GitHub stars",
+   "value": 6283,
+   "score": 9.2,
+   "trank": 319
+  },
+  "i-built-a-new-version-of-my-fun-spatial-3d-online-meeting-ap": {
+   "metric": "HN points",
+   "value": 98,
+   "score": 8.9,
+   "trank": 320
+  },
+  "our-space-game-has-a-built-in-risc-v-emulator-that-runs-linu": {
+   "metric": "HN points",
+   "value": 98,
+   "score": 8.9,
+   "trank": 321
+  },
+  "raea": {
+   "metric": "GitHub stars",
+   "value": 6279,
+   "score": 8,
+   "trank": 322
+  },
+  "aircad": {
+   "metric": "HN points",
+   "value": 97,
+   "score": 7.8,
+   "trank": 323
+  },
+  "thoreau-basic": {
+   "metric": "HN points",
+   "value": 96,
+   "score": 7.3,
+   "trank": 324
+  },
+  "plexo": {
+   "metric": "GitHub stars",
+   "value": 6243,
+   "score": 6.9,
+   "trank": 325
+  },
+  "we-built-the-smallest-dual-band-aircraft-tracker": {
+   "metric": "HN points",
+   "value": 95,
+   "score": 6.7,
+   "trank": 326
+  },
+  "rea-tools": {
+   "metric": "X Buzz Score",
+   "value": 39,
+   "score": 6.7,
+   "trank": 327
+  },
+  "ponytail": {
+   "metric": "X Buzz Score",
+   "value": 39,
+   "score": 6.7,
+   "trank": 328
+  },
+  "taan": {
+   "metric": "X Buzz Score",
+   "value": 39,
+   "score": 6.7,
+   "trank": 329
+  },
+  "advent-of-cve-24-daily-security-puzzles-on-a-100-static-site": {
+   "metric": "Lobsters score",
+   "value": 0,
+   "score": 6.2,
+   "trank": 330
+  },
+  "mic-drop-a-real-time-multiplayer-karaoke-game": {
+   "metric": "HN points",
+   "value": 93,
+   "score": 6.1,
+   "trank": 331
+  },
+  "nes-contra-1987-port-asm": {
+   "metric": "HN points",
+   "value": 93,
+   "score": 6.1,
+   "trank": 333
+  },
+  "i-restored-palm-s-last-device-and-brought-its-os-to-other-pl": {
+   "metric": "HN points",
+   "value": 93,
+   "score": 6.1,
+   "trank": 334
+  },
+  "liquid-glass": {
+   "metric": "GitHub stars",
+   "value": 6237,
+   "score": 5.7,
+   "trank": 335
+  },
+  "jantt": {
+   "metric": "GitHub stars",
+   "value": 6232,
+   "score": 4.6,
+   "trank": 336
+  },
+  "nari-qwen3-tts-and-qwen3-asr": {
+   "metric": "HN points",
+   "value": 92,
+   "score": 3.9,
+   "trank": 337
+  },
+  "basalt": {
+   "metric": "GitHub stars",
+   "value": 6207,
+   "score": 3.4,
+   "trank": 339
+  },
+  "air-gapped-file-encryption-as-self-decrypting-html-page": {
+   "metric": "HN points",
+   "value": 90,
+   "score": 2.8,
+   "trank": 340
+  },
+  "a-guided-3d-leonardo-da-vinci-museum-built-in-code": {
+   "metric": "HN points",
+   "value": 90,
+   "score": 2.8,
+   "trank": 342
+  },
+  "shaders": {
+   "metric": "GitHub stars",
+   "value": 6170,
+   "score": 2.3,
+   "trank": 344
+  },
+  "esp32-iphone-agent": {
+   "metric": "GitHub stars",
+   "value": 6123,
+   "score": 1.1,
+   "trank": 345
+  },
+  "hacker-atlas-a-map-of-what-hacker-news-talks-about": {
+   "metric": "HN points",
+   "value": 88,
+   "score": 0.6,
+   "trank": 346
+  },
+  "a-competition-for-small-neural-networks-that-play-strategy": {
+   "metric": "HN points",
+   "value": 116,
+   "score": 18.4,
+   "trank": 285
+  },
+  "a-decent-text-to-image-model-trained-for-20k-apache-2-0": {
+   "metric": "HN points",
+   "value": 287,
+   "score": 81.6,
+   "trank": 68
+  },
+  "ai-era-an-open-timeline-of-artificial-intelligence-since": {
+   "metric": "HN points",
+   "value": 96,
+   "score": 96,
+   "trank": 18
+  },
+  "alloy-css-dialogs-menus-and-tabs-that-work-with-javascript": {
+   "metric": "HN points",
+   "value": 211,
+   "score": 62.6,
+   "trank": 135
+  },
+  "an-agent-skill-that-optimizes-code-with-falsifiable": {
+   "metric": "HN points",
+   "value": 138,
+   "score": 36.9,
+   "trank": 222
+  },
+  "carrier-explode-iphone-pixel-and-galaxy-carrier-settings": {
+   "metric": "HN points",
+   "value": 433,
+   "score": 91.1,
+   "trank": 34
+  },
+  "certcheck-firefox-extension-to-quickly-identify-websites": {
+   "metric": "Lobsters score",
+   "value": 4,
+   "score": 31.2,
+   "trank": 240
+  },
+  "death-plan-switch-a-self-hosted-dead-man-s-switch-for-solo": {
+   "metric": "HN points",
+   "value": 111,
+   "score": 15.1,
+   "trank": 296
+  },
+  "hacker-times-a-new-york-times-inspired-version-of-hacker": {
+   "metric": "HN points",
+   "value": 477,
+   "score": 92.7,
+   "trank": 30
+  },
+  "happy-hangul-day-an-rnn-for-generating-korean-handwriting": {
+   "metric": "HN points",
+   "value": 92,
+   "score": 3.9,
+   "trank": 338
+  },
+  "live-map-of-u-s-flights-during-tonight-s-faa-nationwide": {
+   "metric": "HN points",
+   "value": 220,
+   "score": 64.8,
+   "trank": 126
+  },
+  "parseable-an-open-observability-datalake-handles-100m-time": {
+   "metric": "HN points",
+   "value": 90,
+   "score": 2.8,
+   "trank": 341
+  },
+  "real-time-solar-system-with-526k-asteroids-and-all-tracked": {
+   "metric": "HN points",
+   "value": 408,
+   "score": 89.4,
+   "trank": 40
+  },
+  "snapdrop-instantly-share-files-between-devices-no-setup-no": {
+   "metric": "HN points",
+   "value": 112,
+   "score": 15.6,
+   "trank": 294
+  },
+  "texttile-a-multiplayer-blog-engine-for-people-who-write": {
+   "metric": "Lobsters score",
+   "value": 3,
+   "score": 25,
+   "trank": 265
+  },
+  "the-last-complication-a-zachtronics-style-watchmaking": {
+   "metric": "HN points",
+   "value": 90,
+   "score": 2.8,
+   "trank": 343
+  },
+  "the-zelda-timeline-to-catch-up-before-the-ocarina-of-time": {
+   "metric": "HN points",
+   "value": 231,
+   "score": 68.2,
+   "trank": 115
+  },
+  "three-linux-vms-in-a-browser-tab-each-running-a-different": {
+   "metric": "HN points",
+   "value": 155,
+   "score": 41.9,
+   "trank": 206
+  },
+  "uncracked-city-detective-game-where-you-question-llm": {
+   "metric": "HN points",
+   "value": 129,
+   "score": 30.2,
+   "trank": 245
+  },
+  "underlay-arch-linux-full-screen-on-a-mac-without-dual": {
+   "metric": "HN points",
+   "value": 101,
+   "score": 10.6,
+   "trank": 315
+  },
+  "easylang-a-simple-browser-based-programming-language": {
+   "metric": "Lobsters score",
+   "value": 18,
+   "score": 81.2,
+   "trank": 70
+  },
+  "every-satellite-that-passed-over-any-place-this-week": {
+   "metric": "HN points",
+   "value": 503,
+   "score": 93.9,
+   "trank": 25
+  },
+  "fast-deterministic-natural-language-search": {
+   "metric": "HN points",
+   "value": 143,
+   "score": 38.5,
+   "trank": 215
+  },
+  "open-source-guitar-practice-studio-with-stem-extraction": {
+   "metric": "HN points",
+   "value": 190,
+   "score": 55.9,
+   "trank": 156
+  },
+  "ozbrain-a-shared-brain-for-knowledge-between-agents": {
+   "metric": "HN points",
+   "value": 93,
+   "score": 6.1,
+   "trank": 332
+  }
+ }
+}

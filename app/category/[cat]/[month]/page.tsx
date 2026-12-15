@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BY_MONTH, CATNAME, MONTHS, monthName } from '@/lib/data';
 import { Crumbs, Eyebrow, H1, Lede, MonthLinks, RowList, Shell } from '@/components/ui';
+import { JsonLd, listLd } from '@/components/JsonLd';
 
 export const dynamicParams = false;
 
@@ -36,7 +37,14 @@ export default async function CatMonthPage({ params }: { params: Promise<{ cat: 
   return (
     <Shell>
       <Crumbs items={[['/', 'NaukriQ'], [`/category/${cat}/`, n], ['', monthName(month)]]} />
-      <Eyebrow>{n} · {monthName(month)}</Eyebrow>
+      <JsonLd
+        data={listLd({
+          name: `${n} launches in ${month}`,
+          description: `${items.length} ${n.toLowerCase()} launches announced in ${month}, ordered by launch traction.`,
+          url: `https://naukriq.me/category/${cat}/${month}/`,
+          items: items.map((x) => ({ name: x.name, url: `https://naukriq.me/site/${x.slug}/` })),
+        })}
+      />      <Eyebrow>{n} · {monthName(month)}</Eyebrow>
       <H1>{n} launches in {monthName(month)}</H1>
       <Lede>
         {items.length} {n} launches from {monthName(month)}, ordered by launch traction.{' '}

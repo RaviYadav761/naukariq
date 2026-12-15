@@ -2,11 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CATNAME, FREE_CATS, FREE_ROWS, ROWS } from '@/lib/data';
 import { Crumbs, Eyebrow, H1, Lede, Note, RowList, Shell } from '@/components/ui';
+import { JsonLd, listLd } from '@/components/JsonLd';
 
 export const metadata: Metadata = {
   title: 'Free tools and websites launched recently | NaukriQ',
   description: `${FREE_ROWS.length} of the launches NaukriQ tracks are free to use, ordered by launch traction, with the platform score and domain rank shown for each.`.slice(0, 158),
-  alternates: { canonical: '/free/' },
+  alternates: { canonical: '/free/', types: { 'application/rss+xml': '/feed.xml' } },
 };
 
 export default function FreePage() {
@@ -14,7 +15,14 @@ export default function FreePage() {
   return (
     <Shell>
       <Crumbs items={[['/', 'NaukriQ'], ['', 'Free']]} />
-      <Eyebrow>Pricing</Eyebrow>
+      <JsonLd
+        data={listLd({
+          name: 'Free tools and websites launched recently',
+          description: `${items.length} launches that are free to use, ordered by launch traction.`,
+          url: 'https://naukriq.me/free/',
+          items: items.map((x) => ({ name: x.name, url: `https://naukriq.me/site/${x.slug}/` })),
+        })}
+      />      <Eyebrow>Pricing</Eyebrow>
       <H1>Free launches.</H1>
       <Lede>
         {items.length} of the {ROWS.length} launches tracked here are free to use, ordered by the traction each one got at

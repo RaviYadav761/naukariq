@@ -6,7 +6,7 @@ import { Crumbs, Eyebrow, H1, Lede, RelCard, Shell } from '@/components/ui';
 export const metadata: Metadata = {
   title: 'Launches by day | NaukriQ',
   description: 'Every day we track, with the launches announced that day in traction order. Newest first.',
-  alternates: { canonical: '/day/' },
+  alternates: { canonical: '/day/', types: { 'application/rss+xml': '/feed.xml' } },
 };
 
 export default function DayIndex() {

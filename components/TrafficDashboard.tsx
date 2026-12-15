@@ -14,16 +14,16 @@ export type Traffic = {
 };
 
 const C = {
-  accent: '#46610F',
-  accentSoft: '#B9E64A',
-  grey: '#B8B2A6',
-  grid: '#EFEBE2',
-  ink: '#141414',
-  mut: '#6B665C',
-  up: '#1F7A3D',
-  upBg: '#E9F3EA',
-  down: '#B42318',
-  downBg: '#FDECEC',
+  accent: 'var(--color-accent)',
+  accentSoft: 'var(--color-lime)',
+  grey: 'var(--color-dim)',
+  grid: 'var(--color-line)',
+  ink: 'var(--color-txt)',
+  mut: 'var(--color-dim)',
+  up: 'var(--color-okfg)',
+  upBg: 'var(--color-okbg)',
+  down: 'var(--color-errfg)',
+  downBg: 'var(--color-errbg)',
 };
 
 function useCountUp(value: number, ms = 400) {
@@ -56,7 +56,7 @@ function pct(cur: number, prev: number): number | null {
 }
 
 function Delta({ value }: { value: number | null }) {
-  if (value === null) return <span className="text-[11px] text-[#8A857B]">no earlier data</span>;
+  if (value === null) return <span className="text-[11px] text-dim">no earlier data</span>;
   const up = value >= 0;
   return (
     <span
@@ -72,13 +72,13 @@ function Delta({ value }: { value: number | null }) {
 function Kpi({ label, value, delta, hint }: { label: string; value: number; delta: number | null; hint: string }) {
   const shown = useCountUp(value);
   return (
-    <div className="rounded-[20px] border border-[#EAE5DC] bg-white p-4 shadow-[0_1px_2px_rgba(20,20,20,0.04)]">
+    <div className="rounded-[20px] border border-line bg-surf p-4 shadow-[0_1px_2px_rgba(20,20,20,0.04)]">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-medium uppercase tracking-wide text-[#6B665C]">{label}</span>
+        <span className="text-[11px] font-medium uppercase tracking-wide text-dim">{label}</span>
         <Delta value={delta} />
       </div>
-      <div className="mt-1.5 text-[26px] font-semibold leading-none tabular-nums text-[#141414]">{fmt(shown)}</div>
-      <div className="mt-1.5 text-[11px] text-[#8A857B]">{hint}</div>
+      <div className="mt-1.5 text-[26px] font-semibold leading-none tabular-nums text-txt">{fmt(shown)}</div>
+      <div className="mt-1.5 text-[11px] text-dim">{hint}</div>
     </div>
   );
 }
@@ -144,22 +144,22 @@ function BarChart({ buckets, loading }: { buckets: { label: string; views: numbe
     <div className="flex h-[180px] items-end gap-2">
       {buckets.map((b) => (
         <div key={b.label} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
-          <span className="text-[10px] tabular-nums text-[#6B665C]">{b.views ? fmt(b.views) : ''}</span>
+          <span className="text-[10px] tabular-nums text-dim">{b.views ? fmt(b.views) : ''}</span>
           <div
             className="w-full rounded-t-[6px]"
-            style={{ height: anyData ? `${Math.max(2, (b.views / max) * 120)}px` : '18px', background: b.views ? '#CFE4A2' : '#EFEBE2' }}
+            style={{ height: anyData ? `${Math.max(2, (b.views / max) * 120)}px` : '18px', background: b.views ? 'var(--color-lime)' : 'var(--color-line)' }}
             title={`${b.label}: ${fmt(b.views)} views`}
           />
-          <span className="truncate text-[10px] text-[#8A857B]">{b.label}</span>
+          <span className="truncate text-[10px] text-dim">{b.label}</span>
         </div>
       ))}
     </div>
   );
 }
 
-function Bar({ value, max, color = '#CFE4A2' }: { value: number; max: number; color?: string }) {
+function Bar({ value, max, color = 'var(--color-lime)' }: { value: number; max: number; color?: string }) {
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F1EFE8]">
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-chip">
       <div className="h-full rounded-full" style={{ width: `${Math.max(2, (value / Math.max(1, max)) * 100)}%`, background: color }} />
     </div>
   );
@@ -210,12 +210,12 @@ export default function TrafficDashboard({ traffic, loading, error }: { traffic:
   const maxSource = Math.max(1, ...(traffic?.sources || []).map((s) => Number(s.views || 0)));
   const empty = !loading && !daily.length;
 
-  const card = 'rounded-[20px] border border-[#EAE5DC] bg-white p-4 shadow-[0_1px_2px_rgba(20,20,20,0.04)]';
+  const card = 'rounded-[20px] border border-line bg-surf p-4 shadow-[0_1px_2px_rgba(20,20,20,0.04)]';
 
   return (
     <div className="mt-4 space-y-3">
       {error ? (
-        <div className="rounded-[20px] border border-[#EAE5DC] bg-[#FDECEC] px-4 py-3 text-[12.5px] text-[#B42318]">{error}</div>
+        <div className="rounded-[20px] border border-line bg-errbg px-4 py-3 text-[12.5px] text-errfg">{error}</div>
       ) : null}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -228,8 +228,8 @@ export default function TrafficDashboard({ traffic, loading, error }: { traffic:
       <div className={card}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-[14px] font-semibold text-[#141414]">Daily traffic</h2>
-            <p className="mt-0.5 text-[11.5px] text-[#8A857B]">
+            <h2 className="text-[14px] font-semibold text-txt">Daily traffic</h2>
+            <p className="mt-0.5 text-[11.5px] text-dim">
               <span className="inline-flex items-center gap-1"><span className="inline-block h-[2px] w-4 rounded" style={{ background: C.accent }} /> views</span>
               <span className="ml-3 inline-flex items-center gap-1"><span className="inline-block h-[2px] w-4 rounded" style={{ background: C.grey }} /> clicks</span>
             </p>
@@ -239,7 +239,7 @@ export default function TrafficDashboard({ traffic, loading, error }: { traffic:
               <button
                 key={r}
                 onClick={() => setRange(r)}
-                className={`rounded-full px-3 py-1 text-[11.5px] font-medium ${range === r ? 'bg-[#171717] text-white' : 'border border-[#EAE5DC] text-[#3D3A34] hover:bg-[#FBFAF7]'}`}
+                className={`rounded-full px-3 py-1 text-[11.5px] font-medium ${range === r ? 'bg-ink text-onink' : 'border border-line text-mut hover:bg-surf2'}`}
               >
                 {r}d
               </button>
@@ -249,7 +249,7 @@ export default function TrafficDashboard({ traffic, loading, error }: { traffic:
                 <button
                   key={m}
                   onClick={() => setMetric(m)}
-                  className={`rounded-full px-3 py-1 text-[11.5px] font-medium ${metric === m ? 'bg-[#F1EFE8] text-[#141414]' : 'text-[#6B665C] hover:bg-[#FBFAF7]'}`}
+                  className={`rounded-full px-3 py-1 text-[11.5px] font-medium ${metric === m ? 'bg-chip text-txt' : 'text-dim hover:bg-surf2'}`}
                 >
                   {m}
                 </button>
@@ -263,7 +263,7 @@ export default function TrafficDashboard({ traffic, loading, error }: { traffic:
           ) : (
             <div>
               <LineChart days={Array.from({ length: range }, (_, i) => ({ date: `2026-01-${String((i % 28) + 1).padStart(2, '0')}`, views: 0, clicks: 0, impressions: 0 }))} metric={metric} loading={false} />
-              <p className="mt-1 text-center text-[11.5px] text-[#8A857B]">No daily data yet. The chart fills in as site/traffic.json gets its daily array.</p>
+              <p className="mt-1 text-center text-[11.5px] text-dim">No daily data yet. The chart fills in as site/traffic.json gets its daily array.</p>
             </div>
           )}
         </div>
@@ -271,13 +271,13 @@ export default function TrafficDashboard({ traffic, loading, error }: { traffic:
 
       <div className={card}>
         <div className="flex items-center justify-between">
-          <h2 className="text-[14px] font-semibold text-[#141414]">Views by {bucket}</h2>
+          <h2 className="text-[14px] font-semibold text-txt">Views by {bucket}</h2>
           <div className="flex gap-1">
             {(['week', 'month'] as const).map((b) => (
               <button
                 key={b}
                 onClick={() => setBucket(b)}
-                className={`rounded-full px-3 py-1 text-[11.5px] font-medium ${bucket === b ? 'bg-[#171717] text-white' : 'border border-[#EAE5DC] text-[#3D3A34] hover:bg-[#FBFAF7]'}`}
+                className={`rounded-full px-3 py-1 text-[11.5px] font-medium ${bucket === b ? 'bg-ink text-onink' : 'border border-line text-mut hover:bg-surf2'}`}
               >
                 {b}
               </button>
@@ -291,12 +291,12 @@ export default function TrafficDashboard({ traffic, loading, error }: { traffic:
 
       <div className="grid gap-3">
         <div className={card}>
-          <h2 className="text-[14px] font-semibold text-[#141414]">Top pages</h2>
+          <h2 className="text-[14px] font-semibold text-txt">Top pages</h2>
           <div className="mt-2">
             {loading ? <Skeleton h={160} /> : (traffic?.top_pages || []).length ? (
               <table className="w-full table-fixed text-[12.5px]">
                 <thead>
-                  <tr className="text-left text-[10.5px] uppercase tracking-wide text-[#8A857B]">
+                  <tr className="text-left text-[10.5px] uppercase tracking-wide text-dim">
                     <th className="w-[52%] pb-1.5 font-medium">Page</th>
                     <th className="w-[16%] pb-1.5 text-right font-medium">Views</th>
                     <th className="w-[32%] pb-1.5 pl-3 text-right font-medium">Share</th>
@@ -306,12 +306,12 @@ export default function TrafficDashboard({ traffic, loading, error }: { traffic:
                   {(traffic?.top_pages || []).slice(0, 8).map((p) => {
                     const share = Math.round((Number(p.views || 0) / totalViews) * 1000) / 10;
                     return (
-                      <tr key={p.path} className="border-t border-[#F1EFE8]">
-                        <td className="truncate py-2 pr-2 text-[#141414]" title={p.path}>{p.path}</td>
-                        <td className="py-2 text-right tabular-nums text-[#3D3A34]">{fmt(Number(p.views || 0))}</td>
+                      <tr key={p.path} className="border-t border-line">
+                        <td className="truncate py-2 pr-2 text-txt" title={p.path}>{p.path}</td>
+                        <td className="py-2 text-right tabular-nums text-mut">{fmt(Number(p.views || 0))}</td>
                         <td className="py-2 pl-3">
                           <div className="flex items-center gap-2">
-                            <span className="w-11 shrink-0 text-right tabular-nums text-[#6B665C]">{share}%</span>
+                            <span className="w-11 shrink-0 text-right tabular-nums text-dim">{share}%</span>
                             <span className="w-14 shrink-0"><Bar value={Number(p.views || 0)} max={maxPage} /></span>
                           </div>
                         </td>
@@ -321,18 +321,18 @@ export default function TrafficDashboard({ traffic, loading, error }: { traffic:
                 </tbody>
               </table>
             ) : (
-              <p className="py-4 text-[12px] text-[#8A857B]">No page data yet.</p>
+              <p className="py-4 text-[12px] text-dim">No page data yet.</p>
             )}
           </div>
         </div>
 
         <div className={card}>
-          <h2 className="text-[14px] font-semibold text-[#141414]">Search queries</h2>
+          <h2 className="text-[14px] font-semibold text-txt">Search queries</h2>
           <div className="mt-2">
             {loading ? <Skeleton h={160} /> : (traffic?.top_queries || []).length ? (
               <table className="w-full table-fixed text-[12.5px]">
                 <thead>
-                  <tr className="text-left text-[10.5px] uppercase tracking-wide text-[#8A857B]">
+                  <tr className="text-left text-[10.5px] uppercase tracking-wide text-dim">
                     <th className="w-[44%] pb-1.5 font-medium">Query</th>
                     <th className="w-[14%] pb-1.5 text-right font-medium">Clicks</th>
                     <th className="w-[18%] pb-1.5 pl-2 text-right font-medium">Impr.</th>
@@ -343,13 +343,13 @@ export default function TrafficDashboard({ traffic, loading, error }: { traffic:
                   {(traffic?.top_queries || []).slice(0, 8).map((q) => {
                     const ctr = q.ctr ?? (q.impressions ? Math.round((q.clicks / q.impressions) * 1000) / 10 : 0);
                     return (
-                      <tr key={q.query} className="border-t border-[#F1EFE8]">
-                        <td className="truncate py-2 pr-2 text-[#141414]" title={q.query}>{q.query}</td>
-                        <td className="py-2 text-right tabular-nums text-[#3D3A34]">{fmt(q.clicks)}</td>
-                        <td className="py-2 pl-2 text-right tabular-nums text-[#3D3A34]">{fmt(q.impressions)}</td>
+                      <tr key={q.query} className="border-t border-line">
+                        <td className="truncate py-2 pr-2 text-txt" title={q.query}>{q.query}</td>
+                        <td className="py-2 text-right tabular-nums text-mut">{fmt(q.clicks)}</td>
+                        <td className="py-2 pl-2 text-right tabular-nums text-mut">{fmt(q.impressions)}</td>
                         <td className="py-2 pl-3">
                           <div className="flex items-center justify-end gap-1.5">
-                            <span className="tabular-nums text-[#6B665C]">{ctr}%</span>
+                            <span className="tabular-nums text-dim">{ctr}%</span>
                             <span className="hidden w-8 shrink-0 sm:block"><Bar value={q.impressions} max={maxQuery} /></span>
                           </div>
                         </td>
@@ -359,32 +359,32 @@ export default function TrafficDashboard({ traffic, loading, error }: { traffic:
                 </tbody>
               </table>
             ) : (
-              <p className="py-4 text-[12px] text-[#8A857B]">No query data yet.</p>
+              <p className="py-4 text-[12px] text-dim">No query data yet.</p>
             )}
           </div>
         </div>
       </div>
 
       <div className={card}>
-        <h2 className="text-[14px] font-semibold text-[#141414]">Where visits come from</h2>
+        <h2 className="text-[14px] font-semibold text-txt">Where visits come from</h2>
         <div className="mt-2 space-y-2.5">
           {loading ? <Skeleton h={110} /> : (traffic?.sources || []).length ? (
             (traffic?.sources || []).slice(0, 8).map((s) => (
               <div key={s.name}>
                 <div className="flex items-center justify-between text-[12.5px]">
-                  <span className="truncate text-[#141414]">{s.name}</span>
-                  <span className="ml-3 shrink-0 tabular-nums text-[#6B665C]">{fmt(Number(s.views || 0))}</span>
+                  <span className="truncate text-txt">{s.name}</span>
+                  <span className="ml-3 shrink-0 tabular-nums text-dim">{fmt(Number(s.views || 0))}</span>
                 </div>
                 <div className="mt-1"><Bar value={Number(s.views || 0)} max={maxSource} /></div>
               </div>
             ))
           ) : (
-            <p className="py-3 text-[12px] text-[#8A857B]">No source data yet.</p>
+            <p className="py-3 text-[12px] text-dim">No source data yet.</p>
           )}
         </div>
       </div>
 
-      <p className="px-1 text-[11px] text-[#8A857B]">
+      <p className="px-1 text-[11px] text-dim">
         From site/traffic.json{traffic?.generated_at ? `, generated ${traffic.generated_at}` : ''}. Views are page views; clicks and impressions come from Search Console.
         {empty ? ' Nothing is tracked yet, so every number reads zero until the file arrives.' : ''}
       </p>

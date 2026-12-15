@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BY_SOURCE, SRC_LABEL } from '@/lib/data';
 import { CatNav, Crumbs, Eyebrow, H1, Lede, RowList, Shell } from '@/components/ui';
+import { JsonLd, listLd } from '@/components/JsonLd';
 
 export const dynamicParams = false;
 
@@ -32,7 +33,14 @@ export default async function SourcePage({ params }: { params: Promise<{ src: st
   return (
     <Shell>
       <Crumbs items={[['/', 'NaukriQ'], ['', `From ${label}`]]} />
-      <Eyebrow>Source</Eyebrow>
+      <JsonLd
+        data={listLd({
+          name: `Launches from ${label}`,
+          description: `${items.length} launches announced through ${label}, ordered by launch traction.`,
+          url: `https://naukriq.me/from/${src}/`,
+          items: items.map((x) => ({ name: x.name, url: `https://naukriq.me/site/${x.slug}/` })),
+        })}
+      />      <Eyebrow>Source</Eyebrow>
       <H1>Launches from {label}</H1>
       <Lede>
         {items.length} launches in this directory were announced on {label}. The score shown for each is that

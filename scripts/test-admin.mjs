@@ -1,14 +1,8 @@
 // Local test for the browser admin's GitHub layer: runs the real module against a mock Contents API.
 import http from 'node:http';
-import fs from 'node:fs';
-import path from 'node:path';
 import {
   commitEntries, readFile, removeEntry, upsertEntry, verifyToken,
-} from '../lib/github-test.mjs';
-
-// Temporary JS copy lets the mock tests run on Node 20 without experimental TS flags.
-const testHelper = path.join(process.cwd(), 'lib/github-test.mjs');
-
+} from '../lib/github.ts';
 
 const PORT = 8899;
 const state = {
@@ -119,5 +113,4 @@ try {
 
 server.close();
 console.log(`\n${pass} passed, ${fail} failed`);
-fs.rmSync(testHelper, { force: true });
 process.exit(fail ? 1 : 0);

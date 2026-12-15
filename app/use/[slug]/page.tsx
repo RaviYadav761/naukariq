@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CATNAME, USE_BUILT, metricLabel } from '@/lib/data';
 import { Crumbs, Eyebrow, H1, Lede, Note, Shell, Tagline } from '@/components/ui';
+import { JsonLd, listLd } from '@/components/JsonLd';
 
 export const dynamicParams = false;
 
@@ -32,7 +33,14 @@ export default async function UsePage({ params }: { params: Promise<{ slug: stri
   return (
     <Shell>
       <Crumbs items={[['/', 'NaukriQ'], ['/use/', 'Use cases'], ['', u.label]]} />
-      <Eyebrow>Use case</Eyebrow>
+      <JsonLd
+        data={listLd({
+          name: `${u.label} launches`,
+          description: `${u.hits.length} launches that describe themselves with words from this list: ${u.words.join(', ')}.`,
+          url: `https://naukriq.me/use/${u.slug}/`,
+          items: u.hits.map(({ row: x }) => ({ name: x.name, url: `https://naukriq.me/site/${x.slug}/` })),
+        })}
+      />      <Eyebrow>Use case</Eyebrow>
       <H1>{u.label}</H1>
       <Lede>
         {u.hits.length} launches in this directory describe themselves with words from this list: {u.words.join(', ')}.
@@ -42,7 +50,7 @@ export default async function UsePage({ params }: { params: Promise<{ slug: stri
       <div className="mt-4">
         {u.hits.map(({ row: x, matched }) => (
           <div key={x.slug} className="grid grid-cols-[36px_1fr_auto] items-baseline gap-3 border-b border-line py-2.5">
-            <span className="text-[11px] tabular-nums text-dim">{String(x.trank).padStart(2, '0')}</span>
+            <span className="text-[11px] tabular-nums text-dim">{x.trank}</span>
             <Link href={`/site/${x.slug}/`} className="min-w-0 truncate text-[13.5px] font-semibold text-txt hover:text-accent">{x.name}</Link>
             <span className="whitespace-nowrap text-[11px] text-dim">
               {CATNAME[x.category] || 'Other'} · {metricLabel(x)} · matched: {matched.slice(0, 3).join(', ')}
@@ -59,7 +67,7 @@ export default async function UsePage({ params }: { params: Promise<{ slug: stri
         {' · '}
         <Link href="/top/" className="hover:text-txt">Full ranking</Link>
         {' · '}
-        <Link href="/this-week/" className="hover:text-txt">New this week</Link>
+        <Link href="/latest/?range=week" className="hover:text-txt">New this week</Link>
       </Tagline>
     </Shell>
   );
