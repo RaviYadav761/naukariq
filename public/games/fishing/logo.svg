@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Fishing">
+  <rect width="64" height="64" rx="14" fill="#0a2233"/>
+  <path d="M0 38 Q16 30 32 38 T64 38 V64 H0 Z" fill="#14425c"/>
+  <path d="M30 40 q10 -8 20 0 q-10 8 -20 0 z" fill="#ffb347"/>
+  <path d="M50 40 l6 -5 v10 z" fill="#ffb347"/>
+  <circle cx="35" cy="38" r="1.6" fill="#0a2233"/>
+  <path d="M14 12 L14 34" stroke="#c7ee6e" stroke-width="2"/>
+  <circle cx="14" cy="36" r="4" fill="#ff5d5d"/>
+</svg>

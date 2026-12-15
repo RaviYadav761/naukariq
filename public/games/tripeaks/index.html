@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>TriPeaks Solitaire - Free Online Card Game, No Download</title>
+<meta name="description" content="Play TriPeaks solitaire free online. Three peaks of cards, clear them by playing one rank above or below the waste pile, and chase the streak bonus. Works on phone and desktop. ट्राइपीक्स सॉलिटेयर मुफ़्त खेलें।" />
+<meta name="keywords" content="tripeaks solitaire, tri peaks, free solitaire online, card game no download, tripeaks card game, patience game, ट्राइपीक्स सॉलिटेयर, ताश का खेल, solitaire card game" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/tripeaks/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="TriPeaks Solitaire - Free Online Card Game, No Download" />
+<meta property="og:description" content="Play TriPeaks solitaire free online. Three peaks of cards, clear them by playing one rank above or below the waste pile, and chase the streak bonus. Works on phone and desktop. ट्राइपीक्स सॉलिटेयर मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/tripeaks/" />
+<meta property="og:image" content="https://naukriq.me/games/tripeaks/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/tripeaks/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+
+  .tp-wrap{width:100%;display:flex;flex-direction:column;gap:10px}
+  .tp-board{position:relative;width:100%;height:250px}
+  .tp-card{position:absolute;width:44px;height:62px;border-radius:7px;background:#f7f4ec;color:#12140f;
+    font-weight:800;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-shadow:0 1px 3px rgba(0,0,0,.45);border:1px solid rgba(0,0,0,.18);cursor:pointer;user-select:none;touch-action:manipulation}
+  .tp-card.red{color:#c2263a}
+  .tp-card.down{background:linear-gradient(135deg,#1f3a5f,#16263f);color:transparent;border-color:rgba(255,255,255,.14)}
+  .tp-card.locked{filter:brightness(.62)}
+  .tp-card.playable{box-shadow:0 0 0 2px rgba(199,238,110,.75), 0 2px 4px rgba(0,0,0,.45)}
+  .tp-card .s{font-size:11px}
+  .tp-bottom{display:flex;gap:10px;justify-content:center}
+  .tp-slot{width:52px;height:72px;border-radius:8px;border:1px dashed rgba(255,255,255,.18);background:rgba(255,255,255,.03);
+    display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .tp-slot .tp-card{position:static;width:50px;height:70px;font-size:16px}
+  @media (max-width:400px){ .tp-card{width:38px;height:54px;font-size:13px} .tp-board{height:200px} }
+
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"TriPeaks Solitaire",
+  "description":"Play TriPeaks solitaire free online. Three peaks of cards, clear them by playing one rank above or below the waste pile, and chase the streak bonus. Works on phone and desktop. ट्राइपीक्स सॉलिटेयर मुफ़्त खेलें।",
+  "url":"https://naukriq.me/games/tripeaks/",
+  "image":"https://naukriq.me/games/tripeaks/logo.svg",
+  "genre":["Cards","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"TriPeaks Solitaire","item":"https://naukriq.me/games/tripeaks/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/tripeaks/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>TriPeaks Solitaire - Three Peaks, One Card Apart</h1>
+  <p class="tagline">Clear three peaks by playing a card one rank either way.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Score</div><div class="v" id="score">0</div></div>
+    <div class="stat"><div class="k">Left</div><div class="v" id="left">30</div></div>
+    <div class="stat"><div class="k">Streak</div><div class="v" id="streak">0</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div></div>
+
+
+  <div class="board-shell">
+    <div class="playfield"><div class="tp-wrap">
+  <div class="tp-board" id="board"></div>
+  <div class="tp-bottom">
+    <div class="tp-slot" id="stock" role="button" tabindex="0" aria-label="Stock pile"></div>
+    <div class="tp-slot" id="waste" aria-label="Waste pile"></div>
+  </div>
+</div>
+</div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Tap a card that is one higher or one lower than the waste pile.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play TriPeaks Solitaire</h2>
+      <p>Three peaks, thirty cards, and a rule that never changes: a card can only be played when its rank is one higher or one lower than the card sitting on the waste pile. Suit does not matter. An eight plays on a seven or a nine, and nothing else.</p>
+      <p>The peaks are stacked four rows deep. The bottom row of each peak is free at the start; the cards above it are held down by the cards resting on them. Every card you take off the bottom row can free two cards on the row above, which is the whole shape of the game: work from the edges inwards and the peaks open up, work at random and they lock.</p>
+      <ol>
+        <li>Look at the waste card at the bottom of the board.</li>
+        <li>Tap any uncovered card that is one rank above or below it.</li>
+        <li>The card moves to the waste pile and becomes the new number to match.</li>
+        <li>Tap the stock when nothing on the peaks will play.</li>
+        <li>Clear all thirty cards to win the deal.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> tap a playable card, tap the stock for a new one.</li>
+        <li><strong>Desktop:</strong> click a card, click the stock.</li>
+        <li><strong>Keys:</strong> D deals from the stock, N starts a new deal.</li>
+      </ul>
+
+      <h3>Scoring and streaks</h3>
+      <p>Every card you play is worth ten points plus a streak bonus that grows with each card in a row, up to forty extra. Turning a card from the stock resets the streak to zero, so a long run of peak cards is worth far more than the same cards played in fits and starts. Clearing the whole board adds a hundred.</p>
+      <ul>
+        <li>Playable cards glow, so you never have to guess which ones are free.</li>
+        <li>Take the card that frees the most cards above it, not always the first one you see.</li>
+        <li>Aces are the best cards in the game, because they play on kings and twos both ways.</li>
+        <li>The stock is a lifeline, not a plan. Every stock card breaks your streak.</li>
+        <li>Your best score is saved in this browser.</li>
+      </ul>
+      <p>There is no timer, so a deal can be left half finished. The board is redrawn to fit your screen, phone or desktop.</p>
+
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="/games/golfsolitaire/"><img src="/games/golfsolitaire/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Golf Solitaire</strong><span>Clear seven columns one card above or below the waste.</span></span></a>
+        <a class="card" href="/games/pyramidsolitaire/"><img src="/games/pyramidsolitaire/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Pyramid Solitaire</strong><span>Pair cards that add up to thirteen and clear the pyramid.</span></span></a>
+        <a class="card" href="/games/solitaire/"><img src="/games/solitaire/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Solitaire</strong><span>The classic seven pile patience game.</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+/* shared helpers: score storage, pause overlay, live region */
+window.NQ = (function(){
+  var live = document.getElementById('live');
+  var overlay = document.getElementById('overlay');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var api = {
+    reduced: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    load: function(key, fallback){
+      try{
+        var raw = localStorage.getItem(key);
+        if (!raw) return fallback || {};
+        var v = JSON.parse(raw);
+        return (v && typeof v === 'object') ? v : (fallback || {});
+      }catch(e){ return fallback || {}; }
+    },
+    save: function(key, obj){
+      try{ localStorage.setItem(key, JSON.stringify(obj)); }catch(e){}
+    },
+    say: function(msg){ if (live) live.textContent = msg; },
+    show: function(title, sub, btnLabel, onClick){
+      overlay.innerHTML = '<p class="ov-title"></p><p class="ov-sub"></p><button class="btn primary" type="button"></button>';
+      overlay.querySelector('.ov-title').textContent = title;
+      overlay.querySelector('.ov-sub').textContent = sub || '';
+      var b = overlay.querySelector('.btn');
+      b.textContent = btnLabel || 'Play again';
+      if (onClick) b.addEventListener('click', onClick);
+      overlay.classList.add('show');
+      return b;
+    },
+    hide: function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; },
+    paused: false,
+    onPause: function(flag){
+      api.paused = flag;
+      if (pauseBtn) pauseBtn.textContent = flag ? 'Resume' : 'Pause';
+      if (flag) api.show('Paused', 'The game waited while the tab was hidden.', 'Resume', function(){ api.onPause(false); });
+      else api.hide();
+    }
+  };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ api.onPause(!api.paused); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && !api.paused) api.onPause(true);
+  });
+  return api;
+})();
+</script>
+<script>
+(function(){
+  var KEY = 'tripeaks.stats';
+  var stats = NQ.load(KEY, {best:0, wins:0});
+  var boardEl = document.getElementById('board');
+  var stockEl = document.getElementById('stock');
+  var wasteEl = document.getElementById('waste');
+  var scoreEl = document.getElementById('score');
+  var leftEl = document.getElementById('left');
+  var streakEl = document.getElementById('streak');
+  var bestEl = document.getElementById('best');
+  var SUITS = [{g:'♠', red:false}, {g:'♥', red:true}, {g:'♦', red:true}, {g:'♣', red:false}];
+  var LABEL = {1:'A', 11:'J', 12:'Q', 13:'K'};
+  var peaks = [], stock = [], waste = [], score = 0, streak = 0, over = false, left = 30;
+
+  function label(c){ return LABEL[c.r] || String(c.r); }
+  function shuffle(a){ for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } }
+
+  function deal(){
+    var deck = [];
+    for (var s=0;s<4;s++) for (var r=1;r<=13;r++) deck.push({ r:r, s:s });
+    shuffle(deck);
+    peaks = [];
+    // three peaks, each 4 rows of 1..4 cards
+    for (var p=0;p<3;p++){
+      var rows = [];
+      for (var row=0;row<4;row++){
+        var cards = [];
+        for (var i=0;i<=row;i++) cards.push(deck.pop());
+        rows.push(cards);
+      }
+      peaks.push(rows);
+    }
+    stock = deck.slice();
+    waste = [];
+    waste.push(stock.pop());
+    score = 0; streak = 0; over = false; left = 30;
+    NQ.hide();
+    draw(); hud();
+    NQ.say('New deal. Tap a card one rank from the waste pile.');
+  }
+
+  function covered(p, row, i){
+    if (row === 0) return false;
+    var above = peaks[p][row-1];
+    return !!(above[i] || above[i-1]);
+  }
+
+  function playable(card, p, row, i){
+    if (!waste.length) return false;
+    var top = waste[waste.length-1].r;
+    var d = Math.abs(card.r - top);
+    return d === 1 || d === 12;
+  }
+
+  function draw(){
+    boardEl.innerHTML = '';
+    var cw = 42, gap = 3, peakGap = 6;
+    if (window.innerWidth < 400){ cw = 38; gap = 2; peakGap = 4; }
+    var totalW = 3 * (4 * (cw + gap) + peakGap);
+    var scale = Math.min(1, (boardEl.clientWidth || 320) / totalW);
+    for (var p=0;p<3;p++){
+      for (var row=0;row<4;row++){
+        for (var i=0;i<peaks[p][row].length;i++){
+          var card = peaks[p][row][i];
+          if (!card) continue;
+          var d = document.createElement('div');
+          var locked = covered(p, row, i);
+          var canPlay = !locked && playable(card, p, row, i);
+          d.className = 'tp-card' + (SUITS[card.s].red ? ' red' : '') + (locked ? ' locked' : '') + (canPlay ? ' playable' : '');
+          d.style.width = Math.round(cw * scale) + 'px';
+          d.style.height = Math.round(cw * scale * 1.4) + 'px';
+          d.style.left = Math.round((p * (4 * (cw + gap) + peakGap) + ((3 - row) / 2 + i) * (cw + gap)) * scale) + 'px';
+          d.style.top = Math.round(row * (cw * 1.32) * scale) + 'px';
+          d.setAttribute('data-p', p); d.setAttribute('data-row', row); d.setAttribute('data-i', i);
+          d.innerHTML = '<span>' + label(card) + '</span><span class="s">' + SUITS[card.s].g + '</span>';
+          boardEl.appendChild(d);
+        }
+      }
+    }
+    stockEl.innerHTML = stock.length ? '<div class="tp-card down"></div>' : '';
+    wasteEl.innerHTML = waste.length ? '<div class="tp-card' + (SUITS[waste[waste.length-1].s].red ? ' red' : '') + '"><span>' + label(waste[waste.length-1]) + '</span><span class="s">' + SUITS[waste[waste.length-1].s].g + '</span></div>' : '';
+  }
+
+  function hud(){
+    scoreEl.textContent = score;
+    leftEl.textContent = left;
+    streakEl.textContent = streak;
+    bestEl.textContent = stats.best || 0;
+  }
+
+  function tapCard(p, row, i){
+    if (over || NQ.paused) return;
+    var card = peaks[p][row][i];
+    if (!card) return;
+    if (covered(p, row, i)){ NQ.say('That card still has a card on top of it.'); return; }
+    if (!playable(card, p, row, i)){ NQ.say('That card is not one rank from the waste.'); return; }
+    waste.push(card);
+    peaks[p][row][i] = null;
+    left--;
+    streak++;
+    score += 10 + Math.min(40, streak * 2);
+    draw(); hud();
+    NQ.say('Played. ' + left + ' cards left.');
+    if (left === 0) win();
+    else if (!anyPlay() && !stock.length) lose();
+  }
+
+  function anyPlay(){
+    for (var p=0;p<3;p++) for (var row=0;row<4;row++) for (var i=0;i<peaks[p][row].length;i++){
+      var c = peaks[p][row][i];
+      if (c && !covered(p,row,i) && playable(c,p,row,i)) return true;
+    }
+    return false;
+  }
+
+  function drawStock(){
+    if (over || NQ.paused) return;
+    if (!stock.length){ NQ.say('The stock is empty.'); return; }
+    waste.push(stock.pop());
+    streak = 0;
+    draw(); hud();
+    NQ.say('New card on the waste pile.');
+    if (!anyPlay() && !stock.length && left > 0) lose();
+  }
+
+  function win(){
+    over = true;
+    score += 100;
+    if (score > (stats.best || 0)) stats.best = score;
+    stats.wins = (stats.wins || 0) + 1;
+    NQ.save(KEY, stats);
+    hud();
+    NQ.show('All three peaks cleared', 'Score ' + score + '. Best ' + stats.best + '.', 'New deal', deal);
+    NQ.say('You cleared the board.');
+  }
+
+  function lose(){
+    over = true;
+    if (score > (stats.best || 0)) stats.best = score;
+    NQ.save(KEY, stats);
+    hud();
+    NQ.show('No moves left', 'Score ' + score + ' with ' + left + ' cards still on the peaks.', 'New deal', deal);
+    NQ.say('Out of moves.');
+  }
+
+  boardEl.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('.tp-card') : null;
+    if (!t) return;
+    tapCard(+t.getAttribute('data-p'), +t.getAttribute('data-row'), +t.getAttribute('data-i'));
+  });
+  stockEl.addEventListener('click', drawStock);
+  document.getElementById('restart').addEventListener('click', deal);
+  window.addEventListener('keydown', function(e){
+    var k = e.key.toLowerCase();
+    if (k === 'd') drawStock();
+    if (k === 'n' || k === 'r') deal();
+  });
+  window.addEventListener('resize', function(){ if (peaks.length) draw(); });
+
+  deal();
+
+  window.__game = {
+    state: function(){
+      return { left: left, score: score, streak: streak, stock: stock.length, waste: waste.length, over: over,
+               peaks: peaks.map(function(p){ return p.map(function(r){ return r.map(function(c){ return c ? { r:c.r, s:c.s } : null; }); }); }) };
+    },
+    deal: deal,
+    tap: tapCard,
+    drawStock: drawStock,
+    playableList: function(){
+      var out = [];
+      for (var p=0;p<3;p++) for (var row=0;row<4;row++) for (var i=0;i<peaks[p][row].length;i++){
+        var c = peaks[p][row][i];
+        if (c && !covered(p,row,i) && playable(c,p,row,i)) out.push([p,row,i]);
+      }
+      return out;
+    }
+  };
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{
+ "name": "Golf Solitaire",
+ "category": "Cards",
+ "title": "Golf Solitaire - Free Online Card Game, 35 Cards to Clear",
+ "h1": "Golf Solitaire - Seven Columns, One Rank Apart",
+ "tagline": "Clear seven columns one card above or below the waste.",
+ "metaDescription": "Play Golf Solitaire free online. Seven columns of five cards, clear them by playing one rank higher or lower than the waste pile, aces wrap both ways. No download. गोल्फ सॉलिटेयर मुफ़्त खेलें।",
+ "keywords": [
+  "golf solitaire",
+  "golf card game",
+  "free solitaire online",
+  "solitaire no download",
+  "golf patience",
+  "card games free",
+  "गोल्फ सॉलिटेयर",
+  "ताश का खेल",
+  "one player card game"
+ ],
+ "related": [
+  "tripeaks",
+  "pyramidsolitaire",
+  "freecell"
+ ],
+ "controls": {
+  "mobile": "Tap the bottom card of a column to play it, tap the stock for a new card.",
+  "desktop": "Click a column card, click the stock to turn one.",
+  "keyboard": "D deals from the stock, N new deal, R restart."
+ },
+ "howToPlay": [
+  "Thirty five cards are dealt into seven columns of five, all face up.",
+  "One card is turned onto the waste pile to start.",
+  "Tap the bottom card of any column when its rank is one higher or one lower than the waste card, in any suit.",
+  "Aces wrap: a king plays on an ace and an ace plays on a king.",
+  "When no column card plays, tap the stock to turn a new waste card.",
+  "Clear all thirty five cards to win the round."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "golfsolitaire.stats"
+ },
+ "features": [
+  "seven column layout",
+  "rank wrap for aces",
+  "streak scoring",
+  "best score saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "golfsolitaire",
+ "entry": "index.html",
+ "logo": "/games/golfsolitaire/logo.svg",
+ "screenshot": "/games/golfsolitaire/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

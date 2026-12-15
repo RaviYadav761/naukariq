@@ -1,0 +1,52 @@
+{
+ "name": "Fishing",
+ "category": "Casual",
+ "title": "Fishing Game - Free Online Cast and Catch Game",
+ "h1": "Fishing - Cast, Wait, Strike, Reel",
+ "tagline": "Cast into the lake, strike when a fish bites, reel it in.",
+ "metaDescription": "Play a free fishing game in your browser. Cast the line, wait for a bite, strike at the right moment and reel the fish in before it escapes. Touch and mouse. मछली पकड़ने का गेम मुफ़्त खेलें।",
+ "keywords": [
+  "fishing game",
+  "free fishing game",
+  "cast and catch",
+  "fishing online",
+  "fish game",
+  "मछली पकड़ने का गेम",
+  "fishing game online free",
+  "casual fishing game"
+ ],
+ "related": [
+  "plinko",
+  "bubblepop",
+  "dodgerun"
+ ],
+ "controls": {
+  "mobile": "Drag back and release to cast. Tap when the float dips, then tap quickly to reel in.",
+  "desktop": "Hold and drag to cast, click to strike, click fast to reel.",
+  "keyboard": "Space casts and strikes, R restarts."
+ },
+ "howToPlay": [
+  "Drag back from the rod and release to cast the float into the lake.",
+  "Wait for a bite: the float dips and a ring spreads on the water.",
+  "Tap as soon as it bites, before the fish gets away.",
+  "Then tap quickly to reel in. The fish pulls back, and the line tension bar shows how close it is to escaping.",
+  "Ten casts make a round. Heavier fish are worth more."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "fishing.stats"
+ },
+ "features": [
+  "ten casts per round",
+  "strike timing window",
+  "reel by tapping",
+  "heaviest catch saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "fishing",
+ "entry": "index.html",
+ "logo": "/games/fishing/logo.svg",
+ "screenshot": "/games/fishing/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

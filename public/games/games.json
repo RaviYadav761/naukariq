@@ -2,7 +2,7 @@
  "section": "games",
  "basePath": "/games/",
  "updated": "2026-12-15",
- "count": 88,
+ "count": 94,
  "games": [
   {
    "slug": "backgammon",
@@ -971,6 +971,72 @@
    "screenshot": "/games/8ballpool/screenshot-1.png",
    "metaFile": "8ballpool/metadata.json",
    "tagline": "Drag back, aim, release. Clear the table in as few shots as you can."
+  },
+  {
+   "slug": "tripeaks",
+   "name": "TriPeaks Solitaire",
+   "category": "Cards",
+   "path": "/games/tripeaks/",
+   "entry": "index.html",
+   "logo": "/games/tripeaks/logo.svg",
+   "screenshot": "/games/tripeaks/screenshot-1.png",
+   "metaFile": "tripeaks/metadata.json",
+   "tagline": "Clear three peaks by playing a card one rank either way."
+  },
+  {
+   "slug": "golfsolitaire",
+   "name": "Golf Solitaire",
+   "category": "Cards",
+   "path": "/games/golfsolitaire/",
+   "entry": "index.html",
+   "logo": "/games/golfsolitaire/logo.svg",
+   "screenshot": "/games/golfsolitaire/screenshot-1.png",
+   "metaFile": "golfsolitaire/metadata.json",
+   "tagline": "Clear seven columns one card above or below the waste."
+  },
+  {
+   "slug": "gomoku",
+   "name": "Gomoku",
+   "category": "Strategy",
+   "path": "/games/gomoku/",
+   "entry": "index.html",
+   "logo": "/games/gomoku/logo.svg",
+   "screenshot": "/games/gomoku/screenshot-1.png",
+   "metaFile": "gomoku/metadata.json",
+   "tagline": "Place a stone, get five in a row before the computer does."
+  },
+  {
+   "slug": "archery",
+   "name": "Archery",
+   "category": "Aim",
+   "path": "/games/archery/",
+   "entry": "index.html",
+   "logo": "/games/archery/logo.svg",
+   "screenshot": "/games/archery/screenshot-1.png",
+   "metaFile": "archery/metadata.json",
+   "tagline": "Pull back, aim into the wind, hit the gold."
+  },
+  {
+   "slug": "pinball",
+   "name": "Pinball",
+   "category": "Arcade",
+   "path": "/games/pinball/",
+   "entry": "index.html",
+   "logo": "/games/pinball/logo.svg",
+   "screenshot": "/games/pinball/screenshot-1.png",
+   "metaFile": "pinball/metadata.json",
+   "tagline": "Keep the ball alive and light up the bumpers."
+  },
+  {
+   "slug": "fishing",
+   "name": "Fishing",
+   "category": "Casual",
+   "path": "/games/fishing/",
+   "entry": "index.html",
+   "logo": "/games/fishing/logo.svg",
+   "screenshot": "/games/fishing/screenshot-1.png",
+   "metaFile": "fishing/metadata.json",
+   "tagline": "Cast into the lake, strike when a fish bites, reel it in."
   }
  ]
 }

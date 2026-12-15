@@ -1,0 +1,53 @@
+{
+ "name": "Pinball",
+ "category": "Arcade",
+ "title": "Pinball - Free Online Pinball Machine Game, Play in Browser",
+ "h1": "Pinball - Three Balls, Two Flippers",
+ "tagline": "Keep the ball alive and light up the bumpers.",
+ "metaDescription": "Play free pinball in your browser. Three balls, two flippers, bumpers that pay points and a drain that ends the ball. Touch left or right to flip. No download. पिनबॉल गेम मुफ़्त खेलें।",
+ "keywords": [
+  "pinball",
+  "pinball game",
+  "free pinball online",
+  "pinball machine",
+  "arcade game online",
+  "pinball browser game",
+  "पिनबॉल",
+  "पिनबॉल गेम",
+  "classic arcade game"
+ ],
+ "related": [
+  "brickblast",
+  "pong",
+  "airhockey"
+ ],
+ "controls": {
+  "mobile": "Tap the left half of the table for the left flipper, the right half for the right flipper.",
+  "desktop": "Click the left or right half, or use the left and right arrow keys.",
+  "keyboard": "Left and right arrows flip, R restarts."
+ },
+ "howToPlay": [
+  "Three balls, two flippers and a table full of bumpers.",
+  "Tap the left half of the table to flip the left flipper, the right half for the right flipper.",
+  "Bumpers throw the ball back and pay points; the top lane pays more.",
+  "The ball drains down the gap between the flippers and you lose that ball.",
+  "Score as much as you can before the third ball drains."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "pinball.stats"
+ },
+ "features": [
+  "three balls",
+  "two flippers",
+  "bumper scoring",
+  "best score saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "pinball",
+ "entry": "index.html",
+ "logo": "/games/pinball/logo.svg",
+ "screenshot": "/games/pinball/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

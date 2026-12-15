@@ -1,0 +1,54 @@
+{
+ "name": "TriPeaks Solitaire",
+ "category": "Cards",
+ "title": "TriPeaks Solitaire - Free Online Card Game, No Download",
+ "h1": "TriPeaks Solitaire - Three Peaks, One Card Apart",
+ "tagline": "Clear three peaks by playing a card one rank either way.",
+ "metaDescription": "Play TriPeaks solitaire free online. Three peaks of cards, clear them by playing one rank above or below the waste pile, and chase the streak bonus. Works on phone and desktop. ट्राइपीक्स सॉलिटेयर मुफ़्त खेलें।",
+ "keywords": [
+  "tripeaks solitaire",
+  "tri peaks",
+  "free solitaire online",
+  "card game no download",
+  "tripeaks card game",
+  "patience game",
+  "ट्राइपीक्स सॉलिटेयर",
+  "ताश का खेल",
+  "solitaire card game"
+ ],
+ "related": [
+  "golfsolitaire",
+  "pyramidsolitaire",
+  "solitaire"
+ ],
+ "controls": {
+  "mobile": "Tap a playable card to send it to the waste pile. Tap the stock when nothing plays.",
+  "desktop": "Click a playable card, click the stock to turn a new one.",
+  "keyboard": "D deals from the stock, N starts a new deal, R restarts."
+ },
+ "howToPlay": [
+  "Thirty cards are laid out in three peaks, with the rest of the deck face down as the stock.",
+  "A card can be played when its rank is one higher or one lower than the card on the waste pile, in any suit.",
+  "Aces wrap both ways: an ace plays on a king, and a king plays on an ace.",
+  "Only uncovered cards can be played; cards with another card resting on them are locked.",
+  "Tap the stock to turn a new waste card when you are stuck.",
+  "Clear all thirty peak cards to win, and keep the streak going for a bigger score."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "tripeaks.stats"
+ },
+ "features": [
+  "three peak layout",
+  "streak bonus scoring",
+  "tap to play, no dragging",
+  "best score saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "tripeaks",
+ "entry": "index.html",
+ "logo": "/games/tripeaks/logo.svg",
+ "screenshot": "/games/tripeaks/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

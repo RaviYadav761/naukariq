@@ -1,6 +1,6 @@
 # naukriq games section
 
-88 static, self-contained browser games plus a searchable hub. Copy `games/` to the site root.
+94 static, self-contained browser games plus a searchable hub. Copy `games/` to the site root.
 
 ```
 /games/index.html              hub: grid + search + category filter (light theme, matches the site)
@@ -138,3 +138,9 @@ All game code and art here is original, written for naukriq. No third-party game
 | Fruit Slice | `fruitslice` | Arcade | Swipe through the fruit, dodge the bombs, keep three lives. |
 | Word Connect | `wordconnect` | Word | Tap the letters, find every word hiding in them. |
 | 8 Ball Pool | `8ballpool` | Sports | Drag back, aim, release. Clear the table in as few shots as you can. |
+| TriPeaks Solitaire | `tripeaks` | Cards | Clear three peaks by playing a card one rank either way. |
+| Golf Solitaire | `golfsolitaire` | Cards | Clear seven columns one card above or below the waste. |
+| Gomoku | `gomoku` | Strategy | Place a stone, get five in a row before the computer does. |
+| Archery | `archery` | Aim | Pull back, aim into the wind, hit the gold. |
+| Pinball | `pinball` | Arcade | Keep the ball alive and light up the bumpers. |
+| Fishing | `fishing` | Casual | Cast into the lake, strike when a fish bites, reel it in. |

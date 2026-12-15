@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Pinball">
+  <rect width="64" height="64" rx="14" fill="#0d1226"/>
+  <rect x="12" y="6" width="40" height="52" rx="8" fill="#1b2444"/>
+  <circle cx="24" cy="20" r="5" fill="#c7ee6e"/>
+  <circle cx="40" cy="20" r="5" fill="#6ee7ff"/>
+  <circle cx="32" cy="33" r="5" fill="#ff9f45"/>
+  <circle cx="32" cy="48" r="4" fill="#f7f4ec"/>
+  <path d="M16 52 L26 44 M48 52 L38 44" stroke="#ff5d8f" stroke-width="4" stroke-linecap="round"/>
+</svg>

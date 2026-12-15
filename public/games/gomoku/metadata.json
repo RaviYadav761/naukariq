@@ -1,0 +1,53 @@
+{
+ "name": "Gomoku",
+ "category": "Strategy",
+ "title": "Gomoku - Free Five in a Row Board Game vs Computer",
+ "h1": "Gomoku - Five in a Row Against the Computer",
+ "tagline": "Place a stone, get five in a row before the computer does.",
+ "metaDescription": "Play Gomoku free online against the computer. Fifteen by fifteen board, black stones, five in a row to win. Simple to learn, hard to beat. No download, touch and mouse. गोमोकू गेम मुफ़्त खेलें।",
+ "keywords": [
+  "gomoku",
+  "five in a row",
+  "gomoku online",
+  "board game vs computer",
+  "connect five game",
+  "renju",
+  "गोमोकू",
+  "पांच कतार",
+  "strategy board game"
+ ],
+ "related": [
+  "tictactoe",
+  "reversi",
+  "checkers"
+ ],
+ "controls": {
+  "mobile": "Tap an empty crossing to place a black stone.",
+  "desktop": "Click an empty crossing to place a stone.",
+  "keyboard": "R starts a new game."
+ },
+ "howToPlay": [
+  "The board is fifteen lines by fifteen lines, and the game starts with an empty board.",
+  "You play black and move first; the computer plays white.",
+  "Tap any empty crossing to place a stone.",
+  "Five of your stones in an unbroken line, across, down or diagonally, wins the game.",
+  "The computer answers immediately, so watch what it is building."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "gomoku.stats"
+ },
+ "features": [
+  "15x15 board",
+  "computer opponent",
+  "win line highlight",
+  "wins and losses saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "gomoku",
+ "entry": "index.html",
+ "logo": "/games/gomoku/logo.svg",
+ "screenshot": "/games/gomoku/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

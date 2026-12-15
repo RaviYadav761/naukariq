@@ -1,0 +1,52 @@
+{
+ "name": "Archery",
+ "category": "Aim",
+ "title": "Archery Game - Free Online Bow and Arrow Target Practice",
+ "h1": "Archery - Ten Arrows, One Target",
+ "tagline": "Pull back, aim into the wind, hit the gold.",
+ "metaDescription": "Play free archery online. Drag back to aim, judge the wind, and score ten arrows on a real target face. Touch and mouse both work. तीरंदाज़ी गेम मुफ़्त खेलें।",
+ "keywords": [
+  "archery game",
+  "bow and arrow game",
+  "archery online",
+  "target practice game",
+  "shooting game",
+  "तीरंदाज़ी गेम",
+  "bow game",
+  "aim game online"
+ ],
+ "related": [
+  "darts",
+  "aimtrainer",
+  "hoopshot"
+ ],
+ "controls": {
+  "mobile": "Press near the bow, drag back to set power and angle, lift to shoot.",
+  "desktop": "Hold the mouse button, drag back, release.",
+  "keyboard": "R restarts the round."
+ },
+ "howToPlay": [
+  "You get ten arrows at one target.",
+  "Press and drag back from the bow to set the angle and the power of the shot.",
+  "Release to loose the arrow. Gravity drops it and the wind pushes it sideways.",
+  "Rings score from ten in the gold down to one at the edge.",
+  "Your best round out of a hundred is saved."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "archery.stats"
+ },
+ "features": [
+  "ten arrows per round",
+  "wind and gravity",
+  "drag to aim",
+  "best score saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "archery",
+ "entry": "index.html",
+ "logo": "/games/archery/logo.svg",
+ "screenshot": "/games/archery/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}
