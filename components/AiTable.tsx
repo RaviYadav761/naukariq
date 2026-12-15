@@ -13,9 +13,10 @@ export type AiRow = {
   iso: string;
   metric: string;
   source: string;
+  price: string;
 };
 
-type Sort = 'rank' | 'date' | 'name';
+type Sort = 'rank' | 'date' | 'name' | 'price';
 
 /**
  * The AI directory as one table instead of a two-column wall: every launch is a
@@ -34,9 +35,12 @@ export default function AiTable({ items, groups }: { items: AiRow[]; groups: { i
         (!group || r.group === group) &&
         (!needle || `${r.name} ${r.line} ${r.groupName}`.toLowerCase().includes(needle)),
     );
+    const priceRank = (p: string) =>
+      /free/i.test(p) && !/freemium/i.test(p) ? 0 : /freemium/i.test(p) ? 1 : /paid/i.test(p) ? 2 : 3;
     out.sort((a, b) => {
       if (sort === 'date') return a.iso < b.iso ? 1 : a.iso > b.iso ? -1 : a.trank - b.trank;
       if (sort === 'name') return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+      if (sort === 'price') return priceRank(a.price) - priceRank(b.price) || a.trank - b.trank;
       return a.trank - b.trank;
     });
     return out;
@@ -100,6 +104,11 @@ export default function AiTable({ items, groups }: { items: AiRow[]; groups: { i
               <th scope="col" className="px-3 py-2.5 font-semibold">Group</th>
               <th scope="col" className="px-3 py-2.5 font-semibold">Platform score</th>
               <th scope="col" className="px-3 py-2.5 font-semibold">
+                <button type="button" onClick={() => setSort('price')} aria-sort={sort === 'price' ? 'ascending' : 'none'} className="uppercase tracking-[0.1em] hover:text-txt">
+                  Price{arrow('price')}
+                </button>
+              </th>
+              <th scope="col" className="px-3 py-2.5 font-semibold">
                 <button type="button" onClick={() => setSort('date')} aria-sort={sort === 'date' ? 'descending' : 'none'} className="uppercase tracking-[0.1em] hover:text-txt">
                   Launched{arrow('date')}
                 </button>
@@ -121,6 +130,7 @@ export default function AiTable({ items, groups }: { items: AiRow[]; groups: { i
                   {r.metric}
                   <span className="mt-0.5 block text-[10.5px] text-dim">{r.source}</span>
                 </td>
+                <td className="px-3 py-3 text-mut">{r.price}</td>
                 <td className="whitespace-nowrap px-3 py-3 text-mut">{r.date}</td>
               </tr>
             ))}

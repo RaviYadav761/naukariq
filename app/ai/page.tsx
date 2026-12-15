@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { AI_CHECKED, AI_TOOLS } from '@/lib/ai-tools';
-import { ORDER, ROWS, metricLabel, prettyDate, sourceLabel } from '@/lib/data';
+import { ORDER, PRICING, ROWS, metricLabel, prettyDate, sourceLabel } from '@/lib/data';
 import { BottomNav, Crumbs, Eyebrow, Foot, H1, Lede, Nav, SectionTitle, WRAP } from '@/components/ui';
 import { Mark40, Reveal } from '@/components/motion';
 import AiTable, { type AiRow } from '@/components/AiTable';
@@ -63,6 +63,7 @@ const TABLE: AiRow[] = PLACED.map((p) => ({
   iso: p.r.date,
   metric: metricLabel(p.r),
   source: sourceLabel(p.r.source),
+  price: PRICING[p.r.pricing] || 'Not stated',
 }));
 
 function line(r: { desc: string; name: string }) {
