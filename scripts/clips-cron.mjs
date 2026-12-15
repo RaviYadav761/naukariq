@@ -49,6 +49,10 @@ const NEWS_SECTIONS = [
   { name: 'ABP Viral', url: 'https://www.abplive.com/videos/viral', host: 'www.abplive.com', kind: 'viral' },
   { name: 'Times Now Viral', url: 'https://www.timesnownews.com/viral', host: 'www.timesnownews.com', kind: 'viral' },
   { name: 'News18 Viral', url: 'https://www.news18.com/viral/', host: 'www.news18.com', kind: 'viral' },
+  { name: 'News18 Movies', url: 'https://www.news18.com/movies/', host: 'www.news18.com', kind: 'entertainment' },
+  { name: 'NDTV Movies', url: 'https://www.ndtv.com/entertainment', host: 'www.ndtv.com', kind: 'entertainment' },
+  { name: 'Zoom TV', url: 'https://www.zoomtventertainment.com/', host: 'www.zoomtventertainment.com', kind: 'entertainment' },
+  { name: 'FilmiBeat', url: 'https://www.filmibeat.com/hindi/', host: 'www.filmibeat.com', kind: 'entertainment' },
 ];
 
 // Reliable viral / clips accounts on X, read through a Nitter mirror because x.com itself
@@ -168,10 +172,12 @@ async function fromNews() {
         if (!html) continue;
         const title = hinglishTitle(u.split('/').filter(Boolean).pop() || section.name);
         let perStory = 0;
-        for (const m of html.matchAll(/(?:x|twitter)\.com\/([A-Za-z0-9_]+)\/status\/(\d+)|instagram\.com\/(?:p|reel)\/([A-Za-z0-9_-]+)/g)) {
+        // Instagram is deliberately not collected here: yt-dlp cannot read reels any more
+        // ("No video formats found"), so every reel became a dead queue entry.
+        for (const m of html.matchAll(/(?:x|twitter)\.com\/([A-Za-z0-9_]+)\/status\/(\d+)/g)) {
           if (perStory >= 2) break;
-          const url = m[3] ? `https://www.instagram.com/reel/${m[3]}/` : `https://x.com/${m[1]}/status/${m[2]}`;
-          const source = m[3] ? `Instagram (${section.name})` : `@${m[1]} (X)`;
+          const url = `https://x.com/${m[1]}/status/${m[2]}`;
+          const source = `@${m[1]} (X)`;
           found.push({ url, title, source });
           perStory += 1;
         }
@@ -222,6 +228,48 @@ async function fromX() {
   return found;
 }
 
+// YouTube channel uploads, read with yt-dlp's flat playlist (no API key). Short uploads only:
+// a 40 minute episode is not a clip. This is the replacement for the dead X/Nitter route.
+const YT_CHANNELS = [
+  { name: 'T-Series', url: 'https://www.youtube.com/@tseries/videos' },
+  { name: 'Sony Music India', url: 'https://www.youtube.com/@SonyMusicIndia/videos' },
+  { name: 'Zee Music Company', url: 'https://www.youtube.com/@zeemusiccompany/videos' },
+  { name: 'Bigg Boss', url: 'https://www.youtube.com/@BiggBoss/videos' },
+  { name: 'Colors TV', url: 'https://www.youtube.com/@ColorsTV/videos' },
+  { name: 'Sony Entertainment Television', url: 'https://www.youtube.com/@SonyEntertainmentTelevision/videos' },
+  { name: 'Goldmines Bollywood', url: 'https://www.youtube.com/@GoldminesBollywood/videos' },
+  { name: 'Bollywood Hungama', url: 'https://www.youtube.com/@BollywoodHungama/videos' },
+];
+
+async function fromYouTube() {
+  const found = [];
+  if (!(await ensureYtDlp())) return found;
+  for (const ch of YT_CHANNELS) {
+    const r = run('yt-dlp', ['--flat-playlist', '-J', '--playlist-end', '8', '--no-warnings', ch.url], { timeout: 60000 });
+    if (r.status !== 0 || !r.stdout) { log(`${ch.name}: yt-dlp could not list the channel`); continue; }
+    let data;
+    try { data = JSON.parse(r.stdout); } catch { log(`${ch.name}: listing was not json`); continue; }
+    let taken = 0;
+    for (const e of data.entries || []) {
+      if (taken >= 2) break;
+      if (!e || !e.id) continue;
+      const dur = Number(e.duration || 0);
+      if (dur && dur > 300) continue;
+      const t = String(e.title || '');
+      // the page is a shorts feed: a bulletin, a market wrap or a court report is not a clip
+      if (HARD_RE.test(t) && !ENT_RE.test(t)) continue;
+      found.push({
+        url: `https://www.youtube.com/watch?v=${e.id}`,
+        title: t.slice(0, 110) || `${ch.name} ka naya video`,
+        source: `YouTube ${ch.name}`,
+      });
+      taken += 1;
+    }
+    log(`${ch.name}: ${taken} short uploads`);
+  }
+  return found;
+}
+
 function fillQueue(found) {
   const clips = readJson(CLIPS_PATH, { items: [] });
   const queueDoc = readJson(QUEUE_PATH, { queue: [] });
@@ -230,7 +278,8 @@ function fillQueue(found) {
   const queue = (Array.isArray(queueDoc.queue) ? queueDoc.queue : []).filter((q) => {
     const t = Date.parse(q.published || '');
     return !Number.isFinite(t) || t > cutoff;
-  });
+  // Instagram reels are dropped on sight: yt-dlp cannot read them any more.
+  }).filter((q) => !/instagram\.com/i.test(q.url));
   const seen = new Set([...(clips.items || []).map((c) => c.source_url), ...queue.map((q) => q.url)]);
   const added = [];
   for (const f of found) {
@@ -289,7 +338,11 @@ function commitAndPush() {
 
 async function main() {
   if (!process.env.GITHUB_TOKEN) { log('no GITHUB_TOKEN, nothing to do'); return; }
-  const found = [...(await fromNews()), ...(await fromX())];
+  const found = [
+    ...(await fromNews()),
+    ...(await fromX()),
+    ...(await fromYouTube()),
+  ];
   log(`discovery: ${found.length} candidate posts`);
   fillQueue(found);
   if (LIMIT > 0) {
