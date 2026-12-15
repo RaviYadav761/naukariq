@@ -1,4 +1,4 @@
-/* Project Eternity v0.15.0 build sach-aur-afwah */
+/* Project Eternity v0.17.0 build baat-aage-failti-hai */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -2751,6 +2751,9 @@ window.PE = window.PE || {};
     { id: 'ask_event', w: ['mela', 'chunav', 'vote', 'pradhan', 'bimari', 'bimar', 'bukhar', 'dawa', 'ilaaj', 'event', 'jhula'] },
     { id: 'ask_charcha', w: ['khabar', 'news', 'charcha', 'afwah', 'gossip', 'kya ho raha', 'naya kya', 'kasbe me kya', 'kasba me kya', 'kaun ameer', 'kaun garib', 'dukaan band', 'kiski dukaan', 'ameer', 'garib'] },
     { id: 'ask_dukaan', w: ['daam', 'dam kya', 'kya bechte', 'sasta', 'mehnga', 'kharid', 'rate', 'price', 'kya milta', 'bechte ho'] },
+    { id: 'ask_suna', w: ['mere baare me', 'mere bare me', 'mere baare', 'mere bare', 'mere baare me kya suna',
+        'mere baare me kya kaha', 'kisi ne kuch kaha', 'kisi ne kya kaha', 'log kya kehte', 'log kya kehte hain',
+        'meri charcha', 'meri burai', 'mere naam se', 'mujhpar kya kaha', 'suni-sunai baat'] },
     { id: 'ask_news', w: ['doosra kasba', 'doosre kasbe', 'dusre kasbe', 'naya kasba', 'purana kasba', 'bus', 'safar', 'raste'] },
     { id: 'ask_town', w: ['kasba', 'gaon', 'town', 'yahan', 'jagah'] },
     { id: 'joke', w: ['joke', 'hasao', 'mazak', 'mazaak', 'funny', 'hasi', 'hansao'] },
@@ -3109,6 +3112,34 @@ window.PE = window.PE || {};
           }
           break;
         }
+        case 'ask_suna': {
+          // Din 17: kisi ne tumhare baare me suna hai? suni-sunai baat ka jawab
+          if (!agent.heard) {
+            parts.push(U.pick(rnd, ['Tumhare baare me kuch khaas nahi suna maine.',
+              'Kisi ne tumhari burai-bhalai nahi ki ab tak, meri jaanib se to nahi.']));
+            effects.rel += 0.4;
+            break;
+          }
+          var hd = agent.heard;
+          if (hd.kind === 'sach') {
+            parts.push(hd.from + ' ne bataya tha ki tum sach bolte ho. Maine bhi dekha hai, theek kaha tha usne.');
+            parts.push('Aise log kam milte hain is kasbe me.');
+            effects.rel += 1.2;
+          } else {
+            parts.push('Suna tha ' + hd.from + ' se ki tum jhooth failate ho. Maine bina soche maan liya tha.');
+            var scH = PE.Standing ? PE.Standing.score() : 50;
+            if (scH >= 40 || (agent.rel.player || 0) >= 20) {
+              PE.Spread.clear(agent, false);
+              parts.push('Par ab tumse baat karke lagta hai wo baat galat thi. Bhool jao, main aage nahi kahunga.');
+              effects.rel += 1.5;
+              effects.clearHeard = agent.id;
+            } else {
+              parts.push('Jab tak tum khud kuch aisa nahi karte, main suni-sunai baat hi maanunga.');
+              effects.rel -= 0.5;
+            }
+          }
+          break;
+        }
         case 'ask_charcha': {
           // Din 15: kam izzat par log charcha bhi theek se nahi batate
           if (PE.Standing && PE.Standing.distrusted()) {
@@ -3116,6 +3147,7 @@ window.PE = window.PE || {};
             parts.push(U.pick(rnd, ['Kasbe ki baat? Mujhe kuch khaas pata nahi.', 'Sab apna kaam dekh rahe hain, bas.']));
             parts.push(trLow.rumorSelf || trLow.rumor);
             effects.hide = true;
+            effects.hideText = trLow.rumorSelf || trLow.rumor;
             break;
           }
           var Dr = PE.Drift;
@@ -3151,6 +3183,7 @@ window.PE = window.PE || {};
               parts.push(U.pick(rnd, ['Aur kuch pata nahi.', 'Baaki khabar mujhe bhi nahi pata.']));
               parts.push(tr.rumor);
               effects.hide = true;
+              effects.hideText = tr.rumor;
             } else if (U.chance(rnd, 0.5)) {
               parts.push('Suni-sunai baat hai - ' + lowerFirst(tr.rumor));
             } else {
@@ -3172,6 +3205,21 @@ window.PE = window.PE || {};
             // dukandaar apni dukaan ki baat izzat ke hisaab se karta hai
             var sl = PE.Standing.shopLine(myShop, { debt: pDebt });
             parts.push(sl.text);
+            // Din 16: dukaan ka bhav - sach ya afwah
+            if (PE.Econ && PE.Econ.bhavOf) {
+              var bb = PE.Econ.bhavOf(myShop);
+              if (!bb.honest) {
+                if (PE.Standing.knowsWell()) {
+                  PE.Econ.markBhavKnown(myShop.id);
+                  parts.push('Tumse jhooth nahi bolunga - ' + lowerFirst(bb.fact) + ' Isliye bhav kam kar diya.');
+                  effects.reveal = { kind: 'bhav', truth: bb.fact };
+                } else {
+                  parts.push(bb.claim);
+                }
+              } else {
+                parts.push(bb.fact);
+              }
+            }
             if (PE.Standing.shopMood() === 'apna') parts.push('Dukaan tumhare liye khuli hai.');
           } else if (myShop) {
             parts.push('Meri dukaan ' + myShop.label + ' hai. Jo chahiye pooch lo.');
@@ -3265,9 +3313,15 @@ window.PE = window.PE || {};
               if (PE.Standing.knowsWell()) {
                 parts.push('Sach ye hai - ' + otr.truth3);
                 effects.reveal = { kind: otr.kind, about: other.short, truth: otr.truth3 };
+                // Din 16: uske dukaan/kaam ka bhav bhi pata chal jata hai
+                if (PE.Econ) {
+                  PE.Econ.shopsOfOwner(other.id).forEach(function (sh) { PE.Econ.markBhavKnown(sh.id); });
+                  PE.DATA.WORK_SPOTS.forEach(function (wsp) { if (wsp.owner === other.id) PE.Econ.markWorkBhavKnown(wsp.id); });
+                }
               } else if (PE.Standing.distrusted()) {
                 parts.push(otr.rumor);
                 effects.hide = true;
+                effects.hideText = otr.rumor;
               }
             }
             effects.rel += 0.4;
@@ -3380,6 +3434,10 @@ window.PE = window.PE || {};
       if (agent.mood < 20 && U.chance(rnd, 0.35)) parts.push('Aaj man nahi hai baat karne ka, sach.');
       if (agent.rel.player < -30 && U.chance(rnd, 0.45)) parts.push('Ab zyada mat bolo, mood kharab hota hai.');
 
+      // Din 17: jisne tumhare baare me kuch suna hai, wo apne aap us baat par aa jata hai
+      if (PE.Spread && agent.heard && intent.id !== 'ask_suna' && U.chance(rnd, 0.4)) {
+        parts.push(PE.Spread.heardLine(agent));
+      }
       var out = parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
       if (!out) out = 'Hmm.';
 
@@ -3569,6 +3627,11 @@ window.PE = window.PE || {};
       this.agents.forEach(function (a) { self.tickAgent(a, dtSim, prevMinute); });
       this.socialPass(dtSim);
       if (PE.Events) PE.Events.tick();
+      // Din 17: har naye ghante ek baat doosre logon tak pahunch sakti hai
+      if (PE.Spread) {
+        var hr = Math.floor(c.minuteOfDay / 60);
+        if (this._spreadHour !== hr) { this._spreadHour = hr; PE.Spread.tick(); }
+      }
     },
 
     // Din 9: naye aadmi ka aana (pehla Din 4, uske baad har 5we din)
@@ -3898,6 +3961,79 @@ window.PE = window.PE || {};
       return 'Dukaan band hai (Din ' + shop.closedUntil + ' se khulegi)';
     },
 
+    /* ---- Din 16: dukaan ka bhav - sach ya afwah ---- */
+    // har din kuch dukandaar sach bolte hain, kuch afwah. Ye din+dukaan se
+    // tay hota hai (har reload par same), isliye screen par jo likha hai wahi chalta hai.
+    bhavOf: function (shop, day) {
+      var d = (day === undefined) ? PE.Sim.clock.day : day;
+      var key = 0;
+      for (var i = 0; i < shop.id.length; i++) key = (key * 31 + shop.id.charCodeAt(i)) % 9973;
+      // har din kam se kam ek dukandaar afwah wala hota hai (din se tay),
+      // aur baaki bhi apne hisaab se - isliye "aaj koi afwah wala nahi" nahi hota
+      var idx = this.shops.findIndex ? this.shops.findIndex(function (x) { return x.id === shop.id; }) : -1;
+      var liarIdx = ((d * 7) % (this.shops.length || 1));
+      var honest = !(idx === liarIdx || ((key + d * 7) % 4) === 0);
+      if (honest) {
+        return { honest: true, claim: 'Aaj ka taaza maal hai, ekdum fresh.', fact: 'Aaj ka taaza maal hai - sach bol raha hoon.' };
+      }
+      return {
+        honest: false,
+        claim: 'Aaj ka taaza maal hai, ekdum fresh.',
+        fact: 'Maal do din purana hai, taaza nahi.',
+        premium: 1.12
+      };
+    },
+
+    // kaam ka bhav bhi sach ya afwah ho sakta hai
+    workBhavOf: function (spot, day) {
+      var d = (day === undefined) ? PE.Sim.clock.day : day;
+      var key = 0, id = 'w:' + spot.id;
+      for (var i = 0; i < id.length; i++) key = (key * 31 + id.charCodeAt(i)) % 9973;
+      var list = (PE.DATA && PE.DATA.WORK_SPOTS) ? PE.DATA.WORK_SPOTS : [];
+      var idx = -1;
+      for (var j = 0; j < list.length; j++) if (list[j].id === spot.id) idx = j;
+      var liarIdx = ((d * 5) % (list.length || 1));
+      var honest = !(idx === liarIdx || ((key + d * 5) % 4) === 0);
+      if (honest) return { honest: true, claim: 'Kaam karo, poora paisa milega.', fact: 'Poora paisa mila - jhooth nahi bola.' };
+      return { honest: false, claim: 'Kaam karo, poora paisa milega.', fact: 'Paisa poora nahi diya, thoda kat gaya.', short: 0.85 };
+    },
+
+    knowsWorkBhav: function (spot) {
+      var g = this.game;
+      if (!g || !g.player) return false;
+      var k = g.player.knownBhav || {};
+      return k['w:' + spot.id] === PE.Sim.clock.day || k['w:' + spot.id] === 'all';
+    },
+
+    markWorkBhavKnown: function (spotId) {
+      var g = this.game;
+      if (!g || !g.player) return false;
+      if (!g.player.knownBhav) g.player.knownBhav = {};
+      g.player.knownBhav['w:' + spotId] = PE.Sim.clock.day;
+      return true;
+    },
+
+    // player ko is dukaan ka sach pata hai? (Din 15 ke sach se ya poochh kar)
+    knowsBhav: function (shop) {
+      var g = this.game;
+      if (!g || !g.player) return false;
+      var k = g.player.knownBhav || {};
+      return k[shop.id] === PE.Sim.clock.day || k[shop.id] === 'all';
+    },
+
+    markBhavKnown: function (shopId) {
+      var g = this.game;
+      if (!g || !g.player) return false;
+      if (!g.player.knownBhav) g.player.knownBhav = {};
+      g.player.knownBhav[shopId] = PE.Sim.clock.day;
+      return true;
+    },
+
+    // jo dukaan ya kaam ka maalik hai uske sach se dukaan jodi hui hai
+    shopsOfOwner: function (agentId) {
+      return this.shops.filter(function (s) { return s.owner === agentId; });
+    },
+
     shopById: function (id) {
       for (var i = 0; i < this.shops.length; i++) if (this.shops[i].id === id) return this.shops[i];
       return null;
@@ -3942,10 +4078,16 @@ window.PE = window.PE || {};
       if (this.isClosed(shop)) return { ok: false, msg: this.closedMsg(shop) };
       if ((shop.stock[itemId] || 0) <= 0) return { ok: false, msg: 'Stock khatam ho gaya' };
       var mul = (PE.Events ? PE.Events.priceMul() : 1) * (PE.Standing ? PE.Standing.priceMul() : 1);
-      var price = Math.round(item.price * mul);
+      // Din 16: afwah wala dukandaar zyada maangta hai; sach pata ho to bhav kam
+      var bhav = this.bhavOf(shop), known = this.knowsBhav(shop);
+      var bhavMul = 1;
+      if (!bhav.honest && !known) bhavMul = bhav.premium;      // afwah ka premium
+      else if (!bhav.honest && known) bhavMul = 0.92;          // sach pata hai - bhav gir gaya
+      var price = Math.round(item.price * mul * bhavMul);
       var debt = 0;
       var curDebt = Math.round(g.player.debt || 0);
       var talk = PE.Standing ? PE.Standing.shopLine(shop, { debt: curDebt }) : null;
+      var bhavTalk = this.bhavTalk(shop, bhav, known);
       // Din 13: kam izzat par dukandaar pehle purana udhaar maangta hai
       if (PE.Standing && PE.Standing.upfrontOnly() && curDebt > 0) {
         return { ok: false, msg: talk.text, talk: talk, blocked: 'debt' };
@@ -3989,13 +4131,23 @@ window.PE = window.PE || {};
           'aam', null, PE.Sim.clock.minuteOfDay);
       }
       PE.UI.refreshMoney();
-      return { ok: true, price: price, debt: debt, talk: talk, msg: item.name + ' mil gaya, ' + price + ' rupaye diye' + (debt ? ' (udhaar)' : '') };
+      return { ok: true, price: price, debt: debt, talk: talk, bhavTalk: bhavTalk, bhav: bhav, knownBhav: known,
+        msg: item.name + ' mil gaya, ' + price + ' rupaye diye' + (debt ? ' (udhaar)' : '') };
     },
 
     /* ---------------- bech-na aur dukandaar ka hisaab (Din 7) ---------------- */
     SELL_MUL: 0.6,
 
     // aaj ka hisaab: dukaan ne kya becha, kya wapas kharida
+    // dukandaar ka bhav wali baat
+    bhavTalk: function (shop, bhav, known) {
+      if (!bhav) return null;
+      if (bhav.honest) return null;
+      if (!known) return { who: (PE.Standing ? PE.Standing.shopOwnerName(shop) : 'Dukandaar'), text: bhav.claim, hidden: true };
+      return { who: (PE.Standing ? PE.Standing.shopOwnerName(shop) : 'Dukandaar'),
+        text: 'Tumhe pata hai to sach bol deta hoon - ' + bhav.fact + ' Isliye bhav kam kar diya.' };
+    },
+
     ledgerOf: function (shop) {
       var day = PE.Sim.clock.day;
       if (!shop.ledger || shop.ledger.day !== day) {
@@ -4058,7 +4210,10 @@ window.PE = window.PE || {};
       if (PE.Standing && PE.Standing.workRefused()) {
         return { ok: false, blocked: 'izzat', talk: wtalk, msg: wtalk.text };
       }
-      var pay = Math.round(basePay * (PE.Standing ? PE.Standing.workPayMul() : 1));
+      var wbhav = this.workBhavOf(spot), wkKnown = this.knowsWorkBhav(spot);
+      var payMul = (PE.Standing ? PE.Standing.workPayMul() : 1);
+      if (!wbhav.honest && !wkKnown) payMul *= wbhav.short;
+      var pay = Math.round(basePay * payMul);
       PE.Sim.tick(45);
       g.player.money += pay;
       if (PE.Standing) PE.Standing.note('work');
@@ -4084,7 +4239,8 @@ window.PE = window.PE || {};
       }
       PE.Sim.pushEvent({ kind: 'money', text: g.player.name + ' ne ' + spot.label + ' me kaam kiya aur ' + pay + ' rupaye kamaye', icon: 'coin' });
       PE.UI.refreshMoney();
-      return { ok: true, pay: pay, basePay: basePay, talk: wtalk, msg: spot.label + ' me 45 minute kaam kiya, ' + pay + ' rupaye mile' };
+      return { ok: true, pay: pay, basePay: basePay, talk: wtalk, bhav: wbhav, knownBhav: wkKnown,
+        msg: spot.label + ' me 45 minute kaam kiya, ' + pay + ' rupaye mile' };
     },
 
     // called from the game loop
@@ -4176,13 +4332,24 @@ window.PE = window.PE || {};
       var debtNow = Math.round(g.player.debt || 0);
       var talk = PE.Standing ? PE.Standing.shopLine(shop, { debt: debtNow }) : null;
       var tag = PE.Standing ? PE.Standing.shopTag() : null;
+      var bhav = this.bhavOf(shop), knownBhav = this.knowsBhav(shop);
+      var bhavMul = (!bhav.honest && !knownBhav) ? bhav.premium : ((!bhav.honest && knownBhav) ? 0.92 : 1);
+      // afwah wala apni baat bolta hai (jhooth), sach pata ho to sach bolta hai
+      if (!bhav.honest && talk) {
+        talk = { who: talk.who, text: knownBhav
+          ? ('Tumhe pata hai to sach bol deta hoon - ' + bhav.fact + ' Isliye bhav kam kar diya.')
+          : bhav.claim };
+      }
+      var bhavLine = bhav.honest ? ('Sach: ' + bhav.fact)
+        : (knownBhav ? ('Sach pata hai: ' + bhav.fact + ' · bhav 8% kam') : ('Afwah: "' + bhav.claim + '" · daam 12% zyada'));
       if (msg === shutMsg) msg = null;           // ek hi baat do baar na dikhe
       head.innerHTML = '<div class="brand">Dukaan</div><h1 class="title" style="font-size:21px">' + U.esc(shop.label) + '</h1>' +
         '<div class="sub" id="shopMoney">Tumhare paas ₹' + Math.round(g.player.money) +
         (shutMsg ? ' · <b class="warn">' + U.esc(shutMsg) + '</b>' : '') +
         (msg ? ' · <b class="warn">' + U.esc(msg) + '</b>' : '') +
         (tag ? ' · <b style="color:#58c8a0">' + U.esc(tag) + '</b>' : '') +
-        (debtNow > 0 ? ' · <b class="warn">udhaar ₹' + debtNow + '</b>' : '') + '</div>';
+        (debtNow > 0 ? ' · <b class="warn">udhaar ₹' + debtNow + '</b>' : '') +
+        '<br><b style="color:' + (bhav.honest ? '#58c8a0' : (knownBhav ? '#58c8a0' : '#e8b04b')) + '">' + U.esc(bhavLine) + '</b></div>';
       if (talk) {
         var tcard = el('div', 'card');
         tcard.style.marginBottom = '8px';
@@ -4200,12 +4367,12 @@ window.PE = window.PE || {};
         var row = el('div', 'card');
         row.style.marginBottom = '8px';
         row.innerHTML = '<div class="row"><div class="grow"><b>' + U.esc(it.name) + '</b>' +
-          '<div class="muted">₹' + Math.round(it.price * (PE.Events ? PE.Events.priceMul() : 1) * (PE.Standing ? PE.Standing.priceMul() : 1)) +
+          '<div class="muted">₹' + Math.round(it.price * (PE.Events ? PE.Events.priceMul() : 1) * (PE.Standing ? PE.Standing.priceMul() : 1) * bhavMul) +
           (PE.Events && PE.Events.isMela() ? ' (mela ke daam)' : '') + ' · stock ' + stock +
           (have ? ' · tumhare paas ' + have : '') + '</div></div></div>';
         var acts = el('div', 'acts');
         var btn = el('button', closed ? 'btn' : 'btn primary', closed ? 'Band' : (stock > 0 ? 'Kharido' : 'Khatam'));
-        var priceNow = Math.round(it.price * (PE.Events ? PE.Events.priceMul() : 1) * (PE.Standing ? PE.Standing.priceMul() : 1));
+        var priceNow = Math.round(it.price * (PE.Events ? PE.Events.priceMul() : 1) * (PE.Standing ? PE.Standing.priceMul() : 1) * bhavMul);
         var canCredit = PE.Standing && PE.Standing.creditLimit() > 0 && ((g.player.debt || 0) + priceNow) <= PE.Standing.creditLimit();
         var debtBlock = !!(PE.Standing && PE.Standing.upfrontOnly() && debtNow > 0);
         btn.disabled = closed || stock <= 0 || debtBlock || (g.player.money < priceNow && !canCredit);
@@ -4294,14 +4461,24 @@ window.PE = window.PE || {};
       var sheet = el('div', 'sheet');
       var wtalk = PE.Standing ? PE.Standing.workLine(spot, { base: Math.round((spot.pay[0] + spot.pay[1]) / 2) }) : null;
       var wtag = PE.Standing ? PE.Standing.workTag() : null;
-      var wmul = PE.Standing ? PE.Standing.workPayMul() : 1;
+      var wbhav = this.workBhavOf(spot), wkKnown = this.knowsWorkBhav(spot);
+      var wbhavMul = (!wbhav.honest && !wkKnown) ? wbhav.short : 1;
+      var wmul = (PE.Standing ? PE.Standing.workPayMul() : 1) * wbhavMul;
+      if (!wbhav.honest && wtalk) {
+        wtalk = { who: wtalk.who, text: wkKnown
+          ? ('Tumhe pata hai, isliye poora paisa doonga - ' + wbhav.fact)
+          : wbhav.claim };
+      }
+      var wbhavLine = wbhav.honest ? ('Sach: ' + wbhav.fact)
+        : (wkKnown ? ('Sach pata hai: ' + wbhav.fact) : ('Afwah: "' + wbhav.claim + '" · paisa thoda kat jayega'));
       var lo = Math.round(spot.pay[0] * wmul), hi = Math.round(spot.pay[1] * wmul);
       var noWork = !!(PE.Standing && PE.Standing.workRefused());
       var doneToday = g.player.lastWork[spot.id] === PE.Sim.clock.day;
       sheet.innerHTML = '<div class="brand">Kaam</div><h1 class="title" style="font-size:21px">' + U.esc(spot.label) + '</h1>' +
         '<div class="sub">' + U.esc(spot.desc) + '<br>' + (doneToday ? '<b>Aaj yahan kaam ho gaya</b> - kal aana.' :
           ('45 minute lagega, ' + (noWork ? 'paisa nahi milega' : (lo + '-' + hi + ' rupaye milenge')) +
-           (wtag ? ' · <b style="color:#58c8a0">' + U.esc(wtag) + '</b>' : ''))) + '</div>';
+           (wtag ? ' · <b style="color:#58c8a0">' + U.esc(wtag) + '</b>' : ''))) +
+        (doneToday ? '' : '<br><b style="color:' + (wbhav.honest ? '#58c8a0' : (wkKnown ? '#58c8a0' : '#e8b04b')) + '">' + U.esc(wbhavLine) + '</b>') + '</div>';
       if (wtalk) {
         var wcard = el('div', 'card');
         wcard.style.marginBottom = '8px';
@@ -5322,6 +5499,195 @@ window.PE = window.PE || {};
   PE.EVENT_DEFS = DEFS;
 })(window.PE);
 
+/* ===== spread.js ===== */
+/* Project Eternity - spread.js
+ * Din 17: baat aage failti hai. Jo baat tum kisi se sunte ho - sach ya afwah -
+ * wo us aadmi ke paas nahi rukti. Agle ghanton me wo doosre logon tak jaati hai,
+ * unka tumhare baare me nazariya badalta hai, aur unki apni baat bhi badal
+ * jaati hai ("Kamla ne bataya tha ki tum jhooth bolte ho").
+ * Sach failne se rishta badhta hai, afwah failne se girta hai, aur jisne sun liya
+ * usse "mere baare me kya suna" poochh kar baat saaf ki ja sakti hai.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var U = PE.util;
+  var MAX = 12;
+  var PER_DAY = 3;
+
+  var Spread = {
+    words: [],       // {id, day, fromId, kind:'sach'|'afwah', text, heard:[{agentId, day}]}
+    spreadDay: 0,
+    spreadToday: 0,
+
+    reset: function () {
+      this.words = [];
+      this.spreadDay = 0;
+      this.spreadToday = 0;
+      return this;
+    },
+
+    clock: function () {
+      return (PE.Sim && PE.Sim.clock) ? PE.Sim.clock : { day: 1, minuteOfDay: 0 };
+    },
+
+    // jab tum kisi se sach ya afwah sunte ho: wo baat uske paas rehti hai, failne ke liye
+    note: function (fromAgent, kind, text) {
+      if (!fromAgent || !fromAgent.id) return null;
+      var c = this.clock();
+      var t = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+      if (!t) t = (kind === 'sach' ? 'baat saaf' : 'suni-sunai baat');
+      for (var i = this.words.length - 1; i >= 0; i--) {
+        var w = this.words[i];
+        if (w.fromId === fromAgent.id && w.day === c.day) {
+          w.kind = kind;
+          w.text = t;
+          return w;
+        }
+      }
+      var item = {
+        id: 'w' + (this.words.length + 1) + '-' + c.day,
+        day: c.day,
+        fromId: fromAgent.id,
+        kind: kind,
+        text: t,
+        heard: []
+      };
+      this.words.push(item);
+      if (this.words.length > MAX) this.words = this.words.slice(-MAX);
+      return item;
+    },
+
+    wordOf: function (fromId) {
+      for (var i = this.words.length - 1; i >= 0; i--) if (this.words[i].fromId === fromId) return this.words[i];
+      return null;
+    },
+
+    // kasbe me kaun tumhare baare me kuch sun chuka hai
+    heardList: function () {
+      return (PE.Sim ? PE.Sim.agents : []).filter(function (a) { return !!a.heard; });
+    },
+
+    // ek aadmi ne wo baat sun li: uska nazariya badalta hai
+    carry: function (fromAgent, toAgent, quiet) {
+      if (!fromAgent || !toAgent || fromAgent.id === toAgent.id) return null;
+      var w = this.wordOf(fromAgent.id);
+      if (!w) return null;
+      for (var i = 0; i < w.heard.length; i++) if (w.heard[i].agentId === toAgent.id) return null;
+      var c = this.clock();
+      var good = w.kind === 'sach';
+      w.heard.push({ agentId: toAgent.id, day: c.day });
+      toAgent.relShift('player', good ? 2.5 : -3);
+      toAgent.heard = { from: fromAgent.short, kind: w.kind, day: c.day, text: w.text };
+      toAgent.remember(fromAgent.short + ' ne tumhare baare me ' + (good ? 'achhi baat batai' : 'jhooth failaya'),
+        'khabar', good ? 1 : -1, 2, c);
+      if (!quiet && PE.Drift) {
+        PE.Drift.add(fromAgent.short + ' ne ' + toAgent.short + ' se tumhari baat ki - ' +
+          (good ? toAgent.short + ' ab tumhe sach bolne wala samajhta hai'
+                : toAgent.short + ' ne tumhare baare me suni-sunai baat maan li'),
+          'aam', null, c.minuteOfDay);
+      }
+      return toAgent.heard;
+    },
+
+    // ghante me ek baat aage badhti hai, din me teen se zyada nahi; raat me charcha nahi
+    tick: function (quiet) {
+      var c = this.clock();
+      if (!PE.Sim || !PE.Sim.agents || !PE.Sim.agents.length) return null;
+      if (this.spreadDay !== c.day) { this.spreadDay = c.day; this.spreadToday = 0; }
+      if (this.spreadToday >= PER_DAY) return null;
+      var hour = Math.floor(c.minuteOfDay / 60);
+      if (hour < 7 || hour > 21) return null;
+      var words = this.words.filter(function (w) { return w.day >= c.day - 2; });
+      if (!words.length) return null;
+      var self = this;
+      for (var i = words.length - 1; i >= 0; i--) {
+        var w = words[i];
+        var from = PE.Sim.agents.filter(function (a) { return a.id === w.fromId; })[0];
+        if (!from) continue;
+        var cands = PE.Sim.agents.filter(function (a) {
+          if (a.id === w.fromId || a.heard) return false;
+          if ((a.town || 'A') !== (from.town || 'A')) return false;
+          if (a.activity === 'so raha') return false;
+          if ((a.rel[from.id] || 0) < 10) return false;
+          for (var j = 0; j < w.heard.length; j++) if (w.heard[j].agentId === a.id) return false;
+          return true;
+        });
+        if (!cands.length) continue;
+        if (!U.chance(PE.Sim.rnd, 0.6)) continue;
+        var to = U.pick(PE.Sim.rnd, cands);
+        var r = self.carry(from, to, quiet);
+        if (r) { self.spreadToday++; return r; }
+      }
+      return null;
+    },
+
+    // player ne baat saaf ki - suni-sunai baat galat nikli
+    clear: function (agent, quiet) {
+      if (!agent || !agent.heard) return false;
+      var was = agent.heard;
+      var c = this.clock();
+      agent.heard = null;
+      agent.relShift('player', 1.5);
+      agent.remember('Suni-sunai baat galat nikli - ' + was.from + ' ne jo kaha tha wo sach nahi tha', 'khabar', 1, 2, c);
+      if (!quiet && PE.Drift) {
+        PE.Drift.add(agent.short + ' ne tumhari baat maan li - ' + was.from + ' ki suni-sunai baat galat thi',
+          'aam', null, c.minuteOfDay);
+      }
+      return true;
+    },
+
+    // jisne suna hai, uski apni baat badal jaati hai
+    heardLine: function (agent) {
+      if (!agent || !agent.heard) return null;
+      var h = agent.heard;
+      if (h.kind === 'afwah') {
+        return 'Ek baat suni thi maine ' + h.from + ' se tumhare baare me - ab tumse baat karke shak ho raha hai.';
+      }
+      return h.from + ' ne tumhare baare me achhi baat batai thi - sach bolne wale ho tum, wo baat yaad hai.';
+    },
+
+    // kitne logon tak baat pahunchi (panel aur test ke liye)
+    count: function () {
+      var n = 0;
+      this.words.forEach(function (w) { n += w.heard.length; });
+      return n;
+    },
+
+    serialize: function () {
+      return {
+        words: this.words.map(function (w) {
+          return { id: w.id, day: w.day, fromId: w.fromId, kind: w.kind, text: w.text, heard: (w.heard || []).slice() };
+        }),
+        spreadDay: this.spreadDay,
+        spreadToday: this.spreadToday
+      };
+    },
+
+    // purane save me ye block hota hi nahi - khaali se shuru, crash nahi
+    apply: function (data) {
+      if (!data || !Array.isArray(data.words)) {
+        this.words = [];
+        this.spreadDay = 0;
+        this.spreadToday = 0;
+        return this;
+      }
+      this.words = data.words.slice(-MAX).map(function (w) {
+        return {
+          id: w.id, day: w.day || 1, fromId: w.fromId, kind: w.kind === 'sach' ? 'sach' : 'afwah',
+          text: String(w.text || ''), heard: Array.isArray(w.heard) ? w.heard.slice() : []
+        };
+      });
+      this.spreadDay = typeof data.spreadDay === 'number' ? data.spreadDay : 0;
+      this.spreadToday = typeof data.spreadToday === 'number' ? data.spreadToday : 0;
+      return this;
+    }
+  };
+
+  PE.Spread = Spread;
+})(window.PE);
+
 /* ===== save.js ===== */
 /* Project Eternity - save.js
  * Serialise / restore the whole world, autosave, JSON export & import.
@@ -5332,7 +5698,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.15.0';
+  var VERSION = '0.17.0';
 
   var Save = {
     KEY: 'slot1',
@@ -5360,11 +5726,14 @@ window.PE = window.PE || {};
           lastWork: game.player.lastWork || {},
           supported: game.player.supported || null,
           debt: game.player.debt || 0,
-          lastMelaMeet: game.player.lastMelaMeet || 0
+          lastMelaMeet: game.player.lastMelaMeet || 0,
+          // Din 16: kis dukaan/kaam ka sach pata hai (ye ab save me bachta hai)
+          knownBhav: game.player.knownBhav || {}
         },
         shops: (PE.Econ ? PE.Econ.shops.map(function (s) { return { id: s.id, stock: s.stock, ledger: s.ledger || null, closedUntil: s.closedUntil || 0 }; }) : []),
         drift: (PE.Drift ? PE.Drift.serialize() : null),
         standing: (PE.Standing ? PE.Standing.serialize() : null),
+        spread: (PE.Spread ? PE.Spread.serialize() : null),
         gone: (PE.Sim.gone || {}),
         events: (PE.Events ? JSON.parse(JSON.stringify(PE.Events.state)) : null),
         agents: sim.agents.map(function (a) {
@@ -5380,6 +5749,8 @@ window.PE = window.PE || {};
             town: a.town || 'A',
             shortMem: a.shortMem,
             longMem: a.longMem,
+            // Din 17: usne tumhare baare me kya suna hai
+            heard: a.heard || null,
             lastSeenPlayer: a.lastSeenPlayer
           };
         }),
@@ -5449,6 +5820,8 @@ window.PE = window.PE || {};
         game.player.supported = data.player.supported || null;
         game.player.debt = typeof data.player.debt === 'number' ? data.player.debt : 0;
         game.player.lastMelaMeet = typeof data.player.lastMelaMeet === 'number' ? data.player.lastMelaMeet : 0;
+        // Din 16 ka block purane save me nahi hota -> khaali se shuru
+        game.player.knownBhav = (data.player.knownBhav && typeof data.player.knownBhav === 'object') ? data.player.knownBhav : {};
       }
       // older saves (v0.2 / v0.3) have no events block: start clean instead of crashing
       if (PE.Events) {
@@ -5480,6 +5853,8 @@ window.PE = window.PE || {};
       // Din 8: khabar aur kasbe ka badlav; purane save me block nahi hota
       if (PE.Drift) PE.Drift.apply(data.drift || null, sim.clock.day);
       if (PE.Standing) PE.Standing.apply(data.standing || null);
+      // Din 17: charcha; purane save me block nahi hota to khaali charcha
+      if (PE.Spread) PE.Spread.apply(data.spread || null);
       PE.Sim.gone = (data.gone && typeof data.gone === 'object') ? data.gone : {};
       // jo chala gaya wo boot par bane agents me se hat jaye
       Object.keys(PE.Sim.gone).forEach(function (gid) {
@@ -5509,6 +5884,7 @@ window.PE = window.PE || {};
         a.shortMem = s.shortMem || [];
         a.longMem = s.longMem || [];
         a.lastSeenPlayer = s.lastSeenPlayer || null;
+        a.heard = s.heard || null;
       });
       if (data.log) sim.log = data.log;
       if (data.talkHistory) game.talkHistory = data.talkHistory;
@@ -5987,7 +6363,14 @@ window.PE = window.PE || {};
       if (PE.Drift && PE.Standing) {
         var day15 = PE.Sim.clock.day;
         if (!g.player._truthDay) g.player._truthDay = {};
-        if (e.reveal && g.player._truthDay[agent.id] !== day15) {
+        // Din 17: jo baat tumhe batayi gayi, wo us aadmi ke paas rehti hai aur aage failti hai
+        if (PE.Spread) {
+          if (e.reveal) PE.Spread.note(agent, 'sach', e.reveal.truth || e.reveal.about || 'baat saaf');
+          else if (e.hide) PE.Spread.note(agent, 'afwah', e.hideText || 'suni-sunai baat - baat ghuma di');
+        }
+        if (e.reveal && e.reveal.kind === 'bhav') {
+          PE.Drift.add(agent.short + ' ne dukaan ka sach bata di - ' + e.reveal.truth, 'aam', null, PE.Sim.clock.minuteOfDay);
+        } else if (e.reveal && g.player._truthDay[agent.id] !== day15) {
           g.player._truthDay[agent.id] = day15;
           PE.Standing.note('truths');
           PE.Drift.add(agent.short + ' ne tumhe asli baat bata di - ' + e.reveal.truth, 'aam', null, PE.Sim.clock.minuteOfDay);
@@ -6383,6 +6766,24 @@ window.PE = window.PE || {};
           '<div class="kv"><span>Halat</span><b>' + sum.tierCount.sampann + ' sampann · ' + sum.tierCount.aam + ' aam · ' + sum.tierCount.garib + ' garib</b></div>';
         body.appendChild(c0);
 
+        // Din 17: kasbe me tumhari baat kitni fail chuki hai
+        if (PE.Spread) {
+          var heardNow = PE.Spread.heardList();
+          if (heardNow.length) {
+            var hc = el('div', 'card');
+            var hh = '<b>Kasbe me tumhari baat</b>' +
+              '<div class="muted" style="margin-top:4px">' + heardNow.length +
+              ' log tumhare baare me kuch sun chuke hain - jo baat kisi ne di, wo aage failti hai.</div>';
+            heardNow.slice(0, 4).forEach(function (ha) {
+              hh += '<div style="margin-top:6px"><b>' + U.esc(ha.short) + '</b>' +
+                '<div class="muted">' + U.esc(ha.heard.from) + ' se suna: ' +
+                (ha.heard.kind === 'sach' ? 'tum sach bolte ho' : 'tum jhooth failate ho') + '</div></div>';
+            });
+            hc.innerHTML = hh;
+            body.appendChild(hc);
+          }
+        }
+
         var list = el('div', 'card');
         var wantK = (window.innerWidth < 500 ? 7 : 12);   // portrait me chhoti list, taaki poora fit ho
         var items = Dr.latest(wantK).filter(function (k) { return (!guestK || k !== guestK) && (!goneK || k !== goneK); });
@@ -6401,7 +6802,7 @@ window.PE = window.PE || {};
         html += '<div style="height:26px"></div>';        // aakhri line kinare par na kate
         list.innerHTML = html;
         body.appendChild(list);
-        body.appendChild(el('p', 'muted', 'Khabar log se bhi milti hai: kisi se poocho "kasbe me kya khabar hai".'));
+        body.appendChild(el('p', 'muted', 'Khabar log se bhi milti hai: kisi se poocho "kasbe me kya khabar hai", aur apni baat ke liye "mere baare me kya suna".'));
       }
 
       if (which === 'money') {
@@ -6559,6 +6960,7 @@ window.PE = window.PE || {};
           '<div class="kv"><span>Aana-jaana</span><b>log aate aur jaate hain</b></div>' +
           '<div class="kv"><span>Mela/Chunav</span><b>izzat ka asar</b></div>' +
           '<div class="kv"><span>Kaam</span><b>8 jagah, 2 kasbon me</b></div>' +
+          '<div class="kv"><span>Charcha</span><b>baat aage failti hai</b></div>' +
           '<div class="kv"><span>Save</span><b>' +
             (PE.store.mode === 'idb' ? 'IndexedDB' : PE.store.mode === 'local' ? 'localStorage' : 'memory only') +
           '</b></div>';
@@ -6583,7 +6985,12 @@ window.PE = window.PE || {};
           'Din 9: naya aadmi kasbe me aata hai - Din 4 par Mohan Lal (halwai) aur Din 9 par Rehana Bano (silai). Aane ki khabar sabse upar, apna ghar-kiraya, apna kaam, purane logon se rishte, aur wo bhi khabar aur hisaab me ginte hain.<br>' +
           'Din 10: kasba tumhe kaise dekhta hai - izzat 0-100, jo rishton, kaam, kharid-bech, madad aur khabar se banti hai. Usse daam kam-zyada hota hai, izzat par udhaar milti hai, aur log apni asli baat batate hain.<br>' +
           'Din 11: koi kasba chhod kar chala jata hai - paisa na ho, guzara mushkil ho, ya shehar se naukri ka bulawa aa jaye. Jaane ki khabar, dost ki yaad, aur "wo kahan hai" poochne par jawab.<br>' +
-          'Din 12 (ab): izzat ka asar mela aur chunav par - mela me logon se milo (izzat wale ko naam se bulate hain), aur chunav me tumhara support izzat ke hisaab se wazan rakhta hai. Result ki khabar bhi aati hai.</p>';
+          'Din 12: izzat ka asar mela aur chunav par - mela me logon se milo (izzat wale ko naam se bulate hain), aur chunav me tumhara support izzat ke hisaab se wazan rakhta hai. Result ki khabar bhi aati hai.<br>' +
+          'Din 13: dukaan par izzat ka asar - 62+ izzat par udhaar aur kam daam, 22 se kam par pehle paisa; dukandaar ki baat bhi badalti hai, sirf daam nahi.<br>' +
+          'Din 14: kaam par izzat ka asar - zyada izzat par pehle kaam aur zyada paisa, kam izzat par kaam se mana; kaam dene wale ki baat bhi badalti hai.<br>' +
+          'Din 15: sach aur afwah - izzat ke hisaab se log apni asli baat batate hain ya baat ghuma dete hain. Khabar me "asli baat bata di" ya "baat ghuma di" aata hai.<br>' +
+          'Din 16: dukaan aur kaam ka bhav - sach ya afwah. Afwah wala dukandaar 12% zyada maangta hai, sach pata ho to 8% kam; afwah wale kaam me paisa kat jata hai.<br>' +
+          'Din 17 (ab): baat aage failti hai - jo baat tum kisi se sunte ho, wo agle ghanton me doosre logon tak jaati hai, unka tumse rishta badalta hai aur unki baat bhi badal jaati hai. Kisi se poochho "mere baare me kya suna" - suni-sunai baat saaf ho jati hai.</p>';
         body.appendChild(p);
         var lim = el('div', 'card');
         lim.innerHTML = '<b>Jo abhi nahi hai</b><p class="muted">' +
@@ -7730,6 +8137,8 @@ window.PE = window.PE || {};
       var invSnap13 = JSON.parse(JSON.stringify(this.player.inventory));
       var shop13 = PE.Econ.shops.filter(function (s) { return s.id === 'mithai'; })[0];
       var stockSnap13 = JSON.parse(JSON.stringify(shop13.stock));
+      var closedSnap13 = shop13.closedUntil || 0;
+      shop13.closedUntil = 0;                 // Din 8 me dukaan band ho sakti hai - test usse na atke
       var keepDay13 = PE.Sim.clock.day;
       var lowStock13 = shop13.stock.samosa;
       PE.Sim.clock.day = 6;
@@ -7766,6 +8175,7 @@ window.PE = window.PE || {};
       this.player.debt = debtSnap13;
       this.player.inventory = invSnap13;
       shop13.stock = stockSnap13;
+      shop13.closedUntil = closedSnap13;
       PE.Sim.clock.day = keepDay13;
       PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap13[i] || 0; });
       St13.state = stSnap13;
@@ -7849,6 +8259,139 @@ window.PE = window.PE || {};
       St15.state = stSnap15;
       PE.Sim.clock.day = daySnap15;
       this.player._truthDay = {}; this.player._hideDay = 0;
+
+      // ---- Din 16: dukaan ka bhav - sach ya afwah ----
+      var E16 = PE.Econ;
+      var St16 = PE.Standing;
+      var daySnap16 = PE.Sim.clock.day;
+      var moneySnap16 = this.player.money, debtSnap16 = this.player.debt || 0;
+      var invSnap16 = JSON.parse(JSON.stringify(this.player.inventory));
+      var knownSnap16 = JSON.parse(JSON.stringify(this.player.knownBhav || {}));
+      var stockSnap16 = E16.shops.map(function (sh) { return JSON.parse(JSON.stringify(sh.stock)); });
+      var stSnap16 = JSON.parse(JSON.stringify(St16.state));
+      var relSnap16 = PE.Sim.agents.map(function (a) { return a.rel.player; });
+      var workSnap16 = JSON.parse(JSON.stringify(this.player.lastWork || {}));
+      PE.Sim.clock.day = 9;
+      St16.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = 0; });
+      check('dukaan ka bhav roz tay hota hai', JSON.stringify(E16.bhavOf(E16.shops[0])) === JSON.stringify(E16.bhavOf(E16.shops[0])));
+      var liar16 = null;
+      E16.shops.forEach(function (sh) { if (!liar16 && !E16.bhavOf(sh).honest) liar16 = sh; });
+      check('kuch dukandaar afwah wale hain', !!liar16, liar16 && liar16.id);
+      var closedSnap16 = E16.shops.map(function (sh) { return sh.closedUntil || 0; });
+      E16.shops.forEach(function (sh) { sh.closedUntil = 0; });
+      if (liar16) {
+        this.player.knownBhav = {}; this.player.debt = 0; this.player.money = 2000;
+        var it16 = liar16.items[0];
+        var mul16 = (PE.Events ? PE.Events.priceMul() : 1) * (St16.priceMul());
+        var fair16 = Math.round(it16.price * mul16);
+        var cheat16 = E16.buy(liar16.id, it16.id);
+        check('afwah wala dukandaar zyada maangta hai', cheat16.ok && cheat16.price === Math.round(fair16 * 1.12), cheat16.price + ' vs theek ' + fair16);
+        E16.markBhavKnown(liar16.id);
+        var deal16 = E16.buy(liar16.id, it16.id);
+        check('sach pata hone par bhav kam', deal16.ok && deal16.price < cheat16.price, deal16.price + ' < ' + cheat16.price);
+      }
+      var wspot16 = null;
+      PE.DATA.WORK_SPOTS.forEach(function (w) { if (!wspot16 && !E16.workBhavOf(w).honest) wspot16 = w; });
+      check('kaam ka bhav bhi afwah wala ho sakta hai', !!wspot16, wspot16 && wspot16.id);
+      if (wspot16) {
+        this.player.knownBhav = {}; this.player.lastWork = {}; this.player.money = 500; this.player.debt = 0;
+        var wkShort = E16.work(wspot16);
+        check('afwah wale kaam me paisa kat jata hai', wkShort.ok && wkShort.pay < wkShort.basePay, wkShort.pay + ' vs ' + wkShort.basePay);
+        E16.markWorkBhavKnown(wspot16.id);
+        this.player.lastWork = {};
+        var wkFull = E16.work(wspot16);
+        check('sach pate par paisa poora', wkFull.ok && wkFull.pay === wkFull.basePay, wkFull.pay + ' = ' + wkFull.basePay);
+      }
+      // dukandaar se poochhne par izzat wale ko sach milta hai
+      if (liar16) {
+        this.player.knownBhav = {};
+        var owner16 = PE.Sim.agents.filter(function (a) { return a.id === liar16.owner; })[0];
+        St16.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = 90; });
+        var ans16 = PE.Dialogue.respond(owner16, 'daam kya hai', self.dialogueCtx(owner16));
+        check('izzat wale ko dukandaar sach batata hai', E16.knowsBhav(liar16), ans16.text.slice(0, 50));
+      }
+      // wapas
+      this.player.money = moneySnap16; this.player.debt = debtSnap16;
+      this.player.inventory = invSnap16;
+      this.player.knownBhav = knownSnap16;
+      this.player.lastWork = workSnap16;
+      E16.shops.forEach(function (sh, i) { sh.stock = stockSnap16[i]; sh.closedUntil = closedSnap16[i]; });
+      PE.Sim.clock.day = daySnap16;
+      PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap16[i] || 0; });
+      St16.state = stSnap16;
+
+      // ---- Din 17: baat aage failti hai ----
+      var Sp17 = PE.Spread;
+      var daySnap17 = PE.Sim.clock.day, minSnap17 = PE.Sim.clock.minuteOfDay;
+      var relSnap17 = PE.Sim.agents.map(function (a) { return a.rel.player; });
+      var heardSnap17 = PE.Sim.agents.map(function (a) { return a.heard || null; });
+      var wordsSnap17 = JSON.parse(JSON.stringify(Sp17.words));
+      var spreadDaySnap17 = Sp17.spreadDay, spreadTodaySnap17 = Sp17.spreadToday;
+      var knownSnap17 = JSON.parse(JSON.stringify(this.player.knownBhav || {}));
+      var a17 = PE.Sim.agents.filter(function (a) { return a.id === 'ramesh'; })[0];
+      var b17 = PE.Sim.agents.filter(function (a) { return a.id === 'kamla'; })[0];
+      var c17 = PE.Sim.agents.filter(function (a) { return a.id === 'ganesh'; })[0];
+      var clear17 = function () {
+        Sp17.reset();
+        PE.Sim.agents.forEach(function (a) { a.heard = null; a.rel.player = 0; });
+      };
+      PE.Sim.clock.day = 11;
+      clear17();
+      var w17 = Sp17.note(a17, 'sach', 'jeb me 150 rupaye hain');
+      check('baat note hoti hai', !!w17 && w17.kind === 'sach', w17 && w17.kind);
+      var relB17 = b17.rel.player;
+      var car17 = Sp17.carry(a17, b17, true);
+      check('baat aage pahunchti hai', !!car17 && !!b17.heard, b17.heard && b17.heard.from);
+      check('sach sunne se rishta badhta hai', b17.rel.player > relB17, b17.rel.player - relB17);
+      check('jisne suna uski baat badalti hai', /sach|jhooth/.test(String(Sp17.heardLine(b17))), Sp17.heardLine(b17));
+      clear17();
+      Sp17.note(a17, 'afwah', 'ramesh jhooth bolta hai');
+      var relC17 = c17.rel.player;
+      Sp17.carry(a17, c17, true);
+      check('afwah sunne se rishta girta hai', c17.rel.player < relC17, c17.rel.player - relC17);
+      PE.Sim.agents.forEach(function (a) { a.rel.player = 60; });
+      St16.reset();
+      var ansS17 = PE.Dialogue.respond(c17, 'mere baare me kya suna', this.dialogueCtx(c17));
+      check('mere baare me kya suna - jawab milta hai', /suna|jhooth/i.test(ansS17.text), ansS17.text.slice(0, 70));
+      check('izzat hone par suni-sunai baat saaf ho jati hai', c17.heard === null, String(c17.heard));
+      clear17();
+      St16.reset();
+      Sp17.note(a17, 'afwah', 'jhooth failata hai');
+      Sp17.carry(a17, b17, true);
+      PE.Sim.agents.forEach(function (a) { a.rel.player = -90; });
+      var ansL17 = PE.Dialogue.respond(b17, 'mere baare me kya suna', this.dialogueCtx(b17));
+      check('kam izzat par afwah nahi mit-ti', !!b17.heard, ansL17.text.slice(0, 60));
+      var kbB17 = PE.Drift.khabar.length;
+      clear17();
+      Sp17.note(a17, 'sach', 'sach bolta hai');
+      Sp17.carry(a17, b17, false);
+      var spreadKb = PE.Drift.khabar.slice(kbB17).map(function (k) { return k.text; }).join(' | ');
+      check('failne ki khabar banti hai', /baat ki/.test(spreadKb), spreadKb.slice(0, 60));
+      clear17();
+      PE.Sim.agents.forEach(function (a) { a.rel.player = 20; a.rel[a17.id] = 30; });
+      Sp17.note(a17, 'sach', 'sach bolta hai');
+      PE.Sim.clock.minuteOfDay = 11 * 60;
+      Sp17.spreadToday = 0;
+      var spreadRuns = 0;
+      for (var tr17 = 0; tr17 < 10; tr17++) { if (Sp17.tick(true)) spreadRuns++; }
+      check('waqt badhne par baat khud failti hai', spreadRuns > 0, spreadRuns);
+      check('ek din me teen se zyada nahi', Sp17.spreadToday <= 3, Sp17.spreadToday);
+      clear17();
+      Sp17.note(a17, 'afwah', 'jhooth failata hai');
+      Sp17.carry(a17, b17, true);
+      this.player.knownBhav = { sabzi: 11 };
+      var ser17 = PE.Save.serialize(this);
+      check('save me charcha jati hai', !!ser17.spread && ser17.spread.words.length === 1, ser17.spread && ser17.spread.words.length);
+      check('save me dukaan ka sach jata hai', !!ser17.player.knownBhav && ser17.player.knownBhav.sabzi === 11, JSON.stringify(ser17.player.knownBhav));
+      check('save me suni-sunai baat jati hai', ser17.agents.some(function (a) { return a.id === b17.id && !!a.heard; }));
+      // wapas
+      PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap17[i] || 0; a.heard = heardSnap17[i] || null; });
+      Sp17.words = wordsSnap17;
+      Sp17.spreadDay = spreadDaySnap17;
+      Sp17.spreadToday = spreadTodaySnap17;
+      this.player.knownBhav = knownSnap17;
+      PE.Sim.clock.day = daySnap17;
+      PE.Sim.clock.minuteOfDay = minSnap17;
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));
