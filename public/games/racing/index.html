@@ -255,7 +255,7 @@ window.NQ = (function(){
   }
   function hud(){
     lapEl.textContent = Math.min(lap, LAPS) + '/' + LAPS;
-    timeEl.textContent = fmt(started ? Date.now() - raceStart : 0);
+    timeEl.textContent = started ? fmt(Date.now() - raceStart) : '0:00';
     speedEl.textContent = Math.round(car.speed * 40);
     bestEl.textContent = stats.bestLap ? fmt(stats.bestLap) : '-';
   }
