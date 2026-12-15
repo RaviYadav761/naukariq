@@ -1,4 +1,4 @@
-/* Project Eternity v0.13.0 build dukaan-ki-baat */
+/* Project Eternity v0.14.0 build kaam-ki-izzat */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -2738,6 +2738,7 @@ window.PE = window.PE || {};
   var RULES = [
     { id: 'insult', w: ['bewakoof', 'bewaqoof', 'bura', 'ganda', 'chup', 'nikal', 'stupid', 'idiot', 'bakwas', 'saala', 'pagal', 'kamina', 'chutiya', 'harami', 'faltu', 'wahiyat', 'shut up', 'hate', 'nafrat', 'matlab'] },
     { id: 'compliment', w: ['accha', 'achha', 'badhiya', 'shandar', 'sundar', 'smart', 'mast', 'pyara', 'best', 'zabardast', 'wah', 'kamaal', 'nice', 'great', 'shabaash', 'shabash', 'acha'] },
+    { id: 'ask_work', w: ['kaam chahiye', 'kaam karunga', 'kaam de do', 'mazdoori', 'kaam milega', 'kaam hai kya', 'naukri chahiye', 'kaam karna hai'] },
     { id: 'help', w: ['madad', 'help', 'paise', 'paisa', 'chahiye', 'de do', 'gift', 'udhaar', 'udhar', 'money', 'rupaye'] },
     { id: 'farewell', w: ['bye', 'alvida', 'chalte hain', 'phir milenge', 'milte hain', 'chalta hoon', 'chalo bye', 'good night', 'shubh ratri', 'see you'] },
     { id: 'ask_memory', w: ['yaad', 'kal', 'pichhli baar', 'pichhle', 'remember', 'bhool', 'pehle mile', 'mila tha'] },
@@ -2960,6 +2961,14 @@ window.PE = window.PE || {};
             if (ownShop) {
               var gline = PE.Standing.shopLine(ownShop, { debt: (PE.Game && PE.Game.player) ? Math.round(PE.Game.player.debt || 0) : 0 });
               parts.push(gline.text);
+            } else if (PE.DATA && PE.DATA.WORK_SPOTS) {
+              for (var wg = 0; wg < PE.DATA.WORK_SPOTS.length; wg++) {
+                if (PE.DATA.WORK_SPOTS[wg].owner === agent.id) {
+                  var wspot = PE.DATA.WORK_SPOTS[wg];
+                  parts.push(PE.Standing.workLine(wspot, { base: Math.round((wspot.pay[0] + wspot.pay[1]) / 2) }).text);
+                  break;
+                }
+              }
             }
           }
           break;
@@ -2976,9 +2985,40 @@ window.PE = window.PE || {};
           effects.rel += 0.4;
           break;
         }
+        case 'ask_work': {
+          var workSpot = null;
+          if (PE.Standing && PE.DATA && PE.DATA.WORK_SPOTS) {
+            for (var wk = 0; wk < PE.DATA.WORK_SPOTS.length; wk++) {
+              if (PE.DATA.WORK_SPOTS[wk].owner === agent.id) workSpot = PE.DATA.WORK_SPOTS[wk];
+            }
+          }
+          if (workSpot && PE.Standing) {
+            parts.push(PE.Standing.workLine(workSpot, { base: Math.round((workSpot.pay[0] + workSpot.pay[1]) / 2) }).text);
+          } else {
+            parts.push(U.pick(rnd, [
+              'Kaam ki baat ' + agent.job + ' wale se karo - main apna kaam dekhta hoon.',
+              'Kasbe me kaam milta hai, par log pehle jaante hain phir bulate hain.',
+              'Mehnat karo, paisa milega. Yahan kaam chhupata nahi hai.'
+            ]));
+          }
+          effects.rel += 0.4;
+          break;
+        }
         case 'ask_job': {
           parts.push(say(agent, P.ASK_JOB.shared, ctx));
-          if (U.chance(rnd, 0.4)) parts.push(say(agent, P.TOWN_FACTS, ctx));
+          // Din 14: jo kaam deta hai, wo izzat ke hisaab se jawab deta hai
+          var mySpot = null;
+          if (PE.Standing && PE.DATA && PE.DATA.WORK_SPOTS) {
+            for (var ws = 0; ws < PE.DATA.WORK_SPOTS.length; ws++) {
+              if (PE.DATA.WORK_SPOTS[ws].owner === agent.id) mySpot = PE.DATA.WORK_SPOTS[ws];
+            }
+          }
+          if (mySpot && PE.Standing) {
+            var wl = PE.Standing.workLine(mySpot, { base: Math.round((mySpot.pay[0] + mySpot.pay[1]) / 2) });
+            parts.push(wl.text);
+          } else if (U.chance(rnd, 0.4)) {
+            parts.push(say(agent, P.TOWN_FACTS, ctx));
+          }
           effects.rel += 0.5;
           break;
         }
@@ -3922,7 +3962,13 @@ window.PE = window.PE || {};
       if (g.player.lastWork[spot.id] === day) {
         return { ok: false, msg: 'Aaj yahan kaam kar liya. Kal aana.' };
       }
-      var pay = U.randInt(PE.Sim.rnd, spot.pay[0], spot.pay[1]);
+      var basePay = U.randInt(PE.Sim.rnd, spot.pay[0], spot.pay[1]);
+      var wtalk = PE.Standing ? PE.Standing.workLine(spot, { base: basePay }) : null;
+      // Din 14: kam izzat par kaam dene wala mana kar deta hai
+      if (PE.Standing && PE.Standing.workRefused()) {
+        return { ok: false, blocked: 'izzat', talk: wtalk, msg: wtalk.text };
+      }
+      var pay = Math.round(basePay * (PE.Standing ? PE.Standing.workPayMul() : 1));
       PE.Sim.tick(45);
       g.player.money += pay;
       if (PE.Standing) PE.Standing.note('work');
@@ -3948,7 +3994,7 @@ window.PE = window.PE || {};
       }
       PE.Sim.pushEvent({ kind: 'money', text: g.player.name + ' ne ' + spot.label + ' me kaam kiya aur ' + pay + ' rupaye kamaye', icon: 'coin' });
       PE.UI.refreshMoney();
-      return { ok: true, pay: pay, msg: spot.label + ' me 45 minute kaam kiya, ' + pay + ' rupaye mile' };
+      return { ok: true, pay: pay, basePay: basePay, talk: wtalk, msg: spot.label + ' me 45 minute kaam kiya, ' + pay + ' rupaye mile' };
     },
 
     // called from the game loop
@@ -3976,7 +4022,8 @@ window.PE = window.PE || {};
       }
       if (spot) {
         var done = g.player.lastWork[spot.id] === PE.Sim.clock.day;
-        PE.UI.setContextAction({ kind: 'work', label: done ? 'Kaam ho gaya' : 'Kaam karo', data: spot, disabled: done });
+        var noWork = !!(PE.Standing && PE.Standing.workRefused());
+        PE.UI.setContextAction({ kind: 'work', label: noWork ? 'Kaam nahi milega' : (done ? 'Kaam ho gaya' : 'Kaam karo'), data: spot, disabled: done || noWork });
         return;
       }
       PE.UI.setContextAction(null);
@@ -4155,9 +4202,26 @@ window.PE = window.PE || {};
       modal.classList.remove('hidden');
       modal.innerHTML = '';
       var sheet = el('div', 'sheet');
+      var wtalk = PE.Standing ? PE.Standing.workLine(spot, { base: Math.round((spot.pay[0] + spot.pay[1]) / 2) }) : null;
+      var wtag = PE.Standing ? PE.Standing.workTag() : null;
+      var wmul = PE.Standing ? PE.Standing.workPayMul() : 1;
+      var lo = Math.round(spot.pay[0] * wmul), hi = Math.round(spot.pay[1] * wmul);
+      var noWork = !!(PE.Standing && PE.Standing.workRefused());
+      var doneToday = g.player.lastWork[spot.id] === PE.Sim.clock.day;
       sheet.innerHTML = '<div class="brand">Kaam</div><h1 class="title" style="font-size:21px">' + U.esc(spot.label) + '</h1>' +
-        '<div class="sub">' + U.esc(spot.desc) + '<br>45 minute lagega, ' + spot.pay[0] + '-' + spot.pay[1] + ' rupaye milenge.</div>';
-      var go = el('button', 'btn primary wide', 'Kaam shuru karo');
+        '<div class="sub">' + U.esc(spot.desc) + '<br>' + (doneToday ? '<b>Aaj yahan kaam ho gaya</b> - kal aana.' :
+          ('45 minute lagega, ' + (noWork ? 'paisa nahi milega' : (lo + '-' + hi + ' rupaye milenge')) +
+           (wtag ? ' · <b style="color:#58c8a0">' + U.esc(wtag) + '</b>' : ''))) + '</div>';
+      if (wtalk) {
+        var wcard = el('div', 'card');
+        wcard.style.marginBottom = '8px';
+        wcard.innerHTML = '<b>' + U.esc(wtalk.who) + ' ki baat</b>' +
+          '<div class="muted" style="margin-top:4px">"' + U.esc(wtalk.text) + '"</div>';
+        sheet.appendChild(wcard);
+      }
+      var go = el('button', 'btn primary wide', noWork ? 'Kaam nahi milega' : (doneToday ? 'Aaj kaam ho gaya' : 'Kaam shuru karo'));
+      go.id = 'workGo';
+      if (noWork || doneToday) go.disabled = true;
       go.addEventListener('click', function () {
         var r = self.work(spot);
         PE.UI.toast(r.msg, 3200);
@@ -4353,6 +4417,65 @@ window.PE = window.PE || {};
       var pct = Math.round(Math.abs(1 - m) * 100);
       var price = m < 1 ? pct + '% kam daam' : (m > 1 ? pct + '% zyada daam' : 'theek daam');
       return price + ' · ' + (c > 0 ? ('udhaar ' + c + ' rupaye tak') : 'udhaar nahi');
+    },
+
+    /* ---- Din 14: kaam dene wale par bhi izzat ka asar ---- */
+    workMood: function () { return this.shopMood(); },
+
+    // izzat wale ko zyada paisa, kam izzat par kaam hi nahi
+    workPayMul: function () {
+      var sc = this.score();
+      if (sc >= 82) return 1.25;
+      if (sc >= 62) return 1.15;
+      if (sc < 22) return 0;
+      if (sc < 40) return 0.9;
+      return 1;
+    },
+
+    workRefused: function () { return this.workPayMul() <= 0; },
+
+    workOwnerName: function (spot) {
+      if (!spot || !PE.Sim || !PE.Sim.agents) return 'Kaam dene wala';
+      for (var i = 0; i < PE.Sim.agents.length; i++) {
+        if (PE.Sim.agents[i].id === spot.owner) return PE.Sim.agents[i].short;
+      }
+      return 'Kaam dene wala';
+    },
+
+    // kaam dene wale ki baat - izzat se badalti hai
+    workLine: function (spot, opts) {
+      var o = opts || {};
+      var who = this.workOwnerName(spot);
+      var mood = this.workMood();
+      var pay = Math.round((o.base || 40) * this.workPayMul());
+      var lines;
+      if (mood === 'shak') {
+        lines = ['Tumhe main abhi nahi jaanta. Kaam nahi de sakta - pehle kisi ke saath kaam karke naam banao.',
+                 'Yahan kaam chahiye to pehle bharosa banao. Abhi main tumhe apna kaam nahi de sakta.'];
+      } else if (mood === 'naya') {
+        lines = ['Chal, aaj kaam kar le. Paisa poora nahi milega - ' + pay + ' rupaye, kyunki tum naye ho.',
+                 'Kaam de dunga, par thoda kam paisa. Do-teen din me baat badlegi.'];
+      } else if (mood === 'theek') {
+        lines = ['Kaam hai. ' + pay + ' rupaye milenge, jitna baaki sab ko milta hai.',
+                 'Aa jao, kaam padi hai. Paisa hisaab se milega.'];
+      } else if (mood === 'bharosa') {
+        lines = ['Tum par bharosa hai - kaam tumhara, ' + pay + ' rupaye pakke.',
+                 'Tumhare haath ka kaam mujhe chahiye. Paisa bhi thoda zyada doonga.'];
+      } else {
+        lines = ['Tum to apne ho. Pehla kaam tumhara, ' + pay + ' rupaye - aur bhi chahiye to bolo.',
+                 'Tumhare bina din nahi katta. Kaam pakka, paisa bhi poora.'];
+      }
+      var i = (this._workTurn = (this._workTurn || 0) + 1) % lines.length;
+      return { mood: mood, who: who, text: lines[i], pay: pay };
+    },
+
+    workTag: function () {
+      var m = this.workPayMul();
+      if (m <= 0) return 'izzat kam - kaam nahi milega';
+      var pct = Math.round((m - 1) * 100);
+      if (pct > 0) return 'izzat se ' + pct + '% zyada paisa';
+      if (pct < 0) return 'naye aadmi ka paisa ' + Math.abs(pct) + '% kam';
+      return 'theek paisa';
     },
 
     knowsWell: function () { return this.score() >= 62; },
@@ -5119,7 +5242,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.13.0';
+  var VERSION = '0.14.0';
 
   var Save = {
     KEY: 'slot1',
@@ -7064,7 +7187,8 @@ window.PE = window.PE || {};
       check('three.js loaded', !!THREE && !!THREE.REVISION, THREE && THREE.REVISION);
       check('webgl context', !!(this.renderer && this.renderer.getContext()));
       check('scene has objects', this.scene.children.length > 30, this.scene.children.length);
-      check('18 agents (12 + 6)', PE.Sim.agents.length >= 18, PE.Sim.agents.length);
+      var goneN0 = PE.Sim.goneList ? PE.Sim.goneList().length : 0;
+      check('18 agents (12 + 6)', (PE.Sim.agents.length + goneN0) >= 18, PE.Sim.agents.length + '+' + goneN0);
       check('agents have meshes', PE.Sim.agents.every(function (a) { return !!a.mesh; }));
       check('nav grid built', !!PE.Nav.grid && PE.Nav.grid.length === 9216, PE.Nav.grid ? PE.Nav.grid.length : 0);
       check('player mesh', !!this.playerMesh);
@@ -7225,16 +7349,19 @@ window.PE = window.PE || {};
       var m0 = this.player.money;
       var shop0 = PE.Econ.shopById('mithai');
       var stockBefore = shop0.stock.jalebi;
+      var jalebiPrice0 = Math.round(20 * (PE.Events ? PE.Events.priceMul() : 1) * (PE.Standing ? PE.Standing.priceMul() : 1));
       var buy = PE.Econ.buy('mithai', 'jalebi');
-      check('buy works', buy.ok && this.player.money === m0 - 20, buy.msg);
+      check('buy works', buy.ok && buy.price === jalebiPrice0 && this.player.money === m0 - jalebiPrice0, buy.msg + ' · ₹' + jalebiPrice0);
       check('inventory filled', (this.player.inventory.jalebi || 0) >= 1);
       check('shop stock drops', shop0.stock.jalebi === stockBefore - 1, shop0.stock.jalebi + '/' + stockBefore);
       // ---- Din 7: bech-na aur dukandaar ka hisaab ----
       var lg0 = PE.Econ.ledgerOf(shop0);
-      check('hisaab me bikri likhi', lg0.sold >= 1 && lg0.soldRupees >= 20, lg0.sold + '/' + lg0.soldRupees);
+      check('hisaab me bikri likhi', lg0.sold >= 1 && lg0.soldRupees >= jalebiPrice0, lg0.sold + '/' + lg0.soldRupees);
       var mSell = this.player.money, stockS = shop0.stock.jalebi, relS = PE.Econ.ownerOf(shop0.owner).rel.player;
+      var jalebiItem0 = shop0.items.filter(function (it) { return it.id === 'jalebi'; })[0];
+      var sellPrice0 = PE.Econ.sellPriceOf(jalebiItem0);
       var sold = PE.Econ.sell('mithai', 'jalebi');
-      check('bech diya (60% daam)', sold.ok && sold.price === 12 && this.player.money === mSell + 12, sold.msg);
+      check('bech diya (60% daam)', sold.ok && sold.price === sellPrice0 && this.player.money === mSell + sellPrice0, sold.msg + ' · ₹' + sellPrice0);
       check('bechne par stock wapas', shop0.stock.jalebi === stockS + 1, shop0.stock.jalebi + '/' + stockS);
       check('hisaab me wapas kharida', PE.Econ.ledgerOf(shop0).bought >= 1, PE.Econ.ledgerOf(shop0).bought);
       check('bechne par rishta badha', PE.Econ.ownerOf(shop0.owner).rel.player > relS, PE.Econ.ownerOf(shop0.owner).rel.player - relS);
@@ -7539,6 +7666,48 @@ window.PE = window.PE || {};
       PE.Sim.clock.day = keepDay13;
       PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap13[i] || 0; });
       St13.state = stSnap13;
+
+      // ---- Din 14: izzat ka asar kaam (mazdoori) par ----
+      var St14 = PE.Standing;
+      var stSnap14 = JSON.parse(JSON.stringify(St14.state));
+      var relSnap14 = PE.Sim.agents.map(function (a) { return a.rel.player; });
+      var moneySnap14 = this.player.money, debtSnap14 = this.player.debt || 0;
+      var workSnap14 = JSON.parse(JSON.stringify(this.player.lastWork || {}));
+      var keepDay14 = PE.Sim.clock.day;
+      var spot14 = PE.DATA.WORK_SPOTS[0];
+      PE.Sim.clock.day = 7;
+      // kam izzat: kaam hi nahi milta
+      St14.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = -95; });
+      var wLow = St14.workLine(spot14, { base: 45 });
+      check('kam izzat par kaam se mana', St14.workRefused() === true, St14.workPayMul());
+      var wTry = PE.Econ.work(spot14);
+      check('kam izzat par kaam shuru nahi hota', !wTry.ok && wTry.blocked === 'izzat', wTry.msg);
+      // zyada izzat: zyada paisa
+      St14.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = 90; });
+      check('zyada izzat par kaam ka paisa zyada', St14.workPayMul() >= 1.25, St14.workPayMul());
+      var wHi = St14.workLine(spot14, { base: 45 });
+      var moneyBefore14 = this.player.money;
+      this.player.lastWork = {};
+      var wRun = PE.Econ.work(spot14);
+      check('izzat wale ko kaam milta hai aur zyada paisa', wRun.ok && wRun.pay >= wRun.basePay, wRun.msg);
+      // beech ka izzat: paisa kam
+      St14.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = -60; });
+      check('kam izzat par kaam ka paisa kam', St14.workPayMul() > 0 && St14.workPayMul() < 1, St14.workPayMul());
+      // kaam dene wale ki baat bhi badalti hai
+      check('kaam dene wale ki baat izzat se badalti hai', wHi.mood !== wLow.mood && wHi.text !== wLow.text, wHi.mood + ' / ' + wLow.mood);
+      var aarav14 = PE.Sim.agents.filter(function (a) { return a.id === 'aarav'; })[0];
+      St14.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = -95; });
+      var wTalkLow = PE.Dialogue.respond(aarav14, 'kaam chahiye', self.dialogueCtx(aarav14)).text;
+      St14.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = 90; });
+      var wTalkHi = PE.Dialogue.respond(aarav14, 'kaam chahiye', self.dialogueCtx(aarav14)).text;
+      check('kaam dene wala izzat ke hisaab se baat karta hai', !!wTalkLow && !!wTalkHi && wTalkLow !== wTalkHi, wTalkLow.slice(0, 34) + ' | ' + wTalkHi.slice(0, 34));
+      // wapas
+      this.player.money = moneySnap14;
+      this.player.debt = debtSnap14;
+      this.player.lastWork = workSnap14;
+      PE.Sim.clock.day = keepDay14;
+      PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap14[i] || 0; });
+      St14.state = stSnap14;
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));
