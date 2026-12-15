@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v58";</script>
+<script>window.NC_VERSION="v73";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -8657,6 +8657,15 @@ function buildCarMesh(type, colorOverride, opts) {
     B._quad([[-hwr, y1r, zF], [0, y1r + cr, zF], [0, y1r + cr, zB], [-hwr, y1r, zB]], [-0.25, 0.97, 0], color);
     B._quad([[0, y1r + cr, zF], [hwr, y1r, zF], [hwr, y1r, zB], [0, y1r + cr, zB]], [0.25, 0.97, 0], color);
   }
+  if (type === 'taxi') {
+    /* a taxi with no roof sign is just a yellow sedan: white box, amber face,
+       dark base, sitting on the crown of the roof */
+    const signY = cabinY + cabinH / 2 + 0.105;
+    const signZ = cabinZ + cabinL * 0.12;
+    B.box(0, signY, signZ, 0.52, 0.15, 0.20, 0xf3f4ef);
+    B.box(0, signY, signZ + 0.104, 0.40, 0.09, 0.014, 0xffc94a);
+    B.box(0, signY - 0.10, signZ, 0.34, 0.06, 0.14, 0x24262a);
+  }
   if (isVan) {
     /* one long dark band read as a single window; cut it into panels */
     const gy0 = cabinY - cabinH * 0.42;
@@ -8676,9 +8685,17 @@ function buildCarMesh(type, colorOverride, opts) {
     B._quad([[-rwW / 2, rwY, zRear], [rwW / 2, rwY, zRear], [rwW / 2, rwY + rwH, zRear], [-rwW / 2, rwY + rwH, zRear]], [0, 0, -1], 0x2a4455);
     /* two door leaves: a centre seam and the outer edges of the pair */
     B.box(0, rwY + rwH * 0.5 - cabinH * 0.18, zRear, 0.022, cabinH * 0.95, 0.006, 0x9aa4ab);
-    /* plate, low and centred, with a dark surround */
-    B.box(0, bodyY + H * 0.16, zRear, 0.50, 0.17, 0.006, 0x22262b);
-    B.box(0, bodyY + H * 0.16, zRear - 0.004, 0.44, 0.12, 0.006, 0xe8e8df);
+    /* plate: a 0.52 x 0.11 face inside a thin dark frame, high enough to sit on the
+       door above the bumper. The old 0.44 x 0.12 face inside a 0.50 x 0.17 surround
+       read as a slot with a bar in it, not as a number plate. */
+    B.box(0, bodyY + H * 0.185, zRear, 0.58, 0.15, 0.006, 0x22262b);
+    B.box(0, bodyY + H * 0.185, zRear - 0.005, 0.52, 0.11, 0.006, 0xf4f4ec);
+    /* character bars: at 6 m the plate is ~10 px wide, so the digits have to be
+       geometry. Six dark bars with a gap in the middle read as a plate, not a slot. */
+    for (let i = 0; i < 6; i++) {
+      const px = -0.185 + i * 0.052 + (i > 2 ? 0.022 : 0);
+      B.box(px, bodyY + H * 0.185, zRear - 0.009, 0.026, 0.052, 0.004, 0x1b1f24);
+    }
     /* a grab handle on the left leaf, where a real van has it */
     B.box(-W * 0.20, rwY - cabinH * 0.06, zRear, 0.14, 0.035, 0.008, 0x6d757c);
   }
@@ -14622,6 +14639,7 @@ class MissionSystem {
     scene.add(this.group);
     this.active = null;
     this.index = 0;
+    this.completed = 0;
     this.markers = [];
     this.markerGeo = new T.CylinderGeometry(2.4, 2.4, 0.06, 24, 1, true);
     this.buildMarkerMesh();
@@ -14814,6 +14832,7 @@ class MissionSystem {
 
   complete(player, reward, label, hud) {
     player.money += reward;
+    this.completed = (this.completed || 0) + 1;
     this.clear();
     this.active = null;
     if (hud) { hud.toast(`${label}  +$${reward}`); }
@@ -14923,6 +14942,81 @@ class Puffs {
     this.geo.attributes.color.needsUpdate = true;
   }
 }
+
+/* ===== 89_save.js ===== */
+/* ============================================================
+   Save / load: progress in localStorage. Money, mission index,
+   completed count, health and where the player stands. Written
+   every few seconds and when the tab is hidden. ?nosave=1 turns
+   it off (the test harnesses use it so runs start clean).
+   ============================================================ */
+const NC_SAVE_KEY = 'nc.save.v1';
+class SaveSystem {
+  constructor(game) {
+    this.g = game;
+    this.enabled = !/[?&]nosave=1/.test(location.search);
+    this.clock = 0;
+    this.lastJson = '';
+    if (this.enabled) {
+      const hide = () => this.save();
+      window.addEventListener('pagehide', hide);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); });
+    }
+  }
+  snapshot() {
+    const g = this.g, p = g.player;
+    const pos = p.vehicle ? p.vehicle.pos : p.pos;
+    return {
+      v: 1,
+      money: Math.round(p.money),
+      health: Math.round(p.health),
+      missionIndex: g.mission.index,
+      completed: g.mission.completed || 0,
+      x: +pos.x.toFixed(2), z: +pos.z.toFixed(2),
+      hour: +g.sky.hour.toFixed(2)
+    };
+  }
+  read() {
+    try {
+      const raw = localStorage.getItem(NC_SAVE_KEY);
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      if (!d || d.v !== 1) return null;
+      for (const k of ['money', 'missionIndex', 'completed', 'x', 'z']) if (!Number.isFinite(d[k])) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+  /* apply a save to a freshly built game; returns the save or null */
+  load() {
+    if (!this.enabled) return null;
+    const d = this.read();
+    if (!d) return null;
+    const g = this.g;
+    g.player.money = d.money;
+    if (Number.isFinite(d.health) && d.health > 0) g.player.health = Math.min(100, d.health);
+    g.mission.index = d.missionIndex;
+    g.mission.completed = d.completed;
+    g.player.pos.set(d.x, 0.0, d.z);
+    if (Number.isFinite(d.hour)) g.sky.hour = d.hour;
+    return d;
+  }
+  save() {
+    if (!this.enabled) return false;
+    try {
+      const j = JSON.stringify(this.snapshot());
+      if (j === this.lastJson) return false;
+      localStorage.setItem(NC_SAVE_KEY, j);
+      this.lastJson = j;
+      return true;
+    } catch (e) { return false; }
+  }
+  clear() { try { localStorage.removeItem(NC_SAVE_KEY); } catch (e) {} }
+  update(dt) {
+    this.clock += dt;
+    if (this.clock >= 4) { this.clock = 0; this.save(); }
+  }
+}
+window.SaveSystem = SaveSystem;
 
 /* ===== 90_hud.js ===== */
 /* ============================================================
@@ -15570,7 +15664,7 @@ class HUD {
     const psx = W / 2 + (px - ctr.x) * z, psy = H / 2 + (pz - ctr.z) * z;
     c.save();
     c.translate(psx, psy);
-    c.rotate(-yaw);
+    c.rotate(Math.PI - yaw);   /* arrow points along forward (sin yaw, cos yaw); north is -z, screen-up */
     c.fillStyle = '#4dffb0';
     c.beginPath(); c.moveTo(0, -11); c.lineTo(8, 9); c.lineTo(0, 4); c.lineTo(-8, 9); c.closePath(); c.fill();
     c.restore();
@@ -15586,7 +15680,10 @@ class HUD {
     if (!this.mapStatic && city && city.blockCenters) this.buildStaticMap(city);
     const px = player.vehicle ? player.vehicle.pos.x : player.pos.x;
     const pz = player.vehicle ? player.vehicle.pos.z : player.pos.z;
-    const yaw = player.vehicle ? player.vehicle.yaw : player.yaw;
+    /* forward for a yaw is (sin yaw, cos yaw), same as the vehicles and the camera, so
+       the canvas must turn by yaw - PI to bring forward to screen-up. It used to turn by
+       -yaw, which is only right at yaw = +-PI/2: a marker straight ahead drew behind you. */
+    const yaw = (player.vehicle ? player.vehicle.yaw : player.yaw) - Math.PI;
     /* pull back a little while driving so the next junction is on the map */
     const scale = this.mapScales[this.mapZoomIdx] * (player.vehicle ? 0.85 : 1);
     const R = W / 2;
@@ -15595,7 +15692,7 @@ class HUD {
     c.fillStyle = '#0a1018';
     c.fillRect(0, 0, W, W);
     c.translate(W / 2, W / 2);
-    c.rotate(-yaw);
+    c.rotate(yaw);
     c.scale(scale, scale);
     if (this.mapStatic) {
       c.imageSmoothingEnabled = true;
@@ -15628,7 +15725,7 @@ class HUD {
       const mk = this.game.mission.markers[0];
       if (mk) {
         let dx = (mk.position.x - px) * scale, dz = (mk.position.z - pz) * scale;
-        const ca = Math.cos(-yaw), sa = Math.sin(-yaw);
+        const ca = Math.cos(yaw), sa = Math.sin(yaw);
         let sx = dx * ca - dz * sa, sy = dx * sa + dz * ca;
         const lim = R - 13;
         const dist = Math.hypot(sx, sy);
@@ -15647,7 +15744,7 @@ class HUD {
       for (const it of city.interiors) {
         if (!it.label) continue;
         const dx = (it.x - px) * scale, dz = (it.z - pz) * scale;
-        const ca = Math.cos(-yaw), sa = Math.sin(-yaw);
+        const ca = Math.cos(yaw), sa = Math.sin(yaw);
         const sx = dx * ca - dz * sa, sy = dx * sa + dz * ca;
         if (Math.hypot(sx, sy) > R - 26) continue;
         c.fillStyle = 'rgba(6,10,16,0.75)';
@@ -15656,7 +15753,7 @@ class HUD {
     }
 
     /* north marker rides the rim as the map turns */
-    const nx = -Math.sin(yaw) * (R - 14), ny = -Math.cos(yaw) * (R - 14);
+    const nx = Math.sin(yaw) * (R - 14), ny = -Math.cos(yaw) * (R - 14);   /* north = world -z */
     c.fillStyle = 'rgba(255,255,255,0.55)';
     c.font = 'bold 15px system-ui, sans-serif';
     c.textAlign = 'center';
@@ -16790,6 +16887,9 @@ class Director {
   load(shot) {
     const g = this.g;
     this.shot = shot;
+    /* the preset was composed for its own aspect (1920x1080); the export may be
+       square or portrait, and applyCamera widens the fov to suit */
+    this.designAspect = shot.designAspect || (shot.w && shot.h ? shot.w / shot.h : 16 / 9);
     this.t = 0;
     this.frames = 0;
     this.input = new DirectorInput();
@@ -16803,6 +16903,7 @@ class Director {
     }
     this.resize(shot.w, shot.h);
     this.resolveTarget(shot);
+    this.isolateNearby(shot.isolate || 0);
     this.applyActor(0, 0);
     this.applyCamera(0);
     this.ready = true;
@@ -16810,6 +16911,21 @@ class Director {
        them dead code - the reason shots rendered with the gameplay HUD on screen */
     this.cinemaLight(true);
     this.hideHud(true);
+    /* a shot can set the time of day and the weather, so the same street gives
+       different shorts: night, rain, or both. Set before the first frame and the
+       phase is pinned for the length of the shot. */
+    if (shot.hour != null && g.sky) g.sky.hour = shot.hour;
+    /* a night frame is a silhouette without help: lift the fill light so the car
+       body and the asphalt still read, and rain keeps falling around the subject
+       (the weather system parks its streaks on the player, who may be 40 m away). */
+    if (shot.hour != null && shot.hour < 20 && g.sky && g.sky.amb) g.sky.amb.intensity = 1.05;
+    if (shot.weather && g.weather) {
+      g.weather.setPhase(shot.weather);
+      g.weather.rain = g.weather.target.rain;   /* start already wet, no 2 s ramp */
+      g.weather.wet = g.weather.target.rain;
+      g.weather.wind = g.weather.target.wind;
+      g.weather.timer = 1e9;                    /* hold the phase for the whole shot */
+    }
     return { w: shot.w, h: shot.h, fps: shot.fps, frames: Math.round(shot.seconds * shot.fps), target: !!this.target };
   }
 
@@ -16902,12 +17018,91 @@ class Director {
     };
   }
 
+  /* a shot frames one car; a parked neighbour in the lens ruins the take. Hide the
+     vehicles near the target for the shot, and put them back when it ends. */
+  isolateNearby(radius) {
+    this.restoreHidden();
+    const g = this.g;
+    if (!radius || !this.target) return 0;
+    const t = this.targetPos();
+    this._hidden = [];
+    (g.vehicles || []).forEach((v) => {
+      if (!v || v === this.target || !v.mesh || !v.mesh.visible) return;
+      const p = v.pos || v.mesh.position;
+      if (!p) return;
+      if ((p.x - t.x) * (p.x - t.x) + (p.z - t.z) * (p.z - t.z) < radius * radius) {
+        v.mesh.visible = false;
+        this._hidden.push(v);
+      }
+    });
+    return this._hidden.length;
+  }
+
+  restoreHidden() {
+    (this._hidden || []).forEach((v) => { if (v && v.mesh) v.mesh.visible = true; });
+    this._hidden = [];
+  }
+
+  /* the thing the shot is about: the followed car, else the actor */
+  subjectBox() {
+    const g = this.g;
+    try {
+      if (this.target && this.target.mesh) return new T.Box3().setFromObject(this.target.mesh);
+      if (g.player && g.player.char && g.player.char.root) return new T.Box3().setFromObject(g.player.char.root);
+    } catch (e) { return null; }
+    return null;
+  }
+
+  boxFits(box, c) {
+    const v = new T.Vector3(), mn = box.min, mx = box.max;
+    for (const x of [mn.x, mx.x]) for (const y of [mn.y, mx.y]) for (const z of [mn.z, mx.z]) {
+      v.set(x, y, z).project(c);
+      if (!(v.z < 1) || Math.abs(v.x) > 0.97 || Math.abs(v.y) > 0.97) return false;
+    }
+    return true;
+  }
+
   applyCamera(t) {
     const g = this.g, k = this.camAt(t), c = g.camera;
     c.position.set(k.px, k.py, k.pz);
-    if (Math.abs(c.fov - k.fov) > 0.001) { c.fov = k.fov; c.updateProjectionMatrix(); }
+    /* A shot composed for 16:9 loses its sides in a square or portrait export,
+       because three.js fov is vertical. Open the vertical fov as the frame narrows.
+       The 0.375 exponent lands portrait at roughly the shot's own horizontal
+       coverage (58.5 deg vertical from 40) and square at a mild 48.4, instead of
+       the fisheye 98.6 that exact horizontal preservation would need. */
+    const dA = this.designAspect || 16 / 9;
+    const aA = c.aspect || dA;
+    let fov = k.fov;
+    if (aA < dA - 0.001) {
+      const f = Math.pow(dA / aA, 0.375);
+      fov = Math.min(78, 2 * Math.atan(Math.tan(k.fov * Math.PI / 360) * f) * 180 / Math.PI);
+    }
+    if (Math.abs(c.fov - fov) > 0.001) { c.fov = fov; c.updateProjectionMatrix(); }
     c.lookAt(k.lx, k.ly, k.lz);
     c.updateMatrixWorld(true);
+    /* A narrow frame can still lose a subject that sits off centre: the follow shot
+       leads the car near the left edge, so widening the lens is not enough. Dolly the
+       camera back along its own view axis until the subject fits, capped at 3x the
+       designed distance. Wide (16:9) exports are untouched - the presets were composed
+       for them and the guard below keeps them bit-identical. */
+    if (aA < dA - 0.001) {
+      const box = this.subjectBox();
+      if (box) {
+        const dir = new T.Vector3(k.lx - k.px, k.ly - k.py, k.lz - k.pz).normalize();
+        const base = Math.hypot(k.px - k.lx, k.py - k.ly, k.pz - k.lz);
+        let dist = base;
+        for (let i = 0; i < 6 && !this.boxFits(box, c); i++) {
+          dist *= 1.18;
+          if (dist > base * 3) break;
+          c.position.set(k.lx - dir.x * dist, k.ly - dir.y * dist, k.lz - dir.z * dist);
+          c.lookAt(k.lx, k.ly, k.lz);
+          c.updateMatrixWorld(true);
+        }
+        this.fitDolly = +(dist / (base || 1)).toFixed(2);
+      }
+    } else {
+      this.fitDolly = 1;
+    }
     /* cinematic grade: a touch more vignette and grain than gameplay */
     const shot = this.shot;
     if (g.post && g.post.uniforms) {
@@ -16916,6 +17111,17 @@ class Director {
       if (shot.grain != null) u.uGrain.value = shot.grain;
       if (shot.sat != null) u.uSat.value = shot.sat;
       if (shot.contrast != null) u.uContrast.value = shot.contrast;
+    }
+    /* handheld shake: a small deterministic wobble at the lens so the shot does not
+       look welded to a tripod. Amplitude in metres, frequency in Hz. Same t gives the
+       same offset, so a still is repeatable and a recording still moves. */
+    const amp = shot && shot.shake ? shot.shake : 0;
+    if (amp > 0) {
+      const w = t * (shot.shakeHz || 1.7) * Math.PI * 2;
+      c.position.x += (Math.sin(w) * 0.6 + Math.sin(w * 2.7 + 1.1) * 0.4) * amp;
+      c.position.y += (Math.sin(w * 1.3 + 0.7) * 0.6 + Math.sin(w * 3.1 + 2.3) * 0.4) * amp * 0.7;
+      c.position.z += Math.sin(w * 0.9 + 2.1) * amp * 0.5;
+      c.updateMatrixWorld(true);
     }
   }
 
@@ -16967,6 +17173,19 @@ class Director {
       }
     } else {
       g.step(dt);                          /* traffic, peds, sky, fx advance by exactly dt */
+    }
+    /* the sky and the weather systems rewrite their own values every step, so a shot
+       that asks for night or rain has to pin them here, after the step. */
+    if (this.shot.hour != null && this.shot.hour < 20 && g.sky && g.sky.amb) {
+      g.sky.amb.intensity = Math.max(g.sky.amb.intensity, 1.05);
+    }
+    if (this.shot.weather && g.weather) {
+      if (g.weather.rainGroup) {
+        const m = (this.target && this.target.mesh) ? this.target.mesh.position : null;
+        if (m) g.weather.rainGroup.position.set(m.x, 0, m.z);
+      }
+      const rm = g.weather.rainMesh && g.weather.rainMesh.material;
+      if (rm) { rm.opacity = 0.55; rm.color.setHex(0xf0f7ff); g.weather.rainMesh.visible = true; }
     }
     this.t += dt;
     this.applyActor(this.t, dt);
@@ -17169,6 +17388,7 @@ Director.prototype.record = function (shot, onDone) {
       this.recording = false;
       this.recTrack = null;
       this.failed = true;
+      this.restoreHidden();
       if (onDone) onDone(blob, { failed: true, reason: 'the browser captured no frames (' + blob.size + ' bytes)' });
       return;
     }
@@ -17181,6 +17401,7 @@ Director.prototype.record = function (shot, onDone) {
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
     this.recording = false;
     this.recTrack = null;
+    this.restoreHidden();
     if (onDone) onDone(blob);
   };
   this.grab();      /* first frame goes in before the encoder starts counting */
@@ -17473,6 +17694,192 @@ const NC_SHOTS = {
 };
 window.NC_SHOTS = NC_SHOTS;
 
+/* ------------------------------------------------------------
+   portrait variants: the same subjects, composed for 1080x1920.
+   The 16:9 shots above are untouched. A portrait frame is 0.5625
+   wide, so a 5 m car only fits if the camera sits well back and
+   the lens stays narrow; the extra height then carries the street.
+   ------------------------------------------------------------ */
+const NC_SHOTS_P = {
+ "streetfollow": {
+  "name": "street-follow",
+  "w": 1080,
+  "h": 1920,
+  "fps": 30,
+  "seconds": 18,
+  "follow": { "kind": "trafficCar", "near": { "x": 0, "z": 12 } },
+  "shake": 0.035,
+  "shakeHz": 1.7,
+  "vignette": 0.34,
+  "grain": 0.03,
+  "contrast": 1.06,
+  "camera": [
+   { "t": 0,  "pos": [-8.4, 1.10, -9.6], "look": [0, 1.30, 1.0], "fov": 52, "ease": "inOut" },
+   { "t": 6,  "pos": [-7.2, 1.35, -8.2], "look": [0, 1.30, 0.7], "fov": 48, "ease": "inOut" },
+   { "t": 12, "pos": [-6.0, 1.60, -7.0], "look": [0, 1.35, 0.4], "fov": 44, "ease": "smooth" }
+  ],
+  "label": "Street follow"
+ },
+ "sidepan": {
+  "name": "side-pan",
+  "w": 1080,
+  "h": 1920,
+  "fps": 30,
+  "seconds": 18,
+  "follow": { "kind": "trafficCar", "near": { "x": 0, "z": 12 } },
+  "vignette": 0.34,
+  "grain": 0.03,
+  "contrast": 1.06,
+  "camera": [
+   { "t": 0,  "pos": [12.5, 1.20, -1.0], "look": [0, 0.80, 0.2], "fov": 52, "ease": "inOut" },
+   { "t": 7,  "pos": [11.5, 1.35, 0.6],  "look": [0, 0.85, 0.1], "fov": 48, "ease": "inOut" },
+   { "t": 14, "pos": [10.5, 1.50, 1.2],  "look": [0, 0.95, 0.0], "fov": 44, "ease": "smooth" }
+  ],
+  "label": "Side pan"
+ },
+ "chase": {
+  "name": "rear-chase",
+  "w": 1080,
+  "h": 1920,
+  "fps": 30,
+  "seconds": 14,
+  "follow": { "kind": "trafficCar", "near": { "x": 0, "z": 12 } },
+  "shake": 0.045,
+  "shakeHz": 1.9,
+  "vignette": 0.34,
+  "grain": 0.03,
+  "contrast": 1.06,
+  "camera": [
+   { "t": 0,  "pos": [-1.5, 1.05, -11.6], "look": [0, 1.05, 1.0], "fov": 46, "ease": "inOut" },
+   { "t": 7,  "pos": [-1.3, 1.10, -10.4], "look": [0, 1.05, 1.0], "fov": 42, "ease": "inOut" },
+   { "t": 14, "pos": [-1.1, 1.15, -9.4],  "look": [0, 1.05, 1.0], "fov": 38, "ease": "smooth" }
+  ],
+  "label": "Rear chase"
+ },
+ "wheeldetail": {
+  "name": "wheel-detail",
+  "w": 1080,
+  "h": 1920,
+  "fps": 30,
+  "seconds": 10,
+  "follow": { "kind": "trafficCar", "near": { "x": 0, "z": 12 } },
+  "shake": 0.020,
+  "shakeHz": 1.3,
+  "vignette": 0.36,
+  "grain": 0.03,
+  "contrast": 1.08,
+  "camera": [
+   { "t": 0,  "pos": [-3.05, 0.50, -4.60], "look": [-0.95, 0.42, -1.70], "fov": 38, "ease": "inOut" },
+   { "t": 10, "pos": [-2.70, 0.46, -3.95], "look": [-0.95, 0.40, -1.65], "fov": 32, "ease": "smooth" }
+  ],
+  "label": "Wheel detail"
+ },
+ "frontapproach": {
+  "name": "front-low",
+  "w": 1080,
+  "h": 1920,
+  "fps": 30,
+  "seconds": 12,
+  "follow": { "kind": "trafficCar", "near": { "x": 0, "z": 12 } },
+  "isolate": 16,
+  "shake": 0.030,
+  "shakeHz": 1.5,
+  "vignette": 0.34,
+  "grain": 0.03,
+  "contrast": 1.06,
+  "camera": [
+   { "t": 0,  "pos": [-2.30, 1.05, 11.90], "look": [0, 1.00, 0.0], "fov": 37, "ease": "inOut" },
+   { "t": 6,  "pos": [-2.10, 1.03, 11.20], "look": [0, 1.00, 0.0], "fov": 35, "ease": "inOut" },
+   { "t": 12, "pos": [-1.90, 1.01, 10.60], "look": [0, 1.02, 0.0], "fov": 33, "ease": "smooth" }
+  ],
+  "label": "Front low"
+ },
+ "rainfront": {
+  "name": "rain-front",
+  "w": 1080,
+  "h": 1920,
+  "fps": 30,
+  "seconds": 12,
+  "follow": { "kind": "trafficCar", "near": { "x": 0, "z": 12 } },
+  "isolate": 16,
+  "weather": "shower",
+  "shake": 0.030,
+  "shakeHz": 1.5,
+  "vignette": 0.34,
+  "grain": 0.03,
+  "contrast": 1.06,
+  "camera": [
+   { "t": 0,  "pos": [-2.30, 1.05, 11.90], "look": [0, 1.00, 0.0], "fov": 37, "ease": "inOut" },
+   { "t": 6,  "pos": [-2.10, 1.03, 11.20], "look": [0, 1.00, 0.0], "fov": 35, "ease": "inOut" },
+   { "t": 12, "pos": [-1.90, 1.01, 10.60], "look": [0, 1.02, 0.0], "fov": 33, "ease": "smooth" }
+  ],
+  "label": "Rain front"
+ },
+ "rainchase": {
+  "name": "rain-chase",
+  "w": 1080,
+  "h": 1920,
+  "fps": 30,
+  "seconds": 14,
+  "follow": { "kind": "trafficCar", "near": { "x": 0, "z": 12 } },
+  "isolate": 18,
+  "weather": "shower",
+  "shake": 0.045,
+  "shakeHz": 1.9,
+  "vignette": 0.34,
+  "grain": 0.03,
+  "contrast": 1.06,
+  "camera": [
+   { "t": 0,  "pos": [-2.10, 1.30, -11.60], "look": [0.20, 2.60, 1.4], "fov": 42, "ease": "inOut" },
+   { "t": 7,  "pos": [-1.95, 1.34, -11.20], "look": [0.19, 2.55, 1.4], "fov": 40, "ease": "inOut" },
+   { "t": 14, "pos": [-1.80, 1.38, -10.80], "look": [0.18, 2.50, 1.4], "fov": 38, "ease": "smooth" }
+  ],
+  "label": "Rain chase"
+ },
+ "rainfollow": {
+  "name": "rain-follow",
+  "w": 1080,
+  "h": 1920,
+  "fps": 30,
+  "seconds": 18,
+  "follow": { "kind": "trafficCar", "near": { "x": 0, "z": 12 } },
+  "isolate": 16,
+  "weather": "shower",
+  "shake": 0.035,
+  "shakeHz": 1.7,
+  "vignette": 0.34,
+  "grain": 0.03,
+  "contrast": 1.06,
+  "camera": [
+   { "t": 0,  "pos": [-9.2, 1.40, -10.4], "look": [0, 2.95, 1.0], "fov": 52, "ease": "inOut" },
+   { "t": 6,  "pos": [-8.0, 1.65, -9.0],  "look": [0, 3.00, 0.7], "fov": 48, "ease": "inOut" },
+   { "t": 12, "pos": [-6.8, 1.90, -7.8],  "look": [0, 3.05, 0.4], "fov": 44, "ease": "smooth" }
+  ],
+  "label": "Rain follow"
+ },
+ "closeup": {
+  "name": "close-up",
+  "w": 1080,
+  "h": 1920,
+  "fps": 30,
+  "seconds": 12,
+  "vignette": 0.34,
+  "grain": 0.03,
+  "contrast": 1.06,
+  "camera": [
+   { "t": 0,  "pos": [4.60, 1.55, 49.90], "look": [2, 0.65, 47], "fov": 42, "ease": "inOut" },
+   { "t": 12, "pos": [4.20, 1.50, 49.40], "look": [2, 0.70, 47], "fov": 36, "ease": "smooth" }
+  ],
+  "actor": [
+   { "t": 0,  "p": [2, 0, 47], "heading": 0.85, "speed": "idle" },
+   { "t": 12, "p": [2, 0, 47], "heading": 0.85, "speed": "idle" }
+  ],
+  "label": "Close-up"
+ }
+};
+window.NC_SHOTS_P = NC_SHOTS_P;
+
+
 /* ===== 99_main.js ===== */
 /* ============================================================
    NEON COAST - open world bootstrap, loop, menus, debug hooks
@@ -17637,6 +18044,8 @@ class Game {
 
     this.mission = new MissionSystem(this.scene, this.city);
     this.missionNext = 0;
+    this.save = new SaveSystem(this);
+    this.savedState = this.save.load();
     this.district = '';
 
     /* a small pool of real point lights re-used by the nearest street lamps */
@@ -17776,20 +18185,29 @@ class Game {
     document.querySelectorAll('#shotRow .mbtn').forEach((b) => b.classList.remove('primary'));
     if (btn) btn.classList.add('primary');
     const info = document.getElementById('recInfo');
-    if (info) info.textContent = 'Selected: ' + (NC_SHOTS[key].label || key) + ' · Export = 15 s, 1080x1080, 30 fps, HUD off.';
+    if (info) {
+      const p = window.NC_SHOTS_P && window.NC_SHOTS_P[key];
+      info.textContent = 'Selected: ' + (NC_SHOTS[key].label || key) + ' · Export = 15 s, 30 fps, HUD off · ' +
+        (p ? 'Vertical uses its own 9:16 framing' : 'Vertical crops the 16:9 framing');
+    }
   }
 
   /* ---------- cinema: play a scripted shot and record it ----------
      The player's own machine has a real GPU, so the shot plays at full speed and
      the canvas is recorded straight to a video file. Nothing leaves the device. */
   startShotRecording(name, opts) {
-    const base = NC_SHOTS[name || this.selectedShot || 'streetfollow'];
+    const key = name || this.selectedShot || 'streetfollow';
+    /* a portrait export uses the portrait composition of the same shot; the 16:9
+       presets stay exactly as they were */
+    const tall = (opts && opts.h > opts.w);
+    const base = (tall && window.NC_SHOTS_P && window.NC_SHOTS_P[key]) || NC_SHOTS[key];
     if (!base) return;
     if (!this.director) this.director = new Director(this);
     if (this.director.recording) return;
     const W = (opts && opts.w) || 1920, H = (opts && opts.h) || 1080;
     /* export runs a fixed 15 s by default, whatever the shot's own length is */
-    const shot = Object.assign({}, base, { seconds: (opts && opts.seconds) || base.seconds, w: W, h: H });
+    const shot = Object.assign({}, base, { seconds: (opts && opts.seconds) || base.seconds, w: W, h: H,
+      designAspect: base.w && base.h ? base.w / base.h : 16 / 9 });
     /* the CSS size matters: canvas.captureStream() records at the canvas' CSS
        size, not its drawing-buffer size, so leaving the style alone gave a
        window-sized video instead of 1080p */
@@ -17899,7 +18317,10 @@ class Game {
     Object.keys(NC_SHOTS).forEach((k, i) => {
       const bt = document.createElement('button');
       bt.className = 'mbtn' + (i === 0 ? ' primary' : '');
-      bt.textContent = NC_SHOTS[k].label || k;
+      /* the user cannot tell which shots have a portrait version from a name alone,
+         and picking blind is how a vertical video ends up framed for 16:9 */
+      const hasP = !!(window.NC_SHOTS_P && window.NC_SHOTS_P[k]);
+      bt.textContent = (NC_SHOTS[k].label || k) + (hasP ? ' · 9:16' : '');
       bt.onclick = () => this.selectShot(k, bt);
       shotRow.appendChild(bt);
       if (i === 0) this.shotBtn = bt;
@@ -18797,6 +19218,7 @@ class Game {
       this.explosionLight.intensity = 0;
     }
     this.mission.update(dt, this.player, this.hud);
+    if (this.save) this.save.update(dt);
 
     /* next mission a few seconds after the last one ends */
     if (!this.mission.active) {
