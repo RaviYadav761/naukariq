@@ -1,0 +1,53 @@
+{
+ "name": "Word Connect",
+ "category": "Word",
+ "title": "Word Connect - Free Word Puzzle Game, Swipe Letters",
+ "h1": "Word Connect - Six Letters, Every Word Inside",
+ "tagline": "Tap the letters, find every word hiding in them.",
+ "metaDescription": "Play Word Connect free online. Six letters, a dozen words inside them, and a fresh puzzle every level. Tap or swipe the letters to build words. No download. वर्ड कनेक्ट गेम मुफ़्त खेलें।",
+ "keywords": [
+  "word connect",
+  "word puzzle game",
+  "word games online",
+  "anagram game",
+  "find words game",
+  "free word game",
+  "वर्ड गेम",
+  "अक्षरों से शब्द",
+  "brain word puzzle"
+ ],
+ "related": [
+  "wordscramble",
+  "wordladder",
+  "wordchain"
+ ],
+ "controls": {
+  "mobile": "Tap letters to build a word. Tap the current word to clear it.",
+  "desktop": "Click letters to build a word, click the word bar to clear it.",
+  "keyboard": "Type letters on the keyboard, Backspace to undo, Enter to clear."
+ },
+ "howToPlay": [
+  "Every level gives you six letters.",
+  "Tap the letters in any order to build a word that uses only those letters.",
+  "A correct word locks into the list and the letters go back to the wheel.",
+  "Find every word in the level to move on to the next one.",
+  "Every puzzle has one long word that uses all six letters."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "wordconnect.stats"
+ },
+ "features": [
+  "12 word puzzles",
+  "words grouped by length",
+  "tap or keyboard input",
+  "level progress saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "wordconnect",
+ "entry": "index.html",
+ "logo": "/games/wordconnect/logo.svg",
+ "screenshot": "/games/wordconnect/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

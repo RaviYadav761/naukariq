@@ -1,6 +1,6 @@
 # naukriq games section
 
-78 static, self-contained browser games plus a searchable hub. Copy `games/` to the site root.
+88 static, self-contained browser games plus a searchable hub. Copy `games/` to the site root.
 
 ```
 /games/index.html              hub: grid + search + category filter (light theme, matches the site)
@@ -128,3 +128,13 @@ To add a game: create the folder, add a row to `registry.json`, then build. The 
 ## Licensing
 
 All game code and art here is original, written for naukriq. No third-party game source is bundled. If a future game is adapted from an open-source repo, keep its license file in that game folder, credit the author on the page, and prefer MIT / Apache-2.0 / CC0 sources; avoid GPL and non-commercial licenses for this site.
+| Spider Solitaire | `spider-solitaire` | Cards | Ten columns, two suits, eight runs to clear. |
+| FreeCell | `freecell` | Cards | Every card is face up, so every deal can be won. |
+| Mahjong Solitaire | `mahjong` | Puzzle | Match free tiles in pairs and clear the whole board. |
+| Jewel Match 3 | `match3` | Puzzle | Swap two jewels, line up three, watch the cascade. |
+| Spot the Difference | `spotdifference` | Puzzle | Two pictures, five changes. Find them all. |
+| Ping Pong | `pingpong` | Sports | First to eleven. Drag your bat, keep the ball alive. |
+| Bingo | `bingo` | Luck | Numbers are called every few seconds. Mark your card. |
+| Fruit Slice | `fruitslice` | Arcade | Swipe through the fruit, dodge the bombs, keep three lives. |
+| Word Connect | `wordconnect` | Word | Tap the letters, find every word hiding in them. |
+| 8 Ball Pool | `8ballpool` | Sports | Drag back, aim, release. Clear the table in as few shots as you can. |

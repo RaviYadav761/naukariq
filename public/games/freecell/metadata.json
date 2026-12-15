@@ -1,0 +1,54 @@
+{
+ "name": "FreeCell",
+ "category": "Cards",
+ "title": "FreeCell Solitaire - Free Online Card Game, No Download",
+ "h1": "FreeCell Solitaire - Four Cells, Eight Columns",
+ "tagline": "Every card is face up, so every deal can be won.",
+ "metaDescription": "Play FreeCell solitaire online, free and with no download. All 52 cards are face up, four free cells hold your spare cards, eight columns build down in alternating colours. फ्रीसेल सॉलिटेयर मुफ़्त खेलें।",
+ "keywords": [
+  "freecell",
+  "freecell solitaire",
+  "free cell card game",
+  "freecell online",
+  "solitaire no download",
+  "free card games",
+  "फ्रीसेल सॉलिटेयर",
+  "ताश का खेल",
+  "patience game"
+ ],
+ "related": [
+  "spider-solitaire",
+  "solitaire",
+  "pyramidsolitaire"
+ ],
+ "controls": {
+  "mobile": "Tap a card to pick it up, then tap a free cell, a column or a foundation.",
+  "desktop": "Click a card, then click where it should go.",
+  "keyboard": "N for a new deal, R to restart."
+ },
+ "howToPlay": [
+  "All 52 cards are dealt face up across eight columns, seven cards in the first four and six in the rest.",
+  "Tap a card to pick it up, then tap a free cell, a column or a foundation to place it.",
+  "Columns build downwards in alternating colours, so a red six goes on a black seven.",
+  "An empty column takes any card or run, and the four free cells each hold one card.",
+  "Foundations build from ace up to king in one suit. Send every card home to win.",
+  "How many cards you can move at once depends on the free cells and empty columns you have."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "freecell.stats"
+ },
+ "features": [
+  "all cards face up",
+  "four free cells",
+  "tap to move, no dragging",
+  "wins and best time saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "freecell",
+ "entry": "index.html",
+ "logo": "/games/freecell/logo.svg",
+ "screenshot": "/games/freecell/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

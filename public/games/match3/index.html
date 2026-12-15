@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Match 3 Games - Free Jewel Matching Puzzle Online</title>
+<meta name="description" content="Play a free match 3 puzzle online. Swap neighbouring jewels, line up three or more, chain cascades and beat your best score in 30 moves. No download needed. मैच 3 गेम मुफ़्त खेलें।" />
+<meta name="keywords" content="match 3, match three game, jewel match, candy match game, swap puzzle, free puzzle games, मैच 3 गेम, तीन जोड़ो गेम, brain game online" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/match3/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Match 3 Games - Free Jewel Matching Puzzle Online" />
+<meta property="og:description" content="Play a free match 3 puzzle online. Swap neighbouring jewels, line up three or more, chain cascades and beat your best score in 30 moves. No download needed. मैच 3 गेम मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/match3/" />
+<meta property="og:image" content="https://naukriq.me/games/match3/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/match3/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+
+  .m3-wrap{width:100%;display:flex;justify-content:center}
+  #cv{display:block;width:100%;max-width:520px;height:auto;border-radius:12px;touch-action:none;background:#101827}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Jewel Match 3",
+  "description":"Play a free match 3 puzzle online. Swap neighbouring jewels, line up three or more, chain cascades and beat your best score in 30 moves. No download needed. मैच 3 गेम मुफ़्त खेलें।",
+  "url":"https://naukriq.me/games/match3/",
+  "image":"https://naukriq.me/games/match3/logo.svg",
+  "genre":["Puzzle","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Jewel Match 3","item":"https://naukriq.me/games/match3/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/match3/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Match 3 - Swap Jewels, Clear the Board</h1>
+  <p class="tagline">Swap two jewels, line up three, watch the cascade.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Score</div><div class="v" id="score">0</div></div>
+    <div class="stat"><div class="k">Moves</div><div class="v" id="moves">30</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div>
+    <div class="stat"><div class="k">Chain</div><div class="v" id="chain">x1</div></div></div>
+
+
+  <div class="board-shell">
+    <div class="playfield"><div class="m3-wrap"><canvas id="cv" width="640" height="640" aria-label="Match 3 board"></canvas></div>
+</div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Tap a jewel, then tap the one next to it to swap. Three in a row clears.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play Match 3</h2>
+      <p>Match 3 is the swap puzzle behind a hundred phone games. Sixty four jewels sit on an eight by eight board in six colours, and the rule never changes: put three of the same colour in a row and they clear.</p>
+      <p>You cannot move a jewel anywhere you like. Each turn swaps two neighbours, side by side or one above the other, and the swap only counts if it lines up three or more of a colour. A swap that makes no line slides straight back, so nothing is wasted by trying.</p>
+      <ol>
+        <li>Tap a jewel to pick it up. Tap the jewel next to it to swap the two.</li>
+        <li>Line up three of the same colour, across or down, and the line clears.</li>
+        <li>Cleared jewels fall away and the board refills from the top.</li>
+        <li>A drop can set off a second match, then a third. Each step in a cascade scores more than the one before.</li>
+        <li>You get 30 moves. Score as high as you can before they run out.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> tap a jewel then tap its neighbour, or drag one jewel onto the next.</li>
+        <li><strong>Desktop:</strong> click two neighbours, or drag with the mouse.</li>
+        <li><strong>Keys:</strong> R starts a new board.</li>
+      </ul>
+
+      <h3>Scoring and chains</h3>
+      <p>Every jewel in a cleared line is worth ten points. The chain counter on the right shows the multiplier for the cascade in progress: a first match pays once, the match that falls out of it pays twice, the next three times. Long cascades are where the big scores live, and the only way to get one is to set up a board so that clearing one line drops another into place.</p>
+      <ul>
+        <li>Look at the bottom of the board first. Jewels there have the most room to fall into a new line.</li>
+        <li>Work near the middle when you can: matches there open space on both axes.</li>
+        <li>A four or five jewel line clears the same way as a three, but leaves a bigger hole for the refill to fill.</li>
+        <li>If the board runs out of possible moves, it reshuffles itself rather than leaving you stuck.</li>
+        <li>Your best score is saved in this browser.</li>
+      </ul>
+      <p>There is no clock, so a board can be studied for as long as you like. The move counter is the only pressure.</p>
+
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="/games/bubblepop/"><img src="/games/bubblepop/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>BubblePop</strong><span>Pop the bubbles before they escape</span></span></a>
+        <a class="card" href="/games/blockburst/"><img src="/games/blockburst/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>BlockBurst</strong><span>8x8 block puzzle with combos</span></span></a>
+        <a class="card" href="/games/fruitmerge/"><img src="/games/fruitmerge/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Fruit Merge</strong><span>Drop fruit. Same fruit merges into a bigger one.</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+/* shared helpers: score storage, pause overlay, live region */
+window.NQ = (function(){
+  var live = document.getElementById('live');
+  var overlay = document.getElementById('overlay');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var api = {
+    reduced: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    load: function(key, fallback){
+      try{
+        var raw = localStorage.getItem(key);
+        if (!raw) return fallback || {};
+        var v = JSON.parse(raw);
+        return (v && typeof v === 'object') ? v : (fallback || {});
+      }catch(e){ return fallback || {}; }
+    },
+    save: function(key, obj){
+      try{ localStorage.setItem(key, JSON.stringify(obj)); }catch(e){}
+    },
+    say: function(msg){ if (live) live.textContent = msg; },
+    show: function(title, sub, btnLabel, onClick){
+      overlay.innerHTML = '<p class="ov-title"></p><p class="ov-sub"></p><button class="btn primary" type="button"></button>';
+      overlay.querySelector('.ov-title').textContent = title;
+      overlay.querySelector('.ov-sub').textContent = sub || '';
+      var b = overlay.querySelector('.btn');
+      b.textContent = btnLabel || 'Play again';
+      if (onClick) b.addEventListener('click', onClick);
+      overlay.classList.add('show');
+      return b;
+    },
+    hide: function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; },
+    paused: false,
+    onPause: function(flag){
+      api.paused = flag;
+      if (pauseBtn) pauseBtn.textContent = flag ? 'Resume' : 'Pause';
+      if (flag) api.show('Paused', 'The game waited while the tab was hidden.', 'Resume', function(){ api.onPause(false); });
+      else api.hide();
+    }
+  };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ api.onPause(!api.paused); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && !api.paused) api.onPause(true);
+  });
+  return api;
+})();
+</script>
+<script>
+(function(){
+  var N = 8, COLORS = 6;
+  var KEY = 'match3.stats';
+  var stats = NQ.load(KEY, {best:0, plays:0});
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var scoreEl = document.getElementById('score');
+  var movesEl = document.getElementById('moves');
+  var bestEl = document.getElementById('best');
+  var chainEl = document.getElementById('chain');
+  var grid = [], sel = null, score = 0, moves = 30, over = false, busy = false, chain = 1;
+  var drag = null;
+  var PALETTE = ['#ff5d8f', '#4fd1c5', '#ffd166', '#8b7bff', '#7ee787', '#ff9f45'];
+  var SHAPES = ['circle', 'diamond', 'square', 'star', 'circle', 'diamond'];
+
+  function idx(r, c){ return r * N + c; }
+  function randColor(){ return Math.floor(Math.random() * COLORS); }
+
+  function newBoard(){
+    grid = new Array(N * N);
+    for (var r=0;r<N;r++) for (var c=0;c<N;c++){
+      var v, guard = 0;
+      do { v = randColor(); guard++; } while (guard < 40 && (
+        (c >= 2 && grid[idx(r,c-1)] === v && grid[idx(r,c-2)] === v) ||
+        (r >= 2 && grid[idx(r-1,c)] === v && grid[idx(r-2,c)] === v)
+      ));
+      grid[idx(r,c)] = v;
+    }
+    if (!findMove()) newBoard();
+  }
+
+  function matches(){
+    var found = {};
+    for (var r=0;r<N;r++){
+      var run = 1;
+      for (var c=1;c<=N;c++){
+        var same = c < N && grid[idx(r,c)] !== null && grid[idx(r,c)] === grid[idx(r,c-1)];
+        if (same) run++;
+        else { if (run >= 3) for (var k=c-run;k<c;k++) found[idx(r,k)] = true; run = 1; }
+      }
+    }
+    for (var c2=0;c2<N;c2++){
+      var run2 = 1;
+      for (var r2=1;r2<=N;r2++){
+        var same2 = r2 < N && grid[idx(r2,c2)] !== null && grid[idx(r2,c2)] === grid[idx(r2-1,c2)];
+        if (same2) run2++;
+        else { if (run2 >= 3) for (var k2=r2-run2;k2<r2;k2++) found[idx(k2,c2)] = true; run2 = 1; }
+      }
+    }
+    return Object.keys(found).map(Number);
+  }
+
+  function swapVals(r1,c1,r2,c2){
+    var t = grid[idx(r1,c1)];
+    grid[idx(r1,c1)] = grid[idx(r2,c2)];
+    grid[idx(r2,c2)] = t;
+  }
+
+  function findMove(){
+    for (var r=0;r<N;r++) for (var c=0;c<N;c++){
+      if (c < N-1){
+        swapVals(r,c,r,c+1);
+        var m1 = matches().length;
+        swapVals(r,c,r,c+1);
+        if (m1) return { a: idx(r,c), b: idx(r,c+1) };
+      }
+      if (r < N-1){
+        swapVals(r,c,r+1,c);
+        var m2 = matches().length;
+        swapVals(r,c,r+1,c);
+        if (m2) return { a: idx(r,c), b: idx(r+1,c) };
+      }
+    }
+    return null;
+  }
+
+  function cellSize(){ return cv.width / N; }
+
+  function roundRect(x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.arcTo(x+w, y, x+w, y+h, r);
+    ctx.arcTo(x+w, y+h, x, y+h, r);
+    ctx.arcTo(x, y+h, x, y, r);
+    ctx.arcTo(x, y, x+w, y, r);
+    ctx.closePath();
+  }
+
+  function draw(){
+    var S = cellSize();
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#101827';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    for (var r=0;r<N;r++) for (var c=0;c<N;c++){
+      var v = grid[idx(r,c)];
+      var x = c * S, y = r * S, pad = S * 0.06, size = S - pad * 2;
+      ctx.fillStyle = 'rgba(255,255,255,.045)';
+      roundRect(x + pad, y + pad, size, size, S * 0.2);
+      ctx.fill();
+      if (v === null || v === undefined) continue;
+      var isSel = sel === idx(r,c);
+      ctx.save();
+      ctx.translate(x + S/2, y + S/2);
+      if (isSel) ctx.scale(1.12, 1.12);
+      ctx.fillStyle = PALETTE[v];
+      ctx.shadowColor = PALETTE[v];
+      ctx.shadowBlur = isSel ? 22 : 8;
+      var s = size * 0.78, shape = SHAPES[v];
+      if (shape === 'circle'){
+        ctx.beginPath(); ctx.arc(0, 0, s/2, 0, Math.PI*2); ctx.fill();
+      } else if (shape === 'square'){
+        roundRect(-s/2, -s/2, s, s, s*0.18); ctx.fill();
+      } else if (shape === 'diamond'){
+        ctx.beginPath(); ctx.moveTo(0,-s/2); ctx.lineTo(s/2,0); ctx.lineTo(0,s/2); ctx.lineTo(-s/2,0); ctx.closePath(); ctx.fill();
+      } else {
+        ctx.beginPath();
+        for (var i=0;i<10;i++){
+          var ang = -Math.PI/2 + i * Math.PI/5;
+          var rad = i % 2 ? s*0.24 : s*0.52;
+          if (i === 0) ctx.moveTo(Math.cos(ang)*rad, Math.sin(ang)*rad);
+          else ctx.lineTo(Math.cos(ang)*rad, Math.sin(ang)*rad);
+        }
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,.12)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, cv.width-2, cv.height-2);
+  }
+
+  function hud(){
+    scoreEl.textContent = score;
+    movesEl.textContent = moves;
+    bestEl.textContent = stats.best || 0;
+    chainEl.textContent = 'x' + chain;
+  }
+
+  function wait(ms){ return new Promise(function(res){ setTimeout(res, NQ.reduced ? 0 : ms); }); }
+
+  async function resolve(){
+    chain = 1;
+    while (true){
+      var m = matches();
+      if (!m.length) break;
+      score += m.length * 10 * chain;
+      m.forEach(function(i){ grid[i] = null; });
+      hud(); draw();
+      await wait(140);
+      for (var c=0;c<N;c++){
+        var write = N-1;
+        for (var r=N-1;r>=0;r--){
+          if (grid[idx(r,c)] !== null){
+            grid[idx(write,c)] = grid[idx(r,c)];
+            if (write !== r) grid[idx(r,c)] = null;
+            write--;
+          }
+        }
+        for (var r2=write;r2>=0;r2--) grid[idx(r2,c)] = randColor();
+      }
+      chain++;
+      hud(); draw();
+      await wait(120);
+    }
+    chain = 1;
+    hud();
+    if (!findMove()){
+      var guard = 0;
+      do {
+        for (var i=0;i<grid.length;i++) grid[i] = randColor();
+        guard++;
+      } while (guard < 60 && (matches().length || !findMove()));
+      draw();
+      NQ.say('No moves left, so the board was reshuffled.');
+    }
+  }
+
+  async function trySwap(a, b){
+    if (busy || over || NQ.paused) return;
+    var ra = Math.floor(a/N), ca = a%N, rb = Math.floor(b/N), cb = b%N;
+    if (Math.abs(ra-rb) + Math.abs(ca-cb) !== 1) return;
+    busy = true;
+    swapVals(ra,ca,rb,cb);
+    draw();
+    await wait(110);
+    if (!matches().length){
+      swapVals(ra,ca,rb,cb);
+      draw();
+      busy = false;
+      NQ.say('That swap makes no line of three.');
+      return;
+    }
+    moves--;
+    sel = null;
+    hud(); draw();
+    await resolve();
+    busy = false;
+    if (moves <= 0) endGame();
+  }
+
+  function endGame(){
+    over = true;
+    var best = score > (stats.best || 0);
+    if (best) stats.best = score;
+    stats.plays = (stats.plays || 0) + 1;
+    NQ.save(KEY, stats);
+    hud();
+    NQ.show('Out of moves', 'You scored ' + score + (best ? ' - a new best!' : '. Best so far: ' + stats.best), 'Play again', start);
+    NQ.say('Out of moves. You scored ' + score + '.');
+  }
+
+  function posFromEvent(e){
+    var rect = cv.getBoundingClientRect();
+    var x = (e.clientX - rect.left) / rect.width * N;
+    var y = (e.clientY - rect.top) / rect.height * N;
+    var c = Math.max(0, Math.min(N-1, Math.floor(x)));
+    var r = Math.max(0, Math.min(N-1, Math.floor(y)));
+    return idx(r,c);
+  }
+
+  cv.addEventListener('pointerdown', function(e){
+    if (busy || over || NQ.paused) return;
+    e.preventDefault();
+    var i = posFromEvent(e);
+    drag = { from: i, x: e.clientX, y: e.clientY };
+    if (sel === null){ sel = i; draw(); }
+    else if (sel === i){ sel = null; draw(); }
+    else { var s = sel; sel = null; trySwap(s, i); }
+  });
+  cv.addEventListener('pointermove', function(e){
+    if (!drag || busy) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.hypot(dx, dy) < 24) return;
+    var from = drag.from;
+    drag = null;
+    var r = Math.floor(from / N), c = from % N;
+    var tr = r, tc = c;
+    if (Math.abs(dx) > Math.abs(dy)) tc += dx > 0 ? 1 : -1;
+    else tr += dy > 0 ? 1 : -1;
+    if (tr < 0 || tr >= N || tc < 0 || tc >= N) return;
+    sel = null;
+    trySwap(from, idx(tr,tc));
+  });
+  cv.addEventListener('pointerup', function(){ drag = null; });
+
+  function start(){
+    newBoard();
+    score = 0; moves = 30; over = false; busy = false; sel = null; chain = 1;
+    NQ.hide();
+    hud(); draw();
+    NQ.say('New board. Swap two neighbours to line up three.');
+  }
+
+  document.getElementById('restart').addEventListener('click', start);
+  window.addEventListener('keydown', function(e){
+    if (e.key.toLowerCase() === 'r') start();
+  });
+  window.addEventListener('resize', function(){ draw(); });
+
+  start();
+
+  window.__game = {
+    state: function(){
+      return { grid: grid.slice(), score: score, moves: moves, over: over, busy: busy, chain: chain, best: stats.best, hasMove: !!findMove() };
+    },
+    start: start,
+    swap: function(a, b){ return trySwap(a, b); },
+    matches: matches,
+    findMove: findMove,
+    setGrid: function(g){ grid = g.slice(); draw(); },
+    testScore: function(n){ score = n; endGame(); }
+  };
+})();
+
+</script>
+</body>
+</html>

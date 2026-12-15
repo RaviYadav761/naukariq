@@ -1,0 +1,53 @@
+{
+ "name": "Ping Pong",
+ "category": "Sports",
+ "title": "Ping Pong Game - Free Online Table Tennis, Play vs Computer",
+ "h1": "Ping Pong - Table Tennis Against the Computer",
+ "tagline": "First to eleven. Drag your bat, keep the ball alive.",
+ "metaDescription": "Play free ping pong online against the computer. Drag your bat, spin the ball off the edges and win the game to eleven points. Works with touch, mouse or keyboard. पिंग पोंग गेम मुफ़्त खेलें।",
+ "keywords": [
+  "ping pong",
+  "ping pong game",
+  "table tennis game",
+  "pong game online",
+  "free table tennis",
+  "play ping pong online",
+  "पिंग पोंग",
+  "टेबल टेनिस गेम",
+  "two player pong"
+ ],
+ "related": [
+  "airhockey",
+  "tennis",
+  "bowling"
+ ],
+ "controls": {
+  "mobile": "Drag up and down on the table to move your bat. Tap to serve.",
+  "desktop": "Move the mouse over the table to steer the bat, or use the up and down arrows.",
+  "keyboard": "Up and down arrows move the bat, Space serves."
+ },
+ "howToPlay": [
+  "You are the bat on the left, the computer is on the right.",
+  "Drag up and down to meet the ball. Where you hit it decides the angle it goes back.",
+  "If the ball passes your bat, the computer scores. If it passes the computer, you score.",
+  "First to eleven points wins the game, and you have to be two clear.",
+  "The ball speeds up with every rally, so the long ones get hard fast."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "pingpong.stats"
+ },
+ "features": [
+  "game to eleven",
+  "ball speeds up on long rallies",
+  "touch drag or arrow keys",
+  "wins and best rally saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "pingpong",
+ "entry": "index.html",
+ "logo": "/games/pingpong/logo.svg",
+ "screenshot": "/games/pingpong/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

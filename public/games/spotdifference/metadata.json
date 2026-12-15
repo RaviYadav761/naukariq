@@ -1,0 +1,52 @@
+{
+ "name": "Spot the Difference",
+ "category": "Puzzle",
+ "title": "Spot the Difference - Free Picture Puzzle Game Online",
+ "h1": "Spot the Difference - Five Changes, Two Pictures",
+ "tagline": "Two pictures, five changes. Find them all.",
+ "metaDescription": "Play free Spot the Difference online. Two pictures side by side, five changes hidden in each scene, a fresh round every time. Tap the differences on phone or desktop. अंतर खोजें गेम मुफ़्त खेलें।",
+ "keywords": [
+  "spot the difference",
+  "find the difference game",
+  "picture puzzle",
+  "difference games online",
+  "spot the difference free",
+  "अंतर खोजें",
+  "difference game for kids",
+  "brain game"
+ ],
+ "related": [
+  "huerush",
+  "jigsaw",
+  "oddoneout"
+ ],
+ "controls": {
+  "mobile": "Tap a difference on either picture. Found differences get a ring.",
+  "desktop": "Click the difference on either picture.",
+  "keyboard": "N starts a new round, R restarts."
+ },
+ "howToPlay": [
+  "Two pictures of the same scene sit side by side, and five details are different.",
+  "Tap the spot that changed, on either picture, and it is marked as found.",
+  "A wrong tap counts as a mistake but never ends the round.",
+  "Find all five differences to finish the scene.",
+  "The clock runs until the last difference is found; your fastest round is saved."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "spotdifference.stats"
+ },
+ "features": [
+  "five differences per scene",
+  "fresh scenes every round",
+  "mistake counter",
+  "best time saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "spotdifference",
+ "entry": "index.html",
+ "logo": "/games/spotdifference/logo.svg",
+ "screenshot": "/games/spotdifference/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

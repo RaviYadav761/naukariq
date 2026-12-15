@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Spot the Difference">
+  <rect width="64" height="64" rx="14" fill="#101a2e"/>
+  <rect x="8" y="12" width="21" height="40" rx="4" fill="#e9eefb"/>
+  <rect x="35" y="12" width="21" height="40" rx="4" fill="#e9eefb"/>
+  <circle cx="18" cy="24" r="4" fill="#ffb703"/>
+  <circle cx="45" cy="24" r="4" fill="#ff5d5d"/>
+  <rect x="13" y="34" width="11" height="3" rx="1.5" fill="#1f3a6b"/>
+  <rect x="40" y="34" width="11" height="3" rx="1.5" fill="#1f3a6b"/>
+  <rect x="13" y="41" width="11" height="3" rx="1.5" fill="#1f3a6b"/>
+  <rect x="40" y="41" width="6" height="3" rx="1.5" fill="#1f3a6b"/>
+  <circle cx="45" cy="42.5" r="5" fill="none" stroke="#c7ee6e" stroke-width="2" stroke-dasharray="3 2"/>
+</svg>

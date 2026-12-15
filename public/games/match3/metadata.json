@@ -1,0 +1,53 @@
+{
+ "name": "Jewel Match 3",
+ "category": "Puzzle",
+ "title": "Match 3 Games - Free Jewel Matching Puzzle Online",
+ "h1": "Match 3 - Swap Jewels, Clear the Board",
+ "tagline": "Swap two jewels, line up three, watch the cascade.",
+ "metaDescription": "Play a free match 3 puzzle online. Swap neighbouring jewels, line up three or more, chain cascades and beat your best score in 30 moves. No download needed. मैच 3 गेम मुफ़्त खेलें।",
+ "keywords": [
+  "match 3",
+  "match three game",
+  "jewel match",
+  "candy match game",
+  "swap puzzle",
+  "free puzzle games",
+  "मैच 3 गेम",
+  "तीन जोड़ो गेम",
+  "brain game online"
+ ],
+ "related": [
+  "bubblepop",
+  "blockburst",
+  "fruitmerge"
+ ],
+ "controls": {
+  "mobile": "Tap a jewel, then tap the jewel beside it to swap them. You can also drag one onto its neighbour.",
+  "desktop": "Click a jewel, then click a neighbour. Or drag with the mouse.",
+  "keyboard": "Arrow keys move the cursor, Enter swaps with the next jewel, R restarts."
+ },
+ "howToPlay": [
+  "The board holds 64 jewels in six colours.",
+  "Swap two neighbouring jewels to make a line of three or more of the same colour.",
+  "Only a swap that makes a match is allowed; anything else slides back.",
+  "Cleared jewels fall away and new ones drop in, which can start a cascade.",
+  "Each game gives you 30 moves. Score as high as you can before they run out."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "match3.stats"
+ },
+ "features": [
+  "30 move score attack",
+  "cascades and chain bonuses",
+  "tap or drag to swap",
+  "best score saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "match3",
+ "entry": "index.html",
+ "logo": "/games/match3/logo.svg",
+ "screenshot": "/games/match3/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>FreeCell Solitaire - Free Online Card Game, No Download</title>
+<meta name="description" content="Play FreeCell solitaire online, free and with no download. All 52 cards are face up, four free cells hold your spare cards, eight columns build down in alternating colours. फ्रीसेल सॉलिटेयर मुफ़्त खेलें।" />
+<meta name="keywords" content="freecell, freecell solitaire, free cell card game, freecell online, solitaire no download, free card games, फ्रीसेल सॉलिटेयर, ताश का खेल, patience game" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/freecell/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="FreeCell Solitaire - Free Online Card Game, No Download" />
+<meta property="og:description" content="Play FreeCell solitaire online, free and with no download. All 52 cards are face up, four free cells hold your spare cards, eight columns build down in alternating colours. फ्रीसेल सॉलिटेयर मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/freecell/" />
+<meta property="og:image" content="https://naukriq.me/games/freecell/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/freecell/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+
+  .fc-wrap{width:100%;display:flex;flex-direction:column;gap:8px}
+  .fc-top{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+  .fc-slot{position:relative;height:62px;border-radius:7px;border:1px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.03);
+    display:flex;align-items:center;justify-content:center;font-size:11px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.08em}
+  .fc-slot.foundation{border-color:rgba(110,231,255,.25)}
+  .fc-tableau{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;align-items:start;min-height:80px}
+  .fc-col{position:relative;min-height:62px}
+  .fc-card{position:absolute;left:0;right:0;height:62px;border-radius:7px;background:#f7f4ec;color:#12140f;
+    font-weight:800;font-size:14px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-shadow:0 1px 3px rgba(0,0,0,.4);cursor:pointer;user-select:none;border:1px solid rgba(0,0,0,.18);touch-action:manipulation}
+  .fc-card.red{color:#c2263a}
+  .fc-card.sel{outline:3px solid #6ee7ff;outline-offset:-2px;z-index:60}
+  .fc-card .rk{font-size:15px}
+  .fc-card .suit{font-size:11px}
+  .fc-card.small{font-size:12px}
+  @media (max-width:420px){ .fc-card{height:54px} .fc-slot{height:54px} .fc-card .rk{font-size:13px} }
+
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"FreeCell",
+  "description":"Play FreeCell solitaire online, free and with no download. All 52 cards are face up, four free cells hold your spare cards, eight columns build down in alternating colours. फ्रीसेल सॉलिटेयर मुफ़्त खेलें।",
+  "url":"https://naukriq.me/games/freecell/",
+  "image":"https://naukriq.me/games/freecell/logo.svg",
+  "genre":["Cards","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"FreeCell","item":"https://naukriq.me/games/freecell/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/freecell/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>FreeCell Solitaire - Four Cells, Eight Columns</h1>
+  <p class="tagline">Every card is face up, so every deal can be won.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Moves</div><div class="v" id="moves">0</div></div>
+    <div class="stat"><div class="k">Home</div><div class="v" id="home">0/52</div></div>
+    <div class="stat"><div class="k">Free</div><div class="v" id="freeCount">4</div></div>
+    <div class="stat"><div class="k">Best time</div><div class="v" id="best">-</div></div></div>
+
+
+  <div class="board-shell">
+    <div class="playfield"><div class="fc-wrap">
+  <div class="fc-top" id="top"></div>
+  <div class="fc-tableau" id="tableau"></div>
+</div>
+</div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Tap a card to pick it up, then tap a free cell, a column or a foundation.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play FreeCell</h2>
+      <p>FreeCell is the solitaire deal that hides nothing. All fifty two cards are turned face up at the start, so you can see the whole puzzle before you touch a card. Eight columns hold the deck, seven cards in the first four columns and six in the last four, and four free cells wait at the top left for the cards you need out of the way.</p>
+      <p>Every deal of FreeCell is winnable in theory, which is the quiet appeal of the game. Nothing depends on luck after the shuffle. If a table locks up, the fault is in the order of the moves, not the deal.</p>
+      <ol>
+        <li>Tap any card to pick it up.</li>
+        <li>Tap a free cell to park a single card there.</li>
+        <li>Tap a column to drop the card, or a whole run, on the card below it.</li>
+        <li>Columns build downwards in alternating colours: a red six goes on a black seven.</li>
+        <li>Foundations build from ace to king in one suit.</li>
+        <li>Send all fifty two cards home to win.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> tap a card, then tap a free cell, a column or a foundation.</li>
+        <li><strong>Desktop:</strong> click a card, then click the destination.</li>
+        <li><strong>Keys:</strong> N or R deals a fresh table.</li>
+      </ul>
+
+      <h3>Moving more than one card</h3>
+      <p>FreeCell lets you move a run of cards at once, but only as many as your free cells and empty columns can carry. Each free cell doubles what one column can hold, and an empty column gives the run somewhere to stand while the cards move. With all four cells empty you can shift five cards in one go; with two empty columns as well, far more.</p>
+      <ul>
+        <li>Keep one free cell spare. The last empty cell is usually the one that saves the deal.</li>
+        <li>Empty columns are worth more than free cells, so clear a column early when you can.</li>
+        <li>Move aces and twos home as soon as they are free; they open the board without costing a cell.</li>
+        <li>Work from the bottom of the longest column. It is the one that runs out of room first.</li>
+        <li>Your win count and fastest win are saved in this browser.</li>
+      </ul>
+      <p>There is no timer running against you and no penalty for thinking, so a deal can be picked up and put down whenever you like.</p>
+
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="/games/spider-solitaire/"><img src="/games/spider-solitaire/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Spider Solitaire</strong><span>Ten columns, two suits, eight runs to clear.</span></span></a>
+        <a class="card" href="/games/solitaire/"><img src="/games/solitaire/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Solitaire</strong><span>The classic seven pile patience game.</span></span></a>
+        <a class="card" href="/games/pyramidsolitaire/"><img src="/games/pyramidsolitaire/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Pyramid Solitaire</strong><span>Pair cards that add up to thirteen and clear the pyramid.</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+/* shared helpers: score storage, pause overlay, live region */
+window.NQ = (function(){
+  var live = document.getElementById('live');
+  var overlay = document.getElementById('overlay');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var api = {
+    reduced: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    load: function(key, fallback){
+      try{
+        var raw = localStorage.getItem(key);
+        if (!raw) return fallback || {};
+        var v = JSON.parse(raw);
+        return (v && typeof v === 'object') ? v : (fallback || {});
+      }catch(e){ return fallback || {}; }
+    },
+    save: function(key, obj){
+      try{ localStorage.setItem(key, JSON.stringify(obj)); }catch(e){}
+    },
+    say: function(msg){ if (live) live.textContent = msg; },
+    show: function(title, sub, btnLabel, onClick){
+      overlay.innerHTML = '<p class="ov-title"></p><p class="ov-sub"></p><button class="btn primary" type="button"></button>';
+      overlay.querySelector('.ov-title').textContent = title;
+      overlay.querySelector('.ov-sub').textContent = sub || '';
+      var b = overlay.querySelector('.btn');
+      b.textContent = btnLabel || 'Play again';
+      if (onClick) b.addEventListener('click', onClick);
+      overlay.classList.add('show');
+      return b;
+    },
+    hide: function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; },
+    paused: false,
+    onPause: function(flag){
+      api.paused = flag;
+      if (pauseBtn) pauseBtn.textContent = flag ? 'Resume' : 'Pause';
+      if (flag) api.show('Paused', 'The game waited while the tab was hidden.', 'Resume', function(){ api.onPause(false); });
+      else api.hide();
+    }
+  };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ api.onPause(!api.paused); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && !api.paused) api.onPause(true);
+  });
+  return api;
+})();
+</script>
+<script>
+(function(){
+  var SUITS = [{g:'♠', red:false}, {g:'♥', red:true}, {g:'♦', red:true}, {g:'♣', red:false}];
+  var LABEL = {1:'A', 11:'J', 12:'Q', 13:'K'};
+  var KEY = 'freecell.stats';
+  var stats = NQ.load(KEY, {wins:0, bestTime:0});
+  var topEl = document.getElementById('top');
+  var tabEl = document.getElementById('tableau');
+  var movesEl = document.getElementById('moves');
+  var homeEl = document.getElementById('home');
+  var freeEl = document.getElementById('freeCount');
+  var bestEl = document.getElementById('best');
+  var free = [null, null, null, null];
+  var found = [[], [], [], []];
+  var cols = [];
+  var moves = 0, startedAt = 0, over = false, sel = null;
+
+  function label(c){ return LABEL[c.r] || String(c.r); }
+  function fmt(ms){
+    if (!ms) return '-';
+    var s = Math.floor(ms/1000), m = Math.floor(s/60);
+    return m + ':' + ('0' + (s%60)).slice(-2);
+  }
+  function shuffle(a){
+    for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  }
+
+  function deal(){
+    var deck = [];
+    for (var s=0;s<4;s++) for (var r=1;r<=13;r++) deck.push({r:r, s:s});
+    shuffle(deck);
+    cols = [[], [], [], [], [], [], [], []];
+    for (var i=0;i<deck.length;i++) cols[i % 8].push(deck[i]);
+    free = [null, null, null, null];
+    found = [[], [], [], []];
+    moves = 0; over = false; sel = null; startedAt = 0;
+    NQ.hide(); render(); hud();
+    NQ.say('New deal. Tap a card to pick it up.');
+  }
+
+  function cardEl(card, extra){
+    var d = document.createElement('div');
+    d.className = 'fc-card' + (SUITS[card.s].red ? ' red' : '') + (extra || '');
+    d.innerHTML = '<span class="rk">' + label(card) + '</span><span class="suit">' + SUITS[card.s].g + '</span>';
+    return d;
+  }
+
+  function render(){
+    topEl.innerHTML = '';
+    for (var f=0;f<4;f++){
+      var slot = document.createElement('div');
+      slot.className = 'fc-slot';
+      slot.setAttribute('data-slot', 'free');
+      slot.setAttribute('data-i', f);
+      if (free[f]){
+        var c = cardEl(free[f], (sel && sel.type === 'free' && sel.i === f) ? ' sel' : '');
+        c.setAttribute('data-slot', 'free');
+        c.setAttribute('data-i', f);
+        slot.appendChild(c);
+        slot.style.border = '1px solid rgba(255,255,255,.1)';
+        slot.style.background = 'transparent';
+      }
+      topEl.appendChild(slot);
+    }
+    for (var fd=0;fd<4;fd++){
+      var s2 = document.createElement('div');
+      s2.className = 'fc-slot foundation';
+      s2.setAttribute('data-slot', 'found');
+      s2.setAttribute('data-i', fd);
+      var pile = found[fd];
+      if (pile.length){
+        s2.textContent = '';
+        var cc = cardEl(pile[pile.length-1], '');
+        cc.setAttribute('data-slot', 'found');
+        cc.setAttribute('data-i', fd);
+        s2.appendChild(cc);
+        s2.style.border = '1px solid rgba(255,255,255,.1)';
+        s2.style.background = 'transparent';
+      } else {
+        s2.textContent = SUITS[fd].g;
+      }
+      topEl.appendChild(s2);
+    }
+
+    tabEl.innerHTML = '';
+    for (var i=0;i<8;i++){
+      var col = cols[i];
+      var el = document.createElement('div');
+      el.className = 'fc-col';
+      el.setAttribute('data-slot', 'col');
+      el.setAttribute('data-i', i);
+      var top = 0;
+      for (var k=0;k<col.length;k++){
+        var chosen = sel && sel.type === 'col' && sel.c === i && k >= sel.i;
+        var d = cardEl(col[k], chosen ? ' sel' : '');
+        d.style.top = top + 'px';
+        d.setAttribute('data-slot', 'col');
+        d.setAttribute('data-i', i);
+        d.setAttribute('data-k', k);
+        el.appendChild(d);
+        top += 24;
+      }
+      el.style.height = Math.max(62, col.length ? (top - 24 + 62) : 62) + 'px';
+      tabEl.appendChild(el);
+    }
+  }
+
+  function hud(){
+    movesEl.textContent = moves;
+    var home = found.reduce(function(a, p){ return a + p.length; }, 0);
+    homeEl.textContent = home + '/52';
+    freeEl.textContent = free.filter(function(x){ return !x; }).length;
+    bestEl.textContent = stats.bestTime ? fmt(stats.bestTime) : '-';
+  }
+
+  function isSeq(col, k){
+    for (var i=k;i<col.length-1;i++){
+      if (col[i+1].r !== col[i].r - 1) return false;
+      if (SUITS[col[i+1].s].red === SUITS[col[i].s].red) return false;
+    }
+    return true;
+  }
+
+  function emptyCols(){ return cols.filter(function(c){ return !c.length; }).length; }
+  function emptyFree(){ return free.filter(function(x){ return !x; }).length; }
+
+  function clickSlot(slot, i, k){
+    if (over || NQ.paused) return;
+    if (sel){
+      var s = sel;
+      sel = null;
+      if (slot === 'free') return toFree(i, s);
+      if (slot === 'found') return toFound(i, s);
+      if (slot === 'col') return toCol(i, s);
+      render();
+      return;
+    }
+    if (slot === 'col'){
+      var col = cols[i];
+      if (!col.length) return;
+      if (k === undefined || k === null || isNaN(k)) k = col.length - 1;
+      if (!isSeq(col, k)){
+        NQ.say('Those cards are not in alternating order, so only the last card can move.');
+        k = col.length - 1;
+      }
+      sel = { type:'col', c:i, i:k };
+      render();
+      NQ.say(label(col[k]) + ' picked up.');
+      return;
+    }
+    if (slot === 'free'){
+      if (!free[i]) return;
+      sel = { type:'free', i:i };
+      render();
+      NQ.say(label(free[i]) + ' picked up.');
+      return;
+    }
+  }
+
+  function startClock(){ if (!startedAt && !over) startedAt = Date.now(); }
+
+  function toFree(i, s){
+    if (free[i]){ NQ.say('That free cell is taken.'); render(); return; }
+    if (s.type === 'free'){ var tmp = free[s.i]; free[s.i] = null; free[i] = tmp; }
+    else {
+      var col = cols[s.c];
+      var cards = col.slice(s.i);
+      if (cards.length !== 1){ NQ.say('A free cell holds one card at a time.'); render(); return; }
+      col.splice(s.i);
+      free[i] = cards[0];
+    }
+    startClock(); moves++; render(); hud();
+    NQ.say('Card parked in the free cell.');
+  }
+
+  function toFound(i, s){
+    var card;
+    if (s.type === 'free') card = free[s.i];
+    else {
+      var col = cols[s.c];
+      var cards = col.slice(s.i);
+      if (cards.length !== 1){ NQ.say('One card at a time goes home.'); render(); return; }
+      card = cards[0];
+    }
+    if (card.s !== i){ NQ.say('That foundation takes ' + SUITS[i].g + ' only.'); render(); return; }
+    var pile = found[i];
+    var next = pile.length ? pile[pile.length-1].r + 1 : 1;
+    if (card.r !== next){ NQ.say('Foundations build from ace upwards.'); render(); return; }
+    startClock();
+    if (s.type === 'free') free[s.i] = null; else cols[s.c].splice(s.i);
+    pile.push(card);
+    moves++; render(); hud();
+    NQ.say('Card sent home.');
+    checkWin();
+  }
+
+  function toCol(i, s){
+    var cards, src;
+    if (s.type === 'free'){ cards = [free[s.i]]; }
+    else { src = cols[s.c]; cards = src.slice(s.i); }
+    if (!cards.length || !cards[0]){ render(); return; }
+    if (s.type === 'col' && s.c === i){ render(); return; }
+    var dest = cols[i];
+    if (dest.length){
+      var topCard = dest[dest.length-1];
+      if (topCard.r !== cards[0].r + 1 || SUITS[topCard.s].red === SUITS[cards[0].s].red){
+        NQ.say('Columns build downwards in alternating colours.');
+        render();
+        return;
+      }
+    }
+    if (cards.length > 1){
+      var cap = (emptyFree() + 1) * (Math.max(0, emptyCols() - (dest.length ? 0 : 1)) + 1);
+      if (cards.length > cap){
+        NQ.say('Not enough free cells and empty columns to move ' + cards.length + ' cards.');
+        render();
+        return;
+      }
+    }
+    startClock();
+    if (s.type === 'free') free[s.i] = null;
+    else src.splice(s.i);
+    for (var k=0;k<cards.length;k++) dest.push(cards[k]);
+    moves++; render(); hud();
+    NQ.say('Moved.');
+  }
+
+  function checkWin(){
+    var home = found.reduce(function(a, p){ return a + p.length; }, 0);
+    if (home < 52) return;
+    over = true;
+    var ms = startedAt ? Date.now() - startedAt : 0;
+    stats.wins = (stats.wins || 0) + 1;
+    if (ms && (!stats.bestTime || ms < stats.bestTime)) stats.bestTime = ms;
+    NQ.save(KEY, stats);
+    hud();
+    NQ.show('All 52 cards home', 'FreeCell cleared in ' + moves + ' moves and ' + fmt(ms) + '.', 'New deal', deal);
+    NQ.say('Every card is on a foundation. You won.');
+  }
+
+  function onTap(e){
+    var t = e.target.closest ? e.target.closest('[data-slot]') : null;
+    if (!t) return;
+    var slot = t.getAttribute('data-slot');
+    var i = +t.getAttribute('data-i');
+    var k = t.getAttribute('data-k');
+    clickSlot(slot, i, k === null ? undefined : +k);
+  }
+  topEl.addEventListener('click', onTap);
+  tabEl.addEventListener('click', onTap);
+  document.getElementById('restart').addEventListener('click', deal);
+  window.addEventListener('keydown', function(e){
+    var k = e.key.toLowerCase();
+    if (k === 'n' || k === 'r') deal();
+  });
+
+  deal();
+
+  window.__game = {
+    state: function(){
+      return {
+        cols: cols.map(function(c){ return c.map(function(x){ return { r:x.r, s:x.s }; }); }),
+        free: free.map(function(x){ return x ? { r:x.r, s:x.s } : null; }),
+        found: found.map(function(p){ return p.length; }),
+        moves: moves, over: over, sel: sel, stats: stats
+      };
+    },
+    deal: deal,
+    click: clickSlot,
+    testStack: function(){
+      // fill every foundation so the win path can be checked
+      for (var f=0;f<4;f++){
+        found[f] = [];
+        for (var r=1;r<=13;r++) found[f].push({ r:r, s:f });
+      }
+      cols = [[], [], [], [], [], [], [], []];
+      free = [null, null, null, null];
+      render(); hud(); checkWin();
+    }
+  };
+})();
+
+</script>
+</body>
+</html>

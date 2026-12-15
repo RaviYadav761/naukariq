@@ -1,0 +1,53 @@
+{
+ "name": "Fruit Slice",
+ "category": "Arcade",
+ "title": "Fruit Slice Game - Free Slicing Arcade, Play Online",
+ "h1": "Fruit Slice - Swipe, Slice, Don't Hit the Bomb",
+ "tagline": "Swipe through the fruit, dodge the bombs, keep three lives.",
+ "metaDescription": "Play Fruit Slice, a free slicing arcade game in your browser. Swipe through flying fruit, build combos, avoid the bombs and keep your three lives. Touch and mouse both work. फल काटो गेम मुफ़्त खेलें।",
+ "keywords": [
+  "fruit slice",
+  "fruit ninja game",
+  "slicing game",
+  "fruit cutting game",
+  "arcade game online",
+  "swipe game",
+  "फल काटने वाला गेम",
+  "free arcade games",
+  "touch game"
+ ],
+ "related": [
+  "bubblepop",
+  "dodgerun",
+  "skyhop"
+ ],
+ "controls": {
+  "mobile": "Swipe a finger across the fruit. Every fruit your swipe crosses is sliced.",
+  "desktop": "Drag with the mouse across the fruit, or hold the button and sweep.",
+  "keyboard": "R restarts."
+ },
+ "howToPlay": [
+  "Fruit is thrown up from the bottom of the screen and falls back down.",
+  "Swipe across a fruit to slice it. Each slice scores a point.",
+  "Slice several fruit in one swipe for a combo bonus.",
+  "Drop a fruit without slicing it and you lose one of your three lives.",
+  "Slice a bomb and the game ends straight away. Bombs are dark and spiked."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "fruitslice.stats"
+ },
+ "features": [
+  "three lives",
+  "combo bonuses",
+  "bombs end the game",
+  "best score saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "fruitslice",
+ "entry": "index.html",
+ "logo": "/games/fruitslice/logo.svg",
+ "screenshot": "/games/fruitslice/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

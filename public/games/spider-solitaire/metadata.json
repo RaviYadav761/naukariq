@@ -1,0 +1,54 @@
+{
+ "name": "Spider Solitaire",
+ "category": "Cards",
+ "title": "Spider Solitaire - Free 2 Suit Spider Card Game Online",
+ "h1": "Spider Solitaire - Two Suits, Ten Columns",
+ "tagline": "Ten columns, two suits, eight runs to clear.",
+ "metaDescription": "Play free Spider Solitaire online with two suits and ten columns. Build runs from king down to ace, deal from the stock and clear all eight. स्पाइडर सॉलिटेयर मुफ़्त खेलें।",
+ "keywords": [
+  "spider solitaire",
+  "two suit spider solitaire",
+  "spider solitaire online",
+  "free spider solitaire",
+  "spider card game",
+  "patience game",
+  "स्पाइडर सॉलिटेयर",
+  "कार्ड गेम",
+  "solitaire card game"
+ ],
+ "related": [
+  "solitaire",
+  "freecell",
+  "pyramidsolitaire"
+ ],
+ "controls": {
+  "mobile": "Tap a card to pick up its run, then tap the column it should go to. Tap the stock to deal ten more cards.",
+  "desktop": "Click a card to pick it up, then click the destination column.",
+  "keyboard": "N for a new game, D to deal from the stock, R to restart."
+ },
+ "howToPlay": [
+  "Ten columns hold fifty four cards; only the bottom card of each column is face up.",
+  "Tap a face up card to pick up that card and every card under it, then tap where the run should go.",
+  "Any card can sit on a card one rank higher; a run only moves together when it is one suit and in order.",
+  "An empty column takes any card or run.",
+  "Tap the stock to deal one card to every column; empty columns must be filled first.",
+  "A complete run from king down to ace in one suit is cleared away. Clear eight to win."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "spider-solitaire.stats"
+ },
+ "features": [
+  "two suit deck",
+  "tap to move, no dragging",
+  "eight run counter",
+  "wins and best time saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "spider-solitaire",
+ "entry": "index.html",
+ "logo": "/games/spider-solitaire/logo.svg",
+ "screenshot": "/games/spider-solitaire/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

@@ -1,0 +1,53 @@
+{
+ "name": "Mahjong Solitaire",
+ "category": "Puzzle",
+ "title": "Mahjong Solitaire - Free Online Tile Matching Game",
+ "h1": "Mahjong Solitaire - Match Tiles, Clear the Board",
+ "tagline": "Match free tiles in pairs and clear the whole board.",
+ "metaDescription": "Play free Mahjong solitaire online. Match pairs of free tiles, clear the layered board, use hints and shuffles. No download, works on phone and desktop. माहजोंग सॉलिटेयर मुफ़्त खेलें।",
+ "keywords": [
+  "mahjong",
+  "mahjong solitaire",
+  "free mahjong",
+  "mahjong online",
+  "tile matching game",
+  "mahjongg",
+  "माहजोंग",
+  "माहजोंग गेम",
+  "brain puzzle game"
+ ],
+ "related": [
+  "jigsaw",
+  "nonogram",
+  "blockburst"
+ ],
+ "controls": {
+  "mobile": "Tap a free tile to pick it, then tap its matching pair.",
+  "desktop": "Click a tile, then click its pair.",
+  "keyboard": "H shows a hint, S shuffles, R restarts."
+ },
+ "howToPlay": [
+  "Tiles are stacked in layers. A tile can only be taken when nothing sits on top of it and nothing blocks its left or right side.",
+  "Tap a free tile, then tap a second free tile with the same face. The pair disappears.",
+  "Clear every tile on the board to win the round.",
+  "Stuck? Hint flashes a pair you can take, and Shuffle redeals the tiles that are left.",
+  "The clock starts with your first tap and your fastest clear is saved."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "mahjong.stats"
+ },
+ "features": [
+  "three layer board",
+  "hint and shuffle",
+  "26 pairs",
+  "best time saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "mahjong",
+ "entry": "index.html",
+ "logo": "/games/mahjong/logo.svg",
+ "screenshot": "/games/mahjong/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

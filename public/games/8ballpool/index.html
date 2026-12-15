@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>8 Ball Pool - Free Online Pool Game, Clear the Table</title>
+<meta name="description" content="Play free 8 ball pool online. Aim with a drag, set the power, pot all fifteen balls and finish on the black in as few shots as possible. Real physics, touch or mouse. 8 बॉल पूल मुफ़्त खेलें।" />
+<meta name="keywords" content="8 ball pool, pool game, billiards online, free pool game, eight ball pool, pool table game, 8 बॉल पूल, बिलियर्ड्स गेम, cue sports game" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/8ballpool/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="8 Ball Pool - Free Online Pool Game, Clear the Table" />
+<meta property="og:description" content="Play free 8 ball pool online. Aim with a drag, set the power, pot all fifteen balls and finish on the black in as few shots as possible. Real physics, touch or mouse. 8 बॉल पूल मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/8ballpool/" />
+<meta property="og:image" content="https://naukriq.me/games/8ballpool/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/8ballpool/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+
+  .pb-wrap{width:100%;display:flex;justify-content:center}
+  #cv{display:block;width:100%;height:auto;border-radius:12px;touch-action:none;background:#0b2a1d}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"8 Ball Pool",
+  "description":"Play free 8 ball pool online. Aim with a drag, set the power, pot all fifteen balls and finish on the black in as few shots as possible. Real physics, touch or mouse. 8 बॉल पूल मुफ़्त खेलें।",
+  "url":"https://naukriq.me/games/8ballpool/",
+  "image":"https://naukriq.me/games/8ballpool/logo.svg",
+  "genre":["Sports","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"8 Ball Pool","item":"https://naukriq.me/games/8ballpool/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/8ballpool/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>8 Ball Pool - Pot Every Ball, Finish on the Black</h1>
+  <p class="tagline">Drag back, aim, release. Clear the table in as few shots as you can.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Shots</div><div class="v" id="shots">0</div></div>
+    <div class="stat"><div class="k">Potted</div><div class="v" id="potted">0/15</div></div>
+    <div class="stat"><div class="k">Power</div><div class="v" id="power">0%</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">-</div></div></div>
+
+
+  <div class="board-shell">
+    <div class="playfield"><div class="pb-wrap"><canvas id="cv" width="720" height="400" aria-label="Pool table"></canvas></div>
+</div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Drag back from the cue ball to aim and set the power, then let go to shoot.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play 8 Ball Pool</h2>
+      <p>A full sized table, sixteen balls and no opponent: just the rack and the shot count. The cue ball sits in your hand at the left, fifteen balls are racked in a triangle at the right, and the job is to clear the lot in as few shots as you can manage.</p>
+      <p>The aim is a drag. Pull back from the cue ball, like stretching a catapult, and a dotted line shows where the ball will go. The further you pull, the harder the strike. Let go and the shot is away.</p>
+      <ol>
+        <li>Press on the table anywhere and drag back from the cue ball.</li>
+        <li>Watch the dotted line. That is the line the cue ball will travel.</li>
+        <li>The power readout climbs as you pull further back.</li>
+        <li>Release to strike.</li>
+        <li>Pot all fifteen balls to finish the rack; your shot count is your score.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> press, drag back from the cue ball, lift to shoot.</li>
+        <li><strong>Desktop:</strong> hold the mouse button, drag back, release.</li>
+        <li><strong>Keys:</strong> R racks the balls again.</li>
+      </ul>
+
+      <h3>The physics, briefly</h3>
+      <p>Every ball is a circle with a velocity, and every collision is resolved along the line between two centres. That means the angles behave the way they do on a real table: hit a ball dead centre and it goes straight on, hit it on the shoulder and it goes off at an angle while the cue ball drifts the other way. The cushions take a little pace off the ball each time, and the cloth slows everything down until the table settles.</p>
+      <ul>
+        <li>Pot a ball and you keep going; the shot counter only goes up when you strike.</li>
+        <li>The cue ball coming back off a pocket costs you nothing but a shot, and it returns to the left of the table.</li>
+        <li>Soft shots are underrated. A gentle nudge that leaves the cue ball behind the next pot is worth more than a hard break that scatters the rack.</li>
+        <li>Corners are easier than the middle pockets, because the pocket mouth faces the shot.</li>
+        <li>Your best rack, in shots, is saved in this browser.</li>
+      </ul>
+      <p>There is no clock on a pool table and there is none here. Line a shot up, change your mind, pull back again: nothing is counted until you let go.</p>
+
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="/games/airhockey/"><img src="/games/airhockey/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Air Hockey</strong><span>Drag your paddle. Beat the computer to seven goals.</span></span></a>
+        <a class="card" href="/games/bowling/"><img src="/games/bowling/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Bowling</strong><span>Aim the line, set the power, chase the strike.</span></span></a>
+        <a class="card" href="/games/carrom-club/"><img src="/games/carrom-club/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Carrom Club</strong><span>Six shots. Pull back the striker, aim, and pot the coins.</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+/* shared helpers: score storage, pause overlay, live region */
+window.NQ = (function(){
+  var live = document.getElementById('live');
+  var overlay = document.getElementById('overlay');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var api = {
+    reduced: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    load: function(key, fallback){
+      try{
+        var raw = localStorage.getItem(key);
+        if (!raw) return fallback || {};
+        var v = JSON.parse(raw);
+        return (v && typeof v === 'object') ? v : (fallback || {});
+      }catch(e){ return fallback || {}; }
+    },
+    save: function(key, obj){
+      try{ localStorage.setItem(key, JSON.stringify(obj)); }catch(e){}
+    },
+    say: function(msg){ if (live) live.textContent = msg; },
+    show: function(title, sub, btnLabel, onClick){
+      overlay.innerHTML = '<p class="ov-title"></p><p class="ov-sub"></p><button class="btn primary" type="button"></button>';
+      overlay.querySelector('.ov-title').textContent = title;
+      overlay.querySelector('.ov-sub').textContent = sub || '';
+      var b = overlay.querySelector('.btn');
+      b.textContent = btnLabel || 'Play again';
+      if (onClick) b.addEventListener('click', onClick);
+      overlay.classList.add('show');
+      return b;
+    },
+    hide: function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; },
+    paused: false,
+    onPause: function(flag){
+      api.paused = flag;
+      if (pauseBtn) pauseBtn.textContent = flag ? 'Resume' : 'Pause';
+      if (flag) api.show('Paused', 'The game waited while the tab was hidden.', 'Resume', function(){ api.onPause(false); });
+      else api.hide();
+    }
+  };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ api.onPause(!api.paused); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && !api.paused) api.onPause(true);
+  });
+  return api;
+})();
+</script>
+<script>
+(function(){
+  var KEY = '8ballpool.stats';
+  var stats = NQ.load(KEY, {best:0, racks:0});
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var shotsEl = document.getElementById('shots');
+  var pottedEl = document.getElementById('potted');
+  var powerEl = document.getElementById('power');
+  var bestEl = document.getElementById('best');
+  var W = cv.width, H = cv.height;
+  var R = 11, POCKET = 20;
+  var CUSHION = 24;
+  var balls = [], cue = null, shots = 0, potted = 0, moving = false, over = false;
+  var aim = null, last = 0;
+  var COLORS = { 1:'#ffd166', 2:'#4f7cff', 3:'#ff5d5d', 4:'#8b7bff', 5:'#ff9f45', 6:'#2dd4bf', 7:'#a0522d', 8:'#12140f',
+                 9:'#ffd166', 10:'#4f7cff', 11:'#ff5d5d', 12:'#8b7bff', 13:'#ff9f45', 14:'#2dd4bf', 15:'#a0522d' };
+  var POCKETS = [
+    { x: CUSHION, y: CUSHION }, { x: W/2, y: CUSHION - 6 }, { x: W - CUSHION, y: CUSHION },
+    { x: CUSHION, y: H - CUSHION }, { x: W/2, y: H - CUSHION + 6 }, { x: W - CUSHION, y: H - CUSHION }
+  ];
+
+  function hud(){
+    shotsEl.textContent = shots;
+    pottedEl.textContent = potted + '/15';
+    bestEl.textContent = stats.best ? stats.best + ' shots' : '-';
+  }
+
+  function rack(){
+    balls = [];
+    cue = { x: W * 0.25, y: H/2, vx: 0, vy: 0, r: R, cue: true, num: 0, alive: true };
+    balls.push(cue);
+    var order = [1, 9, 2, 10, 8, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15];
+    var startX = W * 0.62, startY = H/2;
+    var idx = 0;
+    for (var col=0; col<5; col++){
+      for (var row=0; row<=col; row++){
+        var x = startX + col * (R * 2.02);
+        var y = startY + (row - col/2) * (R * 2.06);
+        balls.push({ x:x, y:y, vx:0, vy:0, r:R, cue:false, num:order[idx++], alive:true });
+      }
+    }
+    shots = 0; potted = 0; moving = false; over = false; aim = null;
+    NQ.hide(); hud();
+    NQ.say('Rack set. Drag back from the cue ball to shoot.');
+  }
+
+  function alive(){ return balls.filter(function(b){ return b.alive; }); }
+
+  function step(frames){
+    if (NQ.paused) return;
+    var dt = frames;
+    var any = false;
+    balls.forEach(function(b){
+      if (!b.alive) return;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      var damp = Math.pow(0.985, dt);
+      b.vx *= damp; b.vy *= damp;
+      if (Math.abs(b.vx) < 0.6) b.vx = 0;
+      if (Math.abs(b.vy) < 0.6) b.vy = 0;
+      if (b.vx || b.vy) any = true;
+      // cushions
+      var left = CUSHION + b.r, right = W - CUSHION - b.r, top = CUSHION + b.r, bot = H - CUSHION - b.r;
+      if (b.x < left){ b.x = left; b.vx = Math.abs(b.vx) * 0.92; }
+      if (b.x > right){ b.x = right; b.vx = -Math.abs(b.vx) * 0.92; }
+      if (b.y < top){ b.y = top; b.vy = Math.abs(b.vy) * 0.92; }
+      if (b.y > bot){ b.y = bot; b.vy = -Math.abs(b.vy) * 0.92; }
+    });
+    // collisions
+    for (var i=0;i<balls.length;i++){
+      var a = balls[i];
+      if (!a.alive) continue;
+      for (var j=i+1;j<balls.length;j++){
+        var b2 = balls[j];
+        if (!b2.alive) continue;
+        var dx = b2.x - a.x, dy = b2.y - a.y;
+        var d = Math.hypot(dx, dy);
+        if (d === 0 || d > a.r + b2.r) continue;
+        var nx = dx / d, ny = dy / d;
+        var overlap = a.r + b2.r - d;
+        a.x -= nx * overlap/2; a.y -= ny * overlap/2;
+        b2.x += nx * overlap/2; b2.y += ny * overlap/2;
+        var p = a.vx * nx + a.vy * ny - (b2.vx * nx + b2.vy * ny);
+        if (p <= 0) continue;
+        a.vx -= p * nx; a.vy -= p * ny;
+        b2.vx += p * nx; b2.vy += p * ny;
+        any = true;
+      }
+    }
+    // pockets
+    balls.forEach(function(b){
+      if (!b.alive) return;
+      POCKETS.forEach(function(p){
+        if (Math.hypot(b.x - p.x, b.y - p.y) < POCKET){
+          b.alive = false;
+          b.vx = b.vy = 0;
+          if (b.cue){
+            NQ.say('Cue ball potted. Back on the table.');
+            setTimeout(function(){
+              b.alive = true; b.x = W*0.25; b.y = H/2; b.vx = b.vy = 0;
+            }, 400);
+          } else {
+            potted++;
+            hud();
+            NQ.say('Potted ' + b.num + '.');
+            if (potted >= 15) win();
+          }
+        }
+      });
+    });
+    if (moving && !any){
+      moving = false;
+      if (!over) NQ.say('Shot done. Take the next one.');
+    }
+  }
+
+  function win(){
+    over = true;
+    if (!stats.best || shots < stats.best) stats.best = shots;
+    stats.racks = (stats.racks || 0) + 1;
+    NQ.save(KEY, stats);
+    hud();
+    NQ.show('Table cleared', 'Fifteen balls potted in ' + shots + ' shots.', 'New rack', rack);
+    NQ.say('Table cleared in ' + shots + ' shots.');
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0b2a1d';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#14532d';
+    ctx.fillRect(CUSHION - 10, CUSHION - 10, W - 2*CUSHION + 20, H - 2*CUSHION + 20);
+    ctx.strokeStyle = 'rgba(255,255,255,.08)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(CUSHION - 10, CUSHION - 10, W - 2*CUSHION + 20, H - 2*CUSHION + 20);
+    POCKETS.forEach(function(p){
+      ctx.fillStyle = '#04120a';
+      ctx.beginPath(); ctx.arc(p.x, p.y, POCKET, 0, Math.PI*2); ctx.fill();
+    });
+    balls.forEach(function(b){
+      if (!b.alive) return;
+      ctx.beginPath();
+      ctx.fillStyle = b.cue ? '#f7f4ec' : COLORS[b.num];
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+      ctx.fill();
+      if (!b.cue){
+        ctx.fillStyle = 'rgba(255,255,255,.85)';
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r*0.52, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#12140f';
+        ctx.font = '700 ' + Math.round(b.r*1.1) + 'px ui-sans-serif, system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(b.num), b.x, b.y + 0.5);
+      } else {
+        ctx.fillStyle = 'rgba(0,0,0,.06)';
+        ctx.beginPath(); ctx.arc(b.x - b.r*0.3, b.y - b.r*0.3, b.r*0.4, 0, Math.PI*2); ctx.fill();
+      }
+    });
+    if (aim && aim.active && cue){
+      var dx = cue.x - aim.x, dy = cue.y - aim.y;
+      var len = Math.hypot(dx, dy) || 1;
+      var ux = dx/len, uy = dy/len;
+      var power = Math.min(1, len / 170);
+      ctx.strokeStyle = 'rgba(199,238,110,.9)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 7]);
+      ctx.beginPath();
+      ctx.moveTo(cue.x, cue.y);
+      ctx.lineTo(cue.x + ux * 460, cue.y + uy * 460);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(255,255,255,.5)';
+      ctx.beginPath();
+      ctx.moveTo(cue.x, cue.y);
+      ctx.lineTo(aim.x, aim.y);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(199,238,110,' + (0.2 + power*0.6) + ')';
+      ctx.beginPath(); ctx.arc(cue.x, cue.y, cue.r + 3 + power*8, 0, Math.PI*2); ctx.fill();
+    }
+  }
+
+  function loop(ts){
+    if (!last) last = ts;
+    var dt = Math.min(0.032, (ts - last) / 1000);
+    last = ts;
+    // physics in substeps for stability, dt expressed in 60fps frames
+    var frames = Math.min(2.2, dt * 60);
+    for (var s=0;s<3;s++) step(frames/3);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function toCanvas(e){
+    var rect = cv.getBoundingClientRect();
+    return { x: (e.clientX - rect.left) / rect.width * W, y: (e.clientY - rect.top) / rect.height * H };
+  }
+
+  cv.addEventListener('pointerdown', function(e){
+    if (over || NQ.paused || moving || !cue) return;
+    e.preventDefault();
+    aim = { x: toCanvas(e).x, y: toCanvas(e).y, active: true };
+  });
+  cv.addEventListener('pointermove', function(e){
+    if (!aim || !aim.active) return;
+    var p = toCanvas(e);
+    aim.x = p.x; aim.y = p.y;
+    var len = Math.hypot(cue.x - aim.x, cue.y - aim.y);
+    powerEl.textContent = Math.round(Math.min(1, len/170) * 100) + '%';
+  });
+  cv.addEventListener('pointerup', function(){
+    if (!aim || !aim.active) return;
+    var dx = cue.x - aim.x, dy = cue.y - aim.y;
+    var len = Math.hypot(dx, dy);
+    if (len < 12){ aim = null; powerEl.textContent = '0%'; return; }
+    var power = Math.min(1, len / 170);
+    var speed = 4 + power * 17;
+    cue.vx = dx/len * speed;
+    cue.vy = dy/len * speed;
+    shots++; hud();
+    moving = true;
+    aim = null;
+    powerEl.textContent = '0%';
+    NQ.say('Shot ' + shots + '.');
+  });
+  document.getElementById('restart').addEventListener('click', rack);
+  window.addEventListener('keydown', function(e){ if (e.key.toLowerCase() === 'r') rack(); });
+
+  rack();
+  requestAnimationFrame(loop);
+
+  window.__game = {
+    state: function(){
+      return { shots:shots, potted:potted, moving:moving, over:over, balls:balls.length,
+               cue:{x:cue.x, y:cue.y}, alive:alive().length, best:stats.best };
+    },
+    rack: rack,
+    shoot: function(dx, dy, power){
+      var len = Math.hypot(dx, dy) || 1;
+      var speed = 4 + Math.min(1, power) * 17;
+      cue.vx = dx/len * speed;
+      cue.vy = dy/len * speed;
+      shots++; hud(); moving = true;
+    },
+    step: function(n){ for (var i=0;i<n;i++) step(1); },
+    potAll: function(){
+      balls.forEach(function(b){ if (!b.cue) { b.alive = false; potted++; } });
+      hud(); win();
+    }
+  };
+})();
+
+</script>
+</body>
+</html>

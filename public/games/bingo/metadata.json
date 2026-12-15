@@ -1,0 +1,53 @@
+{
+ "name": "Bingo",
+ "category": "Luck",
+ "title": "Bingo Game - Free Online Bingo Card, Play Solo",
+ "h1": "Bingo - One Card, Numbers Called Live",
+ "tagline": "Numbers are called every few seconds. Mark your card.",
+ "metaDescription": "Play free bingo online with a real 75 ball card. Numbers are called automatically, tap to mark them and be first to a full line. No download, no signup. बिंगो गेम मुफ़्त खेलें।",
+ "keywords": [
+  "bingo",
+  "bingo game",
+  "free bingo online",
+  "75 ball bingo",
+  "play bingo",
+  "bingo card game",
+  "बिंगो",
+  "बिंगो गेम",
+  "lucky number game"
+ ],
+ "related": [
+  "ludo-dash",
+  "plinko",
+  "chainreaction"
+ ],
+ "controls": {
+  "mobile": "Tap a square when its number has been called.",
+  "desktop": "Click a square when its number has been called.",
+  "keyboard": "B starts a new card."
+ },
+ "howToPlay": [
+  "Your card has 25 squares: B holds 1 to 15, I holds 16 to 30, N holds 31 to 45, G holds 46 to 60 and O holds 61 to 75.",
+  "A number is called every few seconds and shows in the panel above the card.",
+  "Tap the square with that number to mark it. Tapping a number that was not called counts as a mistake.",
+  "Five marked squares in a row, a column or a diagonal is bingo.",
+  "The centre square of the N column is free and starts marked."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "bingo.stats"
+ },
+ "features": [
+  "75 ball card",
+  "numbers called automatically",
+  "free centre square",
+  "mistake counter",
+  "best time saved"
+ ],
+ "slug": "bingo",
+ "entry": "index.html",
+ "logo": "/games/bingo/logo.svg",
+ "screenshot": "/games/bingo/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

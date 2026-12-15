@@ -1,0 +1,53 @@
+{
+ "name": "8 Ball Pool",
+ "category": "Sports",
+ "title": "8 Ball Pool - Free Online Pool Game, Clear the Table",
+ "h1": "8 Ball Pool - Pot Every Ball, Finish on the Black",
+ "tagline": "Drag back, aim, release. Clear the table in as few shots as you can.",
+ "metaDescription": "Play free 8 ball pool online. Aim with a drag, set the power, pot all fifteen balls and finish on the black in as few shots as possible. Real physics, touch or mouse. 8 बॉल पूल मुफ़्त खेलें।",
+ "keywords": [
+  "8 ball pool",
+  "pool game",
+  "billiards online",
+  "free pool game",
+  "eight ball pool",
+  "pool table game",
+  "8 बॉल पूल",
+  "बिलियर्ड्स गेम",
+  "cue sports game"
+ ],
+ "related": [
+  "airhockey",
+  "bowling",
+  "carrom-club"
+ ],
+ "controls": {
+  "mobile": "Drag back from the cue ball to set the aim and power, then lift your finger to shoot.",
+  "desktop": "Hold the mouse button on the table, drag back and release to shoot.",
+  "keyboard": "R restarts the rack."
+ },
+ "howToPlay": [
+  "Fifteen balls are racked on the table and the white cue ball is in your hand.",
+  "Drag back from the cue ball, like pulling a catapult, to set the direction and the power.",
+  "Release to strike. The further you pull, the harder the shot.",
+  "Pot a ball and you keep shooting. Miss, and the shot count goes up anyway.",
+  "Clear all fifteen balls and then the black to finish the rack, in as few shots as you can."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "8ballpool.stats"
+ },
+ "features": [
+  "real ball physics",
+  "drag to aim and set power",
+  "six pockets",
+  "fewest shots saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "8ballpool",
+ "entry": "index.html",
+ "logo": "/games/8ballpool/logo.svg",
+ "screenshot": "/games/8ballpool/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

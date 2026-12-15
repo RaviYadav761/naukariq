@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Spider Solitaire">
+  <rect width="64" height="64" rx="14" fill="#12203a"/>
+  <rect x="11" y="15" width="24" height="34" rx="4" fill="#f7f4ec" transform="rotate(-9 23 32)"/>
+  <rect x="29" y="15" width="24" height="34" rx="4" fill="#f7f4ec" transform="rotate(9 41 32)"/>
+  <g transform="rotate(9 41 32)" fill="#c2263a">
+    <circle cx="41" cy="24" r="3.4"/>
+    <circle cx="41" cy="31.5" r="3.4"/>
+    <circle cx="37.4" cy="28" r="2.4"/>
+    <circle cx="44.6" cy="28" r="2.4"/>
+    <rect x="40" y="34" width="2" height="8" rx="1"/>
+  </g>
+  <g transform="rotate(-9 23 32)" fill="#12203a">
+    <circle cx="23" cy="24" r="3.4"/>
+    <circle cx="23" cy="31.5" r="3.4"/>
+    <circle cx="19.4" cy="28" r="2.4"/>
+    <circle cx="26.6" cy="28" r="2.4"/>
+    <rect x="22" y="34" width="2" height="8" rx="1"/>
+  </g>
+</svg>
