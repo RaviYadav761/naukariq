@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v74";</script>
+<script>window.NC_VERSION="v75";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -14760,6 +14760,7 @@ class MissionSystem {
     const m = this.active;
     if (!m) return;
     m.time -= dt;
+    m.elapsed = (m.elapsed || 0) + dt;
     /* marker spin */
     for (const mk of this.markers) mk.rotation.y += dt * 1.4;
 
@@ -14825,7 +14826,10 @@ class MissionSystem {
     }
     if (m.time <= 0 && this.active) {
       this.clear();
-      if (hud) hud.toast('Mission failed - out of time');
+      if (hud) {
+        hud.toast('Mission failed - out of time');
+        if (hud.result) hud.result(false, 'Mission failed', 'Out of time. A new job starts in a few seconds.');
+      }
       this.active = null;
     }
   }
@@ -14855,11 +14859,17 @@ class MissionSystem {
   }
 
   complete(player, reward, label, hud) {
+    const m = this.active;
+    const secs = m ? Math.round(m.elapsed || 0) : 0;
+    const left = m ? Math.max(0, Math.round(m.time)) : 0;
     player.money += reward;
     this.completed = (this.completed || 0) + 1;
     this.clear();
     this.active = null;
-    if (hud) { hud.toast(`${label}  +$${reward}`); }
+    if (hud) {
+      hud.toast(`${label}  +$${reward}`);
+      if (hud.result) hud.result(true, 'Mission complete', `${label} &nbsp;·&nbsp; <b>+$${reward}</b><br>Time ${secs}s &nbsp;·&nbsp; ${left}s to spare &nbsp;·&nbsp; Missions done ${this.completed}`);
+    }
   }
 }
 
@@ -15097,6 +15107,14 @@ class HUD {
       #toast { position:absolute; left:50%; top:64px; transform:translateX(-50%);
         padding:9px 18px; font-size:14px; font-weight:700; opacity:0; transition:opacity .25s;
         background:rgba(8,12,20,0.8); border:1px solid rgba(120,220,255,0.35); border-radius:12px; }
+      #result { position:absolute; left:50%; top:32%; transform:translate(-50%,-8px); min-width:240px; max-width:80vw;
+        padding:14px 26px 16px; text-align:center; opacity:0; pointer-events:none; transition:opacity .35s, transform .35s;
+        background:rgba(8,12,20,0.86); border:1px solid rgba(120,220,255,0.4); border-radius:16px; }
+      #result.show { opacity:1; transform:translate(-50%,0); }
+      #result .rt { font-size:22px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:#4dffb0; }
+      #result.fail .rt { color:#ff6b6b; }
+      #result .rl { margin-top:6px; font-size:14px; font-weight:600; color:#d8e6f0; }
+      #result .rl b { color:#ffd54d; }
       #mapWrap { position:absolute; left:14px; bottom:14px; width:132px; height:132px; border-radius:50%;
         overflow:hidden; border:2px solid rgba(120,220,255,0.35); background:rgba(6,10,16,0.8); }
       #minimap { width:100%; height:100%; display:block; }
@@ -15202,6 +15220,7 @@ class HUD {
       </div>
       <div id="objective" class="panel"></div>
       <div id="toast"></div>
+      <div id="result"><div class="rt"></div><div class="rl"></div></div>
       <div id="mapWrap"><canvas id="minimap" width="264" height="264"></canvas></div>
       <canvas id="speedo" width="264" height="264"></canvas>
       <div id="prompt" class="panel" style="display:none;position:absolute;left:50%;bottom:70px;transform:translateX(-50%);padding:8px 16px;font-size:13px;font-weight:700;color:#dff6ff;border-color:rgba(120,220,255,0.5)"></div>
@@ -15234,6 +15253,7 @@ class HUD {
       district: document.getElementById('district'),
       objective: document.getElementById('objective'),
       toast: document.getElementById('toast'),
+      result: document.getElementById('result'),
       minimap: document.getElementById('minimap'),
       speedo: document.getElementById('speedo'),
       hint: document.getElementById('hint'),
@@ -15428,7 +15448,20 @@ class HUD {
     this.el.toast.style.opacity = '1';
     this.toastTimer = dur;
   }
+  /* end-of-mission card: title, then one line of facts (html allowed, built by the game) */
+  result(ok, title, lineHtml, dur = 3.8) {
+    const r = this.el.result;
+    r.className = ok ? 'show' : 'show fail';
+    r.querySelector('.rt').textContent = title;
+    r.querySelector('.rl').innerHTML = lineHtml || '';
+    this.resultTimer = dur;
+    this.el.toast.style.opacity = '0'; this.toastTimer = 0;   /* the card says it all; no toast on top of it */
+  }
   tick(dt) {
+    if (this.resultTimer > 0) {
+      this.resultTimer -= dt;
+      if (this.resultTimer <= 0) this.el.result.className = this.el.result.className.replace('show', '').trim();
+    }
     if (this.toastTimer > 0) {
       this.toastTimer -= dt;
       if (this.toastTimer <= 0) this.el.toast.style.opacity = '0';
