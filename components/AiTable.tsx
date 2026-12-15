@@ -88,7 +88,7 @@ export default function AiTable({ items, groups }: { items: AiRow[]; groups: { i
       </div>
 
       <div className="mt-4 overflow-x-auto surface">
-        <table className="w-full min-w-[560px] text-left text-[12.5px]">
+        <table className="w-full min-w-[430px] text-left text-[12.5px]">
           <thead className="bg-surf2 text-[10px] uppercase tracking-[0.1em] text-dim">
             <tr>
               <th scope="col" className="px-3 py-2.5 font-semibold">
@@ -108,7 +108,7 @@ export default function AiTable({ items, groups }: { items: AiRow[]; groups: { i
                   Price{arrow('price')}
                 </button>
               </th>
-              <th scope="col" className="px-3 py-2.5 font-semibold">
+              <th scope="col" className="hidden px-3 py-2.5 font-semibold md:table-cell">
                 <button type="button" onClick={() => setSort('date')} aria-sort={sort === 'date' ? 'descending' : 'none'} className="uppercase tracking-[0.1em] hover:text-txt">
                   Launched{arrow('date')}
                 </button>
@@ -131,7 +131,7 @@ export default function AiTable({ items, groups }: { items: AiRow[]; groups: { i
                   <span className="mt-0.5 block text-[10.5px] text-dim">{r.source}</span>
                 </td>
                 <td className="px-3 py-3 text-mut">{r.price}</td>
-                <td className="whitespace-nowrap px-3 py-3 text-mut">{r.date}</td>
+                <td className="hidden whitespace-nowrap px-3 py-3 text-mut md:table-cell">{r.date}</td>
               </tr>
             ))}
           </tbody>
