@@ -330,7 +330,16 @@ function commitAndPush() {
   run('git', ['add', '--', ...paths]);
   const c = run('git', ['commit', '-m', `clips: feed update ${new Date().toISOString().slice(0, 16)}Z`]);
   if (c.status !== 0) { log(`git commit failed: ${String(c.stderr || '').slice(0, 200)}`); return false; }
-  const p = run('git', ['push'], { stdio: 'inherit' });
+  const push = () => run('git', ['push'], { stdio: 'inherit' });
+  let p = push();
+  // Another agent's commit can land while this job runs. Rebase once and push again, so a
+  // feed update is never lost to a race: on 15 Dec a rejected push left the clips local and
+  // the page stayed stale until someone rebased by hand.
+  if (p.status !== 0) {
+    log('git push rejected, rebasing on origin/main and retrying');
+    const rb = run('git', ['pull', '--rebase', 'origin', 'main'], { stdio: 'inherit' });
+    if (rb.status === 0) p = push();
+  }
   if (p.status !== 0) { log('git push failed'); return false; }
   log('git: feed pushed');
   return true;
