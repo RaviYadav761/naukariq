@@ -187,8 +187,18 @@ for (const ch of CHANNELS) {
 
 // build stamp: /build-info.json lets the cron health endpoint report how old the
 // live build is without any database.
+// commit/branch let a deploy be matched to the exact commit that produced it, so a
+// deploy-versus-build mismatch is one request away instead of a guess.
+const commit =
+  process.env.VERCEL_GIT_COMMIT_SHA ||
+  process.env.GITHUB_SHA ||
+  process.env.CF_PAGES_COMMIT_SHA ||
+  '';
 const buildInfo = {
   built_at: new Date().toISOString(),
+  commit,
+  commit_short: commit ? commit.slice(0, 7) : '',
+  branch: process.env.VERCEL_GIT_COMMIT_REF || process.env.GITHUB_REF_NAME || '',
   site: 'naukriq.me',
   pages: pages.length,
   launches: ROWS.length,

@@ -28,6 +28,9 @@ const QUEUE_PATH = path.join(ROOT, 'data', 'clips-queue.json');
 const THUMB_DIR = path.join(ROOT, 'public', 'clips', 'thumbs');
 
 const MAX_PER_RUN = 8;
+// candidates are tried until LIMIT clips are added: a queue of photo posts used to eat a
+// whole run and leave the page without a new clip
+const MAX_ATTEMPTS = Number(process.env.CLIPS_MAX_ATTEMPTS || 10);
 const KEEP_DAYS = 7;
 const MIN_SECONDS = 3;
 
@@ -124,7 +127,7 @@ async function main() {
       url: q.url,
     }));
 
-  const run = candidates.slice(0, LIMIT);
+  const run = candidates.slice(0, MAX_ATTEMPTS);
   if (!run.length) {
     log('nothing queued; the page keeps its current clips');
     return { added: 0, note: 'nothing queued' };
@@ -133,6 +136,7 @@ async function main() {
   const added = [];
   const dead = new Set();
   for (const c of run) {
+    if (added.length >= LIMIT) break;
     const m = meta(c.url);
     if (!m.ok) { if (m.permanent) dead.add(c.url); continue; }
     if (!m.duration || m.duration < MIN_SECONDS) { log(`skipped (not a video): ${c.title}`); dead.add(c.url); continue; }
