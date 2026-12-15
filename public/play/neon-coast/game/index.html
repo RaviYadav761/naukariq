@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v77";</script>
+<script>window.NC_VERSION="v81";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -14263,6 +14263,21 @@ class TrafficSystem {
     return lines[i];
   }
 
+  /* stop every walking pedestrian within r metres for sec seconds; returns how many were startled */
+  startle(x, z, r, sec) {
+    let n = 0;
+    for (const p of this.peds) {
+      if (p.hidden) continue;
+      const q = this.pedPos(p);
+      if ((q.x - x) * (q.x - x) + (q.z - z) * (q.z - z) <= r * r) {
+        if (p.idleTimer < sec) p.idleTimer = sec;
+        p.startled = sec;
+        n++;
+      }
+    }
+    return n;
+  }
+
   nearestPed(x, z, maxDist = 3.0) {
     let best = null, bd = maxDist * maxDist;
     for (const p of this.peds) {
@@ -14669,6 +14684,21 @@ class MissionSystem {
     return g;
   }
 
+  /* mission sounds: the missions were silent before. pickup / checkpoint = two rising notes,
+     complete = four-note run, fail = falling saw. hud.game.audio is the game's AudioEngine. */
+  sfx(hud, kind) {
+    const a = hud && hud.game && hud.game.audio;
+    if (!a || !a.blip) return;
+    const seq = kind === 'complete' ? [[523, 0], [659, 90], [784, 180], [1047, 270]]
+      : kind === 'fail' ? [[330, 0], [247, 140], [196, 280]]
+      : [[880, 0], [1320, 90]];
+    const type = kind === 'fail' ? 'sawtooth' : 'sine';
+    for (const [f, ms] of seq) {
+      if (ms === 0) a.blip(f, kind === 'complete' ? 0.14 : 0.1, type, kind === 'fail' ? 0.1 : 0.13);
+      else setTimeout(() => { try { a.blip(f, kind === 'complete' ? 0.16 : 0.1, type, kind === 'fail' ? 0.1 : 0.13); } catch (e) {} }, ms);
+    }
+  }
+
   clear() {
     for (const m of this.markers) this.group.remove(m);
     this.markers = [];
@@ -14744,9 +14774,15 @@ class MissionSystem {
     } else {
       /* race: 5 checkpoints */
       const points = [];
+      /* consecutive checkpoints at least 60 m apart, and the first one 40 m from the player:
+         random picks could repeat a spot, which paid the race for standing still */
+      let prev = { x: player.pos.x, z: player.pos.z }, tries = 0;
       for (let i = 0; i < 5; i++) {
-        const p = this.randomSpot();
+        const need = i === 0 ? 40 : 60;
+        let p = this.randomSpot();
+        while (Math.hypot(p.x - prev.x, p.z - prev.z) < need && tries++ < 200) p = this.randomSpot();
         points.push(p);
+        prev = p;
       }
       this.active = {
         kind, stage: 0, time: 130, points, text: 'Hit the checkpoints', reward: 500
@@ -14776,6 +14812,7 @@ class MissionSystem {
         this.clear();
         this.markers.push(this.marker(m.dropoff.x, m.dropoff.z, 0x39e0ff));
         if (hud) hud.toast('Package picked up');
+        this.sfx(hud, 'pickup');
       } else if (m.stage === 1 && near(m.dropoff)) {
         this.complete(player, m.reward, 'Delivery done', hud);
       }
@@ -14786,6 +14823,7 @@ class MissionSystem {
         this.clear();
         this.markers.push(this.marker(m.dropoff.x, m.dropoff.z, 0xff5fd2));
         if (hud) hud.toast('Car stolen - deliver it');
+        this.sfx(hud, 'pickup');
       } else if (m.stage === 1 && near(m.dropoff, 4.5) && pv === m.car) {
         this.complete(player, m.reward, 'Car delivered', hud);
       }
@@ -14796,6 +14834,7 @@ class MissionSystem {
         this.clear();
         this.markers.push(this.marker(m.dropoff.x, m.dropoff.z, 0xffd54d));
         if (hud) hud.toast('Fare picked up - go');
+        this.sfx(hud, 'pickup');
       } else if (m.stage === 1 && pv && near(m.dropoff, 5.5)) {
         /* a fast run pays a tip */
         const tip = Math.round(Math.max(0, m.time) * 2);
@@ -14828,6 +14867,7 @@ class MissionSystem {
         } else {
           this.markers.push(this.marker(m.points[m.stage].x, m.points[m.stage].z, 0x4dffb0));
           if (hud) hud.toast(`Checkpoint ${m.stage}/${m.points.length}`);
+          this.sfx(hud, 'checkpoint');
         }
       }
     }
@@ -14862,6 +14902,7 @@ class MissionSystem {
     this.clear();
     this.active = null;
     if (hud) {
+      this.sfx(hud, 'fail');
       hud.toast('Mission failed');
       if (hud.result) hud.result(false, 'Mission failed', reason);
     }
@@ -14876,6 +14917,7 @@ class MissionSystem {
     this.clear();
     this.active = null;
     if (hud) {
+      this.sfx(hud, 'complete');
       hud.toast(`${label}  +$${reward}`);
       if (hud.result) hud.result(true, 'Mission complete', `${label} &nbsp;·&nbsp; <b>+$${reward}</b><br>Time ${secs}s &nbsp;·&nbsp; ${left}s to spare &nbsp;·&nbsp; Missions done ${this.completed}`);
     }
@@ -17016,10 +17058,18 @@ class Director {
       const cars = g.vehicles || [];
       let best = null, bestD = 1e9;
       const at = shot.follow.near || { x: 0, z: 0 };
+      /* a fixed promo frame needs a car heading a known way: on a two-way street the
+         nearest car can be coming at the camera, which turns a front 3/4 into a rear */
+      const wantYaw = typeof shot.follow.yaw === 'number' ? shot.follow.yaw : null;
       for (const c of cars) {
         const p = c.pos || c.mesh && c.mesh.position;
         if (!p) continue;
         if (typeof c.speed === 'number' && c.speed < 2) continue;
+        if (wantYaw != null && c.mesh) {
+          const e = new T.Euler().setFromQuaternion(c.mesh.quaternion, 'YXZ');
+          const diff = Math.abs(((e.y - wantYaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI);
+          if (diff > 0.7) continue;
+        }
         const d = (p.x - at.x) ** 2 + (p.z - at.z) ** 2;
         if (d < bestD) { bestD = d; best = c; }
       }
@@ -17027,6 +17077,9 @@ class Director {
         /* traffic cars are the merged shell mesh; upgrade the one we follow so
            the close-up has real wheels and lights */
         try { if (best.makeDetailed) best.makeDetailed(); if (best.setLod) best.setLod(false); } catch (e) {}
+        /* the quality trim hides every traffic car past the first few, so a shot could
+           frame an invisible subject: a shot always shows the car it follows */
+        try { best.hidden = false; if (best.mesh) best.mesh.visible = true; } catch (e) {}
         this.target = best;
         this.log.push('follow car ' + (best.spec ? best.spec.id : '?') + ' at ' + Math.round(Math.sqrt(bestD)) + ' m');
       } else {
@@ -17509,16 +17562,16 @@ const NC_SHOTS = {
    {
     "t": 0,
     "pos": [
-     -6.4,
-     0.55,
-     -7.0
+     -4.0,
+     1.4,
+     -6.0
     ],
     "look": [
      0,
-     0.85,
-     2.2
+     0.7,
+     0.0
     ],
-    "fov": 46,
+    "fov": 36,
     "ease": "inOut"
    },
    {
@@ -17867,7 +17920,7 @@ const NC_SHOTS_P = {
   "h": 1920,
   "fps": 30,
   "seconds": 12,
-  "follow": { "kind": "trafficCar", "near": { "x": 0, "z": 12 } },
+  "follow": { "kind": "trafficCar", "near": { "x": -31, "z": 20 }, "yaw": 0 },
   "isolate": 16,
   "weather": "shower",
   "shake": 0.030,
@@ -17876,9 +17929,9 @@ const NC_SHOTS_P = {
   "grain": 0.03,
   "contrast": 1.06,
   "camera": [
-   { "t": 0,  "pos": [-2.30, 1.05, 11.90], "look": [0, 1.00, 0.0], "fov": 37, "ease": "inOut" },
-   { "t": 6,  "pos": [-2.10, 1.03, 11.20], "look": [0, 1.00, 0.0], "fov": 35, "ease": "inOut" },
-   { "t": 12, "pos": [-1.90, 1.01, 10.60], "look": [0, 1.02, 0.0], "fov": 33, "ease": "smooth" }
+   { "t": 0,  "pos": [6.50, 2.00, 14.00], "look": [0, 2.30, 0.0], "fov": 38, "ease": "inOut" },
+   { "t": 6,  "pos": [6.44, 1.98, 13.72], "look": [0, 2.28, 0.0], "fov": 37, "ease": "inOut" },
+   { "t": 12, "pos": [6.37, 1.96, 13.44], "look": [0, 2.26, 0.0], "fov": 36, "ease": "smooth" }
   ],
   "label": "Rain front"
  },
@@ -18577,6 +18630,38 @@ class Game {
     }
   }
 
+  /* a horn stops people within 14 m for 2 s (they look up); it re-triggers on each honk but never
+     faster than every 0.6 s, so a held horn keeps them frozen without costing a scan per frame */
+  hornStartle() {
+    const t = this.time || 0;
+    if (this.lastStartle !== undefined && t - this.lastStartle < 0.6) return 0;
+    this.lastStartle = t;
+    const pv = this.player.vehicle, pos = pv ? pv.pos : this.player.pos;
+    return this.traffic && this.traffic.startle ? this.traffic.startle(pos.x, pos.z, 14, 2.0) : 0;
+  }
+
+  /* health: it used to drop and never come back, and at 0 nothing happened. Now it heals
+     slowly once you have been unhurt for 8 s, and at 0 you are 'wasted': the clinic bill is
+     10% of your cash (at most $200), you come to at the spawn on foot with full health. */
+  updateHealth(dt) {
+    const pl = this.player;
+    if (this.lastHealth === undefined) this.lastHealth = pl.health;
+    if (pl.health < this.lastHealth - 0.01) this.hurtClock = 0;
+    this.hurtClock = (this.hurtClock === undefined ? 99 : this.hurtClock) + dt;
+    if (pl.health <= 0) {
+      const bill = Math.min(200, Math.round(pl.money * 0.1));
+      pl.money = Math.max(0, pl.money - bill);
+      if (pl.vehicle) { pl.exit(); if (this.audio.engineOff) this.audio.engineOff(); }
+      pl.pos.set(2, 0.0, 47);
+      pl.health = 100;
+      this.wastedCount = (this.wastedCount || 0) + 1;
+      if (this.hud.result) this.hud.result(false, 'Wasted', `Patched up and back on your feet. Medical bill <b>$${bill}</b>.`, 3.5);
+    } else if (pl.health < 100 && this.hurtClock > 8) {
+      pl.health = Math.min(100, pl.health + 2 * dt);
+    }
+    this.lastHealth = pl.health;
+  }
+
   blowUp(v) {
     this.explosionLight.position.set(v.pos.x, 1.6, v.pos.z);
     this.explosionLight.intensity = 900;
@@ -19139,7 +19224,7 @@ class Game {
        horn in a car. Handled here, on the fixed step, so it never waits for a
        rendered frame. */
     if (this.input.take('mouseDown')) {
-      if (this.player.vehicle) this.audio.horn();
+      if (this.player.vehicle) { this.audio.horn(); this.hornStartle(); }
       else this.input.queue('enterExit');
     }
     /* props can register colliders after world build, so the parked-car sweep
@@ -19198,7 +19283,7 @@ class Game {
       else this.enterExit();
     }
     this.hud.setPrompt(this.activeInteract ? ('E   ' + this.activeInteract.label) : '');
-    if (input.take('horn')) { this.audio.horn(); }
+    if (input.take('horn')) { this.audio.horn(); this.hornStartle(); }
     /* sit / stand and pick up: the rig has no clips for these, so they are posed
        on the bones in 08_gltfchar */
     if (input.take('sit')) {
@@ -19338,6 +19423,7 @@ class Game {
     /* hud */
     const p = this.player.vehicle ? this.player.vehicle.pos : this.player.pos;
     this.hud.setCash(this.player.money);
+    this.updateHealth(dt);
     this.hud.setHealth(this.player.health);
     this.hud.setClock(this.sky.clockString());
     const d = this.districtAt(p.x, p.z);
