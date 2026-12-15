@@ -1,0 +1,53 @@
+{
+ "name": "Volleyball",
+ "category": "Sports",
+ "title": "Volleyball Game - Free Online Volleyball Against the Computer",
+ "h1": "Volleyball - Time the Tap, Keep the Ball Up",
+ "tagline": "Tap when the ball drops into reach and send it back.",
+ "metaDescription": "Play free volleyball online against the computer. Time your tap as the ball drops, keep it off the sand and win the game to fifteen. Touch and mouse. वॉलीबॉल गेम मुफ़्त खेलें।",
+ "keywords": [
+  "volleyball",
+  "volleyball game",
+  "free volleyball online",
+  "beach volleyball",
+  "sports game online",
+  "tap timing game",
+  "वॉलीबॉल",
+  "वॉलीबॉल गेम",
+  "play volleyball online"
+ ],
+ "related": [
+  "tennis",
+  "badminton",
+  "hoopshot"
+ ],
+ "controls": {
+  "mobile": "Tap when the ball is inside the hit zone at the bottom of your side.",
+  "desktop": "Click, or press space, at the same moment.",
+  "keyboard": "Space to hit, R restarts."
+ },
+ "howToPlay": [
+  "You defend the near side, the computer defends the far side.",
+  "The ball arcs over the net and drops into your side.",
+  "Tap when the ball is inside the hit zone at the bottom of the screen.",
+  "Hit it early and it flies long; hit it late and it goes short.",
+  "First to fifteen points wins."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "volleyball.stats"
+ },
+ "features": [
+  "game to fifteen",
+  "timing based hitting",
+  "hit zone indicator",
+  "wins saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "volleyball",
+ "entry": "index.html",
+ "logo": "/games/volleyball/logo.svg",
+ "screenshot": "/games/volleyball/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

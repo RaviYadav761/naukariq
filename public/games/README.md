@@ -1,6 +1,6 @@
 # naukriq games section
 
-98 static, self-contained browser games plus a searchable hub. Copy `games/` to the site root.
+104 static, self-contained browser games plus a searchable hub. Copy `games/` to the site root.
 
 ```
 /games/index.html              hub: grid + search + category filter (light theme, matches the site)
@@ -148,3 +148,9 @@ All game code and art here is original, written for naukriq. No third-party game
 | Tennis | `tennis` | Sports | Move your player, time the shot, win the game. |
 | Word Groups | `wordgroups` | Word | Sort sixteen words into four groups of four. |
 | Bomberman | `bomberman` | Arcade | Blast the blocks, dodge your own bombs, find the way out. |
+| Mini Crossword | `crossword` | Word | A small crossword you can finish in a coffee break. |
+| Word Grid | `boggle` | Word | Join neighbouring letters into words before the clock runs out. |
+| Jump Quest | `platformer` | Arcade | Three little levels of running and jumping. |
+| Badminton | `badminton` | Sports | Move under the shuttle and send it back over the net. |
+| Volleyball | `volleyball` | Sports | Tap when the ball drops into reach and send it back. |
+| Killer Sudoku | `killersudoku` | Logic | Fill the grid, and make every dashed cage add up. |

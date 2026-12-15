@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Platform Game - Free Jump Quest, Play Online</title>
+<meta name="description" content="Play Jump Quest, a free platform game in your browser. Run, jump, collect coins and reach the flag across three short levels. Touch buttons or arrow keys. प्लेटफॉर्म गेम मुफ़्त खेलें।" />
+<meta name="keywords" content="platform game, platformer, jump game, free platformer online, run and jump game, arcade platform game, प्लेटफॉर्म गेम, जंप गेम, browser platformer" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/platformer/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Platform Game - Free Jump Quest, Play Online" />
+<meta property="og:description" content="Play Jump Quest, a free platform game in your browser. Run, jump, collect coins and reach the flag across three short levels. Touch buttons or arrow keys. प्लेटफॉर्म गेम मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/platformer/" />
+<meta property="og:image" content="https://naukriq.me/games/platformer/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/platformer/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+
+  .pf-wrap{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+  #cv{display:block;width:100%;height:auto;border-radius:12px;touch-action:none;background:#0e1626}
+  .pf-pad{display:flex;gap:8px}
+  .btn.pad{min-width:72px;min-height:48px;font-size:18px;padding:8px 14px}
+  .btn.pad.jump{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);color:#04222a;font-weight:800;font-size:14px;letter-spacing:.06em}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Jump Quest",
+  "description":"Play Jump Quest, a free platform game in your browser. Run, jump, collect coins and reach the flag across three short levels. Touch buttons or arrow keys. प्लेटफॉर्म गेम मुफ़्त खेलें।",
+  "url":"https://naukriq.me/games/platformer/",
+  "image":"https://naukriq.me/games/platformer/logo.svg",
+  "genre":["Arcade","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Jump Quest","item":"https://naukriq.me/games/platformer/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/platformer/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Jump Quest - Run, Jump, Collect the Coins</h1>
+  <p class="tagline">Three little levels of running and jumping.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Coins</div><div class="v" id="coins">0</div></div>
+    <div class="stat"><div class="k">Level</div><div class="v" id="level">1/3</div></div>
+    <div class="stat"><div class="k">Lives</div><div class="v" id="lives">3</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div></div>
+
+
+  <div class="board-shell">
+    <div class="playfield"><div class="pf-wrap">
+  <canvas id="cv" width="720" height="420" aria-label="Platform level"></canvas>
+  <div class="pf-pad">
+    <button class="btn pad" id="left" type="button" aria-label="Run left">&#9664;</button>
+    <button class="btn pad jump" id="jump" type="button">JUMP</button>
+    <button class="btn pad" id="right" type="button" aria-label="Run right">&#9654;</button>
+  </div>
+</div>
+</div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Use the arrow buttons to run and jump. Collect the coins and reach the flag.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play Jump Quest</h2>
+      <p>A small runner, three short levels, and a flag at the end of each one. Jump Quest is a platform game boiled down to the two things that matter: running and jumping, with coins strung along the platforms to reward the harder route.</p>
+      <p>Gravity is constant and the jump is fixed, so a gap is either possible or it is not. What changes is the route: the coins on the upper platforms are worth the same as the ones on the ground, but they cost more jumps and a couple of them need a run-up.</p>
+      <ol>
+        <li>Use the left and right buttons to run.</li>
+        <li>Use the jump button to leap. You can only jump when you are standing on something.</li>
+        <li>Land on a platform to stand on it; the platforms are solid from above only.</li>
+        <li>Collect the coins as you pass them.</li>
+        <li>Touch the flag to finish the level and move on.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> the left, jump and right buttons under the level.</li>
+        <li><strong>Desktop:</strong> the same buttons, or the arrow keys.</li>
+        <li><strong>Keys:</strong> left and right arrows run, up arrow or space jumps, R restarts.</li>
+      </ul>
+
+      <h3>Getting to the flag</h3>
+      <ul>
+        <li>The platforms only stop you when you land on them from above; there is nothing to grab onto underneath.</li>
+        <li>Run before you jump. A jump from standing still goes the same height but covers less ground.</li>
+        <li>Falling off costs a life, and three lives is the whole allowance, so a risky coin is worth skipping.</li>
+        <li>The flag is at the end of the level, usually on the highest platform of the last set.</li>
+        <li>Your best coin total is saved in this browser.</li>
+      </ul>
+      <p>There are three levels and they get longer rather than harder: the gaps stay jumpable, there are just more of them. The game pauses itself when you switch tabs.</p>
+
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="/games/dodgerun/"><img src="/games/dodgerun/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>DodgeRun</strong><span>Dodge the falling blocks, keep running</span></span></a>
+        <a class="card" href="/games/skyhop/"><img src="/games/skyhop/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>SkyHop</strong><span>Tap to fly, thread the gaps</span></span></a>
+        <a class="card" href="/games/pathfinder/"><img src="/games/pathfinder/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>PathFinder</strong><span>Find the exit of a fresh maze</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+/* shared helpers: score storage, pause overlay, live region */
+window.NQ = (function(){
+  var live = document.getElementById('live');
+  var overlay = document.getElementById('overlay');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var api = {
+    reduced: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    load: function(key, fallback){
+      try{
+        var raw = localStorage.getItem(key);
+        if (!raw) return fallback || {};
+        var v = JSON.parse(raw);
+        return (v && typeof v === 'object') ? v : (fallback || {});
+      }catch(e){ return fallback || {}; }
+    },
+    save: function(key, obj){
+      try{ localStorage.setItem(key, JSON.stringify(obj)); }catch(e){}
+    },
+    say: function(msg){ if (live) live.textContent = msg; },
+    show: function(title, sub, btnLabel, onClick){
+      overlay.innerHTML = '<p class="ov-title"></p><p class="ov-sub"></p><button class="btn primary" type="button"></button>';
+      overlay.querySelector('.ov-title').textContent = title;
+      overlay.querySelector('.ov-sub').textContent = sub || '';
+      var b = overlay.querySelector('.btn');
+      b.textContent = btnLabel || 'Play again';
+      if (onClick) b.addEventListener('click', onClick);
+      overlay.classList.add('show');
+      return b;
+    },
+    hide: function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; },
+    paused: false,
+    onPause: function(flag){
+      api.paused = flag;
+      if (pauseBtn) pauseBtn.textContent = flag ? 'Resume' : 'Pause';
+      if (flag) api.show('Paused', 'The game waited while the tab was hidden.', 'Resume', function(){ api.onPause(false); });
+      else api.hide();
+    }
+  };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ api.onPause(!api.paused); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && !api.paused) api.onPause(true);
+  });
+  return api;
+})();
+</script>
+<script>
+(function(){
+  var KEY = 'platformer.stats';
+  var stats = NQ.load(KEY, {best:0, levels:0});
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var coinsEl = document.getElementById('coins');
+  var levelEl = document.getElementById('level');
+  var livesEl = document.getElementById('lives');
+  var bestEl = document.getElementById('best');
+  var W = cv.width, H = cv.height, G = 1800, SPEED = 240, JUMP = 620;
+
+  var LEVELS = [
+    { platforms: [[0,380,720,40],[180,300,150,18],[380,240,150,18],[560,320,160,18]],
+      coins: [[230,260],[260,260],[430,200],[460,200],[620,280]],
+      start: [40,346], goal: [680,330] },
+    { platforms: [[0,380,720,40],[120,310,120,18],[300,250,120,18],[480,190,120,18],[620,300,100,18]],
+      coins: [[160,270],[340,210],[520,150],[660,260],[40,340]],
+      start: [40,346], goal: [660,260] },
+    { platforms: [[0,380,720,40],[200,320,90,18],[340,260,90,18],[480,200,90,18],[620,140,90,18]],
+      coins: [[230,280],[370,220],[510,160],[650,100],[100,340]],
+      start: [40,346], goal: [650,100] }
+  ];
+
+  var level = 0, lives = 3, coins = 0, total = 0, player = null, keys = {}, over = false, done = false, last = 0, t = 0;
+
+  function hud(){
+    coinsEl.textContent = coins;
+    levelEl.textContent = Math.min(level + 1, LEVELS.length) + '/' + LEVELS.length;
+    livesEl.textContent = lives;
+    bestEl.textContent = stats.best || 0;
+  }
+
+  function startLevel(i){
+    level = i;
+    var L = LEVELS[level];
+    player = { x: L.start[0], y: L.start[1], vx: 0, vy: 0, w: 26, h: 34, onGround: true, face: 1 };
+    L.coins.forEach(function(c){ c[2] = false; });
+    done = false; over = false;
+    NQ.hide(); hud(); draw();
+    NQ.say('Level ' + (level+1) + '. Reach the flag.');
+  }
+
+  function restart(){
+    lives = 3; coins = 0; total = 0;
+    startLevel(0);
+  }
+
+  function step(dt){
+    if (NQ.paused || done) return;
+    var L = LEVELS[level];
+    var left = keys.left, right = keys.right, jump = keys.jump;
+    player.vx = (right ? SPEED : 0) - (left ? SPEED : 0);
+    if (player.vx) player.face = player.vx > 0 ? 1 : -1;
+    if (jump && player.onGround){ player.vy = -JUMP; player.onGround = false; }
+    player.x += player.vx * dt;
+    player.vy += G * dt;
+    player.y += player.vy * dt;
+    if (player.x < 0) player.x = 0;
+    if (player.x + player.w > W) player.x = W - player.w;
+
+    player.onGround = false;
+    L.platforms.forEach(function(p){
+      var px = p[0], py = p[1], pw = p[2], ph = p[3];
+      if (player.x + player.w > px && player.x < px + pw){
+        if (player.vy >= 0 && player.y + player.h >= py && player.y + player.h <= py + ph + 18){
+          player.y = py - player.h;
+          player.vy = 0;
+          player.onGround = true;
+        }
+      }
+    });
+
+    // coins
+    L.coins.forEach(function(c){
+      if (c[2]) return;
+      if (Math.abs(player.x + player.w/2 - c[0]) < 26 && Math.abs(player.y + player.h/2 - c[1]) < 30){
+        c[2] = true; coins++; total++;
+        hud();
+        NQ.say('Coin. ' + coins + ' this level.');
+      }
+    });
+
+    // goal
+    if (Math.abs(player.x + player.w/2 - L.goal[0]) < 30 && Math.abs(player.y + player.h - L.goal[1]) < 46){
+      done = true;
+      stats.levels = (stats.levels || 0) + 1;
+      if (total > (stats.best || 0)) stats.best = total;
+      NQ.save(KEY, stats);
+      hud();
+      if (level + 1 < LEVELS.length){
+        NQ.show('Level cleared', 'Coins so far: ' + total + '.', 'Next level', function(){ startLevel(level + 1); });
+      } else {
+        NQ.show('All three levels', 'You finished with ' + total + ' coins. Best ' + stats.best + '.', 'Play again', restart);
+      }
+      NQ.say('Level cleared.');
+      return;
+    }
+
+    // fell off
+    if (player.y > H + 60){
+      lives--;
+      hud();
+      if (lives <= 0){
+        over = true;
+        if (total > (stats.best || 0)) stats.best = total;
+        NQ.save(KEY, stats);
+        NQ.show('Out of lives', 'You collected ' + total + ' coins. Best ' + stats.best + '.', 'Try again', restart);
+        NQ.say('Out of lives.');
+      } else {
+        startLevel(level);
+        NQ.say('Fell off. ' + lives + ' lives left.');
+      }
+    }
+  }
+
+  function draw(){
+    var L = LEVELS[level];
+    var g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0, '#0e1626');
+    g.addColorStop(1, '#12233a');
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,W,H);
+    L.platforms.forEach(function(p){
+      ctx.fillStyle = '#2dd4bf';
+      ctx.fillRect(p[0], p[1], p[2], p[3]);
+      ctx.fillStyle = 'rgba(255,255,255,.12)';
+      ctx.fillRect(p[0], p[1], p[2], 4);
+    });
+    L.coins.forEach(function(c){
+      if (c[2]) return;
+      ctx.beginPath();
+      ctx.fillStyle = '#ffd166';
+      ctx.arc(c[0], c[1], 9, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.25)';
+      ctx.beginPath();
+      ctx.arc(c[0], c[1], 4, 0, Math.PI*2);
+      ctx.fill();
+    });
+    // goal flag
+    ctx.strokeStyle = '#f7f4ec'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(L.goal[0], L.goal[1]); ctx.lineTo(L.goal[0], L.goal[1] - 46); ctx.stroke();
+    ctx.fillStyle = '#ff5d5f';
+    ctx.beginPath();
+    ctx.moveTo(L.goal[0], L.goal[1] - 46);
+    ctx.lineTo(L.goal[0] + 26, L.goal[1] - 38);
+    ctx.lineTo(L.goal[0], L.goal[1] - 30);
+    ctx.closePath(); ctx.fill();
+    if (player){
+      ctx.fillStyle = '#c7ee6e';
+      ctx.fillRect(player.x, player.y, player.w, player.h);
+      ctx.fillStyle = '#0e1626';
+      ctx.fillRect(player.x + (player.face > 0 ? 14 : 6), player.y + 8, 5, 5);
+    }
+  }
+
+  var lastTs = 0;
+  function loop(ts){
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(0.033, (ts-lastTs)/1000);
+    lastTs = ts;
+    t += dt;
+    step(dt); draw();
+    requestAnimationFrame(loop);
+  }
+
+  function bind(id, key){
+    var el = document.getElementById(id);
+    ['pointerdown','touchstart'].forEach(function(ev){
+      el.addEventListener(ev, function(e){ e.preventDefault(); keys[key] = true; });
+    });
+    ['pointerup','pointerleave','touchend','touchcancel'].forEach(function(ev){
+      el.addEventListener(ev, function(e){ e.preventDefault(); keys[key] = false; });
+    });
+    el.addEventListener('click', function(e){ e.preventDefault(); keys[key] = true; setTimeout(function(){ keys[key] = false; }, 120); });
+  }
+  bind('left', 'left');
+  bind('right', 'right');
+  bind('jump', 'jump');
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowLeft') keys.left = true;
+    if (e.key === 'ArrowRight') keys.right = true;
+    if (e.key === 'ArrowUp' || e.key === ' '){ e.preventDefault(); keys.jump = true; }
+    if (e.key.toLowerCase() === 'r') restart();
+  });
+  window.addEventListener('keyup', function(e){
+    if (e.key === 'ArrowLeft') keys.left = false;
+    if (e.key === 'ArrowRight') keys.right = false;
+    if (e.key === 'ArrowUp' || e.key === ' ') keys.jump = false;
+  });
+  document.getElementById('restart').addEventListener('click', restart);
+
+  restart();
+  requestAnimationFrame(loop);
+
+  window.__game = {
+    state: function(){
+      return { level:level, lives:lives, coins:coins, total:total, done:done, over:over,
+               player: player ? { x:Math.round(player.x), y:Math.round(player.y), onGround:player.onGround } : null,
+               best: stats.best||0 };
+    },
+    restart: restart, startLevel: startLevel,
+    setKey: function(k, v){ keys[k] = v; },
+    step: function(n){ for (var i=0;i<n;i++) step(1/60); },
+    reachGoal: function(){ player.x = LEVELS[level].goal[0]; player.y = LEVELS[level].goal[1] - player.h; step(1/60); }
+  };
+})();
+
+</script>
+</body>
+</html>

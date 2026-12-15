@@ -1,0 +1,53 @@
+{
+ "name": "Badminton",
+ "category": "Sports",
+ "title": "Badminton Game - Free Online Badminton vs Computer",
+ "h1": "Badminton - Shuttle Rally Against the Computer",
+ "tagline": "Move under the shuttle and send it back over the net.",
+ "metaDescription": "Play free badminton online against the computer. Move your player under the shuttle, keep the rally alive and win the game to eleven points. Touch and keyboard. बैडमिंटन गेम मुफ़्त खेलें।",
+ "keywords": [
+  "badminton",
+  "badminton game",
+  "free badminton online",
+  "shuttlecock game",
+  "racket game",
+  "sports game online",
+  "बैडमिंटन",
+  "बैडमिंटन गेम",
+  "play badminton online"
+ ],
+ "related": [
+  "tennis",
+  "pingpong",
+  "volleyball"
+ ],
+ "controls": {
+  "mobile": "Drag left and right to move your player. The racket swings on its own when the shuttle is in reach.",
+  "desktop": "Move the mouse, or use the left and right arrows.",
+  "keyboard": "Arrows move, R restarts."
+ },
+ "howToPlay": [
+  "You play the near half of the court, the computer plays the far half.",
+  "Drag left and right to move under the shuttle.",
+  "The racket swings when the shuttle is close, so position matters more than timing.",
+  "Where you meet the shuttle decides the angle it flies back at.",
+  "First to eleven points wins, and you have to be two clear."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "badminton.stats"
+ },
+ "features": [
+  "game to eleven",
+  "shuttlecock drag and drift",
+  "drag to move",
+  "wins saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "badminton",
+ "entry": "index.html",
+ "logo": "/games/badminton/logo.svg",
+ "screenshot": "/games/badminton/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

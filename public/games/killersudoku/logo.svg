@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Killer Sudoku">
+  <rect width="64" height="64" rx="14" fill="#111a2c"/>
+  <g stroke="#3a4a6b" stroke-width="1.2" fill="none">
+    <rect x="10" y="10" width="44" height="44"/>
+    <path d="M24.6 10V54M39.3 10V54M10 24.6H54M10 39.3H54"/>
+  </g>
+  <rect x="11" y="11" width="13" height="13" fill="#16213a"/>
+  <text x="13" y="19" font-size="7" fill="#93a1bd" font-family="Arial">9</text>
+  <text x="17" y="23" font-size="9" fill="#c7ee6e" font-family="Arial" font-weight="700">4</text>
+  <text x="31" y="23" font-size="9" fill="#c7ee6e" font-family="Arial" font-weight="700">7</text>
+  <text x="45" y="23" font-size="9" fill="#e9eefb" font-family="Arial" font-weight="700">2</text>
+  <text x="17" y="37" font-size="9" fill="#e9eefb" font-family="Arial" font-weight="700">5</text>
+  <text x="31" y="37" font-size="9" fill="#c7ee6e" font-family="Arial" font-weight="700">1</text>
+  <text x="45" y="37" font-size="9" fill="#c7ee6e" font-family="Arial" font-weight="700">9</text>
+  <text x="17" y="51" font-size="9" fill="#c7ee6e" font-family="Arial" font-weight="700">8</text>
+  <text x="31" y="51" font-size="9" fill="#e9eefb" font-family="Arial" font-weight="700">6</text>
+  <text x="45" y="51" font-size="9" fill="#c7ee6e" font-family="Arial" font-weight="700">3</text>
+</svg>

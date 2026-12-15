@@ -1,0 +1,54 @@
+{
+ "name": "Word Grid",
+ "category": "Word",
+ "title": "Word Grid - Free Boggle Style Word Search Game Online",
+ "h1": "Word Grid - Four by Four, Two Minutes",
+ "tagline": "Join neighbouring letters into words before the clock runs out.",
+ "metaDescription": "Play Word Grid free online, a Boggle style word game. Sixteen letters, two minutes, drag across neighbouring letters to build words and score. No download. वर्ड ग्रिड गेम मुफ़्त खेलें।",
+ "keywords": [
+  "boggle",
+  "boggle game",
+  "word grid",
+  "word search game",
+  "word finder game",
+  "free word game",
+  "वर्ड ग्रिड",
+  "शब्द खोजें",
+  "word puzzle online"
+ ],
+ "related": [
+  "wordconnect",
+  "wordhunt",
+  "wordsearch"
+ ],
+ "controls": {
+  "mobile": "Press on a letter and drag through its neighbours, then lift to submit the word.",
+  "desktop": "Hold the mouse button and drag through the letters, release to submit.",
+  "keyboard": "R starts a new board."
+ },
+ "howToPlay": [
+  "Sixteen letters sit in a four by four grid.",
+  "A word is made by joining letters that touch, sideways or diagonally.",
+  "Each letter can only be used once in the same word.",
+  "Drag through the letters and lift your finger to submit the word.",
+  "Three letters is the minimum. Longer words score more.",
+  "You get two minutes. Your best score is saved."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "boggle.stats"
+ },
+ "features": [
+  "two minute rounds",
+  "drag to spell",
+  "word length scoring",
+  "best score saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "boggle",
+ "entry": "index.html",
+ "logo": "/games/boggle/logo.svg",
+ "screenshot": "/games/boggle/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

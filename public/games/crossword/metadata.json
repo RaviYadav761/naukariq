@@ -1,0 +1,53 @@
+{
+ "name": "Mini Crossword",
+ "category": "Word",
+ "title": "Mini Crossword - Free Small Crossword Puzzle Online",
+ "h1": "Mini Crossword - Four Across, Four Down",
+ "tagline": "A small crossword you can finish in a coffee break.",
+ "metaDescription": "Play a free mini crossword online. Four across and four down clues, a 4x4 grid and a fresh puzzle each round. Type on a phone or a keyboard. मिनी क्रॉसवर्ड मुफ़्त खेलें।",
+ "keywords": [
+  "mini crossword",
+  "crossword puzzle",
+  "free crossword online",
+  "small crossword",
+  "daily crossword",
+  "word puzzle game",
+  "मिनी क्रॉसवर्ड",
+  "क्रॉसवर्ड",
+  "crossword for beginners"
+ ],
+ "related": [
+  "wordgroups",
+  "wordsearch",
+  "wordladder"
+ ],
+ "controls": {
+  "mobile": "Tap a square to select it and bring up the keyboard, then type. Tap the same square again to switch between across and down.",
+  "desktop": "Click a square and type. Arrow keys move, Tab switches clue.",
+  "keyboard": "Letters type, Backspace deletes, arrows move, Tab switches clue."
+ },
+ "howToPlay": [
+  "The grid is four squares by four, with four across words and four down words.",
+  "Tap a square to select the word it belongs to, then type the answer.",
+  "Tap the same square again to switch between the across and the down word.",
+  "The clue line shows which word you are filling in.",
+  "Fill every square with the right letter to solve the puzzle."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "crossword.stats"
+ },
+ "features": [
+  "three mini puzzles",
+  "across and down clues",
+  "phone keyboard support",
+  "solved count saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "crossword",
+ "entry": "index.html",
+ "logo": "/games/crossword/logo.svg",
+ "screenshot": "/games/crossword/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

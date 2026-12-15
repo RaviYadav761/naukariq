@@ -2,7 +2,7 @@
  "section": "games",
  "basePath": "/games/",
  "updated": "2026-12-15",
- "count": 98,
+ "count": 104,
  "games": [
   {
    "slug": "backgammon",
@@ -1081,6 +1081,72 @@
    "screenshot": "/games/bomberman/screenshot-1.png",
    "metaFile": "bomberman/metadata.json",
    "tagline": "Blast the blocks, dodge your own bombs, find the way out."
+  },
+  {
+   "slug": "crossword",
+   "name": "Mini Crossword",
+   "category": "Word",
+   "path": "/games/crossword/",
+   "entry": "index.html",
+   "logo": "/games/crossword/logo.svg",
+   "screenshot": "/games/crossword/screenshot-1.png",
+   "metaFile": "crossword/metadata.json",
+   "tagline": "A small crossword you can finish in a coffee break."
+  },
+  {
+   "slug": "boggle",
+   "name": "Word Grid",
+   "category": "Word",
+   "path": "/games/boggle/",
+   "entry": "index.html",
+   "logo": "/games/boggle/logo.svg",
+   "screenshot": "/games/boggle/screenshot-1.png",
+   "metaFile": "boggle/metadata.json",
+   "tagline": "Join neighbouring letters into words before the clock runs out."
+  },
+  {
+   "slug": "platformer",
+   "name": "Jump Quest",
+   "category": "Arcade",
+   "path": "/games/platformer/",
+   "entry": "index.html",
+   "logo": "/games/platformer/logo.svg",
+   "screenshot": "/games/platformer/screenshot-1.png",
+   "metaFile": "platformer/metadata.json",
+   "tagline": "Three little levels of running and jumping."
+  },
+  {
+   "slug": "badminton",
+   "name": "Badminton",
+   "category": "Sports",
+   "path": "/games/badminton/",
+   "entry": "index.html",
+   "logo": "/games/badminton/logo.svg",
+   "screenshot": "/games/badminton/screenshot-1.png",
+   "metaFile": "badminton/metadata.json",
+   "tagline": "Move under the shuttle and send it back over the net."
+  },
+  {
+   "slug": "volleyball",
+   "name": "Volleyball",
+   "category": "Sports",
+   "path": "/games/volleyball/",
+   "entry": "index.html",
+   "logo": "/games/volleyball/logo.svg",
+   "screenshot": "/games/volleyball/screenshot-1.png",
+   "metaFile": "volleyball/metadata.json",
+   "tagline": "Tap when the ball drops into reach and send it back."
+  },
+  {
+   "slug": "killersudoku",
+   "name": "Killer Sudoku",
+   "category": "Logic",
+   "path": "/games/killersudoku/",
+   "entry": "index.html",
+   "logo": "/games/killersudoku/logo.svg",
+   "screenshot": "/games/killersudoku/screenshot-1.png",
+   "metaFile": "killersudoku/metadata.json",
+   "tagline": "Fill the grid, and make every dashed cage add up."
   }
  ]
 }

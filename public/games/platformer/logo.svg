@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Jump Quest">
+  <rect width="64" height="64" rx="14" fill="#0e1626"/>
+  <rect x="8" y="44" width="20" height="6" rx="2" fill="#2dd4bf"/>
+  <rect x="34" y="34" width="20" height="6" rx="2" fill="#2dd4bf"/>
+  <rect x="14" y="24" width="16" height="6" rx="2" fill="#2dd4bf"/>
+  <rect x="24" y="34" width="8" height="10" rx="2" fill="#c7ee6e"/>
+  <circle cx="28" cy="30" r="4" fill="#c7ee6e"/>
+  <circle cx="44" cy="28" r="3" fill="#ffd166"/>
+  <path d="M52 22 v22" stroke="#f7f4ec" stroke-width="2"/>
+  <path d="M52 22 l8 4 l-8 4 z" fill="#ff5d5f"/>
+</svg>

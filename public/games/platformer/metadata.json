@@ -1,0 +1,53 @@
+{
+ "name": "Jump Quest",
+ "category": "Arcade",
+ "title": "Platform Game - Free Jump Quest, Play Online",
+ "h1": "Jump Quest - Run, Jump, Collect the Coins",
+ "tagline": "Three little levels of running and jumping.",
+ "metaDescription": "Play Jump Quest, a free platform game in your browser. Run, jump, collect coins and reach the flag across three short levels. Touch buttons or arrow keys. प्लेटफॉर्म गेम मुफ़्त खेलें।",
+ "keywords": [
+  "platform game",
+  "platformer",
+  "jump game",
+  "free platformer online",
+  "run and jump game",
+  "arcade platform game",
+  "प्लेटफॉर्म गेम",
+  "जंप गेम",
+  "browser platformer"
+ ],
+ "related": [
+  "dodgerun",
+  "skyhop",
+  "pathfinder"
+ ],
+ "controls": {
+  "mobile": "Use the left and right buttons to run, and the jump button to leap.",
+  "desktop": "Arrow keys run and jump, or use the on screen buttons.",
+  "keyboard": "Left and right arrows run, up arrow or space jumps, R restarts."
+ },
+ "howToPlay": [
+  "You control a small runner on a side-scrolling level.",
+  "Run left and right with the arrow buttons, and jump with the jump button.",
+  "Land on the platforms to climb higher and collect the coins along the way.",
+  "Touch the flag at the end of the level to finish it.",
+  "There are three levels, and your best coin total is saved."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "platformer.stats"
+ },
+ "features": [
+  "three levels",
+  "coins to collect",
+  "touch buttons and keys",
+  "best coin total saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "platformer",
+ "entry": "index.html",
+ "logo": "/games/platformer/logo.svg",
+ "screenshot": "/games/platformer/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

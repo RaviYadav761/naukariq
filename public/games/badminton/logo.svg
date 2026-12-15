@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Badminton">
+  <rect width="64" height="64" rx="14" fill="#123a2a"/>
+  <rect x="8" y="10" width="48" height="44" rx="4" fill="#1c5c3f"/>
+  <line x1="8" y1="32" x2="56" y2="32" stroke="#f7f4ec" stroke-width="2"/>
+  <ellipse cx="40" cy="20" rx="7" ry="5" fill="#f7f4ec" transform="rotate(-25 40 20)"/>
+  <path d="M36 24 l-6 8" stroke="#c7ee6e" stroke-width="2"/>
+  <circle cx="26" cy="46" r="4" fill="#ffd166"/>
+</svg>

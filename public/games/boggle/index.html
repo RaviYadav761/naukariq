@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Word Grid - Free Boggle Style Word Search Game Online</title>
+<meta name="description" content="Play Word Grid free online, a Boggle style word game. Sixteen letters, two minutes, drag across neighbouring letters to build words and score. No download. वर्ड ग्रिड गेम मुफ़्त खेलें।" />
+<meta name="keywords" content="boggle, boggle game, word grid, word search game, word finder game, free word game, वर्ड ग्रिड, शब्द खोजें, word puzzle online" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/boggle/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Word Grid - Free Boggle Style Word Search Game Online" />
+<meta property="og:description" content="Play Word Grid free online, a Boggle style word game. Sixteen letters, two minutes, drag across neighbouring letters to build words and score. No download. वर्ड ग्रिड गेम मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/boggle/" />
+<meta property="og:image" content="https://naukriq.me/games/boggle/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/boggle/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.88);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+    main section{margin-bottom:0}
+  }
+  main section{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 8px}
+  h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  main p, main li{color:#cdd6e8;font-size:15px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+  .card{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .card img{width:30px;height:30px;flex:0 0 30px}
+  .card .txt strong{display:block;font-size:14px}
+  .card .txt span{color:var(--muted);font-size:12px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding-top:6px}
+
+  .bg-wrap{width:100%;display:flex;flex-direction:column;gap:8px;align-items:center}
+  .bg-word{min-height:42px;width:100%;display:flex;align-items:center;justify-content:center;border-radius:10px;
+    background:rgba(255,255,255,.04);border:1px dashed var(--line);font-weight:800;letter-spacing:.2em;font-size:18px;color:var(--accent)}
+  .bg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:360px}
+  .bg-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--panel);
+    border:1px solid var(--line);font-weight:800;font-size:22px;color:var(--ink);user-select:none;touch-action:none;cursor:pointer}
+  .bg-cell.on{background:rgba(199,238,110,.18);border-color:rgba(199,238,110,.7);color:#c7ee6e}
+  .bg-found{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:26px}
+  .bg-chip{font-size:12px;padding:3px 8px;border-radius:999px;background:rgba(199,238,110,.12);color:#c7ee6e;border:1px solid rgba(199,238,110,.3)}
+  @media (max-width:400px){ .bg-cell{font-size:19px} }
+
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"Word Grid",
+  "description":"Play Word Grid free online, a Boggle style word game. Sixteen letters, two minutes, drag across neighbouring letters to build words and score. No download. वर्ड ग्रिड गेम मुफ़्त खेलें।",
+  "url":"https://naukriq.me/games/boggle/",
+  "image":"https://naukriq.me/games/boggle/logo.svg",
+  "genre":["Word","Casual"],
+  "gamePlatform":["Web browser","Mobile web browser","Desktop web browser"],
+  "applicationCategory":"Game",
+  "operatingSystem":"Any device with a modern web browser",
+  "inLanguage":["en","hi"],
+  "playMode":"SinglePlayer",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"INR","availability":"https://schema.org/InStock"},
+  "publisher":{"@type":"Organization","name":"naukriq","url":"https://naukriq.me/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://naukriq.me/"},
+    {"@type":"ListItem","position":2,"name":"Games","item":"https://naukriq.me/games/"},
+    {"@type":"ListItem","position":3,"name":"Word Grid","item":"https://naukriq.me/games/boggle/"}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/boggle/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+  <h1>Word Grid - Four by Four, Two Minutes</h1>
+  <p class="tagline">Join neighbouring letters into words before the clock runs out.</p>
+
+  <div class="hud"><div class="stat"><div class="k">Score</div><div class="v" id="score">0</div></div>
+    <div class="stat"><div class="k">Time</div><div class="v" id="time">2:00</div></div>
+    <div class="stat"><div class="k">Words</div><div class="v" id="count">0</div></div>
+    <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div></div>
+
+
+  <div class="board-shell">
+    <div class="playfield"><div class="bg-wrap">
+  <div class="bg-word" id="word">&nbsp;</div>
+  <div class="bg-grid" id="grid"></div>
+  <div class="bg-found" id="found"></div>
+</div>
+</div>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="restart" type="button">Restart</button>
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+  </div>
+  <p class="hint">Drag across neighbouring letters to make a word, then let go.</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  <main>
+    <section>
+      <h2>How to play Word Grid</h2>
+      <p>Sixteen letters in a four by four square, two minutes on the clock, and one rule: a word is made of letters that touch. Sideways, up and down, or diagonally, as long as the letters are neighbours on the grid.</p>
+      <p>This is the Boggle idea, kept to a size that works on a phone. You do not type, you trace: press on the first letter, drag through the letters of the word, and lift your finger at the end. If it is a word, it locks in and scores.</p>
+      <ol>
+        <li>Press on any letter to start a word.</li>
+        <li>Drag to the next letter. Each step has to touch the one before it.</li>
+        <li>A letter cannot be used twice in the same word.</li>
+        <li>Lift your finger to submit the word.</li>
+        <li>Three letters is the minimum; longer words score more.</li>
+      </ol>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Mobile:</strong> press and drag through the letters, lift to submit.</li>
+        <li><strong>Desktop:</strong> hold the mouse button and drag, release to submit.</li>
+        <li><strong>Keys:</strong> R starts a new board.</li>
+      </ul>
+
+      <h3>Scoring</h3>
+      <p>A three letter word is worth one point, four letters is two, and five or more is four. The board is built so that at least eight words are on it, usually many more, and the short ones are the ones people miss.</p>
+      <ul>
+        <li>Plurals count: if you can trace CATS, trace CATS.</li>
+        <li>Look for the little words first. Two three letter words are worth more than one long one you never find.</li>
+        <li>Trace backwards as well as forwards; the same letters often make two different words.</li>
+        <li>Common letters are on the board more often than rare ones, so short words tend to use E, A, T, R, S and N.</li>
+        <li>Your best score is saved in this browser.</li>
+      </ul>
+      <p>When the two minutes are up the round ends and a new board is dealt, so a bad board is never a problem for long.</p>
+
+      <h3>More free games</h3>
+      <div class="games"><a class="card" href="/games/wordconnect/"><img src="/games/wordconnect/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Word Connect</strong><span>Tap the letters, find every word hiding in them.</span></span></a>
+        <a class="card" href="/games/wordhunt/"><img src="/games/wordhunt/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>WordHunt</strong><span>Find six words hidden in the grid</span></span></a>
+        <a class="card" href="/games/wordsearch/"><img src="/games/wordsearch/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Word Search</strong><span>Hidden words, eight directions, one grid.</span></span></a></div>
+      <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+    </section>
+    <footer>Made for naukriq games · free to play, forever</footer>
+  </main>
+  </div>
+</div>
+
+<script>
+/* shared helpers: score storage, pause overlay, live region */
+window.NQ = (function(){
+  var live = document.getElementById('live');
+  var overlay = document.getElementById('overlay');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var api = {
+    reduced: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    load: function(key, fallback){
+      try{
+        var raw = localStorage.getItem(key);
+        if (!raw) return fallback || {};
+        var v = JSON.parse(raw);
+        return (v && typeof v === 'object') ? v : (fallback || {});
+      }catch(e){ return fallback || {}; }
+    },
+    save: function(key, obj){
+      try{ localStorage.setItem(key, JSON.stringify(obj)); }catch(e){}
+    },
+    say: function(msg){ if (live) live.textContent = msg; },
+    show: function(title, sub, btnLabel, onClick){
+      overlay.innerHTML = '<p class="ov-title"></p><p class="ov-sub"></p><button class="btn primary" type="button"></button>';
+      overlay.querySelector('.ov-title').textContent = title;
+      overlay.querySelector('.ov-sub').textContent = sub || '';
+      var b = overlay.querySelector('.btn');
+      b.textContent = btnLabel || 'Play again';
+      if (onClick) b.addEventListener('click', onClick);
+      overlay.classList.add('show');
+      return b;
+    },
+    hide: function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; },
+    paused: false,
+    onPause: function(flag){
+      api.paused = flag;
+      if (pauseBtn) pauseBtn.textContent = flag ? 'Resume' : 'Pause';
+      if (flag) api.show('Paused', 'The game waited while the tab was hidden.', 'Resume', function(){ api.onPause(false); });
+      else api.hide();
+    }
+  };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ api.onPause(!api.paused); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && !api.paused) api.onPause(true);
+  });
+  return api;
+})();
+</script>
+<script>
+(function(){
+  var WORDS = ('ace act add age ago aid aim air ale all and ant any ape apt arc are arm art ash ask ate awe axe bad bag ban bar bat bay bed bee beg bet bid big bin bit boa bog boo bow box boy bud bug bun bus but buy cab cad cam can cap car cat cob cod cog con coo cop cot cow coy cry cub cue cup cur cut dab dad dam day den dew did die dig dim din dip doe dog don dot dry dub due dug duo dye ear eat eel egg ego elf elk elm end eon era err eve ewe eye fad fan far fat fed fee few fig fin fir fit fix flu fly foe fog for fox fry fun fur gag gal gap gas gel gem get gig gin got gum gun gut guy had ham has hat hay hem hen her hid him hip his hit hob hoe hog hop hot how hub hue hug hum hut ice icy ill ink inn ion ire its ivy jab jam jar jaw jay jet jig job jog jot joy jug keg ken key kid kin kit lab lad lag lap law lay led leg let lid lie lip lit lob log lot low lug mad man map mat maw may men met mix mob mop mud mug nab nag nap net new nib nil nip nod nor not now nun nut oak oar oat odd ode off oil old one opt orb ore our out owe owl own pad pal pan par pat paw pay pea peg pen pep per pet pie pig pin pit pod pop pot pry pub pug pun put rag ram ran rap rat raw ray red rib rid rig rim rip rob rod rot row rub rug rum run rut rye sad sag sap sat saw say sea see set sew she shy sin sip sir sit six sky sly sob sod son sow soy spa spy sub sue sum sun tab tag tan tap tar tax tea ten the tic tie tin tip toe ton too top tot tow toy try tub tug two urn use van vat vet vex via vie vow wad wag war was wax way web wed wet who why wig win wit woe won woo wow yak yam yap yaw yea yen yes yet you zap zip zoo able acre aged aide ally also alto arch area army atom aunt auto away axle babe back bake bald ball band bank bare bark barn base bath beam bean bear beat been beer bell belt bend bent best bike bill bird bite blow blue boat body boil bold bolt bone book boot bore born boss both bowl brew brow bulb bulk bull burn bush busy cage cake calf call calm came camp cane cape card care cart case cash cast cave cell cent chap chat chef chin chip city clam clan clap claw clay clip club clue coal coat code coin cold come cone cook cool cope copy cord core cork corn cost cove crab crew crib crop crow cube curb cure curl dame damp dare dark dart dash data date dawn deaf deal dear debt deck deep deer dent desk dial dice diet dime dine dire dirt dish disk dive dock does doll dome done door dose dove down drag draw drew drip drop drum duck duel duke dull dumb dune dusk dust duty each earl earn ease east easy edge edit else emit ends envy epic even ever evil exam exit face fact fade fail fair fall fame farm fast fate fear feed feel feet fell felt fern file fill film find fine fire firm fish fist five flag flat fled flee flew flip flow foam fold folk food foot fork form fort foul four fowl free frog from fuel full fund fuse gain gale game gate gave gaze gear gene gift girl give glad glow glue goal goat goes gold golf gone good gown grab gram gray grew grid grin grip grit grow gulf gulp hail hair half hall halt hand hang hard hare harm harp hash hate haul have hawk haze head heal heap hear heat heel held hell help herb herd here hero hide high hike hill hint hire hive hold hole home hood hook hope horn hose host hour huge hulk hunt hurl hurt idea idle inch into iron isle item jade jail jeep join joke jolt jump jury just keen keep kept kick kiln kind king kiss kite knee knew knit knob knot know lace lack laid lake lamb lame lamp land lane lark last late lava lawn lead leaf leak lean leap left lend lens lent less liar lice lick lied life lift like lily limb lime limp line link lion list live load loaf loan lock loft logo lone long look loom loop loot lord lose loss lost loud love luck lump lung lure made mail main make male mall malt mane many mare mark mask mass mast mate math maze meal mean meat meet meld melt menu mere mesh mess mice mild mile milk mill mind mine mint mist mite moat mock mode mold mole monk mood moon more moss most moth move much mule muse mush must mute myth nail name nape navy near neat neck need neon nest news next nice nine node none noon nose note noun numb oath obey odds okay omen omit once only onto open oral ours oust oval oven over pace pack page paid pail pain pair pale palm pane park part pass past path pave pawn peak pear peat peck peel peer pelt perk pest pier pile pill pine pink pint pipe pity plan play plea plot plow plug plum plus poem poet pole poll pond pony pool poor pore pork port pose post pour pray prep prey prim prod prop pull pulp pump punk pure push race rack raft rage raid rail rain rake ramp rang rank rant rare rash rate rave read real ream reap rear reed reef reel rein rely rend rent rest rice rich ride rift ring rink riot ripe rise risk rite road roam roar robe rock rode role roll roof rook room root rope rose rosy rude ruin rule rung rush rust sack safe sage said sail sale salt same sand sane sang sank save scan scar seal seam seat seed seek seem seen sell send sent shed shin ship shoe shop shot show shut sick side sift sigh sign silk sill silt sing sink site size skew skid skim skin skip slab slam slap slat sled slid slim slip slit slot slow slug snap snow soak soap soar sock soda sofa soft soil sold sole solo some song soon sore sort soul soup sour span spar spat sped spin spit spot spun spur stab stag star stay stem step stew stir stop stow stub stud stun such suit sung sunk sure surf swan swap swat swim tack tact tail take tale talk tall tame tank tape task teal team tear tell tend tent term test text than that thaw them then they thin this thus tick tide tidy tier tile till tilt time tint tiny tire toad toll tomb tone tool toot tore torn toss tour town tram trap tray tree trek trim trio trip true tuba tube tuck tuna tune turf turn tusk twin twig type ugly undo unit upon urge used user vain vale vane vase vast veal veer veil vein vend vent verb very vest veto view vile vine visa void volt vote wade wage wait wake walk wall wand want ward ware warm warn warp wart wary wash wasp wave weak wear weed week weep weld well went wept were west what when whim whip whir whom wick wide wife wild will wilt wind wine wing wink wipe wire wise wish wisp with wolf wood wool word wore work worm worn wrap wren yard yarn yawn yeah year yell yoga yoke your zeal zero zest zinc zone zoom about above abuse actor acute admit adopt adult after again agent agree ahead alarm album alert alike alive allow alone along alter amber among anger angle angry ankle apart apple apply arena argue arise armor aroma arrow aside asset atlas audio audit avoid awake award bacon badge bagel baker balmy banjo basic basil batch beach beard beast began begin being belly below bench berry birth black blade blame blank blast blaze bleak blend bless blind block blood bloom blown blues blunt blush board boast bonus boost booth bound brain brake brand brass brave bread break breed brick bride brief bring brink brisk broad broke brook broom brown brush build built bunch burst buyer cabin cable cache camel canal candy canoe cargo carry carve catch cause cease cedar chain chair chalk champ chaos charm chart chase cheap check cheek cheer chess chest chief child chill china choir chose chunk cider cigar civic civil claim clamp clash class clean clear clerk click cliff climb cling cloak clock close cloth cloud clown coach coast cobra cocoa colon color comet comic coral daily dairy daisy dance dandy datum dealt death debut decay decor delay delta dense depot depth derby devil diary digit diner dirty ditch diver dizzy dodge doing donor doubt dozen draft drain drama drank drawn dread dream dress dried drift drill drink drive drone drove drown dryer dusty dwarf dwell eager eagle early earth easel eaten ebony edged eight elbow elder elect elite email empty enact ended enemy enjoy enter entry equal equip erase error essay ether event every exact fable faced fairy faith false fancy fatal fault favor feast fence ferry fetch fever fiber field fiery fifth fifty fight final finch first fixed flame flash fleet flesh flick flint float flock flood floor flour flown fluid flush flute focal focus foggy force forge forth forty forum found frame fraud fresh fried frost fruit fully funny giant given giver glare glass gleam globe gloom glory glove glued going goose grace grade grain grand grant grape graph grasp grass grave gravy great greed green greet grief grill grind groan groom group grove growl grown guard guess guest guide guild guilt habit hairy handy happy harsh haste hatch haunt haven heart heavy hedge hello hence herbs hobby holly honey honor horse hotel hound house hover human humid humor hurry icing ideal image imply index inner input irony issue ivory jelly jewel joint joker jolly judge juice juicy jumbo karma kayak kneel knack knead knife knock known koala label labor laden lance large laser later laugh layer leach learn lease leash least leave ledge legal lemon level lever light lilac limit linen liner links lions liter liver llama lobby local lodge logic loose lorry loser lotus louse loyal lucid lucky lunar lunch lying magic magma maize major maker mango manor maple march marsh match maybe mayor meant medal media melon mercy merge merit merry metal meter midst might mimic mince miner minor minus mirth mixed model modem moist money month moral motel motor mound mount mourn mouse mouth moved movie mower mucus music naive naked nasty naval nerve never newer newly night ninja ninth noble noise noisy north notch noted novel nurse nylon oasis occur ocean offer often olive omega onion onset opera orbit order organ other otter ought ounce outer owner oxide ozone paddy paint panel panic paper party pasta paste patch patio pause peace peach pearl pedal penny perch peril petal phase phone photo piano picky piece piety pilot pinch pitch pivot pixel pizza place plain plane plank plant plate plaza plead pluck plumb plush poems point polar polka porch pouch pound power press price pride prime print prior prism prize probe prone proof proud prove prune pulse punch pupil puppy purse queen query quest queue quick quiet quill quilt quirk quite quota quote radar radio raise rally ranch range rapid ratio raven razor reach react ready realm rebel refer reign relax relay renew repay reply reset resin retro reuse rhyme rider ridge rifle right rigid rinse ripen risen risky rival river roast robin robot rocky rogue roman roost roots ropes rotor rough round route royal rugby ruler rumor rural rusty sadly saint salad salon salsa salty sandy sauce sauna scale scarf scare scene scent scoop scope score scout scrap screw scrub sedge seize sense serve seven shade shady shaft shake shall shame shape share shark sharp shave sheep sheet shelf shell shift shine shiny shirt shock shoot shore short shout shown shrub shrug sight silly since siren sixth sixty skate skill skirt skull slate sleek sleep sleet slept slice slide slime slope sloth small smart smash smell smile smoke snack snake sneak snout snowy sober solar solid solve sonic sorry sound south space spade spare spark speak spear speed spell spend spent spice spike spill spine spiny spite split spoil spoke spoon sport spray table taboo tacit tally tango taste tasty teach teeth tempo tenor tense tenth thank theft their theme there these thick thief thigh thing think third thorn those three threw throw thumb tidal tiger tight timer timid tipsy title toast today token tonic tooth topic torch total touch tough towel tower toxic trace track trade trail train trait tramp trash tread treat trend trial tribe trick tried tries truck truly trunk trust truth tulip tumor tunic turbo tutor twice twist ultra uncle under undue union unite unity until upper upset urban usage usher usual utter vague valet valid valor value valve vapor vault vegan venue verse video vigor villa vinyl viola virus visit vital vivid vocal vodka vogue voice voter vowel wacky wafer wager wagon waist waste watch water weary weave wedge weigh weird whale wheat wheel where which while whirl whisk white whole whose widen wider width wield windy witch witty woman women world worry worse worst worth would wound woven wrist write wrong wrote xerox yearn yeast yield young yours youth zebra zesty').split(' ').filter(function(w){ return w.length >= 3; });
+  var DICT = {};
+  WORDS.forEach(function(w){ DICT[w] = true; });
+  var KEY = 'boggle.stats';
+  var stats = NQ.load(KEY, {best:0, rounds:0});
+  var gridEl = document.getElementById('grid');
+  var wordEl = document.getElementById('word');
+  var foundEl = document.getElementById('found');
+  var scoreEl = document.getElementById('score');
+  var timeEl = document.getElementById('time');
+  var countEl = document.getElementById('count');
+  var bestEl = document.getElementById('best');
+  var N = 4, board = [], path = [], found = [], score = 0, timeLeft = 120, over = false, dragging = false, tick = null;
+
+  var LETTERS = 'eeeeeeeaaaaaiiiiooouunnrrttllssddgghhbcmpfwkvyjxz';
+
+  function shuffle(a){ for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function idx(r,c){ return r*N+c; }
+  function neighbours(i){
+    var r = Math.floor(i/N), c = i%N, out = [];
+    for (var dr=-1; dr<=1; dr++) for (var dc=-1; dc<=1; dc++){
+      if (!dr && !dc) continue;
+      var rr = r+dr, cc = c+dc;
+      if (rr<0||rr>=N||cc<0||cc>=N) continue;
+      out.push(idx(rr,cc));
+    }
+    return out;
+  }
+
+  function placeWord(word, letters){
+    var tries = 0;
+    while (tries++ < 30){
+      var start = Math.floor(Math.random()*16);
+      var used = {};
+      var cells = [];
+      var cur = start;
+      used[cur] = true;
+      cells.push(cur);
+      var ok = true;
+      for (var i=1;i<word.length;i++){
+        var opts = shuffle(neighbours(cur).filter(function(n){ return !used[n] && (letters[n] === null || letters[n] === word[i]); }));
+        if (!opts.length){ ok = false; break; }
+        cur = opts[0];
+        used[cur] = true;
+        cells.push(cur);
+      }
+      if (!ok) continue;
+      if (letters[cells[0]] !== null && letters[cells[0]] !== word[0]) continue;
+      for (var k=0;k<cells.length;k++) letters[cells[k]] = word[k];
+      return true;
+    }
+    return false;
+  }
+
+  function buildBoard(){
+    var letters = new Array(16).fill(null);
+    var pool = shuffle(WORDS.filter(function(w){ return w.length === 4 || w.length === 5; })).slice(0, 40);
+    var placed = 0;
+    for (var i=0;i<pool.length && placed < 4;i++){
+      if (placeWord(pool[i], letters)) placed++;
+    }
+    for (var j=0;j<16;j++) if (letters[j] === null) letters[j] = LETTERS[Math.floor(Math.random()*LETTERS.length)];
+    return letters;
+  }
+
+  function allWords(letters){
+    var out = {};
+    function walk(i, str, used){
+      if (str.length >= 3 && DICT[str]) out[str] = true;
+      if (str.length >= 5) return;
+      neighbours(i).forEach(function(n){
+        if (used[n]) return;
+        used[n] = true;
+        walk(n, str + letters[n], used);
+        used[n] = false;
+      });
+    }
+    for (var i=0;i<16;i++){
+      var used = {}; used[i] = true;
+      walk(i, letters[i], used);
+    }
+    return Object.keys(out);
+  }
+
+  function newRound(){
+    var letters;
+    var words;
+    var guard = 0;
+    do {
+      letters = buildBoard();
+      words = allWords(letters);
+      guard++;
+    } while (words.length < 8 && guard < 40);
+    board = letters;
+    timeLeft = 120; score = 0; found = []; path = []; over = false;
+    if (tick){ clearInterval(tick); tick = null; }
+    NQ.hide();
+    draw(); hud();
+    NQ.say('Drag across neighbouring letters to make a word.');
+  }
+
+  function hud(){
+    scoreEl.textContent = score;
+    var m = Math.floor(timeLeft/60), s = Math.max(0, Math.floor(timeLeft%60));
+    timeEl.textContent = m + ':' + ('0'+s).slice(-2);
+    countEl.textContent = found.length;
+    bestEl.textContent = stats.best || 0;
+  }
+
+  function draw(){
+    gridEl.innerHTML = '';
+    board.forEach(function(ch, i){
+      var d = document.createElement('div');
+      d.className = 'bg-cell' + (path.indexOf(i) !== -1 ? ' on' : '');
+      d.textContent = ch.toUpperCase();
+      d.setAttribute('data-i', i);
+      gridEl.appendChild(d);
+    });
+    foundEl.innerHTML = '';
+    found.forEach(function(w){
+      var c = document.createElement('span');
+      c.className = 'bg-chip';
+      c.textContent = w;
+      foundEl.appendChild(c);
+    });
+    wordEl.textContent = path.length ? path.map(function(i){ return board[i].toUpperCase(); }).join('') : '\u00a0';
+  }
+
+  function submit(){
+    var word = path.map(function(i){ return board[i]; }).join('');
+    path = [];
+    if (word.length < 3){ draw(); NQ.say('Three letters is the minimum.'); return; }
+    if (found.indexOf(word) !== -1){ draw(); NQ.say('Already found that one.'); return; }
+    if (!DICT[word]){ draw(); NQ.say(word.toUpperCase() + ' is not in the word list.'); return; }
+    found.push(word);
+    score += word.length === 3 ? 1 : (word.length === 4 ? 2 : 4);
+    draw(); hud();
+    NQ.say(word.toUpperCase() + ' scores ' + (word.length === 3 ? 1 : (word.length === 4 ? 2 : 4)) + '.');
+  }
+
+  function startClock(){
+    if (tick) return;
+    tick = setInterval(function(){
+      if (NQ.paused || over) return;
+      timeLeft -= 0.5;
+      if (timeLeft <= 0){
+        timeLeft = 0;
+        endRound();
+      }
+      hud();
+    }, 500);
+  }
+
+  function endRound(){
+    if (over) return;
+    over = true;
+    if (tick){ clearInterval(tick); tick = null; }
+    if (score > (stats.best || 0)) stats.best = score;
+    stats.rounds = (stats.rounds || 0) + 1;
+    NQ.save(KEY, stats);
+    hud();
+    NQ.show('Time up', 'You scored ' + score + ' with ' + found.length + ' words. Best ' + stats.best + '.', 'New board', newRound);
+    NQ.say('Round over. Score ' + score + '.');
+  }
+
+  function cellFromEvent(e){
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    if (!el || !el.getAttribute) return null;
+    var i = el.getAttribute('data-i');
+    return i === null ? null : +i;
+  }
+
+  function addCell(i){
+    if (i === null || over || NQ.paused) return;
+    if (path.length && path[path.length-1] === i) return;
+    if (path.indexOf(i) !== -1) return;
+    if (path.length && neighbours(path[path.length-1]).indexOf(i) === -1) return;
+    path.push(i);
+    startClock();
+    draw();
+  }
+
+  gridEl.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    dragging = true;
+    path = [];
+    addCell(cellFromEvent(e));
+  });
+  window.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    addCell(cellFromEvent(e));
+  });
+  window.addEventListener('pointerup', function(){
+    if (!dragging) return;
+    dragging = false;
+    submit();
+  });
+  document.getElementById('restart').addEventListener('click', newRound);
+
+  newRound();
+
+  window.__game = {
+    state: function(){
+      return { board: board.slice(), score: score, found: found.slice(), timeLeft: timeLeft, over: over,
+               words: allWords(board).length, best: stats.best || 0 };
+    },
+    newRound: newRound,
+    addCell: addCell,
+    submit: submit,
+    wordsOnBoard: function(){ return allWords(board); },
+    endRound: endRound
+  };
+})();
+
+</script>
+</body>
+</html>

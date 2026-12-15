@@ -1,0 +1,54 @@
+{
+ "name": "Killer Sudoku",
+ "category": "Logic",
+ "title": "Killer Sudoku - Free Online Sudoku with Cages",
+ "h1": "Killer Sudoku - Sudoku Plus Cage Sums",
+ "tagline": "Fill the grid, and make every dashed cage add up.",
+ "metaDescription": "Play Killer Sudoku free online. A 9x9 grid where rows, columns, boxes and cage sums all have to agree. Fresh puzzle every round, digits pad for phones. किलर सुडोकू मुफ़्त खेलें।",
+ "keywords": [
+  "killer sudoku",
+  "sudoku with cages",
+  "free sudoku online",
+  "sudoku puzzle",
+  "logic puzzle game",
+  "number puzzle",
+  "किलर सुडोकू",
+  "सुडोकू",
+  "brain puzzle online"
+ ],
+ "related": [
+  "sudoku",
+  "nonogram",
+  "lightsout"
+ ],
+ "controls": {
+  "mobile": "Tap a cell, then tap a digit on the pad. Tap erase to clear a cell.",
+  "desktop": "Click a cell and click a digit, or type 1 to 9.",
+  "keyboard": "1 to 9 fill, Backspace clears, arrows move, R restarts."
+ },
+ "howToPlay": [
+  "The grid is nine by nine, split into nine boxes of nine.",
+  "Every row, every column and every box must hold the digits 1 to 9 exactly once.",
+  "On top of that, the grid is split into cages: groups of cells outlined and labelled with a total.",
+  "The digits in a cage must add up to the number in its corner.",
+  "A digit can repeat inside a cage, as long as the row, column and box rules allow it.",
+  "Fill every cell to finish the puzzle."
+ ],
+ "scores": {
+  "type": "localStorage",
+  "key": "killersudoku.stats"
+ },
+ "features": [
+  "cage sums",
+  "givens to start",
+  "digit pad for phones",
+  "solved count saved",
+  "auto-pause on tab hide"
+ ],
+ "slug": "killersudoku",
+ "entry": "index.html",
+ "logo": "/games/killersudoku/logo.svg",
+ "screenshot": "/games/killersudoku/screenshot-1.png",
+ "dependencies": [],
+ "offline": true
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Word Grid">
+  <rect width="64" height="64" rx="14" fill="#161226"/>
+  <g fill="#f7f4ec">
+    <rect x="9" y="9" width="10" height="10" rx="2.5"/><rect x="22" y="9" width="10" height="10" rx="2.5"/>
+    <rect x="35" y="9" width="10" height="10" rx="2.5"/>
+    <rect x="9" y="22" width="10" height="10" rx="2.5"/><rect x="22" y="22" width="10" height="10" rx="2.5"/>
+    <rect x="9" y="35" width="10" height="10" rx="2.5"/>
+  </g>
+  <rect x="35" y="22" width="10" height="10" rx="2.5" fill="#6ee7ff"/>
+  <rect x="22" y="35" width="10" height="10" rx="2.5" fill="#c7ee6e"/>
+  <rect x="35" y="35" width="10" height="10" rx="2.5" fill="#c7ee6e"/>
+  <path d="M14 14 L27 27 L40 27" stroke="#c7ee6e" stroke-width="2.4" fill="none"/>
+</svg>
