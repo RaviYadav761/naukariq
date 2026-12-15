@@ -1,4 +1,4 @@
-/* Project Eternity v0.11.0 build koi-chala-gaya */
+/* Project Eternity v0.12.0 build izzat-ka-asar */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -4804,6 +4804,17 @@ window.PE = window.PE || {};
         this.announce('Chunav result: ' + (w ? w.short : winner) + ' naya pradhan. ' + tally.vikram + '-' + tally.sunita, 'chunav');
         PE.Sim.pushEvent({ kind: 'event', text: 'Chunav khatam: ' + (w ? w.short : winner) + ' pradhan chuna gaya (' + tally.vikram + '-' + tally.sunita + ')', icon: 'event' });
         this.state.history.push({ type: 'chunav', day: act.day, winner: winner, tally: tally });
+        // Din 12: tumhare support ka kya asar hua
+        if (PE.Drift) {
+          if (this.game.player.supported === winner) {
+            if (PE.Standing) { PE.Standing.note('votes', 1); PE.Standing.note('helps', 1); }
+            PE.Drift.add('Chunav: ' + (w ? w.short : winner) + ' jeeta - tumhare support ka asar raha (' + tally.vikram + '-' + tally.sunita + ')', 'aam', winner, PE.Sim.clock.minuteOfDay);
+          } else if (this.game.player.supported) {
+            PE.Drift.add('Chunav: ' + (w ? w.short : winner) + ' jeeta - tumhara support kaam nahi aaya (' + tally.vikram + '-' + tally.sunita + ')', 'aam', winner, PE.Sim.clock.minuteOfDay);
+          } else {
+            PE.Drift.add('Chunav: ' + (w ? w.short : winner) + ' naya pradhan (' + tally.vikram + '-' + tally.sunita + ')', 'aam', winner, PE.Sim.clock.minuteOfDay);
+          }
+        }
       }
 
       if (type === 'mela') {
@@ -4826,6 +4837,42 @@ window.PE = window.PE || {};
     },
 
     // ---------- player actions ----------
+    // Din 12: tumhari izzat tumhari baat ka wazan badhati hai
+    supportWeight: function () {
+      if (!PE.Standing) return 1;
+      if (PE.Standing.distrusted()) return 0;        // koi sunta hi nahi
+      if (PE.Standing.knowsWell()) return 2;         // log tumhari baat maante hain
+      return 1;
+    },
+
+    // Din 12: mela me logon se milna (din me ek baar)
+    melaMeet: function () {
+      var g = this.game;
+      if (!this.isMela()) return { ok: false, msg: 'Abhi mela nahi chal raha' };
+      var day = PE.Sim.clock.day;
+      if (g.player.lastMelaMeet === day) return { ok: false, msg: 'Aaj mela me mil chuke ho. Kal aana.' };
+      if (PE.Standing && PE.Standing.distrusted()) {
+        return { ok: false, msg: 'Log tumhe pehchante nahi - koi ruk kar baat nahi karta' };
+      }
+      g.player.lastMelaMeet = day;
+      var pool = PE.Sim.agents.slice();
+      var picks = [];
+      for (var i = 0; i < 3 && pool.length; i++) {
+        picks.push(pool.splice(Math.floor(PE.Sim.rnd() * pool.length), 1)[0]);
+      }
+      picks.forEach(function (a) {
+        a.relShift('player', 3); a.moodShift(2);
+        a.remember('Mela me tumse mila', 'player', 1, 2, PE.Sim.clock);
+      });
+      if (PE.Standing) PE.Standing.note('talks', 3);
+      if (PE.Standing && PE.Standing.knowsWell() && PE.Drift) {
+        PE.Drift.add('Mela me logon ne tumhe naam se bulaya - ' + picks.map(function (a) { return a.short; }).join(', '),
+          'aam', null, PE.Sim.clock.minuteOfDay);
+      }
+      PE.Sim.pushEvent({ kind: 'help', text: g.player.name + ' mela me ' + picks.length + ' logon se mila', icon: 'event' });
+      return { ok: true, n: picks.length, msg: 'Mela me ' + picks.length + ' logon se mile - rishta badha' };
+    },
+
     support: function (candidateId) {
       var g = this.game;
       if (!this.isChunav()) return { ok: false, msg: 'Abhi chunav nahi chal raha' };
@@ -4839,8 +4886,9 @@ window.PE = window.PE || {};
         if (!side) return;
         if (side === candidateId) { a.relShift('player', 3); a.moodShift(2); }
         else { a.relShift('player', -2); }
-        // your word can swing a few votes
-        if (side !== candidateId && a.rel.player > 20 && a.rnd() < 0.4) {
+        // your word can swing a few votes - izzat jitni zyada, asar utna
+        var swing = self.supportWeight();
+        if (side !== candidateId && swing > 0 && a.rel.player > (swing > 1 ? 8 : 25) && a.rnd() < 0.4 * swing) {
           self.state.votes[a.id] = candidateId;
           a.remember('Tumhare kehne par maine ' + cand.short + ' ko vote diya', 'player', 1, 2.5, PE.Sim.clock);
         }
@@ -4947,7 +4995,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.11.0';
+  var VERSION = '0.12.0';
 
   var Save = {
     KEY: 'slot1',
@@ -4974,7 +5022,8 @@ window.PE = window.PE || {};
           inventory: game.player.inventory || {},
           lastWork: game.player.lastWork || {},
           supported: game.player.supported || null,
-          debt: game.player.debt || 0
+          debt: game.player.debt || 0,
+          lastMelaMeet: game.player.lastMelaMeet || 0
         },
         shops: (PE.Econ ? PE.Econ.shops.map(function (s) { return { id: s.id, stock: s.stock, ledger: s.ledger || null, closedUntil: s.closedUntil || 0 }; }) : []),
         drift: (PE.Drift ? PE.Drift.serialize() : null),
@@ -5062,6 +5111,7 @@ window.PE = window.PE || {};
         game.player.lastWork = data.player.lastWork || {};
         game.player.supported = data.player.supported || null;
         game.player.debt = typeof data.player.debt === 'number' ? data.player.debt : 0;
+        game.player.lastMelaMeet = typeof data.player.lastMelaMeet === 'number' ? data.player.lastMelaMeet : 0;
       }
       // older saves (v0.2 / v0.3) have no events block: start clean instead of crashing
       if (PE.Events) {
@@ -5838,6 +5888,21 @@ window.PE = window.PE || {};
           card.innerHTML = '<b>' + def.name + ' chal raha hai</b>' +
             '<div class="muted" style="margin-top:4px">' + U.esc(def.blurb) + '</div>' +
             '<div class="muted" style="margin-top:6px">' + U.fmtClock(act.startMin) + ' se ' + U.fmtClock(act.endMin) + ' tak · ' + PE.Sim.locName(def.place) + '</div>';
+          if (act.type === 'mela') {
+            card.innerHTML += '<div class="muted" style="margin-top:6px">Bhid me logon se milo - rishte badhte hain, izzat wale ko log naam se bulate hain.</div>';
+            var metToday = g.player.lastMelaMeet === PE.Sim.clock.day;
+            var noFace = !!(PE.Standing && PE.Standing.distrusted());
+            if (noFace) card.innerHTML += '<div class="muted" style="margin-top:6px">Izzat itni kam hai ki log tumhe pehchante nahi. Kaam aur baat se izzat banao.</div>';
+            var mbtn = el('button', 'btn primary', noFace ? 'Koi pehchanta nahi' : (metToday ? 'Aaj mil chuke ho' : 'Logon se milo'));
+            mbtn.style.marginTop = '10px';
+            mbtn.disabled = noFace || metToday;
+            mbtn.addEventListener('click', function () {
+              var r = E.melaMeet();
+              self.toast(r.msg, 3200);
+              self.openPanel('kasba');
+            });
+            card.appendChild(mbtn);
+          }
         } else {
           card.innerHTML = '<b>Abhi koi event nahi</b><div class="muted" style="margin-top:4px">Kasba apne roz ke kaam me laga hai.</div>';
         }
@@ -6142,6 +6207,7 @@ window.PE = window.PE || {};
           '<div class="kv"><span>Naye log</span><b>Din 4 aur Din 9 par</b></div>' +
           '<div class="kv"><span>Izzat</span><b>0-100, kasbe ka samajh</b></div>' +
           '<div class="kv"><span>Aana-jaana</span><b>log aate aur jaate hain</b></div>' +
+          '<div class="kv"><span>Mela/Chunav</span><b>izzat ka asar</b></div>' +
           '<div class="kv"><span>Kaam</span><b>8 jagah, 2 kasbon me</b></div>' +
           '<div class="kv"><span>Save</span><b>' +
             (PE.store.mode === 'idb' ? 'IndexedDB' : PE.store.mode === 'local' ? 'localStorage' : 'memory only') +
@@ -6166,7 +6232,8 @@ window.PE = window.PE || {};
           'Din 8: kasba tumhare bina bhi badalta hai - roz logon ka paisa ghatta-badhta hai, koi ameer hota hai koi dabta hai, dukaan do din band hoti hai aur khulti hai, aur har badlav ki khabar menu me milti hai.<br>' +
           'Din 9: naya aadmi kasbe me aata hai - Din 4 par Mohan Lal (halwai) aur Din 9 par Rehana Bano (silai). Aane ki khabar sabse upar, apna ghar-kiraya, apna kaam, purane logon se rishte, aur wo bhi khabar aur hisaab me ginte hain.<br>' +
           'Din 10: kasba tumhe kaise dekhta hai - izzat 0-100, jo rishton, kaam, kharid-bech, madad aur khabar se banti hai. Usse daam kam-zyada hota hai, izzat par udhaar milti hai, aur log apni asli baat batate hain.<br>' +
-          'Din 11 (ab): koi kasba chhod kar chala jata hai - paisa na ho, guzara mushkil ho, ya shehar se naukri ka bulawa aa jaye. Jaane ki khabar, dost ki yaad, aur "wo kahan hai" poochne par jawab.</p>';
+          'Din 11: koi kasba chhod kar chala jata hai - paisa na ho, guzara mushkil ho, ya shehar se naukri ka bulawa aa jaye. Jaane ki khabar, dost ki yaad, aur "wo kahan hai" poochne par jawab.<br>' +
+          'Din 12 (ab): izzat ka asar mela aur chunav par - mela me logon se milo (izzat wale ko naam se bulate hain), aur chunav me tumhara support izzat ke hisaab se wazan rakhta hai. Result ki khabar bhi aati hai.</p>';
         body.appendChild(p);
         var lim = el('div', 'card');
         lim.innerHTML = '<b>Jo abhi nahi hai</b><p class="muted">' +
@@ -7222,7 +7289,7 @@ window.PE = window.PE || {};
         leaver.money = 10;                            // paisa khatam -> udhaar
         leaver.arrivedOn = 0;                         // wo kaafi din se yahan hai
         leaver.rel.ramesh = 30;                       // Ramesh se dosti thi
-        D11.poorDays.mohan = 2;                       // do din se udhaar par guzara
+        D11.poorDays.mohan = 3;                       // teen din se udhaar par guzara
         D11.lowDays = {};
         var moneySnap11 = PE.Sim.agents.map(function (a) { return a.money; });
         PE.Sim.agents.forEach(function (a) { if (a.id !== 'mohan') { a.money = 3000; D11.poorDays[a.id] = 0; } });
@@ -7253,6 +7320,53 @@ window.PE = window.PE || {};
       } else {
         check('teen din paisa na ho to log chala jata hai', false, 'mohan nahi mila');
       }
+
+      // ---- Din 12: izzat ka asar mele aur chunav par ----
+      var St12 = PE.Standing;
+      var stSnap12 = JSON.parse(JSON.stringify(St12.state));
+      var relSnap12 = PE.Sim.agents.map(function (a) { return a.rel.player; });
+      var supSnap12 = this.player.supported, melaSnap12 = this.player.lastMelaMeet || 0;
+      var keepDay12 = PE.Sim.clock.day;
+      // izzat zyada: baat ka wazan 2
+      St12.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = 60; });
+      check('izzat se baat ka wazan badhta hai', PE.Events.supportWeight() === 2, PE.Events.supportWeight());
+      // izzat kam: koi sunta nahi
+      St12.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = -95; });
+      check('kam izzat par baat ka wazan 0', PE.Events.supportWeight() === 0, PE.Events.supportWeight() + ' izzat ' + St12.score());
+      // mela me milna
+      PE.Events.reset();
+      PE.Sim.clock.day = 3;
+      PE.Events.start('mela');
+      St12.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = 50; });
+      var meet = PE.Events.melaMeet();
+      check('mela me logon se milte hain', meet.ok && meet.n === 3, meet.msg);
+      var meet2 = PE.Events.melaMeet();
+      check('mela me din me ek hi baar', !meet2.ok, meet2.msg);
+      PE.Events.end();
+      PE.Events.start('mela');
+      St12.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = -95; });
+      this.player.lastMelaMeet = 0;
+      var meet3 = PE.Events.melaMeet();
+      check('kam izzat par mela me koi nahi milta', !meet3.ok && /pehchante nahi/.test(meet3.msg), meet3.msg);
+      PE.Events.end();
+      // chunav: tumhare support ka asar khabar me
+      PE.Events.reset(); PE.Sim.clock.day = 4;
+      this.player.supported = null;
+      PE.Events.start('chunav');
+      var cands12 = PE.Events.candidates();
+      var sup12 = PE.Events.support(cands12[0]);
+      var kbBefore12 = PE.Drift.khabar.length;
+      PE.Events.end();
+      var kb12 = PE.Drift.khabar.slice(kbBefore12).map(function (k) { return k.text; }).join(' | ');
+      check('chunav ke baad khabar aati hai', /Chunav:/.test(kb12), kb12.slice(0, 60));
+      check('support ka asar khabar me likha hai', /tumhare support ka asar|tumhara support kaam nahi aaya/.test(kb12), kb12.slice(0, 70));
+      PE.Events.reset();
+      // wapas
+      this.player.supported = supSnap12;
+      this.player.lastMelaMeet = melaSnap12;
+      PE.Sim.clock.day = keepDay12;
+      PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap12[i] || 0; });
+      St12.state = stSnap12;
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));
