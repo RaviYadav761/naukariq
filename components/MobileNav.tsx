@@ -27,7 +27,7 @@ export default function MobileNav({ links, active = '' }: { links: [string, stri
         onClick={() => setOpen(true)}
         aria-label="Open menu"
         aria-expanded={open}
-        className="grid h-9 w-9 place-items-center rounded-full border border-line bg-surf text-txt hover:bg-chip"
+        className="grid h-11 w-11 place-items-center rounded-[8px] border border-line bg-surf text-txt hover:bg-chip"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-[18px] w-[18px]">
           <path d="M4 7h16M4 12h16M4 17h16" />
@@ -46,7 +46,7 @@ export default function MobileNav({ links, active = '' }: { links: [string, stri
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close menu"
-                className="grid h-9 w-9 place-items-center rounded-full border border-line text-txt hover:bg-chip"
+                className="grid h-11 w-11 place-items-center rounded-[8px] border border-line text-txt hover:bg-chip"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-[18px] w-[18px]">
                   <path d="M6 6l12 12M18 6 6 18" />
@@ -62,7 +62,7 @@ export default function MobileNav({ links, active = '' }: { links: [string, stri
                     key={href}
                     href={href}
                     onClick={() => setOpen(false)}
-                    className={`rounded-xl px-3 py-2.5 text-[14px] transition-colors ${
+                    className={`flex min-h-[44px] items-center rounded-[8px] px-3 text-[14px] transition-colors ${
                       on ? 'bg-chip font-semibold text-txt' : 'text-mut hover:bg-chip hover:text-txt'
                     }`}
                   >
@@ -78,7 +78,7 @@ export default function MobileNav({ links, active = '' }: { links: [string, stri
                 name="q"
                 placeholder="Search launches"
                 aria-label="Search launches"
-                className="w-full rounded-xl border border-line bg-surf2 px-3 py-2.5 text-[13px] text-txt placeholder:text-dim focus:border-ink focus:outline-none"
+                className="field h-11 w-full"
               />
             </form>
 

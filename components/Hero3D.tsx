@@ -64,7 +64,7 @@ export default function Hero3D({ scores, className = '' }: { scores: number[]; c
       const colors = new Float32Array(N * 3);
       const sizes = new Float32Array(N);
       const ink = new THREE.Color('#2B2E22');
-      const lime = new THREE.Color('#B9E64A');
+      const accent = new THREE.Color('#FF4F2E');
       const gold = new THREE.Color('#6E8B24');
 
       for (let i = 0; i < N; i++) {
@@ -76,7 +76,7 @@ export default function Hero3D({ scores, className = '' }: { scores: number[]; c
         positions[i * 3 + 1] = r * Math.cos(phi) * 0.86;
         positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
         const s = Math.max(0, Math.min(100, scores[i] || 0));
-        const c = s >= 97 ? lime : s >= 80 ? gold : ink;
+        const c = s >= 97 ? accent : s >= 80 ? gold : ink;
         colors[i * 3] = c.r;
         colors[i * 3 + 1] = c.g;
         colors[i * 3 + 2] = c.b;

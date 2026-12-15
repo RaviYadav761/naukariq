@@ -45,17 +45,16 @@ export default function SearchClient({ rows, cats }: { rows: SearchRow[]; cats: 
         placeholder="Search launches, for example: video, ai, 2026-12"
         aria-label="Search launches"
         autoComplete="off"
-        className="mt-5 w-full rounded-xl border border-line bg-surf px-4 py-3 text-[13px] text-txt placeholder:text-dim focus:border-ink focus:outline-none"
+        className="field mt-5 h-11 w-full"
       />
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <div className="strip mt-3">
         {([['', 'All']] as [string, string][]).concat(cats).map(([c, n]) => (
           <button
             key={c || 'all'}
             type="button"
             onClick={() => setCat(c)}
-            className={`rounded-xl border px-2.5 py-1.5 text-[11.5px] ${
-              cat === c ? 'border-ink text-txt' : 'border-line bg-surf text-mut hover:text-txt'
-            }`}
+            aria-pressed={cat === c}
+            className={`pill min-h-[36px] ${cat === c ? '' : 'bg-surf'}`}
           >
             {n} <span className="ml-1 text-dim">{c ? rows.filter((r) => r.category === c).length : rows.length}</span>
           </button>
@@ -65,7 +64,7 @@ export default function SearchClient({ rows, cats }: { rows: SearchRow[]; cats: 
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as 't' | 'd' | 'n')}
-            className="rounded-lg border border-line bg-surf px-2 py-1 text-[11.5px] text-txt focus:border-ink focus:outline-none"
+            className="field h-9"
           >
             <option value="t">Launch traction</option>
             <option value="d">Newest first</option>

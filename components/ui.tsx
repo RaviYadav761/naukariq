@@ -13,7 +13,7 @@ import {
 } from '@/lib/data';
 
 /** One container width for the whole site. */
-export const WRAP = 'mx-auto w-full max-w-[1180px] px-5 sm:px-7';
+export const WRAP = 'mx-auto w-full max-w-[1240px] px-5 sm:px-6';
 
 export const NAV_LINKS: [string, string][] = [
   ['/latest/?range=week', 'This week'],
@@ -80,7 +80,7 @@ export function Mark() {
 
 export function Nav({ active = '' }: { active?: string }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-line/80 bg-bg/80 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur-md">
       <div className={`${WRAP} flex h-[64px] items-center gap-3`}>
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <Mark />
@@ -100,8 +100,11 @@ export function Nav({ active = '' }: { active?: string }) {
                 // /games/ is a static page, not a Next route: prefetching it asks
                 // for an RSC payload that does not exist and logs a 404.
                 prefetch={href === '/games/' ? false : undefined}
-                className={`whitespace-nowrap rounded-full px-2.5 py-[7px] text-[12px] transition-colors ${wideOnly ? 'hidden 2xl:block ' : ''}${
-                  on ? 'bg-chip font-semibold text-txt' : 'text-mut hover:bg-chip/70 hover:text-txt'
+                aria-current={on ? 'page' : undefined}
+                className={`relative flex h-9 items-center whitespace-nowrap rounded-[6px] px-2.5 text-[12.5px] transition-colors ${wideOnly ? 'hidden 2xl:block ' : ''}${
+                  on
+                    ? 'font-semibold text-txt after:absolute after:inset-x-2.5 after:-bottom-[1px] after:h-[2px] after:bg-accent2'
+                    : 'text-mut hover:bg-chip/60 hover:text-txt'
                 }`}
               >
                 {label}
@@ -112,7 +115,7 @@ export function Nav({ active = '' }: { active?: string }) {
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <form action="/search/" method="get" role="search" className="hidden lg:block">
-            <div className="flex items-center gap-2 rounded-full border border-line bg-surf px-3 py-[6px] focus-within:border-ink">
+            <div className="flex h-9 items-center gap-2 rounded-[8px] border border-line bg-surf px-3 transition-colors focus-within:border-ink">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-[14px] w-[14px] text-dim">
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-3.2-3.2" strokeLinecap="round" />
@@ -129,7 +132,7 @@ export function Nav({ active = '' }: { active?: string }) {
           <ThemeToggle />
           <Link
             href="/submit/"
-            className="hidden min-h-[38px] rounded-full bg-ink px-4 py-[9px] text-[12.5px] font-semibold text-onink transition-all hover:bg-[#2A2C22] active:translate-y-px sm:block"
+            className="btn btn-primary hidden sm:inline-flex"
           >
             Submit a launch
           </Link>
@@ -280,7 +283,7 @@ export function LaunchCard({ r }: { r: Row }) {
   return (
     <Link
       href={`/site/${r.slug}/`}
-      className="lift group flex min-w-0 flex-col gap-3 overflow-hidden rounded-[18px] border border-line bg-surf p-4 shadow-[0_1px_2px_rgba(18,20,15,0.04)]"
+      className="lift group flex min-w-0 flex-col gap-3 overflow-hidden rounded-[12px] border border-line bg-surf2 p-4"
     >
       {r.hasShot ? (
         // Only the top of the screenshot is shown: at card size the whole page
@@ -355,9 +358,8 @@ export function LaunchCardFeatured({ r, label, note }: { r: Row; label?: string;
   return (
     <Link
       href={`/site/${r.slug}/`}
-      className="lift group relative flex h-full flex-col gap-4 overflow-hidden rounded-[22px] border border-line bg-surf p-6"
+      className="lift group relative flex h-full flex-col gap-4 overflow-hidden surface p-6"
     >
-      <span aria-hidden className="absolute -right-6 -top-8 h-28 w-28 rounded-full bg-lime/25 blur-2xl" />
       {label ? (
         <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">{label}</span>
       ) : null}
@@ -434,37 +436,33 @@ export function LaunchRow({ r }: { r: Row }) {
 }
 
 export function StatStrip() {
-  // Every number here is counted from the data at build time, so the strip can never
-  // drift from the hero line above it.
-  // sourceLabel() is the one mapping the whole site uses, so this count can never
-  // disagree with the source strip or the rankings page.
+  // Every number here is counted from the data at build time, so the line can never
+  // drift from the hero copy above it. One line of facts, not four boxes.
   const sources = new Set(ROWS.map((r) => sourceLabel(r.source)));
-  const stats: [string, string][] = [
+  const facts: [string, string][] = [
     [String(ROWS.length), 'launches tracked'],
     [String(sources.size), 'sources'],
     [String(CATS.length), 'categories'],
-    [String(API_ROWS.length), 'free APIs listed'],
+    [String(API_ROWS.length), 'free APIs'],
   ];
   return (
-    <div className="grid grid-cols-2 gap-x-5 gap-y-6 border-y border-line py-6 sm:grid-cols-4">
-      {stats.map(([n, l], i) => (
-        <Reveal key={l} delay={i * 60}>
-          <div className="disp text-[34px] leading-none tabular-nums tracking-[-0.05em]">{n}</div>
-          <div className="mt-2 text-[10.5px] uppercase tracking-[0.13em] text-dim">{l}</div>
-        </Reveal>
+    <p className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-line pt-3 text-[12.5px] text-dim">
+      {facts.map(([n, l], i) => (
+        <span key={l} className="inline-flex items-baseline gap-1.5">
+          {i > 0 ? <span aria-hidden className="mr-1 text-line2">·</span> : null}
+          <span className="num text-[13px] font-medium text-txt">{n}</span>
+          <span>{l}</span>
+        </span>
       ))}
-    </div>
+    </p>
   );
 }
 
 export function SectionTitle({ children, note, num }: { children: React.ReactNode; note?: React.ReactNode; num?: string }) {
   return (
-    <Reveal className="mt-14 mb-4">
-      <h2 className="disp flex items-baseline gap-3 text-[25px] tracking-[-0.035em] sm:text-[30px]">
-        {num ? <span className="text-[11px] font-semibold tabular-nums text-dim">{num}</span> : null}
-        <span>{children}</span>
-      </h2>
-      {note ? <p className="mt-2 max-w-[68ch] text-[13px] leading-relaxed text-dim">{note}</p> : null}
+    <Reveal className="mt-14 mb-4 border-t border-line pt-5">
+      <h2 className="disp text-[27px] leading-[1.05] sm:text-[33px]">{children}</h2>
+      {note ? <p className="mt-2 max-w-[70ch] text-[13px] leading-relaxed text-dim">{note}</p> : null}
     </Reveal>
   );
 }
@@ -479,9 +477,9 @@ export function Tag({ children }: { children: React.ReactNode }) {
 
 export function Facts({ items }: { items: [string, React.ReactNode][] }) {
   return (
-    <dl className="my-6 grid gap-px overflow-hidden rounded-[18px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+    <dl className="my-6 grid gap-px overflow-hidden rounded-[12px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
       {items.map(([dt, dd]) => (
-        <div key={dt} className="min-w-0 bg-surf p-4">
+        <div key={dt} className="min-w-0 bg-surf2 p-4">
           <dt className="mb-1.5 text-[9.5px] uppercase tracking-[0.12em] text-dim">{dt}</dt>
           <dd className="text-[12.5px] leading-snug text-txt">{dd}</dd>
         </div>
@@ -535,15 +533,13 @@ export function RowList({ items, showCat = true }: { items: Row[]; showCat?: boo
 
 export function CatNav({ active = '' }: { active?: string }) {
   return (
-    <nav className="mt-5 flex flex-wrap gap-2">
+    <nav className="strip mt-5">
       {CATS.map(([c, n]) => (
         <Link
           key={c}
           href={`/category/${c}/`}
           aria-current={active === c ? 'page' : undefined}
-          className={`rounded-full border px-3 py-1.5 text-[11.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
-            active === c ? 'border-ink bg-ink text-onink' : 'border-line bg-surf text-mut hover:border-line2 hover:text-txt'
-          }`}
+          className="pill"
         >
           {n} <span className={active === c ? 'opacity-70' : 'text-dim'}>{ROWS.filter((r) => r.category === c).length}</span>
         </Link>
@@ -559,15 +555,13 @@ export function MonthLinks({ active, scope }: { active?: string; scope?: string 
   }).filter((x) => x.n >= (scope ? 3 : 1));
   if (!items.length) return null;
   return (
-    <nav className="mt-3 flex flex-wrap gap-2">
+    <nav className="strip mt-3">
       {items.map(({ m, n }) => (
         <Link
           key={m}
           href={scope ? `/category/${scope}/${m}/` : `/month/${m}/`}
           aria-current={active === m ? 'page' : undefined}
-          className={`rounded-full border px-3 py-1.5 text-[11.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
-            active === m ? 'border-ink bg-ink text-onink' : 'border-line bg-surf text-mut hover:text-txt'
-          }`}
+          className="pill"
         >
           {monthName(m)} <span className={active === m ? 'opacity-70' : 'text-dim'}>{n}</span>
         </Link>
@@ -578,7 +572,7 @@ export function MonthLinks({ active, scope }: { active?: string; scope?: string 
 
 export function RelCard({ href, title, sub }: { href: string; title: string; sub: string }) {
   return (
-    <Link href={href} className="lift block rounded-[16px] border border-line bg-surf p-3.5">
+    <Link href={href} className="lift block rounded-[12px] border border-line bg-surf2 p-3.5">
       <b className="block truncate text-[12.5px] text-txt">{title}</b>
       <span className="mt-1 block truncate text-[11px] text-dim">{sub}</span>
     </Link>
@@ -632,14 +626,12 @@ export function ApiLaunchBlock({ apiCat }: { apiCat: string }) {
 
 export function ApiCatNav({ active = '' }: { active?: string }) {
   return (
-    <nav className="mt-5 flex flex-wrap gap-2">
+    <nav className="strip mt-5">
       {API_CATS.filter(([c]) => API_BY_CAT[c]).map(([c, n]) => (
         <Link
           key={c}
           href={`/apis/${c}/`}
-          className={`rounded-full border px-3 py-1.5 text-[11.5px] transition-colors ${
-            active === c ? 'border-ink bg-ink text-onink' : 'border-line bg-surf text-mut hover:text-txt'
-          }`}
+          className="pill"
         >
           {n} <span className={active === c ? 'opacity-70' : 'text-dim'}>{API_BY_CAT[c].length}</span>
         </Link>
@@ -664,17 +656,17 @@ export function Crumbs({ items }: { items: [string, string][] }) {
 }
 
 export function Lede({ children }: { children: React.ReactNode }) {
-  return <p className="max-w-[62ch] text-[15px] leading-[1.65] text-mut sm:text-[16px]">{children}</p>;
+  return <p className="max-w-[62ch] text-[15.5px] leading-[1.6] text-mut sm:text-[16.5px]">{children}</p>;
 }
 
 export function H1({ children }: { children: React.ReactNode }) {
-  return <h1 className="disp mb-3 text-[clamp(30px,5vw,44px)] tracking-[-0.04em]">{children}</h1>;
+  return <h1 className="disp mb-3 text-[clamp(34px,5.2vw,56px)]">{children}</h1>;
 }
 
 export function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-line bg-surf px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
-      <span className="h-1.5 w-1.5 rounded-full bg-lime2" />
+    <p className="eyebrow mb-3 flex items-center gap-2">
+      <span aria-hidden className="h-[2px] w-5 bg-accent2" />
       {children}
     </p>
   );
@@ -686,8 +678,8 @@ export function Tagline({ children }: { children: React.ReactNode }) {
 
 export function Note({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mt-6 rounded-[18px] border border-line bg-surf p-5 shadow-[0_1px_2px_rgba(18,20,15,0.04)]">
-      <div className="border-l-2 border-lime2 pl-4">
+    <div className="mt-6 border-t border-line pt-4">
+      <div className="border-l-2 border-accent2 pl-4">
         <p className="text-[12.5px] leading-relaxed text-mut">{children}</p>
       </div>
     </div>
@@ -695,9 +687,7 @@ export function Note({ children }: { children: React.ReactNode }) {
 }
 
 export function Btn({ href, children, primary = false, external = false }: { href: string; children: React.ReactNode; primary?: boolean; external?: boolean }) {
-  const cls = primary
-    ? 'inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-[9px] text-[12.5px] font-semibold text-onink transition-transform hover:-translate-y-px hover:opacity-90 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg'
-    : 'inline-flex items-center gap-1.5 rounded-full border border-line bg-surf px-4 py-[9px] text-[12.5px] text-mut transition-colors hover:border-line2 hover:text-txt active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg';
+  const cls = primary ? 'btn btn-primary' : 'btn';
   if (external) {
     return <a href={href} rel="nofollow noopener" target="_blank" className={cls}>{children}</a>;
   }

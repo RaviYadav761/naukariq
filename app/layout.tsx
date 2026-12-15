@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter, Inter_Tight, JetBrains_Mono } from 'next/font/google';
+import { Inter, Instrument_Serif, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 import { SITE_CONFIG } from '@/lib/site-config';
 import Script from 'next/script';
@@ -7,11 +7,13 @@ import { ADS, adsLoaded } from '@/lib/ads';
 import VisitCounter from '@/components/VisitCounter';
 import SlashFocus from '@/components/SlashFocus';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap', weight: ['400', '500', '600', '700', '800'] });
-// Display: Inter Tight, so headlines are tight rather than merely big. Numbers get
-// JetBrains Mono with tabular figures, which is the one place a mono face earns its keep.
-const display = Inter_Tight({ subsets: ['latin'], variable: '--font-display', display: 'swap', weight: ['500', '600', '700'] });
-const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap', weight: ['500'] });
+// Three faces, three jobs, and no overlap between them:
+//   Instrument Serif  display only (h1, h2, the wordmark)
+//   Inter             everything that is read
+//   IBM Plex Mono     numbers, ranks, dates and data columns, nothing else
+const inter = Inter({ subsets: ['latin'], variable: '--ff-inter', display: 'swap', weight: ['400', '500', '600', '700'] });
+const display = Instrument_Serif({ subsets: ['latin'], variable: '--ff-display', display: 'swap', weight: ['400'], style: ['normal', 'italic'] });
+const mono = IBM_Plex_Mono({ subsets: ['latin'], variable: '--ff-mono', display: 'swap', weight: ['400', '500'] });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://naukriq.me'),
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'NaukriQ: new launches, ranked by traction' }],
   },
   twitter: { card: 'summary_large_image', images: ['/og-image.png'] },
-  other: { 'theme-color': '#F4F2EC' },
+  other: { 'theme-color': '#F7F6F0' },
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [
@@ -42,8 +44,8 @@ export const metadata: Metadata = {
 
 export const viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F4F2EC' },
-    { media: '(prefers-color-scheme: dark)', color: '#0F0F0E' },
+    { media: '(prefers-color-scheme: light)', color: '#F7F6F0' },
+    { media: '(prefers-color-scheme: dark)', color: '#121210' },
   ],
 };
 

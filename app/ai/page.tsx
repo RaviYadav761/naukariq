@@ -71,16 +71,16 @@ export default function AiHub() {
               below are the tools we checked against the vendor&apos;s own pages, with the date.
             </Lede>
           </div>
-          <div className="rounded-[20px] border border-line bg-surf p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-dim">Jump to a group</p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
+          <div className="border-t border-line pt-3">
+            <p className="eyebrow">Jump to a group</p>
+            <div className="strip mt-3">
               {ALL_GROUPS.map((g) => (
                 <a
                   key={g.id}
                   href={`#${g.id}`}
-                  className="rounded-full border border-line bg-surf2 px-3 py-1.5 text-[11.5px] text-mut hover:border-line2 hover:text-txt"
+                  className="pill"
                 >
-                  {g.name} <span className="text-dim">{g.rows.length}</span>
+                  {g.name} <span className="num text-[11px]">{g.rows.length}</span>
                 </a>
               ))}
             </div>
@@ -93,8 +93,8 @@ export default function AiHub() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {AI_TOOLS.map((t, i) => (
             <Reveal key={t.slug} delay={i * 40}>
-              <Link href={`/ai/${t.slug}/`} className="lift flex h-full flex-col rounded-[18px] border border-line bg-surf p-4">
-                <span className="disp grid h-9 w-9 place-items-center rounded-[10px] bg-ink text-[14px] text-onink">{t.name.charAt(0)}</span>
+              <Link href={`/ai/${t.slug}/`} className="lift flex h-full flex-col rounded-[12px] border border-line bg-surf2 p-4">
+                <span className="grid h-9 w-9 place-items-center rounded-[8px] bg-ink text-[14px] font-semibold text-onink">{t.name.charAt(0)}</span>
                 <p className="mt-3 text-[13px] font-semibold text-txt">{t.name}</p>
                 <p className="text-[10.5px] text-dim">{t.vendor}</p>
                 <p className="mt-2 text-[11.5px] leading-relaxed text-mut">Free tier: {t.free}</p>
@@ -111,15 +111,15 @@ export default function AiHub() {
         <div className="space-y-10">
           {ALL_GROUPS.map((g) => (
             <section key={g.id} id={g.id} className="scroll-mt-24">
-              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-2">
+              <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-2">
                 <h3 className="disp text-[20px] tracking-[-0.03em]">
                   {g.name} <span className="text-[13px] font-medium text-dim">{g.rows.length}</span>
                 </h3>
                 <p className="text-[11px] text-dim">{g.note}</p>
               </div>
-              <ul className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-x-8 gap-y-0 sm:grid-cols-2">
                 {g.rows.map((r) => (
-                  <li key={r.slug} className="border-b border-line/70 py-2.5">
+                  <li key={r.slug} className="border-b border-line py-3">
                     <div className="flex items-baseline gap-2">
                       <Link href={`/site/${r.slug}/`} className="truncate text-[13px] font-semibold text-txt hover:text-accent">
                         {r.name}
@@ -142,7 +142,7 @@ export default function AiHub() {
         </SectionTitle>
         <div className="flex flex-wrap gap-2">
           {[['/rankings/', 'The full ranking'], ['/latest/', 'Newest launches'], ['/ai-pricing/', 'Token prices'], ['/apis/', 'Free APIs']].map(([href, label]) => (
-            <Link key={href} href={href} className="lift rounded-full border border-line bg-surf px-4 py-2 text-[12.5px] text-mut hover:text-txt">
+            <Link key={href} href={href} className="btn">
               {label}
             </Link>
           ))}

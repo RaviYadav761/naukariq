@@ -66,23 +66,24 @@ export default function RankingsPage() {
             rank where the launch owns its domain, and the date it launched.
           </Lede>
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2 border-t border-line pt-3 text-[12.5px] text-dim">
           {[
-            ['Launches ranked', String(ROWS.length)],
-            ['With a Tranco rank', `${withTranco}`],
-            ['Categories', String(CATS.length)],
-            ['Sources', String(sources.length)],
-          ].map(([k, v]) => (
-            <div key={k} className="rounded-[16px] border border-line bg-surf p-3.5">
-              <p className="text-[9.5px] uppercase tracking-[0.12em] text-dim">{k}</p>
-              <p className="disp mt-1.5 text-[24px] leading-none tabular-nums">{v}</p>
-            </div>
+            ['ranked', String(ROWS.length)],
+            ['with a Tranco rank', `${withTranco}`],
+            ['categories', String(CATS.length)],
+            ['sources', String(sources.length)],
+          ].map(([k, v], i) => (
+            <span key={k} className="inline-flex items-baseline gap-1.5">
+              {i > 0 ? <span aria-hidden className="mr-1 text-line2">·</span> : null}
+              <span className="num text-[14px] font-medium text-txt">{v}</span>
+              <span>{k}</span>
+            </span>
           ))}
         </div>
       </div>
 
-      <div className="mt-6 rounded-[20px] border-2 border-ink/10 bg-surf p-5">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-accent">What is being ranked</p>
+      <div className="mt-6 border-l-2 border-accent2 pl-5">
+        <p className="eyebrow">What is being ranked</p>
         <p className="mt-2 max-w-[80ch] text-[14px] leading-relaxed text-txt">
           <b className="font-semibold">Launch traction</b>: the number the announcing platform published for that launch
           (Hacker News points, GitHub stars, Lobsters score, toolhype buzz), put on one 0-100 scale so different platforms
@@ -91,8 +92,8 @@ export default function RankingsPage() {
         </p>
       </div>
 
-      <div className="mt-3 rounded-[20px] border border-line bg-surf p-5">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-accent">And what it is not</p>
+      <div className="mt-5 border-l-2 border-line2 pl-5">
+        <p className="eyebrow">And what it is not</p>
         <p className="mt-2 max-w-[80ch] text-[13px] leading-relaxed text-mut">
           Not a traffic chart. NaukriQ does not measure visits, bounce rate, pages per visit or time on site, so none of
           those numbers appear here, and where a site&apos;s traffic is unknown this page says so instead of estimating it.
@@ -108,13 +109,13 @@ export default function RankingsPage() {
           <Reveal key={r.slug} delay={i * 60} className={i === 0 ? 'lg:row-span-2' : ''}>
             <Link
               href={`/site/${r.slug}/`}
-              className={`lift group flex h-full flex-col rounded-[22px] border border-line bg-surf ${
+              className={`lift group flex h-full flex-col rounded-[12px] border border-line bg-surf2 ${
                 i === 0 ? 'p-6' : 'p-4'
               }`}
             >
               <div className="flex items-start justify-between">
                 <Mark40 domain={r.domain} name={r.name} size={i === 0 ? 56 : 40} />
-                <span className={`disp leading-none text-lime2 ${i === 0 ? 'text-[44px]' : 'text-[28px]'}`}>#{i + 1}</span>
+                <span className={`num leading-none text-accent ${i === 0 ? 'text-[38px]' : 'text-[24px]'}`}>#{i + 1}</span>
               </div>
               <p className={`mt-3 truncate font-semibold text-txt group-hover:text-accent ${i === 0 ? 'text-[22px] tracking-[-0.03em]' : 'text-[15px]'}`}>{r.name}</p>
               <p className="truncate text-[11.5px] text-dim">{r.domain}</p>
@@ -137,7 +138,7 @@ export default function RankingsPage() {
       >
         The full ranking
       </SectionTitle>
-      <div className="overflow-x-auto rounded-[20px] border border-line bg-surf">
+      <div className="overflow-x-auto surface">
         <table className="w-full min-w-[760px] text-left text-[12px]">
           <thead className="bg-surf2 text-[9.5px] uppercase tracking-[0.1em] text-dim">
             <tr>

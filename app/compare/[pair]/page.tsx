@@ -117,7 +117,7 @@ export default async function ComparePage({ params }: { params: Promise<{ pair: 
           <div key={r.slug}>
             <div className="mb-1 text-[11.5px] text-mut">{r.name} · #{r.trank} of {ROWS.length}</div>
             <div className="h-2 overflow-hidden rounded-full bg-surf2">
-              <div className="h-full rounded-full bg-lime" style={{ width: `${width(r)}%` }} />
+              <div className="h-full rounded-full bg-accent2" style={{ width: `${width(r)}%` }} />
             </div>
           </div>
         ))}

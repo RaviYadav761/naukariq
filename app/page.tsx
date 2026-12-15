@@ -8,7 +8,6 @@ import AdSlot from '@/components/AdSlot';
 import HeroClip from '@/components/HeroClip';
 import ModelCompare from '@/components/ModelCompare';
 import { Mark40, Reveal } from '@/components/motion';
-import Hero3D from '@/components/Hero3D';
 import repoData from '@/data/repos.json';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -110,38 +109,49 @@ export default function Home() {
       <Nav active="/" />
       <main className={`${WRAP} pb-24 md:pb-16`}>
         {/* ---------------- hero ---------------- */}
-        <section className="relative grid grid-cols-1 items-start gap-12 overflow-x-clip pb-4 pt-10 lg:grid-cols-12 lg:gap-10 lg:pt-16">
-          <div className="lg:col-span-7 lg:pt-6">
-            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surf px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-accent">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime2 opacity-70" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-lime2" />
-              </span>
-              Checked {prettyDate(TODAY)}
-            </p>
-
-            <h1 className="disp mt-5 text-[clamp(38px,6vw,72px)] leading-[1.02] tracking-[-0.045em]">
+        <section className="relative grid grid-cols-1 items-start gap-10 overflow-x-clip pb-4 pt-8 lg:grid-cols-12 lg:gap-12 lg:pt-14">
+          <div className="lg:col-span-7 lg:pt-2">
+            <h1 className="disp text-[clamp(38px,5.6vw,68px)]">
               New launches,
               <br />
               ranked by <span className="accent-word">traction</span>.
             </h1>
 
-            <p className="mt-5 max-w-[56ch] text-[16px] leading-[1.5] text-txt sm:text-[17px]">
-              A directory of websites and AI tools that just launched, sorted by what each one actually did on its first
-              day rather than by how much traffic it has.
+            {/* One plain sentence: what this is, what the ranking measures, and the
+                two other things the site carries. A visitor should not need a second
+                screen to say what NaukriQ is. */}
+            <p className="mt-5 max-w-[54ch] text-[16.5px] leading-[1.55] text-txt sm:text-[17.5px]">
+              Every website, AI tool and developer launch we track, ordered by the score the platform that announced it
+              published, not by traffic. Plus {API_ROWS.length} free APIs and current AI model pricing.
+            </p>
+
+            <p className="mt-3 max-w-[56ch] text-[13px] leading-relaxed text-mut">
+              <b className="font-semibold text-txt">How the rank works:</b> the score is the platform&apos;s own number
+              (Hacker News points, GitHub stars, Lobsters score, toolhype buzz) put on one 0-100 scale. Nothing is
+              estimated, no row is paid for, and there are no traffic guesses.
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <Link href="/latest/" className="btn btn-primary">
+                Browse all {ROWS.length} launches
+              </Link>
+              <Link href="/rankings/" className="btn">
+                See the full ranking
+              </Link>
+            </div>
+
+            <p className="mt-5 text-[12px] text-dim">
+              Last checked {prettyDate(TODAY)} · <span className="num">{ROWS.length}</span> launches ·{' '}
+              <span className="num">{SOURCE_TALLY.length}</span> sources · updated every morning
             </p>
           </div>
 
           {/* The board is a real slice of the site, over the 3D field of every launch. */}
-          <div className="relative lg:col-span-5 lg:mt-10">
-          <Hero3D
-            scores={ORDER.map((r) => r.score || 0)}
-            className="pointer-events-none absolute -inset-x-10 -inset-y-12 -z-10 h-[calc(100%+6rem)] w-[calc(100%+5rem)] opacity-90"
-          />
+          <div className="relative lg:col-span-5 lg:mt-6">
           <div className="relative">
-            <div className="relative rounded-[22px] border border-line bg-surf/90 p-4 shadow-[0_30px_70px_-46px_rgba(18,20,15,0.4)] backdrop-blur-sm sm:p-5">
+            <div className="relative surface p-4 sm:p-5">
               <div className="flex items-center justify-between border-b border-line pb-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-dim">Live traction board</p>
+                <p className="eyebrow">Live traction board</p>
                 <p className="num text-[10px] uppercase tracking-[0.1em] text-dim">Top 7 of {ROWS.length}</p>
               </div>
               <ul className="divide-y divide-line">
@@ -158,7 +168,7 @@ export default function Home() {
                           </span>
                         </span>
                       </span>
-                      <span className="shrink-0 text-right">
+                      <span className="w-[58px] shrink-0 text-right">
                         <span className="num block text-[11px] font-semibold text-txt">{r.metric_value?.toLocaleString('en-US') || '—'}</span>
                         <span className="block text-[9.5px] uppercase tracking-[0.08em] text-dim">{sourceLabel(r.source)}</span>
                       </span>
@@ -180,15 +190,15 @@ export default function Home() {
 
         {/* ---------------- sources strip ---------------- */}
         <section className="mt-8 border-t border-line pt-4 sm:px-0">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-dim">Scores read from</p>
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5 text-[12px] text-dim">
+            <span className="eyebrow">Scores read from</span>
             {SOURCE_TALLY.map(([name, n]) => (
-              <span key={name} className="inline-flex items-baseline gap-1.5 rounded-full border border-line bg-surf px-2.5 py-1 text-[11.5px] text-mut">
-                <b className="font-semibold text-txt">{name}</b>
-                <span className="tabular-nums text-dim">{n}</span>
+              <span key={name} className="inline-flex items-baseline gap-1.5">
+                <b className="font-semibold text-mut">{name}</b>
+                <span className="num text-[11.5px]">{n}</span>
               </span>
             ))}
-            <span className="ml-auto text-[11px] text-dim">No traffic estimates anywhere on the site.</span>
+            <span className="ml-auto text-[11.5px]">No traffic estimates anywhere on the site.</span>
           </div>
         </section>
 
@@ -198,7 +208,6 @@ export default function Home() {
 
         {/* ---------------- top by traction ---------------- */}
         <SectionTitle
-          num="01"
           note={<>Sorted by what each launch did on its first day, not by who asked nicely. The bar is that score on our
             0-100 scale, not a traffic figure.</>}
         >
@@ -224,7 +233,6 @@ export default function Home() {
 
         {/* ---------------- ranking preview ---------------- */}
         <SectionTitle
-          num="02"
           note={`The first ten rows of the ranking, and the number behind each one. Change is the move in the platform's own count since the snapshot on ${prettyDate(TODAY)}, so most rows show a dash until the next refresh.`}
         >
           The top ten, and the number behind each
@@ -255,37 +263,36 @@ export default function Home() {
 
 
         {/* ---------------- how it works ---------------- */}
-        <SectionTitle num="03" note="Three steps, and nothing hidden: the sources, the score and the date are on every page.">
+        <SectionTitle note="Three steps, and nothing hidden: the sources, the score and the date are on every page.">
           How NaukriQ ranks a launch
         </SectionTitle>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-3">
           {[
             ['01', 'It collects public launches', `Every morning the build reads Show HN, Launch HN, Lobsters, toolhype.dev and new GitHub repositories, then keeps the ones that actually got a launch response.`],
             ['02', 'It reads the platform\'s own number', 'Points, stars, scores and buzz are taken from the platform itself, with the date they were read. A launch with no platform score is listed as having none, not given an estimate.'],
             ['03', 'It puts them on one scale', 'A 0-100 traction score makes a Hacker News thread and a GitHub repository comparable. The original number stays visible next to it, so you can check the maths yourself.'],
           ].map(([n, t, d], i) => (
-            <Reveal key={n} delay={i * 70}>
-              <div className="lift h-full rounded-[20px] border border-line bg-surf p-5">
-                <span className="disp text-[26px] leading-none text-lime2">{n}</span>
-                <p className="mt-3 text-[14px] font-semibold text-txt">{t}</p>
-                <p className="mt-2 text-[12.5px] leading-relaxed text-mut">{d}</p>
+            <Reveal key={n} delay={i * 60}>
+              <div className="h-full border-t-2 border-txt pt-3">
+                <span className="num text-[11.5px] text-accent">{n}</span>
+                <p className="mt-2 text-[14.5px] font-semibold text-txt">{t}</p>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-mut">{d}</p>
               </div>
             </Reveal>
           ))}
         </div>
 
         {/* ---------------- source proof + favicon wall ---------------- */}
-        <SectionTitle num="04" note="Each source, the number it publishes, and how many launches in this directory came from it.">
+        <SectionTitle note="Each source, the number it publishes, and how many launches in this directory came from it.">
           Where the numbers come from
         </SectionTitle>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-5">
           {SOURCE_TALLY.map(([name, n], i) => (
-            <Reveal key={name} delay={i * 50}>
-              <div className="h-full rounded-[18px] border border-line bg-surf p-4">
-                <p className="text-[12.5px] font-semibold text-txt">{name}</p>
-                <p className="mt-1 text-[11.5px] text-dim">{SOURCE_WHAT[name] || 'its own published figure'}</p>
-                <p className="disp mt-3 text-[24px] leading-none tabular-nums">{n}</p>
-                <p className="mt-1 text-[10px] uppercase tracking-[0.1em] text-dim">launches</p>
+            <Reveal key={name} delay={i * 40}>
+              <div className="h-full border-t border-line pt-3">
+                <p className="num text-[22px] leading-none text-txt">{n}</p>
+                <p className="mt-2 text-[12.5px] font-semibold text-txt">{name}</p>
+                <p className="mt-0.5 text-[11.5px] leading-snug text-dim">{SOURCE_WHAT[name] || 'its own published figure'}</p>
               </div>
             </Reveal>
           ))}
@@ -340,7 +347,7 @@ export default function Home() {
             <Reveal key={c} delay={i * 40}>
               <Link
                 href={`/category/${c}/`}
-                className="lift group flex h-full items-end justify-between rounded-[18px] border border-line bg-surf p-4"
+                className="group flex h-full items-center justify-between border-t border-line py-3 transition-colors hover:border-line2"
               >
                 <span>
                   <span className="block text-[13.5px] font-semibold text-txt group-hover:text-accent">{n}</span>
@@ -402,7 +409,7 @@ export default function Home() {
 
         {GAMES.length ? (
           <>
-            <SectionTitle num="05" note="Three small browser games, made for this site. No download, no login, no ads inside the games.">
+            <SectionTitle note="Three small browser games, made for this site. No download, no login, no ads inside the games.">
               Play something while you wait
             </SectionTitle>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -410,7 +417,7 @@ export default function Home() {
                 <Link
                   key={g.slug}
                   href={g.path}
-                  className="group rounded-[18px] border border-[#1F2A3C] bg-[#0F1626] p-5 text-[#E9EEFB] transition-transform hover:-translate-y-0.5"
+                  className="group rounded-[12px] bg-[#0F1626] p-5 text-[#E9EEFB] transition-colors hover:bg-[#131C30]"
                 >
                   <p className="text-[10px] uppercase tracking-[0.14em] text-[#6EE7FF]">{g.category}</p>
                   <p className="disp mt-2 text-[18px] text-[#E9EEFB]">{g.name}</p>
@@ -430,7 +437,7 @@ export default function Home() {
         <SectionTitle note="Newest first. The number on the left is the launch's all-time traction rank, not its place in this list.">
           Latest launches
         </SectionTitle>
-        <div className="rounded-[20px] border border-line bg-surf px-4 sm:px-5">
+        <div className="border-t border-line">
           {latest.map((r) => (
             <div key={r.slug} className="group grid grid-cols-[34px_1fr_auto] items-center gap-3 border-b border-line py-3 last:border-b-0">
               <span className="num text-[11px] text-dim">{r.trank}</span>
@@ -452,9 +459,9 @@ export default function Home() {
 
         {/* ---------------- FAQ ---------------- */}
         <SectionTitle>Questions about NaukriQ</SectionTitle>
-        <div className="divide-y divide-line overflow-hidden rounded-[20px] border border-line bg-surf">
+        <div className="divide-y divide-line border-t border-line">
           {FAQ.map(([q, a]) => (
-            <details key={q} className="group px-5 py-4">
+            <details key={q} className="group py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[13.5px] font-semibold text-txt">
                 {q}
                 <span className="text-dim transition-transform group-open:rotate-45">+</span>

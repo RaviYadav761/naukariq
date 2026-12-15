@@ -176,15 +176,15 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
                 href={r.url}
                 rel="nofollow noopener"
                 target="_blank"
-                className="inline-flex items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-[12.5px] font-semibold text-onink transition-transform hover:-translate-y-px"
+                className="btn btn-primary"
               >
                 Visit {r.domain}
                 <span aria-hidden>↗</span>
               </a>
-              <Link href={`/category/${r.category}/`} className="rounded-full border border-line bg-surf px-4 py-2.5 text-[12.5px] text-mut hover:border-line2 hover:text-txt">
+              <Link href={`/category/${r.category}/`} className="btn">
                 All {cname} launches
               </Link>
-              <Link href="/rankings/" className="rounded-full border border-line bg-surf px-4 py-2.5 text-[12.5px] text-mut hover:border-line2 hover:text-txt">
+              <Link href="/rankings/" className="btn">
                 See the ranking
               </Link>
               <SaveButton slug={r.slug} name={r.name} size="md" />
@@ -192,7 +192,7 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
             </div>
           </div>
 
-          <aside className="rounded-[22px] border border-line bg-surf p-5 shadow-[0_1px_2px_rgba(18,20,15,0.04)]">
+          <aside className="surface p-5">
             <div className="flex items-end justify-between">
               <div>
                 <p
@@ -246,14 +246,14 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
         />
 
         {NOTES[r.slug] ? (
-          <section className="mt-6 rounded-[20px] border border-line bg-surf p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-accent">What this is</p>
+          <section className="mt-6 border-t border-line pt-5">
+            <p className="eyebrow">What this is</p>
             <p className="mt-2 max-w-[78ch] text-[13.5px] leading-relaxed text-txt">{NOTES[r.slug].what}</p>
 
-            <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.15em] text-accent">Who made it</p>
+            <p className="eyebrow mt-4">Who made it</p>
             <p className="mt-2 max-w-[78ch] text-[13px] leading-relaxed text-mut">{NOTES[r.slug].maker}</p>
 
-            <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.15em] text-accent">What it does</p>
+            <p className="eyebrow mt-4">What it does</p>
             <ul className="mt-2 max-w-[78ch] space-y-1.5">
               {NOTES[r.slug].does.map((d) => (
                 <li key={d} className="flex gap-2 text-[13px] leading-relaxed text-mut">

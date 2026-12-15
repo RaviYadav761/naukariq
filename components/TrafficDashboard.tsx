@@ -15,7 +15,7 @@ export type Traffic = {
 
 const C = {
   accent: 'var(--color-accent)',
-  accentSoft: 'var(--color-lime)',
+  accentSoft: 'var(--color-accent2)',
   grey: 'var(--color-dim)',
   grid: 'var(--color-line)',
   ink: 'var(--color-txt)',
@@ -147,7 +147,7 @@ function BarChart({ buckets, loading }: { buckets: { label: string; views: numbe
           <span className="text-[10px] tabular-nums text-dim">{b.views ? fmt(b.views) : ''}</span>
           <div
             className="w-full rounded-t-[6px]"
-            style={{ height: anyData ? `${Math.max(2, (b.views / max) * 120)}px` : '18px', background: b.views ? 'var(--color-lime)' : 'var(--color-line)' }}
+            style={{ height: anyData ? `${Math.max(2, (b.views / max) * 120)}px` : '18px', background: b.views ? 'var(--color-accent2)' : 'var(--color-line)' }}
             title={`${b.label}: ${fmt(b.views)} views`}
           />
           <span className="truncate text-[10px] text-dim">{b.label}</span>
@@ -157,7 +157,7 @@ function BarChart({ buckets, loading }: { buckets: { label: string; views: numbe
   );
 }
 
-function Bar({ value, max, color = 'var(--color-lime)' }: { value: number; max: number; color?: string }) {
+function Bar({ value, max, color = 'var(--color-accent2)' }: { value: number; max: number; color?: string }) {
   return (
     <div className="h-1.5 w-full overflow-hidden rounded-full bg-chip">
       <div className="h-full rounded-full" style={{ width: `${Math.max(2, (value / Math.max(1, max)) * 100)}%`, background: color }} />
