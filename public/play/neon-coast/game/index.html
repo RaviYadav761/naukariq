@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v73";</script>
+<script>window.NC_VERSION="v74";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -14830,6 +14830,30 @@ class MissionSystem {
     }
   }
 
+  /* mid-mission save: only the missions made of fixed spots can be rebuilt from numbers.
+     Theft and chase point at live cars, so those restart as a fresh mission. */
+  serialize() {
+    const m = this.active;
+    if (!m || !(m.kind === 'delivery' || m.kind === 'taxi' || m.kind === 'race')) return null;
+    return { kind: m.kind, stage: m.stage, time: +m.time.toFixed(1), reward: m.reward, text: m.text,
+      pickup: m.pickup || null, dropoff: m.dropoff || null, points: m.points || null };
+  }
+
+  restore(d) {
+    if (!d || !(d.kind === 'delivery' || d.kind === 'taxi' || d.kind === 'race')) return false;
+    const ok = (q) => q && Number.isFinite(q.x) && Number.isFinite(q.z);
+    if (!Number.isFinite(d.time) || d.time < 5 || !Number.isFinite(d.stage) || d.stage < 0) return false;
+    if (d.kind === 'race') { if (!Array.isArray(d.points) || !d.points.every(ok) || d.stage >= d.points.length) return false; }
+    else if (!ok(d.pickup) || !ok(d.dropoff) || d.stage > 1) return false;
+    this.clear();
+    this.active = { kind: d.kind, stage: d.stage, time: d.time, reward: d.reward, text: d.text,
+      pickup: d.pickup, dropoff: d.dropoff, points: d.points };
+    const spot = d.kind === 'race' ? d.points[d.stage] : (d.stage === 0 ? d.pickup : d.dropoff);
+    const col = d.kind === 'race' ? 0x4dffb0 : d.kind === 'taxi' ? 0xffd54d : 0x39e0ff;
+    this.markers.push(this.marker(spot.x, spot.z, col));
+    return true;
+  }
+
   complete(player, reward, label, hud) {
     player.money += reward;
     this.completed = (this.completed || 0) + 1;
@@ -14973,7 +14997,8 @@ class SaveSystem {
       missionIndex: g.mission.index,
       completed: g.mission.completed || 0,
       x: +pos.x.toFixed(2), z: +pos.z.toFixed(2),
-      hour: +g.sky.hour.toFixed(2)
+      hour: +g.sky.hour.toFixed(2),
+      mission: g.mission.serialize()
     };
   }
   read() {
@@ -15001,7 +15026,7 @@ class SaveSystem {
     return d;
   }
   save() {
-    if (!this.enabled) return false;
+    if (!this.enabled || !this.g.started) return false;   /* never overwrite a save from the title screen */
     try {
       const j = JSON.stringify(this.snapshot());
       if (j === this.lastJson) return false;
@@ -18151,7 +18176,8 @@ class Game {
       this.paused = false;
       this.started = true;
       this.input.wantLock = !this.isMobile;
-      this.mission.start(this.player, this.vehicles);
+      if (!(this.savedState && this.mission.restore(this.savedState.mission))) this.mission.start(this.player, this.vehicles);
+      this.savedState = null;
     };
     d.querySelector('#goBtn').addEventListener('click', go);
     d.querySelectorAll('.qb').forEach((b) => {
