@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v75";</script>
+<script>window.NC_VERSION="v76";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -14807,7 +14807,14 @@ class MissionSystem {
         const d = Math.hypot(px - t.pos.x, pz - t.pos.z);
         for (const mk of this.markers) mk.position.set(t.pos.x, 0, t.pos.z);
         m.hold = d < 9 ? m.hold + dt : Math.max(0, m.hold - dt * 0.5);
+        /* pressure: stay on him. Beyond 55 m the escape meter fills (8 s to lose him); inside 35 m it drains. */
+        m.escape = d > 55 ? (m.escape || 0) + dt : Math.max(0, (m.escape || 0) - (d < 35 ? dt * 1.5 : 0));
+        m.dist = Math.round(d);
+        const catchPct = Math.min(100, Math.round(m.hold / 3 * 100));
+        const escPct = Math.min(100, Math.round((m.escape || 0) / 8 * 100));
+        m.text = `Chase the suspect · ${m.dist} m · catch ${catchPct}%` + (escPct > 0 ? ` · <span style="color:#ff6b6b">escaping ${escPct}%</span>` : '');
         if (m.hold >= 3) this.complete(player, m.reward, 'Suspect caught', hud);
+        else if (m.escape >= 8) this.fail(hud, 'The suspect got away. Stay within 55 m next time.');
       } else if (hud) {
         this.complete(player, m.reward, 'Suspect lost the car - still paid', hud);
       }
@@ -14824,14 +14831,7 @@ class MissionSystem {
         }
       }
     }
-    if (m.time <= 0 && this.active) {
-      this.clear();
-      if (hud) {
-        hud.toast('Mission failed - out of time');
-        if (hud.result) hud.result(false, 'Mission failed', 'Out of time. A new job starts in a few seconds.');
-      }
-      this.active = null;
-    }
+    if (m.time <= 0 && this.active) this.fail(hud, 'Out of time. A new job starts in a few seconds.');
   }
 
   /* mid-mission save: only the missions made of fixed spots can be rebuilt from numbers.
@@ -14856,6 +14856,15 @@ class MissionSystem {
     const col = d.kind === 'race' ? 0x4dffb0 : d.kind === 'taxi' ? 0xffd54d : 0x39e0ff;
     this.markers.push(this.marker(spot.x, spot.z, col));
     return true;
+  }
+
+  fail(hud, reason) {
+    this.clear();
+    this.active = null;
+    if (hud) {
+      hud.toast('Mission failed');
+      if (hud.result) hud.result(false, 'Mission failed', reason);
+    }
   }
 
   complete(player, reward, label, hud) {
@@ -18886,7 +18895,10 @@ class Game {
     const cars = (this.traffic && this.traffic.cars) || [];
     for (let i = 0; i < cars.length; i++) {
       const v = cars[i];
-      v.hidden = i >= (q.cars || 8);
+      /* a quality change must not delete the suspect in the middle of a chase (it paid out as
+         'suspect lost the car'); every other car is trimmed as before */
+      const isSuspect = this.mission && this.mission.active && this.mission.active.target === v;
+      v.hidden = i >= (q.cars || 8) && !isSuspect;
       if (v.mesh) v.mesh.visible = !v.hidden;
     }
     const peds = (this.traffic && this.traffic.peds) || [];
