@@ -329,6 +329,21 @@
       "score": 12,
       "metric": "HN points",
       "slug": "ipv4-explorer-every-ipv4-address-on-one-zoomable"
+    },
+    {
+      "id": "a-mxpzbozw-ksj31",
+      "name": "DLSS-5-Manager",
+      "url": "https://dlss5swapper.pro/dlss-5-manager",
+      "domain": "dlss5swapper.pro",
+      "date": "2026-12-16",
+      "category": "dev",
+      "pricing": "unknown",
+      "source": "auto: github",
+      "source_url": "https://github.com/DLSS5-Developer/DLSS-5-Manager",
+      "desc": "All-in-one NVIDIA DLSS 5 DLL manager, preset switcher, and Frame Generation toolkit for Windows PC gaming.",
+      "score": 100,
+      "metric": "GitHub stars",
+      "slug": "dlss-5-manager"
     }
   ]
 }

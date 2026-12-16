@@ -7,7 +7,7 @@
     "build": "node scripts/fetch-news.mjs && node scripts/fetch-cricket.mjs && next build && node scripts/games-chrome.mjs && node scripts/postbuild.mjs",
     "start": "next start",
     "lint": "next lint",
-    "prebuild": "node scripts/ensure-clips-hook.mjs && node scripts/auto-launch.mjs --write || true"
+    "prebuild": "node scripts/ensure-clips-hook.mjs || true"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
