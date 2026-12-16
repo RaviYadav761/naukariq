@@ -13912,6 +13912,9 @@ class Player {
     this.char.root.position.set(this.pos.x, this.pos.y, this.pos.z);
     this.char.root.rotation.y = this.yaw;
     this.char.animate(dt, this.speed, this.onGround ? 'ground' : 'air');
+    /* a hook that runs after the animation has written the bones, so a held pose
+       (the pistol arm) is not overwritten by the walk cycle */
+    if (this.onAfterAnimate) this.onAfterAnimate(dt);
     return this.speed;
   }
 }
@@ -15459,9 +15462,75 @@ class Weapons {
     this.shots = 0;
     this.hits = 0;
     /* the muzzle flash light */
-    this.light = new T.PointLight(0xffd08a, 0, 14, 2);
+    this.light = new T.PointLight(0xffd08a, 0, 6, 2);
     this.light.visible = false;
     game.scene.add(this.light);
+  }
+
+  /* a pistol in the right hand, built once and re-used; hidden while driving */
+  ensureGun(player) {
+    if (this.gun || !player) return;
+    const ch = player.char || player.character;
+    if (!ch || !ch.root) return;
+    /* the character is a Mixamo rig: hang the pistol on the right hand bone */
+    let hand = null;
+    ch.root.traverse((o) => {
+      if (!hand && (o.isBone || o.type === 'Bone') && /RightHand$/.test(o.name)) hand = o;
+    });
+    if (!hand) return;
+    const g = new T.Group();
+    const metal = new T.MeshStandardMaterial({ color: 0x2b3038, roughness: 0.45, metalness: 0.65 });
+    const slide = new T.Mesh(new T.BoxGeometry(0.055, 0.075, 0.24), metal);
+    slide.position.set(0, 0.02, 0.10);
+    const grip = new T.Mesh(new T.BoxGeometry(0.05, 0.15, 0.075),
+      new T.MeshStandardMaterial({ color: 0x191c22, roughness: 0.85 }));
+    grip.position.set(0, -0.07, -0.01);
+    grip.rotation.x = 0.25;
+    g.add(slide, grip);
+    this.muzzle = new T.Object3D();
+    this.muzzle.position.set(0, 0.02, 0.24);
+    g.add(this.muzzle);
+    /* Mixamo bones carry their own scale: undo it so the pistol keeps real metres */
+    const ws = new T.Vector3();
+    hand.getWorldScale(ws);
+    const k = ws.x > 0.0001 ? 1 / ws.x : 1;
+    g.scale.setScalar(k);
+    hand.add(g);
+    /* point the barrel along the character's forward axis, whatever the hand bone's own
+       orientation is: solve the local quaternion once from the world transforms */
+    try {
+      ch.root.updateWorldMatrix(true, true);
+      const qh = new T.Quaternion();
+      hand.getWorldQuaternion(qh);
+      const rootQ = new T.Quaternion();
+      ch.root.getWorldQuaternion(rootQ);
+      const fwd = new T.Vector3(0, 0, 1).applyQuaternion(rootQ).normalize();
+      const drop = fwd.clone(); drop.y -= 0.25; drop.normalize();
+      const m = new T.Matrix4().lookAt(new T.Vector3(0, 0, 0), drop, new T.Vector3(0, 1, 0));
+      const qWant = new T.Quaternion().setFromRotationMatrix(m);
+      g.quaternion.copy(qh.clone().invert().multiply(qWant));
+    } catch (e) {}
+    this.gun = g;
+    this.gunBaseZ = g.position.z;
+    /* the arm has to come up while the pistol is out; the animation writes the bones
+       every frame, so the pose is applied through the player's after-animate hook */
+    const findBone = (re) => {
+      let b = null;
+      ch.root.traverse((o) => { if (!b && (o.isBone || o.type === 'Bone') && re.test(o.name)) b = o; });
+      return b;
+    };
+    this.armBones = { arm: findBone(/RightArm$/), elbow: findBone(/RightForeArm$/) };
+    player.onAfterAnimate = () => this.aimPose(player);
+  }
+
+  aimPose(player) {
+    const b = this.armBones;
+    if (!b || !b.arm || !b.arm.rotation || !this.gun) return;
+    if (player.vehicle || !this.gun.visible) return;
+    /* arm forward and slightly down, elbow bent: the pistol points down the street */
+    b.arm.rotation.x = 0.62;
+    b.arm.rotation.z = -0.12;
+    if (b.elbow && b.elbow.rotation) b.elbow.rotation.x = 0.45;
   }
 
   get ready() { return this.ammo > 0 && this.cooldown <= 0; }
@@ -15518,9 +15587,18 @@ class Weapons {
       : new T.Vector3(origin.x + dir.x * RANGE, origin.y + dir.y * RANGE, origin.z + dir.z * RANGE);
     this.tracer(origin, end);
 
-    /* muzzle flash at the camera, slightly in front */
-    this.light.position.set(origin.x + dir.x * 1.2, origin.y + dir.y * 1.2 - 0.2, origin.z + dir.z * 1.2);
-    this.light.intensity = 30;
+    /* muzzle flash at the gun tip when it is in hand, otherwise in front of the camera */
+    this.recoil = 1;
+    let mx = origin.x + dir.x * 1.2, my = origin.y + dir.y * 1.2 - 0.2, mz = origin.z + dir.z * 1.2;
+    if (this.muzzle && this.gun && this.gun.visible) {
+      try {
+        const wp = new T.Vector3();
+        this.muzzle.getWorldPosition(wp);
+        mx = wp.x; my = wp.y; mz = wp.z;
+      } catch (e) {}
+    }
+    this.light.position.set(mx, my, mz);
+    this.light.intensity = 9;
     this.light.visible = true;
     this.flash = 0.06;
 
@@ -15586,6 +15664,17 @@ class Weapons {
 
   update(dt) {
     this.cooldown = Math.max(0, this.cooldown - dt);
+    const player = this.game.player;
+    if (player) {
+      this.ensureGun(player);
+      if (this.gun) {
+        this.gun.visible = !player.vehicle;
+        /* recoil: the pistol kicks back, then eases home */
+        this.recoil = Math.max(0, (this.recoil || 0) - dt * 6);
+        this.gun.position.z = this.gunBaseZ - this.recoil * 0.05;
+        this.gun.rotation.x = this.recoil * 0.35;
+      }
+    }
     if (this.flash > 0) {
       this.flash -= dt;
       if (this.flash <= 0) { this.light.visible = false; this.light.intensity = 0; }
