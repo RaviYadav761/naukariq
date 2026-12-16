@@ -139,7 +139,7 @@ class Input {
       KeyB: 'radio', KeyN: 'station',
       KeyM: 'mute', KeyB: 'radio', KeyN: 'station', KeyX: 'sit', KeyZ: 'pickup',
       KeyH: 'horn', KeyR: 'reset', Digit1: 'cam1', Digit2: 'cam2', KeyV: 'camCycle',
-      KeyQ: 'phone', KeyT: 'timeSkip', KeyL: 'lights', KeyK: 'qaBot', KeyG: 'build'
+      KeyQ: 'phone', KeyT: 'timeSkip', KeyL: 'lights', KeyK: 'qaBot', KeyG: 'build', KeyJ: 'fire'
     };
     if (map[code]) this._queue(map[code]);
   }
@@ -13065,6 +13065,93 @@ function buildGarage(scene, spec, game) {
       fn: () => { game.audio.blip(240, 0.12, 'sine', 0.06); game.hud.toast('Four part-worn 195/65 - still good'); }
     }));
 
+    /* ---- the car lot: buy a car, then take it out of the roller door ---- */
+    const OFFERS = [
+      { id: 'sedan', price: 3500 },
+      { id: 'van', price: 5000 },
+      { id: 'suv', price: 8000 },
+      { id: 'sports', price: 12000 }
+    ];
+    let offer = 0;
+    const carName = (id) => {
+      const c = CAR_TYPES.find((x) => x.id === id);
+      return c ? c.name : id;
+    };
+    const deskP = R.world(4.4, 3.6);
+    R.add(new PropAction({
+      x: deskP.x, z: deskP.z, radius: 2.2,
+      label: () => `Buy the ${carName(OFFERS[offer].id)}  $${OFFERS[offer].price}`,
+      fn: () => {
+        const o = OFFERS[offer];
+        const p = game.player;
+        if (p.owned.indexOf(o.id) >= 0) {
+          game.audio.blip(300, 0.12, 'square', 0.06);
+          game.hud.toast(`You already own a ${carName(o.id)} - it's waiting at the door`);
+          return;
+        }
+        if (p.money < o.price) {
+          game.audio.blip(220, 0.16, 'sawtooth', 0.06);
+          game.hud.toast(`Not enough cash - the ${carName(o.id)} costs $${o.price}, you have $${Math.round(p.money)}`);
+          return;
+        }
+        p.money -= o.price;
+        p.owned.push(o.id);
+        p.ownedPick = p.owned.length - 1;
+        game.audio.blip(880, 0.1, 'sine', 0.12);
+        setTimeout(() => { try { game.audio.blip(1320, 0.12, 'sine', 0.1); } catch (e) {} }, 110);
+        game.hud.toast(`Bought the ${carName(o.id)}  -$${o.price}`);
+        if (game.save) game.save.save();
+      }
+    }));
+    const nextP = R.world(4.4, 2.2);
+    R.add(new PropAction({
+      x: nextP.x, z: nextP.z, radius: 1.8, label: 'Next model',
+      fn: () => {
+        offer = (offer + 1) % OFFERS.length;
+        game.audio.blip(520, 0.07, 'triangle', 0.06);
+        game.hud.toast(`On the lot: ${carName(OFFERS[offer].id)}  $${OFFERS[offer].price}`);
+      }
+    }));
+    /* ammo under the same counter: the pistol is always on you, the rounds are not */
+    const ammoP = R.world(3.4, 3.6);
+    R.add(new PropAction({
+      x: ammoP.x, z: ammoP.z, radius: 1.8, label: 'Buy 12 rounds  $40',
+      fn: () => {
+        const p = game.player;
+        if (p.money < 40) {
+          game.audio.blip(220, 0.14, 'sawtooth', 0.06);
+          game.hud.toast('Not enough cash - 12 rounds cost $40');
+          return;
+        }
+        p.money -= 40;
+        if (game.weapons) game.weapons.addAmmo(12);
+        game.audio.blip(760, 0.07, 'square', 0.09);
+        game.hud.toast('12 rounds  -$40');
+        if (game.save) game.save.save();
+      }
+    }));
+    const outP = R.world(0, R.d / 2 + 4.5);
+    R.add(new PropAction({
+      x: outP.x, z: outP.z, radius: 3.0,
+      label: () => {
+        const p = game.player;
+        return p.owned.length ? `Take out the ${carName(p.owned[p.ownedPick % p.owned.length])}` : 'No car in the garage yet';
+      },
+      fn: () => {
+        const p = game.player;
+        if (!p.owned.length) {
+          game.audio.blip(220, 0.14, 'sawtooth', 0.06);
+          game.hud.toast('The garage is empty - buy a car at the desk first');
+          return;
+        }
+        const id = p.owned[p.ownedPick % p.owned.length];
+        p.ownedPick = (p.ownedPick + 1) % p.owned.length;
+        if (typeof game.handOverCar === 'function') game.handOverCar(id, outP.x, outP.z);
+        game.audio.blip(660, 0.12, 'sine', 0.1);
+        game.hud.toast(`The ${carName(id)} is outside - keys are in it`);
+      }
+    }));
+
     return (dt) => {
       lift.amt = damp(lift.amt, lift.up ? 1 : 0, 2.2, dt);
       liftGroup.position.y = lift.amt * 1.85;
@@ -13661,6 +13748,8 @@ class Player {
     this.radius = 0.34;
     this.health = 100;
     this.money = 500;
+    this.owned = [];          // car ids bought at the garage, oldest first
+    this.ownedPick = 0;       // which owned car the garage hands over
     this.stepTimer = 0;
     this.jumpHeld = 0;
   }
@@ -14380,10 +14469,53 @@ class TrafficSystem {
     }
   }
 
+  /* the pursuit: aim at the player, floor it while far, brake when right on top.
+     Buildings are solid: if the next step would put the car inside one, it keeps its old
+     position and stops, instead of driving through the wall. */
+  drivePursuit(v, dt, player, playerVehicle) {
+    const tp = playerVehicle ? playerVehicle.pos : player.pos;
+    const dx = tp.x - v.pos.x, dz = tp.z - v.pos.z;
+    const dist = Math.hypot(dx, dz) || 1;
+    const wantYaw = Math.atan2(dx, dz);
+    const err = wrapAngle(wantYaw - v.yaw);
+    const steer = clamp(err * 2.2, -1, 1);
+    const desired = dist > 12 ? 21 : Math.max(0, (dist - 5) * 2.2);
+    const ctl = {
+      throttle: v.vF < desired ? 1 : 0,
+      steer,
+      brake: v.vF > desired + 3 ? 1 : 0,
+      handbrake: false
+    };
+    const ox = v.pos.x, oz = v.pos.z;
+    v.update(dt, ctl);
+    if (this.col && this.col.boxes && this.hitsBuilding(v)) {
+      v.pos.x = ox; v.pos.z = oz;
+      v.vF = 0;
+      v.vR = 0;
+    }
+    if (v.mesh) {
+      v.mesh.position.set(v.pos.x, v.mesh.position.y, v.pos.z);
+      v.mesh.rotation.y = v.yaw;
+    }
+    v.setHeadlights(true);
+  }
+
+  hitsBuilding(v) {
+    const f = v.footprint ? v.footprint() : null;
+    if (!f) return false;
+    for (const b of this.col.boxes) {
+      if (b.tall < 0.6) continue;
+      if (f.maxX > b.minX + 0.05 && f.minX < b.maxX - 0.05 && f.maxZ > b.minZ + 0.05 && f.minZ < b.maxZ - 0.05) return true;
+    }
+    return false;
+  }
+
   driveAI(v, dt, playerVehicle, player) {
     const S = CITY;
     const roads = S.roadCenters;
     const ai = v.ai;
+    /* a police car does not follow lanes: it drives at the player */
+    if (v.pursue) { this.drivePursuit(v, dt, player, playerVehicle); return; }
     if (!ai) return;
 
     /* where is the next intersection along this road? */
@@ -14641,11 +14773,254 @@ class AnimalSystem {
   }
 }
 
+/* ===== 75_police.js ===== */
+/* ============================================================
+   Police and the wanted level.
+   Crimes raise the level, dark sedans with a red/blue light bar spawn and chase, staying
+   close on foot gets you busted, and breaking away long enough drops a star.
+   The pursuit itself lives in traffic.drivePursuit (src/70_traffic.js).
+   ============================================================ */
+class Police {
+  constructor(game) {
+    this.game = game;
+    this.level = 0;
+    this.cars = [];
+    this.crimeClock = 99;     // seconds since the last crime
+    this.spawnClock = 0;
+    this.bustedClock = 0;
+    this.escapeClock = 0;
+    this.flash = 0;
+    this.bustedCount = 0;
+  }
+
+  /* one crime: hits stack up to five stars, and the clock that clears them restarts */
+  report(n, why) {
+    if (n <= 0) return;
+    const before = this.level;
+    this.level = Math.min(5, this.level + n);
+    this.crimeClock = 0;
+    this.escapeClock = 0;
+    if (this.game.hud) {
+      this.game.hud.setWanted(this.level);
+      if (this.level > before) this.game.hud.toast(why || 'The cops are on you');
+      if (this.game.audio && this.game.audio.blip) this.game.audio.blip(180, 0.18, 'sawtooth', 0.07);
+    }
+    return this.level;
+  }
+
+  /* a car that drives up with its lights going */
+  spawnCar(player) {
+    const g = this.game;
+    if (!g.traffic) return null;
+    const tp = g.player.vehicle ? g.player.vehicle.pos : g.player.pos;
+    const S = CITY;
+    /* pick a road point 55-95 m away, so they arrive from off screen */
+    let spot = null;
+    for (let tries = 0; tries < 24; tries++) {
+      const rx = pick(S.roadCenters), rz = pick(S.roadCenters);
+      const d = Math.hypot(rx - tp.x, rz - tp.z);
+      if (d > 90 && d < 140) { spot = { x: rx, z: rz }; break; }
+    }
+    if (!spot) spot = { x: tp.x + 120, z: tp.z };
+    const v = new Vehicle('sedan', 0x141a26, true);
+    v.aiDriver = true;
+    v.pursue = true;
+    v.police = true;
+    v.reset(spot.x, spot.z, Math.atan2(tp.x - spot.x, tp.z - spot.z));
+    v.mesh.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    /* light bar: two small boxes on the roof, swapped red/blue by the flash timer.
+       The roof is higher than spec.hgt (the mesh includes the wheels and trim), so measure
+       the body instead of guessing - the first version sat inside the roof and never showed. */
+    const bb = new T.Box3().setFromObject(v.mesh);
+    const barY = (bb.max.y - v.mesh.position.y) + 0.07;
+    const mk = (x, color) => {
+      const m = new T.Mesh(new T.BoxGeometry(0.42, 0.1, 0.24), new T.MeshBasicMaterial({ color }));
+      m.position.set(x, barY, 0.1);
+      v.mesh.add(m);
+      return m;
+    };
+    v.lightRed = mk(-0.26, 0xff2b2b);
+    v.lightBlue = mk(0.26, 0x2b6bff);
+    /* white door panel with POLICE on it, so the car reads as a cruiser and not a taxi */
+    try {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#eef2f7'; ctx.fillRect(0, 0, 256, 64);
+      ctx.fillStyle = '#10141c';
+      ctx.font = 'bold 40px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('POLICE', 128, 34);
+      const tex = new T.CanvasTexture(c);
+      for (const s of [-1, 1]) {
+        const panel = new T.Mesh(new T.PlaneGeometry(1.15, 0.30),
+          new T.MeshBasicMaterial({ map: tex, side: T.DoubleSide }));
+        panel.position.set(s * (v.spec.wid / 2 + 0.02), 0.62, 0.15);
+        panel.rotation.y = s > 0 ? Math.PI / 2 : -Math.PI / 2;
+        v.mesh.add(panel);
+      }
+    } catch (e) { /* a canvas-less browser still gets the light bar */ }
+    g.traffic.group.add(v.mesh);
+    g.traffic.cars.push(v);
+    this.cars.push(v);
+    return v;
+  }
+
+  clear() {
+    for (const v of this.cars) {
+      if (v.mesh && v.mesh.parent) v.mesh.parent.remove(v.mesh);
+      const i = this.game.traffic.cars.indexOf(v);
+      if (i >= 0) this.game.traffic.cars.splice(i, 1);
+    }
+    this.cars = [];
+    this.level = 0;
+    this.bustedClock = 0;
+    this.escapeClock = 0;
+    if (this.game.hud) this.game.hud.setWanted(0);
+    if (this.game.audio && this.game.audio.sirenSet) this.game.audio.sirenSet(false);
+  }
+
+  update(dt, player) {
+    const g = this.game;
+    this.crimeClock += dt;
+    this.now = (this.now || 0) + dt;
+    const tp = player.vehicle ? player.vehicle.pos : player.pos;
+    this.revivePeds();
+    this.checkPedHits(player, dt);
+
+    /* drop any car that got removed from the world under us */
+    this.cars = this.cars.filter((v) => v.mesh && v.mesh.parent);
+    for (const v of this.cars) {
+      if (v.hidden) { v.hidden = false; if (v.mesh) v.mesh.visible = true; }
+    }
+
+    /* no crime for a while and nobody nearby: the level decays one star at a time */
+    if (this.level > 0) {
+      let nearest = 1e9;
+      for (const v of this.cars) nearest = Math.min(nearest, Math.hypot(v.pos.x - tp.x, v.pos.z - tp.z));
+      if (this.crimeClock > 8 && nearest > 70) {
+        this.escapeClock += dt;
+        if (this.escapeClock > 6) {
+          this.escapeClock = 0;
+          this.level = Math.max(0, this.level - 1);
+          if (g.hud) { g.hud.setWanted(this.level); g.hud.toast(this.level ? 'One star lost' : 'You lost the cops'); }
+          if (!this.level) this.clear();
+        }
+      } else this.escapeClock = 0;
+    }
+
+    /* keep as many cars on the road as the level asks for */
+    if (this.level > 0) {
+      const want = Math.min(5, this.level + 1);
+      this.spawnClock -= dt;
+      if (this.cars.length < want && this.spawnClock <= 0) {
+        this.spawnCar(player);
+        this.spawnClock = 2.5;
+      }
+      /* the siren plays while at least one car is close enough to hear */
+      let close = 1e9;
+      for (const v of this.cars) close = Math.min(close, Math.hypot(v.pos.x - tp.x, v.pos.z - tp.z));
+      if (g.audio && g.audio.sirenSet) g.audio.sirenSet(close < 60);
+    }
+
+    /* light bar: red and blue alternate */
+    this.flash += dt;
+    const on = Math.floor(this.flash * 3) % 2 === 0;
+    for (const v of this.cars) {
+      if (v.lightRed) v.lightRed.material.color.setHex(on ? 0xff2b2b : 0x3a0b0b);
+      if (v.lightBlue) v.lightBlue.material.color.setHex(on ? 0x0b0b3a : 0x2b6bff);
+    }
+
+    /* ramming a cruiser at speed is its own crime */
+    this.ramClock = Math.max(0, (this.ramClock || 0) - dt);
+    if (player.vehicle && Math.abs(player.vehicle.vF) > 6 && this.ramClock <= 0) {
+      const pv = player.vehicle;
+      for (const c of this.cars) {
+        if (Math.hypot(c.pos.x - pv.pos.x, c.pos.z - pv.pos.z) < 3.6) {
+          this.report(1, 'You rammed a police car');
+          this.ramClock = 4;
+          break;
+        }
+      }
+    }
+
+    /* busted: a cop car right on top of you while you are not moving */
+    if (this.level > 0) {
+      let close = 1e9;
+      for (const v of this.cars) close = Math.min(close, Math.hypot(v.pos.x - tp.x, v.pos.z - tp.z));
+      const speed = player.vehicle ? Math.abs(player.vehicle.vF) : Math.abs(player.speed || 0);
+      if (close < 7 && speed < 2.5) {
+        this.bustedClock += dt;
+        if (this.bustedClock > 1.5) this.busted(player);
+      } else this.bustedClock = 0;
+    }
+  }
+
+  /* a pedestrian who was knocked down or ran off comes back after their timer, whether or
+     not the player is driving (this used to live inside the car-only check) */
+  revivePeds() {
+    const g = this.game;
+    if (!g.traffic) return;
+    for (const p of g.traffic.peds) {
+      if (!p.hidden || !p.reviveAt) continue;
+      if (this.now > p.reviveAt) {
+        p.hidden = false;
+        p.reviveAt = 0;
+        if (p.ch && p.ch.root) p.ch.root.visible = true;
+      }
+    }
+  }
+
+  /* running someone over is a crime: the pedestrian goes down and the stars go up */
+  checkPedHits(player, dt) {
+    const g = this.game;
+    if (!g.traffic || !player.vehicle) return;
+    const v = player.vehicle;
+    if (Math.abs(v.vF) < 5) return;
+    for (const p of g.traffic.peds) {
+      if (p.hidden) continue;
+      const at = g.traffic.pedPos(p);
+      const d = Math.hypot(at.x - v.pos.x, at.z - v.pos.z);
+      if (d < 2.0) {
+        p.hidden = true;
+        p.reviveAt = this.now + 20;
+        if (p.ch && p.ch.root) p.ch.root.visible = false;
+        this.report(1, 'You hit a pedestrian - the cops saw that');
+      }
+    }
+  }
+
+  busted(player) {
+    const g = this.game;
+    const fine = Math.min(300, Math.round(player.money * 0.15));
+    player.money = Math.max(0, player.money - fine);
+    if (player.vehicle) { player.exit(); if (g.audio && g.audio.engineOff) g.audio.engineOff(); }
+    player.pos.set(2, 0, 47);
+    player.health = Math.min(100, player.health);
+    this.bustedCount = (this.bustedCount || 0) + 1;
+    this.clear();
+    if (g.hud) {
+      if (g.hud.result) g.hud.result(false, 'Busted', `The cops ran your plates. Fine <b>$${fine}</b>.<br>You are back on your feet at the seafront.`, 3.5);
+      g.hud.setWanted(0);
+    }
+    if (g.audio && g.audio.blip) g.audio.blip(160, 0.3, 'sawtooth', 0.08);
+  }
+}
+
 /* ===== 80_missions.js ===== */
 /* ============================================================
    Missions: delivery run, car theft, checkpoint race, taxi fare, car chase.
    Each one has its own objective line, its own timer and its own payout.
    ============================================================ */
+/* The job chain, in order. Pay rises down the list; a new lap adds 20% to all of it. */
+const MISSION_CHAIN = [
+  { kind: 'delivery', title: 'Courier run', reward: 350 },
+  { kind: 'taxi', title: 'Night shift', reward: 450 },
+  { kind: 'race', title: 'Street race', reward: 600 },
+  { kind: 'theft', title: 'Boost job', reward: 800 },
+  { kind: 'chase', title: 'Bounty', reward: 1000 }
+];
+
 class MissionSystem {
   constructor(scene, city) {
     this.scene = scene;
@@ -14655,6 +15030,12 @@ class MissionSystem {
     this.active = null;
     this.index = 0;
     this.completed = 0;
+    /* The job chain: a fixed order with rising pay. The player always knows what is next,
+       and a failed job keeps its place in the chain so it can be tried again - the chain
+       never moves on and never locks the next job behind a loss. After the last job a
+       new lap starts and every reward goes up by a fifth. */
+    this.chainStep = 0;
+    this.chapter = 0;
     this.markers = [];
     this.markerGeo = new T.CylinderGeometry(2.4, 2.4, 0.06, 24, 1, true);
     this.buildMarkerMesh();
@@ -14716,11 +15097,25 @@ class MissionSystem {
     return { x: bx - t, z: bz + rand(-20, 20) };
   }
 
-  start(player, vehicles, type) {
+  /* a job's pay and its place in the chain, applied to whatever mission actually started */
+  tagJob(step, job, mult) {
+    if (!job || !this.active) return;
+    this.active.reward = Math.round(job.reward * mult / 10) * 10;
+    this.active.job = { step: step + 1, total: MISSION_CHAIN.length, title: job.title, chapter: this.chapter };
+  }
+
+  /* forceKind keeps the chain job but starts a different mission, for the cases where the
+     chain job has no target right now (no parked car to steal, no AI car to chase) */
+  start(player, vehicles, type, forceKind) {
     this.clear();
     const KINDS = ['delivery', 'theft', 'race', 'taxi', 'chase'];
-    const kind = type || KINDS[this.index % KINDS.length];
+    /* a job asked for by name (tests, scripts) leaves the chain alone; a forced kind keeps it */
+    const useChain = !type || !!forceKind;
+    const step = useChain ? this.chainStep % MISSION_CHAIN.length : -1;
+    const job = step >= 0 ? MISSION_CHAIN[step] : null;
+    const kind = forceKind || type || job.kind;
     this.index++;
+    const mult = 1 + this.chapter * 0.2;
     const a = this.randomSpot();
     let b = this.randomSpot();
     let guard = 0;
@@ -14742,7 +15137,7 @@ class MissionSystem {
         const d = Math.hypot(v.pos.x - player.pos.x, v.pos.z - player.pos.z);
         if (d > best) { best = d; target = v; }
       }
-      if (!target) { return this.start(player, vehicles, 'delivery'); }
+      if (!target) { return this.start(player, vehicles, null, 'delivery'); }
       this.active = {
         kind, stage: 0, time: 180, car: target,
         dropoff: b, text: `Steal the ${target.spec.name}`, reward: 600
@@ -14764,7 +15159,7 @@ class MissionSystem {
         const d = Math.hypot(v.pos.x - player.pos.x, v.pos.z - player.pos.z);
         if (d > best) { best = d; target = v; }
       }
-      if (!target) { return this.start(player, vehicles, 'delivery'); }
+      if (!target) { return this.start(player, vehicles, null, 'delivery'); }
       if (target.ai) target.ai.speed = 17;
       this.active = {
         kind, stage: 0, time: 120, target, hold: 0,
@@ -14789,6 +15184,7 @@ class MissionSystem {
       };
       this.markers.push(this.marker(points[0].x, points[0].z, 0x4dffb0));
     }
+    this.tagJob(step, job, mult);
     return this.active;
   }
 
@@ -14895,31 +15291,50 @@ class MissionSystem {
     const spot = d.kind === 'race' ? d.points[d.stage] : (d.stage === 0 ? d.pickup : d.dropoff);
     const col = d.kind === 'race' ? 0x4dffb0 : d.kind === 'taxi' ? 0xffd54d : 0x39e0ff;
     this.markers.push(this.marker(spot.x, spot.z, col));
+    /* a restored job keeps its place in the chain, so finishing it still moves the chain on */
+    const s = (this.chainStep || 0) % MISSION_CHAIN.length;
+    this.active.job = { step: s + 1, total: MISSION_CHAIN.length, title: MISSION_CHAIN[s].title, chapter: this.chapter || 0 };
     return true;
   }
 
   fail(hud, reason) {
+    /* the chain stays exactly where it is: the same job comes back, so a loss can never
+       lock the next job away */
+    const job = this.active && this.active.job;
     this.clear();
     this.active = null;
     if (hud) {
       this.sfx(hud, 'fail');
       hud.toast('Mission failed');
-      if (hud.result) hud.result(false, 'Mission failed', reason);
+      if (hud.result) hud.result(false, 'Mission failed', `${reason || ''}${job ? `<br>Job ${job.step}/${job.total} · ${job.title} stays open - it starts again in a few seconds` : ''}`);
     }
   }
 
   complete(player, reward, label, hud) {
     const m = this.active;
+    const job = m && m.job;
     const secs = m ? Math.round(m.elapsed || 0) : 0;
     const left = m ? Math.max(0, Math.round(m.time)) : 0;
     player.money += reward;
     this.completed = (this.completed || 0) + 1;
+    /* the chain moves on only on a win; a lap that finishes starts the next one */
+    let next = null;
+    if (job) {
+      this.chainStep++;
+      if (this.chainStep % MISSION_CHAIN.length === 0) this.chapter++;
+      const s = this.chainStep % MISSION_CHAIN.length;
+      next = MISSION_CHAIN[s];
+    }
     this.clear();
     this.active = null;
     if (hud) {
       this.sfx(hud, 'complete');
       hud.toast(`${label}  +$${reward}`);
-      if (hud.result) hud.result(true, 'Mission complete', `${label} &nbsp;·&nbsp; <b>+$${reward}</b><br>Time ${secs}s &nbsp;·&nbsp; ${left}s to spare &nbsp;·&nbsp; Missions done ${this.completed}`);
+      if (hud.result) {
+        const nextLine = next ? `<br>Next: <b>${next.title}</b>${job && this.chapter > job.chapter ? ' &nbsp;·&nbsp; new lap, +20% pay' : ''}` : '';
+        const jobLine = job ? `<br>Job ${job.step}/${job.total} &nbsp;·&nbsp; ${job.title}` : '';
+        hud.result(true, 'Mission complete', `${label} &nbsp;·&nbsp; <b>+$${reward}</b><br>Time ${secs}s &nbsp;·&nbsp; ${left}s to spare &nbsp;·&nbsp; Missions done ${this.completed}${jobLine}${nextLine}`);
+      }
     }
   }
 }
@@ -15028,6 +15443,167 @@ class Puffs {
   }
 }
 
+/* ===== 88_weapons.js ===== */
+/* ============================================================
+   Weapons: a pistol, on foot only. Firing casts a ray from the camera, picks the nearest
+   pedestrian or car within range, draws a short tracer, flashes a light and plays a shot.
+   Shooting in public is a crime, so the wanted level jumps and the police come.
+   ============================================================ */
+class Weapons {
+  constructor(game) {
+    this.game = game;
+    this.ammo = 36;
+    this.cooldown = 0;
+    this.tracers = [];
+    this.flash = 0;
+    this.shots = 0;
+    this.hits = 0;
+    /* the muzzle flash light */
+    this.light = new T.PointLight(0xffd08a, 0, 14, 2);
+    this.light.visible = false;
+    game.scene.add(this.light);
+  }
+
+  get ready() { return this.ammo > 0 && this.cooldown <= 0; }
+
+  addAmmo(n) { this.ammo += n; if (this.game.hud) this.game.hud.setAmmo(this.ammo); }
+
+  /* distance from a point to a ray, and how far along the ray the closest point is */
+  rayPoint(origin, dir, p) {
+    const vx = p.x - origin.x, vy = (p.y || 0) - origin.y, vz = p.z - origin.z;
+    const t = vx * dir.x + vy * dir.y + vz * dir.z;
+    if (t < 0) return { t: -1, d: 1e9 };
+    const cx = origin.x + dir.x * t, cy = origin.y + dir.y * t, cz = origin.z + dir.z * t;
+    return { t, d: Math.hypot(p.x - cx, (p.y || 0) - cy, p.z - cz) };
+  }
+
+  fire(player, hud) {
+    const g = this.game;
+    if (this.cooldown > 0) return false;
+    if (this.ammo <= 0) {
+      this.cooldown = 0.25;
+      if (g.audio && g.audio.blip) g.audio.blip(150, 0.05, 'square', 0.05);
+      if (hud) hud.toast('No rounds left - buy ammo at the garage desk');
+      return false;
+    }
+    this.ammo--;
+    this.shots++;
+    this.cooldown = 0.28;
+    if (hud) hud.setAmmo(this.ammo);
+
+    const cam = g.camera;
+    const origin = new T.Vector3();
+    cam.getWorldPosition(origin);
+    const dir = new T.Vector3();
+    cam.getWorldDirection(dir);
+    const RANGE = 70;
+
+    /* nearest thing the ray passes close to (police cruisers live on traffic.cars, not vehicles) */
+    let hit = null;
+    const cars = g.vehicles.concat(g.police ? g.police.cars : []);
+    for (const v of cars) {
+      if (!v.mesh || !v.mesh.visible) continue;
+      const r = this.rayPoint(origin, dir, { x: v.pos.x, y: 0.8, z: v.pos.z });
+      if (r.t > 0 && r.t < RANGE && r.d < 2.1 && (!hit || r.t < hit.t)) hit = { kind: 'car', v, t: r.t };
+    }
+    for (const p of g.traffic ? g.traffic.peds : []) {
+      if (p.hidden) continue;
+      const at = g.traffic.pedPos(p);
+      const r = this.rayPoint(origin, dir, { x: at.x, y: 1.0, z: at.z });
+      if (r.t > 0 && r.t < RANGE && r.d < 1.1 && (!hit || r.t < hit.t)) hit = { kind: 'ped', p, at, t: r.t };
+    }
+
+    const end = hit
+      ? new T.Vector3(origin.x + dir.x * hit.t, origin.y + dir.y * hit.t, origin.z + dir.z * hit.t)
+      : new T.Vector3(origin.x + dir.x * RANGE, origin.y + dir.y * RANGE, origin.z + dir.z * RANGE);
+    this.tracer(origin, end);
+
+    /* muzzle flash at the camera, slightly in front */
+    this.light.position.set(origin.x + dir.x * 1.2, origin.y + dir.y * 1.2 - 0.2, origin.z + dir.z * 1.2);
+    this.light.intensity = 30;
+    this.light.visible = true;
+    this.flash = 0.06;
+
+    if (g.audio && g.audio.blip) {
+      g.audio.blip(120, 0.07, 'square', 0.14);
+      setTimeout(() => { try { g.audio.blip(70, 0.12, 'sawtooth', 0.09); } catch (e) {} }, 25);
+    }
+
+    /* a shot clears the street: people nearby run off instead of strolling through it */
+    if (g.traffic) {
+      let scared = 0;
+      for (const p of g.traffic.peds) {
+        if (p.hidden || scared >= 6) continue;
+        const at = g.traffic.pedPos(p);
+        if (Math.hypot(at.x - origin.x, at.z - origin.z) > 25) continue;
+        p.hidden = true;
+        p.reviveAt = (g.police ? g.police.now || 0 : 0) + 12;
+        if (p.ch && p.ch.root) p.ch.root.visible = false;
+        scared++;
+      }
+    }
+
+    if (hit && hit.kind === 'ped') {
+      this.hits++;
+      hit.p.hidden = true;
+      hit.p.reviveAt = (g.police ? g.police.now || 0 : 0) + 25;
+      if (hit.p.ch && hit.p.ch.root) hit.p.ch.root.visible = false;
+      if (g.police) g.police.report(2, 'Shots fired - the cops are coming');
+    } else if (hit && hit.kind === 'car') {
+      this.hits++;
+      hit.v.hitPoints = (hit.v.hitPoints || 0) + 1;
+      /* sparks at the impact and a bullet hole that stays on the body */
+      if (g.fx && g.fx.burst) {
+        try { g.fx.burst(end.x, end.y, end.z, 9, 0xffd08a, 3.4, 0.08, 0.32, 6); } catch (e) {}
+      }
+      try {
+        const local = hit.v.mesh.worldToLocal(end.clone());
+        const hole = new T.Mesh(new T.SphereGeometry(0.055, 6, 5),
+          new T.MeshBasicMaterial({ color: 0x121212 }));
+        hole.position.copy(local);
+        hit.v.mesh.add(hole);
+      } catch (e) {}
+      if (hit.v.hitPoints >= 6 && g.blowUp) { g.blowUp(hit.v); if (g.police) g.police.report(2, 'You blew up a car'); }
+      else if (g.police) g.police.report(1, 'Shots fired - the cops are coming');
+    } else if (g.police) {
+      g.police.report(1, 'Shots fired - the cops are coming');
+    }
+    return true;
+  }
+
+  tracer(a, b) {
+    /* a thin cylinder, not a Line: a 1 px line vanishes at gameplay distance */
+    const dir = new T.Vector3().subVectors(b, a);
+    const len = dir.length() || 0.1;
+    const geo = new T.CylinderGeometry(0.035, 0.035, len, 5, 1, true);
+    const mat = new T.MeshBasicMaterial({ color: 0xffe6a8, transparent: true, opacity: 0.85 });
+    const mesh = new T.Mesh(geo, mat);
+    mesh.position.copy(a).addScaledVector(dir, 0.5);
+    mesh.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.clone().normalize());
+    this.game.scene.add(mesh);
+    this.tracers.push({ line: mesh, life: 0.12 });
+  }
+
+  update(dt) {
+    this.cooldown = Math.max(0, this.cooldown - dt);
+    if (this.flash > 0) {
+      this.flash -= dt;
+      if (this.flash <= 0) { this.light.visible = false; this.light.intensity = 0; }
+    }
+    for (let i = this.tracers.length - 1; i >= 0; i--) {
+      const t = this.tracers[i];
+      t.life -= dt;
+      t.line.material.opacity = Math.max(0, t.life / 0.12) * 0.85;
+      if (t.life <= 0) {
+        this.game.scene.remove(t.line);
+        t.line.geometry.dispose();
+        t.line.material.dispose();
+        this.tracers.splice(i, 1);
+      }
+    }
+  }
+}
+
 /* ===== 89_save.js ===== */
 /* ============================================================
    Save / load: progress in localStorage. Money, mission index,
@@ -15057,6 +15633,10 @@ class SaveSystem {
       health: Math.round(p.health),
       missionIndex: g.mission.index,
       completed: g.mission.completed || 0,
+      chainStep: g.mission.chainStep || 0,
+      chainChapter: g.mission.chapter || 0,
+      ammo: g.weapons ? g.weapons.ammo : 0,
+      owned: Array.isArray(p.owned) ? p.owned.slice(0, 24) : [],
       x: +pos.x.toFixed(2), z: +pos.z.toFixed(2),
       hour: +g.sky.hour.toFixed(2),
       mission: g.mission.serialize()
@@ -15082,6 +15662,15 @@ class SaveSystem {
     if (Number.isFinite(d.health) && d.health > 0) g.player.health = Math.min(100, d.health);
     g.mission.index = d.missionIndex;
     g.mission.completed = d.completed;
+    /* an older save has no chain fields: start that player at the first job rather than
+       refusing the whole save */
+    g.mission.chainStep = Number.isFinite(d.chainStep) && d.chainStep >= 0 ? Math.floor(d.chainStep) : 0;
+    g.mission.chapter = Number.isFinite(d.chainChapter) && d.chainChapter >= 0 ? Math.floor(d.chainChapter) : 0;
+    /* rounds bought with real money have to survive a reload too */
+    if (g.weapons && Number.isFinite(d.ammo)) g.weapons.ammo = Math.max(0, Math.min(999, Math.round(d.ammo)));
+    /* owned cars: anything that is not a known car id is dropped, so a damaged save
+       still loads instead of crashing on a car that does not exist */
+    g.player.owned = Array.isArray(d.owned) ? d.owned.filter((id) => CAR_TYPES.some((c) => c.id === id)).slice(0, 24) : [];
     g.player.pos.set(d.x, 0.0, d.z);
     if (Number.isFinite(d.hour)) g.sky.hour = d.hour;
     return d;
@@ -15196,6 +15785,8 @@ class HUD {
         width:calc(var(--btn) * 0.86); height:calc(var(--btn) * 0.86); }
       #btnBrake { right:calc(var(--sR) + var(--gap) * 3 + var(--btn) * 2.10); bottom:calc(var(--sB) + var(--gap) + var(--btn) * 0.55);
         width:calc(var(--btn) * 0.9); height:calc(var(--btn) * 0.9); border-color:rgba(255,120,120,0.6); color:#ffd7d7; display:none; }
+      #btnFire { right:calc(var(--sR) + var(--gap) * 2 + var(--btn) * 2.10); bottom:calc(var(--sB) + var(--gap) + var(--btn) * 1.05);
+        width:var(--btn); height:var(--btn); border-color:rgba(255,213,77,0.65); color:#ffe9a8; }
       #btnQa { display:none !important; }
       .mapbtn { pointer-events:auto; width:56px; height:48px; border-radius:12px; color:#dff6ff;
         background:rgba(8,12,20,0.8); border:1px solid rgba(120,220,255,0.45); font:800 15px ui-sans-serif,system-ui,sans-serif; }
@@ -15258,6 +15849,8 @@ class HUD {
     this.root.innerHTML = `
       <div id="topLeft" class="panel">
         <div id="cash">$0</div>
+        <div id="wanted" style="font-size:15px;letter-spacing:2px;color:#ffd54d;line-height:1.1;height:0;opacity:0;transition:opacity .2s"></div>
+        <div id="ammo" style="font-size:12px;font-weight:700;color:#cfefff;opacity:.9;letter-spacing:.5px">36 rounds</div>
         <div id="hpWrap"><div id="hpBar"></div></div>
       </div>
       <div id="topRight" class="panel">
@@ -15295,6 +15888,7 @@ class HUD {
       <div class="btn" id="btnRun" style="display:none">RUN</div>
       <div class="btn" id="btnBrake" style="display:none">BRAKE</div>
       <div class="btn" id="btnHorn" style="display:none">HORN</div>
+      <div class="btn" id="btnFire" style="display:none">FIRE</div>
       <div class="btn" id="btnQa" style="display:none">QA</div>
     `;
     this.el = {
@@ -15309,6 +15903,8 @@ class HUD {
       speedo: document.getElementById('speedo'),
       hint: document.getElementById('hint'),
       prompt: document.getElementById('prompt'),
+      wanted: document.getElementById('wanted'),
+      ammo: document.getElementById('ammo'),
       stickBase: document.getElementById('stickBase'),
       stickKnob: document.getElementById('stickKnob'),
       btnAction: document.getElementById('btnAction'),
@@ -15316,6 +15912,7 @@ class HUD {
       btnRun: document.getElementById('btnRun'),
       btnBrake: document.getElementById('btnBrake'),
       btnHorn: document.getElementById('btnHorn'),
+      btnFire: document.getElementById('btnFire'),
       btnQa: document.getElementById('btnQa')
     };
     this.mapCtx = this.el.minimap.getContext('2d');
@@ -15382,7 +15979,7 @@ class HUD {
     const stickZone = document.getElementById('stickZone');
     const lookZone = document.getElementById('lookZone');
     const base = this.el.stickBase, knob = this.el.stickKnob;
-    const buttons = ['btnAction', 'btnJump', 'btnRun', 'btnHorn', 'btnQa', 'btnBrake'];
+    const buttons = ['btnAction', 'btnJump', 'btnRun', 'btnHorn', 'btnFire', 'btnQa', 'btnBrake'];
     buttons.forEach((id) => { this.el[id].style.display = 'flex'; });
 
     let stickId = null, stickOrigin = { x: 0, y: 0 };
@@ -15464,6 +16061,7 @@ class HUD {
     bind(this.el.btnAction, () => g.input.queue('enterExit'));
     bind(this.el.btnJump, () => g.input.queue('jump'));
     bind(this.el.btnHorn, () => g.input.queue('horn'));
+    bind(this.el.btnFire, () => g.input.queue('fire'));
     bind(this.el.btnQa, () => g.input.queue('qaBot'));
     bind(this.el.btnRun, () => { g.input.touch.sprint = !g.input.touch.sprint; this.el.btnRun.style.background = g.input.touch.sprint ? 'rgba(57,224,255,0.45)' : ''; });
   }
@@ -15484,6 +16082,26 @@ class HUD {
     this.el.objective.style.display = 'block';
     this.el.objective.innerHTML = html;
   }
+  /* wanted stars: filled stars for the level, dim ones for the rest */
+  setWanted(n) {
+    const el = this.el.wanted;
+    if (!el) return;
+    const level = Math.max(0, Math.min(5, Math.round(n || 0)));
+    if (!level) { el.style.opacity = '0'; el.style.height = '0'; el.textContent = ''; return; }
+    el.textContent = '\u2605'.repeat(level) + '\u2606'.repeat(5 - level);
+    el.style.opacity = '1';
+    el.style.height = 'auto';
+  }
+
+  /* rounds left in the pistol */
+  setAmmo(n) {
+    const el = this.el.ammo;
+    if (!el) return;
+    const v = Math.max(0, Math.round(n || 0));
+    el.textContent = v + (v === 1 ? ' round' : ' rounds');
+    el.style.color = v ? '#cfefff' : '#ff8a8a';
+  }
+
   setPrompt(text) {
     if (!this.el.prompt) return;
     if (!text) { this.el.prompt.style.display = 'none'; return; }
@@ -18143,6 +18761,9 @@ class Game {
     this.traffic = new TrafficSystem(this.scene, this.city, this.collision);
     this.traffic.init(this.isMobile ? 12 : 18, this.isMobile ? 18 : 28);
     for (const v of this.traffic.cars) this.vehicles.push(v);
+    /* wanted level and the cars that chase you */
+    this.police = new Police(this);
+    this.weapons = new Weapons(this);
     /* dogs and cats on the footpaths */
     this.animals = new AnimalSystem(this.scene, this.city, this.isMobile ? 5 : 9);
 
@@ -18805,7 +19426,10 @@ class Game {
     } else {
       const v = this.player.nearestVehicle(this.vehicles, 3.8);
       if (v) {
+        /* pulling a driver out of a moving car is a crime; your own parked car is not */
+        const jacked = v.aiDriver && !v.hidden;
         if (v.aiDriver) { v.aiDriver = false; v.ai = null; }
+        if (v.pursue) { v.pursue = false; v.police = false; }
         v.setDoor(true, 0.7);
         this.player.enter(v);
         if (this.audio.doorThunk) this.audio.doorThunk();
@@ -18814,6 +19438,7 @@ class Game {
         if (this.audio.radioOn) this.audio.radioOn();
         this.hud.setActionLabel('EXIT');
         this.camRig.idle = 99;
+        if (jacked && this.police) this.police.report(2, 'Carjacking - the cops are on you');
       }
     }
   }
@@ -19227,6 +19852,11 @@ class Game {
       if (this.player.vehicle) { this.audio.horn(); this.hornStartle(); }
       else this.input.queue('enterExit');
     }
+    /* J fires the pistol, on foot only */
+    if (this.weapons) {
+      if (this.input.take('fire') && !this.player.vehicle) this.weapons.fire(this.player, this.hud);
+      this.weapons.update(dt);
+    }
     /* props can register colliders after world build, so the parked-car sweep
        runs once on the first simulation step as well */
     /* props can register colliders lazily, so this runs on a slow timer, not once */
@@ -19356,6 +19986,7 @@ class Game {
 
     /* world */
     this.traffic.update(dt, this.player, this.player.vehicle, this.sky.night);
+    if (this.police) this.police.update(dt, this.player);
     if (this.animals) this.animals.update(dt, this.player);
     this.city.setSignals(this.traffic.signalPhase);
     this.sky.update(dt, this.player.vehicle ? this.player.vehicle.pos : this.player.pos, false);
@@ -19525,6 +20156,42 @@ class Game {
     });
   }
 
+  /* the garage hands over a car the player bought: a real parked car outside the door.
+     The previous handover car is removed first so the street does not fill with them. */
+  handOverCar(id, x, z) {
+    if (this.garageCar) {
+      const old = this.garageCar;
+      if (old.mesh && old.mesh.parent) old.mesh.parent.remove(old.mesh);
+      const i = this.vehicles.indexOf(old);
+      if (i >= 0) this.vehicles.splice(i, 1);
+      this.garageCar = null;
+    }
+    let v = null;
+    const boxes = this.collision && this.collision.boxes ? this.collision.boxes : [];
+    const blocked = (f) => {
+      for (const b of boxes) {
+        if (b.tall < 0.6) continue;
+        if (f.maxX > b.minX - 0.2 && f.minX < b.maxX + 0.2 && f.maxZ > b.minZ - 0.2 && f.minZ < b.maxZ + 0.2) return true;
+      }
+      return false;
+    };
+    /* step outwards until the spot is clear of buildings */
+    for (const dz of [0, 2.5, 5, 7.5]) {
+      const cx = x, cz = z + dz;
+      const probe = new Vehicle(id, undefined, false);
+      probe.reset(cx, cz, Math.PI);
+      const f = probe.footprint ? probe.footprint() : null;
+      if (!f || !blocked(f)) { v = probe; break; }
+      if (probe.mesh && probe.mesh.parent) probe.mesh.parent.remove(probe.mesh);
+    }
+    if (!v) { v = new Vehicle(id, undefined, false); v.reset(x, z, Math.PI); }
+    v.mesh.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    this.scene.add(v.mesh);
+    this.vehicles.push(v);
+    this.garageCar = v;
+    return v;
+  }
+
   updateObjective() {
     const m = this.mission.active;
     if (!m) { this.hud.setObjective(''); return; }
@@ -19537,7 +20204,8 @@ class Game {
       const px = pv ? pv.pos.x : this.player.pos.x, pz = pv ? pv.pos.z : this.player.pos.z;
       if (spot) dist = ` &nbsp;·&nbsp; ${Math.round(Math.hypot(px - spot.x, pz - spot.z))} m` + (m.kind === 'race' ? ` &nbsp;·&nbsp; ${m.stage + 1}/${m.points.length}` : '');
     }
-    this.hud.setObjective(`<b>${m.text}</b>${dist} &nbsp;·&nbsp; ${t}s &nbsp;·&nbsp; $${m.reward}`);
+    const jobTag = m.job ? `Job ${m.job.step}/${m.job.total} &nbsp;·&nbsp; ` : '';
+    this.hud.setObjective(`${jobTag}<b>${m.text}</b>${dist} &nbsp;·&nbsp; ${t}s &nbsp;·&nbsp; $${m.reward}`);
   }
 }
 
