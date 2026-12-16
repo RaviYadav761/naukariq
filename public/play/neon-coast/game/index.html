@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v196";</script>
+<script>window.NC_VERSION="v208";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -11345,6 +11345,57 @@ function ipBigBoardTexture(lines, bg, fg) {
 
 /* a city view for the penthouse windows: the wall behind the glass was open
    void, so every window read as a black rectangle */
+/* Daylight behind a window. Every room's window was backed by a flat near-black
+   blind, so a window read as a dark blue panel and no room ever looked like it
+   had outside light. This is the unlit daytime view instead: pale sky, a warm
+   haze at the horizon, soft building shapes and a green band at the bottom. */
+let _dayTex = null;
+function ipDaylightTexture() {
+  if (_dayTex) return _dayTex;
+  const { c, x } = makeCanvas(512, 320);
+  const g = x.createLinearGradient(0, 0, 0, 320);
+  g.addColorStop(0, '#8fbbe4'); g.addColorStop(0.42, '#c2dcef');
+  g.addColorStop(0.66, '#e6e0cc'); g.addColorStop(1, '#c6cfbb');
+  x.fillStyle = g; x.fillRect(0, 0, 512, 320);
+  let seed = 19;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 16; i++) {                       /* far buildings */
+    const bw = 34 + rnd() * 60, bx = rnd() * 512, bh = 70 + rnd() * 110;
+    const tone = 132 + Math.floor(rnd() * 28);
+    x.fillStyle = `rgba(${tone},${tone + 6},${tone + 12},0.95)`;
+    x.fillRect(bx, 262 - bh, bw, bh);
+  }
+  for (let i = 0; i < 9; i++) {                        /* near buildings */
+    const bw = 46 + rnd() * 70, bx = rnd() * 512, bh = 55 + rnd() * 90;
+    const tone = 92 + Math.floor(rnd() * 24);
+    x.fillStyle = `rgb(${tone},${tone + 5},${tone + 10})`;
+    x.fillRect(bx, 280 - bh, bw, bh);
+  }
+  x.fillStyle = 'rgba(120,148,104,0.9)';               /* trees along the street */
+  for (let i = 0; i < 26; i++) {
+    const tx = rnd() * 512, tr = 8 + rnd() * 14;
+    x.beginPath(); x.arc(tx, 286, tr, 0, Math.PI * 2); x.fill();
+  }
+  x.fillStyle = '#b9b6a6'; x.fillRect(0, 296, 512, 24); /* pavement */
+  _dayTex = canvasTexture(c);
+  return _dayTex;
+}
+
+/* Soft pool of daylight on the floor under a window, so the light has somewhere
+   to land instead of the window being a bright rectangle on a flat wall. */
+let _spillTex = null;
+function ipSpillTexture() {
+  if (_spillTex) return _spillTex;
+  const { c, x } = makeCanvas(128, 128);
+  const g = x.createRadialGradient(64, 64, 4, 64, 64, 62);
+  g.addColorStop(0, 'rgba(255,246,224,0.85)');
+  g.addColorStop(0.55, 'rgba(255,244,214,0.34)');
+  g.addColorStop(1, 'rgba(255,242,208,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  _spillTex = canvasTexture(c);
+  return _spillTex;
+}
+
 function ipCityTexture() {
   const { c, x } = makeCanvas(1024, 384);
   const g = x.createLinearGradient(0, 0, 0, 384);
@@ -11494,7 +11545,7 @@ function ipSurface(kind, base, opts = {}) {
       x.fillRect(0, p0 * ph, S, ph - 2);
       for (let g = 0; g < 22; g++) {
         x.strokeStyle = ipShade(base, 0.8 + Math.random() * 0.2);
-        x.globalAlpha = 0.16 + Math.random() * 0.2; x.lineWidth = 1;
+        x.globalAlpha = 0.24 + Math.random() * 0.26; x.lineWidth = 1;
         const gy = p0 * ph + Math.random() * ph;
         x.beginPath(); x.moveTo(0, gy);
         x.bezierCurveTo(S * 0.3, gy + Math.random() * 4 - 2, S * 0.6, gy + Math.random() * 4 - 2, S, gy);
@@ -11583,9 +11634,10 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
   };
 
   /* ---------------- floor ---------------- */
-  let floorMat;
+  let floorMat, floorSheet = null;
   if (cfg.floorTex) {
     const ft = ipSurface(cfg.floorTex, cfg.floor, { n: cfg.floorTexN });
+    floorSheet = ft;
     ft.repeat.set(w / (cfg.floorTile || 3.2), d / (cfg.floorTile || 3.2));
     /* floorTint multiplies the tile texture: the tile sheet is light, so a dark
        rubber floor has to come from the tint, not from cfg.floor */
@@ -11599,8 +11651,18 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
   floor.receiveShadow = true;
   group.add(floor);
   for (const a of (cfg.floorAccents || [])) {
-    const p = new T.Mesh(new T.PlaneGeometry(a.w, a.d),
-      new T.MeshStandardMaterial({ color: a.color, roughness: a.rough ?? 0.6 }));
+    /* tex:true reuses the room's own floor sheet so an accent plane reads as the
+       same material (a flat colour plane looked like a different floor laid on top) */
+    let aMat;
+    if (a.tex && floorSheet) {
+      const t = floorSheet.clone();
+      t.needsUpdate = true;
+      t.repeat.set(a.w / (a.tile || cfg.floorTile || 3.2), a.d / (a.tile || cfg.floorTile || 3.2));
+      aMat = new T.MeshStandardMaterial({ map: t, color: a.color ?? 0xffffff, roughness: a.rough ?? 0.9 });
+    } else {
+      aMat = new T.MeshStandardMaterial({ color: a.color, roughness: a.rough ?? 0.6 });
+    }
+    const p = new T.Mesh(new T.PlaneGeometry(a.w, a.d), aMat);
     p.rotation.x = -Math.PI / 2;
     p.position.set(a.x, 0.078 + (a.lift || 0), a.z);
     p.receiveShadow = true;
@@ -11628,7 +11690,7 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
   /* dark frame + tinted glass. A white frame with pale glass read as a flat
      white panel on the wall, and a see-through door showed the bright building
      across the street as if it were part of the room. */
-  const glassMat = new T.MeshStandardMaterial({ color: 0x2a4a5c, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.62 });
+  const glassMat = new T.MeshStandardMaterial({ color: 0xdcebf4, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.2 });
   const frameMat = new T.MeshStandardMaterial({ color: 0x2a2f34, roughness: 0.7 });
   for (const win of (cfg.windows || [])) {
     if (win.noGlass) continue;
@@ -11667,15 +11729,55 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
     jamb.position.set(px, cy, pz);
     jamb.rotation.y = ry;
     group.add(jamb);
-    /* a dark blind just outside the pane: the street is sunlit, and through the
-       glass it read as a bright tan slab on the wall */
-    const blind = new T.Mesh(new T.BoxGeometry(win.w + 0.12, win.h + 0.12, 0.04),
-      new T.MeshStandardMaterial({ color: 0x1b2026, roughness: 0.95 }));
-    const nx2 = along === 'x' ? 0 : Math.sign(px) * 0.1;
-    const nz2 = along === 'x' ? Math.sign(pz) * 0.1 : 0;
-    blind.position.set(px + nx2, cy, pz + nz2);
-    blind.rotation.y = ry;
-    group.add(blind);
+    /* what is outside the window: an unlit daytime view, not a dark blind. The
+       old near-black blind is why every window read as a black rectangle. */
+    /* bigger than the opening and set well back, so no sliver of the exterior
+       building wall (a magenta strip in the classroom) shows at the reveal edge */
+    /* the view plane is oversized to hide the reveal, so the texture is
+       re-fitted to the opening: without this the window only ever showed the
+       middle of the texture and the skyline at the bottom was cut off */
+    const dTex = ipDaylightTexture().clone();
+    dTex.needsUpdate = true;
+    /* repeat above 1 zooms out: the opening covers the whole texture even
+       though the plane is a metre larger than the opening */
+    const rw = (win.w + 1.0) / win.w, rh = (win.h + 1.0) / win.h;
+    dTex.repeat.set(rw, rh);
+    dTex.offset.set((1 - rw) / 2, (1 - rh) / 2);
+    const viewMat = new T.MeshBasicMaterial({ map: dTex });
+    /* win.dim: a window seen almost edge-on reads as a flat bright panel, so a
+       room whose camera looks along the glass gets a muted, curtained window */
+    if (win.dim) viewMat.color.set(0x8a8478);
+    const view = new T.Mesh(new T.PlaneGeometry(win.w + 1.0, win.h + 1.0), viewMat);
+    const nx2 = along === 'x' ? 0 : Math.sign(px) * 0.55;
+    const nz2 = along === 'x' ? Math.sign(pz) * 0.55 : 0;
+    view.position.set(px + nx2, cy, pz + nz2);
+    view.rotation.y = ry;
+    group.add(view);
+    if (win.dim) {
+      const curtMat = new T.MeshStandardMaterial({ color: 0xb8ad96, roughness: 0.95 });
+      const cIn = along === 'x' ? 0 : Math.sign(px) * -0.09;
+      const cIn2 = along === 'x' ? Math.sign(pz) * -0.09 : 0;
+      for (const sg of [-1, 1]) {
+        const cw = along === 'x' ? win.w * 0.3 : 0.06;
+        const cd = along === 'x' ? 0.06 : win.w * 0.3;
+        const curt = new T.Mesh(new T.BoxGeometry(cw, win.h + 0.1, cd), curtMat);
+        const off = (win.w / 2) * 0.72 * sg;
+        curt.position.set(px + cIn + (along === 'x' ? off : 0), cy, pz + cIn2 + (along === 'x' ? 0 : off));
+        group.add(curt);
+      }
+      const pelmet = new T.Mesh(new T.BoxGeometry(along === 'x' ? win.w + 0.2 : 0.14, 0.12, along === 'x' ? 0.14 : win.w + 0.2), curtMat);
+      pelmet.position.set(px + cIn, cy + win.h / 2 + 0.05, pz + cIn2);
+      group.add(pelmet);
+    }
+    /* daylight landing on the floor in front of the window */
+    const spill = new T.Mesh(new T.PlaneGeometry(win.w * 1.2, 2.0),
+      new T.MeshBasicMaterial({ map: ipSpillTexture(), transparent: true, opacity: 0.34, depthWrite: false }));
+    spill.rotation.x = -Math.PI / 2;
+    spill.rotation.z = ry;
+    const ix2 = along === 'x' ? 0 : Math.sign(px) * -1.3;
+    const iz2 = along === 'x' ? Math.sign(pz) * -1.3 : 0;
+    spill.position.set(px + ix2, 0.085, pz + iz2);
+    group.add(spill);
   }
 
   /* ---------------- ceiling + roof ---------------- */
@@ -12006,8 +12108,12 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
     },
     board(texture, x, y, z, bw, bh, rotY) {
       const m = new T.Mesh(new T.PlaneGeometry(bw, bh), new T.MeshBasicMaterial({ map: texture }));
-      m.position.set(x, y, z);
-      m.rotation.y = rotY || 0;
+      /* walls are TH thick and their inner face sits at +/- (span/2 - TH), so a board
+         placed at the nominal span/2 lands inside the wall and vanishes. Nudge every
+         board out along its own facing normal. */
+      const ry = rotY || 0, nudge = 0.06;
+      m.position.set(x + Math.sin(ry) * nudge, y, z + Math.cos(ry) * nudge);
+      m.rotation.y = ry;
       group.add(m);
       return m;
     }
@@ -13052,8 +13158,8 @@ function buildCafe(scene, spec, game) {
     w: 14.6, d: 12, h: 3.3,
     /* warm dark wood, matte: the old floor carried a stone map with a tight
        repeat, which read as wet cobblestone under the lamps */
-    wall: 0x585349, floor: 0x4a2f1c, floorRough: 0.96, fillBase: 36, ceiling: 0x3a3a3c,
-    floorTex: 'wood', floorTile: 2.6, floorTint: 0x8a6a4a,
+    wall: 0x4f4a41, floor: 0x4a2f1c, floorRough: 0.96, fillBase: 42, ceiling: 0x3a3a3c,
+    floorTex: 'wood', floorTile: 1.9, floorTint: 0x6e5030,
     roof: 0x6e7278, parapet: 0xd8d4c8,
     doorX: -4.8, doorW: 1.2, doorH: 2.35, doorColor: 0x2f3a3a, doorGlass: true, doorFrame: 0x1a1c20,
     doorRail: 0xb9c3c8,
@@ -13061,8 +13167,8 @@ function buildCafe(scene, spec, game) {
     awning: 0x2f8f8a,
     windows: [
       { side: 'front', at: 2.2, w: 3.6, h: 1.7, y: 0.65 },
-      { side: 'right', at: 1.6, w: 2.8, h: 1.5, y: 0.8 },
-      { side: 'left', at: 2.0, w: 2.2, h: 1.4, y: 0.9 }
+      { side: 'right', at: 1.6, w: 2.8, h: 1.5, y: 0.8, dim: true },
+      { side: 'left', at: 2.0, w: 2.2, h: 1.4, y: 0.9, dim: true }
     ],
     fixtures: [[-4.4, 2.6, 1.2, 1.2], [1.6, 1.4, 1.2, 1.2], [-1.0, -3.4, 1.0, 1.0], [4.6, 3.6, 1.0, 1.0]],
     lights: [[-4.2, 2.2, 32, 19], [1.4, 2.0, 32, 19], [-2.6, -3.6, 25, 17]],
@@ -13935,7 +14041,7 @@ function buildOffice(scene, spec, game) {
     const board = ipBigBoardTexture(['#Q4 PLAN', 'ship interiors', 'fix the mirrors', 'cars: doors', 'launch 12th'],
       '#f7fafb', '#1e2f3a');
     R.board(board, 4.0, 2.2, -5.92, 2.6, 1.4);
-    R.box(4.0, 2.2, -5.98, 2.7, 1.5, 0.04, 0xb9c3c8);
+    R.box(4.0, 2.2, -5.90, 2.7, 1.5, 0.10, 0xb9c3c8);
     /* the meeting room was a table on bare floor: rug, credenza, jug, plant,
        clock and a light panel of its own */
     /* the floor plane sits at y 0.07, so a rug below that is invisible */
@@ -14268,7 +14374,8 @@ function buildClassroom(scene, spec, game) {
   return makeRoom(scene, spec, game, {
     kind: 'classroom', label: 'Classroom',
     w: 14.2, d: 12.2, h: 3.4,
-    wall: 0xf2ecd8, floor: 0xb08a5e, floorRough: 0.7,
+    wall: 0x4e4a41, floor: 0x6a4c30, floorRough: 0.9, ceiling: 0x46443f, fillBase: 14,
+    floorTex: 'wood', floorTile: 2.4, floorTint: 0x9a7a58,
     roof: 0x8c8f93, parapet: 0xd8d4c8,
     doorX: 4.6, doorW: 1.2, doorH: 2.3, doorColor: 0x8a5a34, doorFrame: 0x5a4028,
     sign: { text: 'SCHOOL', bg: '#1a2a1a', fg: '#ffe08a', w: 2.8, sub: 'ROOM 7  ·  CLASS 6B' },
@@ -14278,14 +14385,14 @@ function buildClassroom(scene, spec, game) {
       { side: 'back', at: 4.0, w: 2.0, h: 1.2, y: 1.2 }
     ],
     fixtures: [[-2.6, 2.6, 1.2, 1.2], [1.8, 2.6, 1.2, 1.2], [-2.6, -1.6, 1.2, 1.2], [1.8, -1.6, 1.2, 1.2]],
-    lights: [[-2.6, 2.6, 36, 16], [1.8, 2.6, 36, 16], [-1.0, -2.6, 30, 15]],
+    lights: [[-2.6, 2.6, 18, 18], [1.8, 2.6, 18, 18], [-1.0, -2.6, 14, 17]],
     lightColor: 0xfff4e0,
-    floorAccents: [{ x: 0, z: 1.6, w: 10.0, d: 5.0, color: 0xa8804f, rough: 0.75 }]
+    floorAccents: [{ x: 0, z: 1.6, w: 10.0, d: 5.0, color: 0xc9a97e, rough: 0.92, tex: true }]
   }, (R) => {
     /* blackboard on the back wall with chalk writing */
     const chalk = ipBoardTexture(['#CLASS 6B', 'Maths - fractions', ' 1/2 + 1/4 = 3/4', 'Science - water cycle', 'Homework: page 42'],
       '#20302a', '#e8f4e0', { frame: true });
-    R.box(0, 2.0, -6.0, 6.4, 2.0, 0.12, 0x3a2a1c);
+    R.box(0, 2.0, -5.95, 6.4, 2.0, 0.10, 0x3a2a1c);
     R.board(chalk, 0, 2.0, -5.92, 6.1, 1.8);
     R.box(0, 1.02, -5.9, 6.2, 0.08, 0.3, 0x6b4a2b);
     for (let i = 0; i < 3; i++) R.box(-1.4 + i * 0.5, 1.08, -5.9, 0.08, 0.08, 0.08, 0xf2f2ee);
