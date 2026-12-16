@@ -258,10 +258,15 @@ async function fromYouTube() {
       const t = String(e.title || '');
       // the page is a shorts feed: a bulletin, a market wrap or a court report is not a clip
       if (HARD_RE.test(t) && !ENT_RE.test(t)) continue;
+      // youtube blocks yt-dlp on server IPs ("confirm you're not a bot"), so a youtube row is
+      // published from the listing alone: title, duration and the public thumbnail image.
       found.push({
         url: `https://www.youtube.com/watch?v=${e.id}`,
         title: t.slice(0, 110) || `${ch.name} ka naya video`,
         source: `YouTube ${ch.name}`,
+        thumb: `https://i.ytimg.com/vi/${e.id}/hqdefault.jpg`,
+        duration: dur || 0,
+        kind: 'youtube',
       });
       taken += 1;
     }
@@ -279,14 +284,28 @@ function fillQueue(found) {
     const t = Date.parse(q.published || '');
     return !Number.isFinite(t) || t > cutoff;
   // Instagram reels are dropped on sight: yt-dlp cannot read them any more.
-  }).filter((q) => !/instagram\.com/i.test(q.url));
+  }).filter((q) => !/instagram\.com/i.test(q.url))
+    // a youtube row carries its own thumbnail so the publish step never needs yt-dlp for it
+    .map((q) => {
+      const m = /youtube\.com\/watch\?v=([A-Za-z0-9_-]+)/.exec(q.url);
+      if (!m || q.thumb) return q;
+      return { ...q, thumb: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`, kind: q.kind || 'youtube' };
+    });
   const seen = new Set([...(clips.items || []).map((c) => c.source_url), ...queue.map((q) => q.url)]);
   const added = [];
   for (const f of found) {
     if (added.length >= MAX_NEW_QUEUE) break;
     if (seen.has(f.url)) continue;
     seen.add(f.url);
-    added.push({ url: f.url, title: f.title, source: f.source, published: new Date().toISOString() });
+    added.push({
+      url: f.url,
+      title: f.title,
+      source: f.source,
+      published: new Date().toISOString(),
+      ...(f.thumb ? { thumb: f.thumb } : {}),
+      ...(f.duration ? { duration: f.duration } : {}),
+      ...(f.kind ? { kind: f.kind } : {}),
+    });
   }
   const next = [...queue, ...added].slice(-MAX_QUEUE);
   writeJson(QUEUE_PATH, { queue: next });
@@ -322,6 +341,7 @@ async function ensureYtDlp() {
 }
 
 function commitAndPush() {
+  if (process.env.CLIPS_NO_PUSH === '1') { log('git: commit and push skipped (CLIPS_NO_PUSH)'); return false; }
   const paths = ['data/clips.json', 'data/clips-queue.json', 'public/clips', 'public/favicons'];
   const st = run('git', ['status', '--porcelain', '--', ...paths]);
   if (!String(st.stdout || '').trim()) { log('git: nothing to commit'); return false; }

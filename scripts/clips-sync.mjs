@@ -88,24 +88,63 @@ function meta(url) {
   }
 }
 
+const PLACEHOLDER = path.join(THUMB_DIR, '_placeholder.jpg');
+
+function copyPlaceholder(out) {
+  try {
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.copyFileSync(PLACEHOLDER, out);
+    return fs.existsSync(out);
+  } catch (err) {
+    log(`placeholder copy failed: ${err.message}`);
+    return false;
+  }
+}
+
+// a youtube link's last path segment is "watch?v=ID", which is not a filename; use the video id
+function slugOf(url) {
+  const yt = /(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/.exec(url || '');
+  if (yt) return yt[1];
+  return (String(url || '').split('/').filter(Boolean).slice(-1)[0] || String(Date.now())).replace(/[^A-Za-z0-9_-]/g, '');
+}
+
+function ytThumb(url) {
+  const m = /(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/.exec(url || '');
+  return m ? `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg` : '';
+}
+
 async function saveThumb(url, out) {
-  if (!url) return false;
+  if (!url) { log('thumb: no url, placeholder used'); return copyPlaceholder(out); }
   try {
     const res = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 naukriq-clips' }, redirect: 'follow' });
-    if (!res.ok) { log(`thumb fetch ${res.status}`); return false; }
+    if (!res.ok) { log(`thumb fetch ${res.status}, placeholder used`); return copyPlaceholder(out); }
     const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length < 1000) return false;
+    if (buf.length < 1000) { log('thumb too small, placeholder used'); return copyPlaceholder(out); }
     const tmp = `/tmp/thumb-${Date.now()}`;
     fs.writeFileSync(tmp, buf);
     fs.mkdirSync(path.dirname(out), { recursive: true });
     const r = spawnSync('ffmpeg', ['-y', '-v', 'error', '-i', tmp, '-frames:v', '1',
       '-vf', "scale=w='min(480,iw)':h=-2", '-q:v', '4', out], { stdio: 'pipe', timeout: 60000 });
+    if (r.status !== 0 || !fs.existsSync(out)) {
+      const err = (r.stderr ? r.stderr.toString().trim().split('\n').slice(-2).join(' / ') : 'no stderr');
+      log(`thumb convert failed (ffmpeg ${r.status === null ? 'missing/timeout' : 'exit ' + r.status}): ${err.slice(0, 160)}`);
+      // the fetched frame is usually already a jpeg; a preview only needs to look right
+      const head = buf.subarray(0, 3).toString('hex');
+      if (head === 'ffd8ff' && buf.length < 400000) {
+        fs.writeFileSync(out, buf);
+        log('thumb: used the fetched jpeg as-is');
+        fs.rmSync(tmp, { force: true });
+        return true;
+      }
+      fs.rmSync(tmp, { force: true });
+      log('thumb: placeholder used');
+      return copyPlaceholder(out);
+    }
     fs.rmSync(tmp, { force: true });
-    if (r.status !== 0 || !fs.existsSync(out)) { log('thumb convert failed'); return false; }
     return true;
   } catch (err) {
-    log(`thumb failed: ${err.message}`);
-    return false;
+    log(`thumb failed: ${err.message}, placeholder used`);
+    return copyPlaceholder(out);
   }
 }
 
@@ -120,11 +159,17 @@ async function main() {
   const candidates = queue
     .filter((q) => q && q.url && !seen.has(q.url))
     .map((q) => ({
-      id: 'q-' + (q.url.split('/').filter(Boolean).slice(-1)[0] || Date.now()),
+      id: 'q-' + slugOf(q.url),
       title: q.title || q.url,
       published: q.published || new Date().toISOString(),
       source: q.source || 'queue',
       url: q.url,
+      // discovery can hand over a thumbnail and a duration it already knows (youtube listings),
+      // which keeps yt-dlp out of the picture for those rows. Older queue rows get the youtube
+      // thumbnail derived from the video id, because yt-dlp is blocked on server IPs.
+      thumb: q.thumb || ytThumb(q.url),
+      duration: Number(q.duration || 0),
+      kind: q.kind || (/youtube\.com|youtu\.be/i.test(q.url) ? 'youtube' : ''),
     }));
 
   const run = candidates.slice(0, MAX_ATTEMPTS);
@@ -137,15 +182,21 @@ async function main() {
   const dead = new Set();
   for (const c of run) {
     if (added.length >= LIMIT) break;
-    const m = meta(c.url);
-    if (!m.ok) { if (m.permanent) dead.add(c.url); continue; }
-    if (!m.duration || m.duration < MIN_SECONDS) { log(`skipped (not a video): ${c.title}`); dead.add(c.url); continue; }
+    let m;
+    if (c.thumb) {
+      // the listing already gave us everything a preview row needs
+      m = { ok: true, title: c.title, duration: c.duration || 0, thumb: c.thumb };
+    } else {
+      m = meta(c.url);
+      if (!m.ok) { if (m.permanent) dead.add(c.url); continue; }
+    }
+    const youtubeRow = c.kind === 'youtube' || /youtube\.com|youtu\.be/i.test(c.url);
+    if (!youtubeRow && (!m.duration || m.duration < MIN_SECONDS)) { log(`skipped (not a video): ${c.title}`); dead.add(c.url); continue; }
 
     const base = `${istDate(c.published)}-${c.id}`;
     const thumbName = `${base}.jpg`;
     const thumbOut = path.join(THUMB_DIR, thumbName);
-    const thumbOk = DRY ? true : await saveThumb(m.thumb, thumbOut);
-    if (!thumbOk) { log(`skipped (no thumbnail): ${c.title}`); continue; }
+    if (!DRY) await saveThumb(m.thumb, thumbOut);
 
     added.push({
       id: c.id,
@@ -154,7 +205,7 @@ async function main() {
       title: (c.title || m.title).replace(/\s*#shorts\s*$/i, '').trim().slice(0, 160),
       source: c.source,
       source_url: c.url,
-      duration: Math.round(m.duration),
+      duration: Math.round(m.duration || 0),
       thumb: `/clips/thumbs/${thumbName}`,
       added: new Date().toISOString(),
       via: 'yt-dlp-metadata',

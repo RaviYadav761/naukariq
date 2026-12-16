@@ -71,9 +71,11 @@ export default function Clips() {
                   ) : (
                     <div className="aspect-[4/5] w-full" />
                   )}
-                  <span className="absolute bottom-1.5 right-1.5 rounded bg-ink/85 px-1.5 py-0.5 text-[11px] font-medium text-white">
-                    {mmss(c.duration)}
-                  </span>
+                  {c.duration ? (
+                    <span className="absolute bottom-1.5 right-1.5 rounded bg-ink/85 px-1.5 py-0.5 text-[11px] font-medium text-white">
+                      {mmss(c.duration)}
+                    </span>
+                  ) : null}
                 </a>
                 <div className="p-2.5">
                   <h3 className="line-clamp-3 text-[12.5px] font-semibold leading-snug">{c.title}</h3>
