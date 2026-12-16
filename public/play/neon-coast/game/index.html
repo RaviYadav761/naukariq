@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v85";</script>
+<script>window.NC_VERSION="v90";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -139,7 +139,7 @@ class Input {
       KeyB: 'radio', KeyN: 'station',
       KeyM: 'mute', KeyB: 'radio', KeyN: 'station', KeyX: 'sit', KeyZ: 'pickup',
       KeyH: 'horn', KeyR: 'reset', Digit1: 'cam1', Digit2: 'cam2', KeyV: 'camCycle',
-      KeyQ: 'phone', KeyT: 'timeSkip', KeyL: 'lights', KeyK: 'qaBot', KeyG: 'build', KeyJ: 'fire'
+      KeyQ: 'phone', KeyT: 'timeSkip', KeyL: 'lights', KeyK: 'qaBot', KeyG: 'build', KeyJ: 'fire', KeyU: 'weaponNext', KeyO: 'photo', KeyI: 'photoSave'
     };
     if (map[code]) this._queue(map[code]);
   }
@@ -6724,8 +6724,39 @@ class AudioEngine {
   toggleMute() { return this.setMuted(!this.muted); }
   applyVolume() {
     if (!this.master) return;
-    const target = this.muted ? 0 : this.volume * this.volume * 0.9;
+    const u = this.userVolume || {};
+    const target = this.muted ? 0 : this.volume * this.volume * 0.9 * (u.master === undefined ? 1 : u.master);
     this.master.gain.setTargetAtTime(target, this.ctx.currentTime, 0.03);
+  }
+
+  /* per-layer volume sliders: master, music, sfx (footsteps/guns), engine, ambience */
+  loadVolumes() {
+    const d = { master: 1, music: 1, sfx: 1, engine: 1, ambience: 1 };
+    try {
+      const raw = localStorage.getItem('nc.vol');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        for (const k in d) if (typeof parsed[k] === 'number') d[k] = clamp(parsed[k], 0, 1);
+      }
+    } catch (e) {}
+    this.userVolume = d;
+    return d;
+  }
+  setVolumeLayer(kind, v) {
+    if (!this.userVolume) this.loadVolumes();
+    if (this.userVolume[kind] === undefined) return this.userVolume;
+    this.userVolume[kind] = clamp(v, 0, 1);
+    try { localStorage.setItem('nc.vol', JSON.stringify(this.userVolume)); } catch (e) {}
+    this.applyVolume();
+    this.applyLayerVolumes();
+    return this.userVolume;
+  }
+  applyLayerVolumes() {
+    if (!this.ready) return;
+    const u = this.userVolume || this.loadVolumes();
+    const set = (bus, k) => { if (bus) bus.gain.value = (this.mix && this.mix[k] !== undefined ? this.mix[k] : bus.gain.value) * (u[k] === undefined ? 1 : u[k]); };
+    /* the mix writes the base level each step; the user slider multiplies it */
+    if (this.musicBus) this.musicBus.gain.value = 0.5 * (u.music === undefined ? 1 : u.music);
   }
   restorePrefs() {
     try {
@@ -7078,6 +7109,7 @@ class AudioEngine {
     const s = clamp(strength, 0.2, 2);
     const cfg = {
       concrete: { f: 1050, q: 0.9, type: 'bandpass', dur: 0.085, amp: 0.16, thump: 120, thumpAmp: 0.09, click: true },
+      asphalt:  { f: 820,  q: 0.8, type: 'bandpass', dur: 0.09,  amp: 0.175, thump: 105, thumpAmp: 0.1,  click: true },
       grass:    { f: 1500, q: 0.5, type: 'lowpass',  dur: 0.12,  amp: 0.135, thump: 95, thumpAmp: 0.068, click: false },
       interior: { f: 620,  q: 0.7, type: 'lowpass',  dur: 0.10,  amp: 0.13, thump: 155, thumpAmp: 0.09, click: false, wet: 0.5 },
       stairs:   { f: 700,  q: 1.4, type: 'bandpass', dur: 0.10,  amp: 0.165, thump: 175, thumpAmp: 0.11, click: false, wet: 0.6, echo: true },
@@ -7807,6 +7839,48 @@ class AudioEngine {
   }
 
   /* ---------------------------------------------------------- */
+  /* the mix: what is loud depends on what you are doing          */
+  /* ---------------------------------------------------------- */
+  /* Footsteps and gunfire own the street when you are on foot; the engine and
+     tyres take over the moment you get in and push the street back; indoors the
+     room takes over; at night the city itself is quieter. Every value is eased
+     with setTargetAtTime so nothing jumps. */
+  mixUpdate(dt, state = {}) {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    const inCar = !!state.inCar;
+    const speed = state.vehicleSpeed || 0;
+    const indoor = !!state.indoor;
+    const night = (state.hour !== undefined ? state.hour : 12) >= 20 || (state.hour !== undefined ? state.hour : 12) < 5.5;
+    const sirenNear = !!state.sirenNear;
+    const tgt = {
+      sfx: inCar ? 0.85 : 1.0,
+      eng: inCar ? clamp(0.78 + speed / 90, 0.78, 1.0) : 0.0,
+      tyre: inCar ? clamp(0.45 + speed / 45, 0.45, 1.0) : 0.0,
+      amb: indoor ? 0.45 : (inCar ? 0.38 : (night ? 0.62 : 0.9))
+    };
+    if (sirenNear && !inCar) tgt.amb *= 0.7;
+    const buses = { sfx: this.sfxBus, eng: this.engBus, tyre: this.tyreBus, amb: this.ambBus };
+    this.mix = this.mix || {};
+    /* eased with the simulation's own dt, so a scripted step and a real frame
+       end up in the same place (setTargetAtTime follows the audio clock, which
+       in a test barely moves) */
+    const ease = 1 - Math.exp(-dt / 0.35);
+    const u = this.userVolume || this.loadVolumes();
+    const layer = { sfx: 'sfx', eng: 'engine', tyre: 'engine', amb: 'ambience' };
+    for (const k in buses) {
+      const bus = buses[k];
+      if (!bus) continue;
+      const cur = this.mix[k] === undefined ? bus.gain.value : this.mix[k];
+      const next = cur + (tgt[k] - cur) * ease;
+      this.mix[k] = next;
+      const mul = u[layer[k]] === undefined ? 1 : u[layer[k]];
+      bus.gain.value = next * mul;
+    }
+    if (this.musicBus) this.musicBus.gain.value = 0.5 * (u.music === undefined ? 1 : u.music);
+  }
+
+  /* ---------------------------------------------------------- */
   /* tick - call once per frame from the game loop                */
   /* ---------------------------------------------------------- */
   update(dt, state = {}) {
@@ -8155,7 +8229,14 @@ class AudioEngine {
       v.car = c;
       const top = Math.max(6, (c.spec && c.spec.top ? c.spec.top : 120) / 3.6);
       const frac = clamp(Math.abs(c.vF) / top, 0, 1);
-      const f0 = 26 + frac * 96;
+      /* doppler: a car coming at you is pitched up, one going away pitched down.
+         The radial speed comes from how fast the distance is closing. */
+      const prevD = v.lastD === undefined ? d : v.lastD;
+      v.lastD = d;
+      const closing = (prevD - d) / 0.05;            /* m/s toward the listener */
+      const dop = clamp(1 + closing / 90, 0.82, 1.28);
+      v.dop = dop;
+      const f0 = (26 + frac * 96) * dop;
       v.o1.frequency.setTargetAtTime(f0, t, 0.08);
       v.o2.frequency.setTargetAtTime(f0 * 0.5, t, 0.08);
       v.lp.frequency.setTargetAtTime(420 + frac * 1100, t, 0.08);
@@ -8249,7 +8330,8 @@ function surfaceAt(x, z) {
 function stepSurfaceAt(x, z, indoor) {
   if (indoor) return 'interior';
   const s = surfaceAt(x, z);
-  return s === 'sand' ? 'sand' : 'concrete';
+  if (s === 'sand') return 'sand';
+  return s === 'road' ? 'asphalt' : 'concrete';   /* street vs footpath */
 }
 
 /* ===== 20_character.js ===== */
@@ -8557,12 +8639,19 @@ class Character {
    kinematic bicycle model (speed-sensitive steering, drift).
    ============================================================ */
 const CAR_TYPES = [
-  { id: 'sedan', name: 'Sedan', len: 4.5, wid: 1.86, hgt: 1.34, color: 0xf2f2ee, top: 44, accel: 7.2, grip: 9.5, mass: 1.0 },
-  { id: 'sports', name: 'Sports', len: 4.4, wid: 1.92, hgt: 1.16, color: 0xe8402c, top: 62, accel: 11.5, grip: 11.0, mass: 0.9 },
-  { id: 'suv', name: 'SUV', len: 4.9, wid: 2.0, hgt: 1.72, color: 0x2c3a4a, top: 38, accel: 6.0, grip: 8.0, mass: 1.25 },
-  { id: 'taxi', name: 'Taxi', len: 4.6, wid: 1.9, hgt: 1.4, color: 0xf0c94a, top: 42, accel: 6.8, grip: 9.0, mass: 1.05 },
-  { id: 'van', name: 'Van', len: 5.2, wid: 2.05, hgt: 1.95, color: 0xdfe3e6, top: 34, accel: 5.2, grip: 7.4, mass: 1.4 },
-  { id: 'pickup', name: 'Pickup', len: 5.0, wid: 1.98, hgt: 1.6, color: 0x3a6b3a, top: 40, accel: 6.4, grip: 8.4, mass: 1.2 }
+  { id: 'sedan', name: 'Sedan', body: 'sedan', len: 4.5, wid: 1.86, hgt: 1.34, color: 0xf2f2ee, top: 44, accel: 7.2, grip: 9.5, mass: 1.0 },
+  { id: 'sports', name: 'Sports', body: 'sports', len: 4.4, wid: 1.92, hgt: 1.16, color: 0xe8402c, top: 62, accel: 11.5, grip: 11.0, mass: 0.9 },
+  { id: 'suv', name: 'SUV', body: 'suv', len: 4.9, wid: 2.0, hgt: 1.72, color: 0x2c3a4a, top: 38, accel: 6.0, grip: 8.0, mass: 1.25 },
+  { id: 'taxi', name: 'Taxi', body: 'sedan', len: 4.6, wid: 1.9, hgt: 1.4, color: 0xf0c94a, top: 42, accel: 6.8, grip: 9.0, mass: 1.05 },
+  { id: 'van', name: 'Van', body: 'van', len: 5.2, wid: 2.05, hgt: 1.95, color: 0xdfe3e6, top: 34, accel: 5.2, grip: 7.4, mass: 1.4 },
+  { id: 'pickup', name: 'Pickup', body: 'pickup', len: 5.0, wid: 1.98, hgt: 1.6, color: 0x3a6b3a, top: 40, accel: 6.4, grip: 8.4, mass: 1.2 },
+  /* the showroom range: two sports, two muscle, two sedans, a van and a truck,
+     each with its own top speed, pull and grip so they drive differently */
+  { id: 'coupe', name: 'Coupe GT', body: 'sports', len: 4.6, wid: 1.94, hgt: 1.20, color: 0x2f6fd0, top: 58, accel: 10.4, grip: 10.6, mass: 0.95 },
+  { id: 'muscle', name: 'Muscle', body: 'sports', len: 4.9, wid: 2.0, hgt: 1.30, color: 0x8a2f1f, top: 56, accel: 12.6, grip: 8.4, mass: 1.15 },
+  { id: 'brute', name: 'Brute', body: 'sports', len: 5.0, wid: 2.02, hgt: 1.34, color: 0x1f3a5a, top: 53, accel: 11.6, grip: 8.0, mass: 1.22 },
+  { id: 'executive', name: 'Executive', body: 'sedan', len: 4.8, wid: 1.9, hgt: 1.38, color: 0x23262b, top: 48, accel: 8.4, grip: 9.9, mass: 1.1 },
+  { id: 'truck', name: 'Box truck', body: 'van', len: 6.2, wid: 2.2, hgt: 2.5, color: 0xd8d2c0, top: 30, accel: 4.6, grip: 6.9, mass: 1.9 }
 ];
 
 function buildCarMesh(type, colorOverride, opts) {
@@ -8581,10 +8670,13 @@ function buildCarMesh(type, colorOverride, opts) {
   const trim = 0x24262a, chrome = 0xb9c3c8;
 
   const L = spec.len, W = spec.wid, H = spec.hgt;
-  const isVan = type === 'van';
-  const isPickup = type === 'pickup';
-  const isSports = type === 'sports';
-  const isSuv = type === 'suv';
+  /* new models reuse one of the four body shapes, so a Coupe GT is built on the
+     sports shell and a box truck on the van shell */
+  const shape = spec.body || type;
+  const isVan = shape === 'van';
+  const isPickup = shape === 'pickup';
+  const isSports = shape === 'sports';
+  const isSuv = shape === 'suv';
   const bodyY = 0.42 + (isSuv || isPickup ? 0.16 : 0);
 
   /* The body is built in two bands so the wheels sit in real, open arches. The
@@ -13068,9 +13160,13 @@ function buildGarage(scene, spec, game) {
     /* ---- the car lot: buy a car, then take it out of the roller door ---- */
     const OFFERS = [
       { id: 'sedan', price: 3500 },
+      { id: 'executive', price: 6500 },
       { id: 'van', price: 5000 },
       { id: 'suv', price: 8000 },
-      { id: 'sports', price: 12000 }
+      { id: 'truck', price: 9000 },
+      { id: 'muscle', price: 11000 },
+      { id: 'coupe', price: 12000 },
+      { id: 'sports', price: 15000 }
     ];
     let offer = 0;
     const carName = (id) => {
@@ -13112,22 +13208,44 @@ function buildGarage(scene, spec, game) {
         game.hud.toast(`On the lot: ${carName(OFFERS[offer].id)}  $${OFFERS[offer].price}`);
       }
     }));
-    /* ammo under the same counter: the pistol is always on you, the rounds are not */
+    /* ammo under the same counter: it is sold for the gun you are holding */
     const ammoP = R.world(3.4, 3.6);
     R.add(new PropAction({
-      x: ammoP.x, z: ammoP.z, radius: 1.8, label: 'Buy 12 rounds  $40',
+      x: ammoP.x, z: ammoP.z, radius: 1.8,
+      label: () => {
+        const w = game.weapons;
+        if (!w) return 'Buy rounds  $40';
+        const d = w.def;
+        return `Buy ${d.pack} ${d.name.toLowerCase()} rounds  $${d.packPrice}`;
+      },
       fn: () => {
-        const p = game.player;
-        if (p.money < 40) {
-          game.audio.blip(220, 0.14, 'sawtooth', 0.06);
-          game.hud.toast('Not enough cash - 12 rounds cost $40');
-          return;
-        }
-        p.money -= 40;
-        if (game.weapons) game.weapons.addAmmo(12);
-        game.audio.blip(760, 0.07, 'square', 0.09);
-        game.hud.toast('12 rounds  -$40');
-        if (game.save) game.save.save();
+        const w = game.weapons;
+        if (!w) return;
+        const res = w.buyAmmo();
+        game.audio.blip(res.ok ? 760 : 220, 0.07, res.ok ? 'square' : 'sawtooth', res.ok ? 0.09 : 0.06);
+        game.hud.toast(res.msg);
+        if (res.ok && game.save) game.save.save();
+      }
+    }));
+    /* the gun rack: one action buys the next gun on the wall */
+    const gunP = R.world(2.4, 3.6);
+    R.add(new PropAction({
+      x: gunP.x, z: gunP.z, radius: 1.5,
+      label: () => {
+        const w = game.weapons;
+        if (!w) return 'Gun rack';
+        const next = w.nextUnowned();
+        return next ? `Buy the ${next.name.toLowerCase()}  $${next.price}` : 'All guns owned';
+      },
+      fn: () => {
+        const w = game.weapons;
+        if (!w) return;
+        const next = w.nextUnowned();
+        if (!next) { game.hud.toast('You already own every gun on the rack'); return; }
+        const res = w.buyWeapon(next.id);
+        game.audio.blip(res.ok ? 880 : 220, 0.1, res.ok ? 'sine' : 'sawtooth', res.ok ? 0.12 : 0.06);
+        game.hud.toast(res.msg);
+        if (res.ok && game.save) game.save.save();
       }
     }));
     const outP = R.world(0, R.d / 2 + 4.5);
@@ -13568,7 +13686,10 @@ class WeatherSystem {
     this.phases = [
       { name: 'dry', label: 'Clear sky', rain: 0.0, wind: 0.16, min: 55, max: 145 },
       { name: 'drizzle', label: 'Halki baarish', rain: 0.45, wind: 0.46, min: 45, max: 110 },
-      { name: 'shower', label: 'Tez baarish', rain: 1.0, wind: 0.78, min: 35, max: 95 }
+      { name: 'shower', label: 'Tez baarish', rain: 1.0, wind: 0.78, min: 35, max: 95 },
+      /* dry but thick air: the city reads completely differently without a drop
+         of rain, so it is a phase of its own and it shows up in the morning */
+      { name: 'smog', label: 'Smog', rain: 0.0, wind: 0.05, haze: 1.0, min: 40, max: 90 }
     ];
     this.phase = this.phases[0];
     this.target = this.phases[0];
@@ -13576,6 +13697,7 @@ class WeatherSystem {
     this.rain = 0;
     this.wind = 0.16;
     this.wet = 0;
+    this.haze = 0;
     this.thunderIn = 4 + Math.random() * 8;
     this.flash = 0;
     this.lastAudio = -1;
@@ -13636,13 +13758,18 @@ class WeatherSystem {
     /* cycle: when the timer runs out pick a different phase */
     this.timer -= dt;
     if (this.timer <= 0) {
-      const others = this.phases.filter((p) => p !== this.target);
-      this.setPhase(others[Math.floor(Math.random() * others.length)].name);
+      const hour = this.game && this.game.sky ? this.game.sky.hour : 12;
+      let pool = this.phases.filter((p) => p !== this.target);
+      /* smog belongs to the morning: twice as likely between 5 and 9 */
+      const smog = this.phases.find((p) => p.name === 'smog');
+      if (smog && smog !== this.target && hour > 5 && hour < 9) pool = pool.concat([smog]);
+      this.setPhase(pool[Math.floor(Math.random() * pool.length)].name);
     }
     this.phase = this.target;
     this.rain = damp(this.rain, this.target.rain, 0.55, dt);
     this.wind = damp(this.wind, this.target.wind, 0.5, dt);
     this.wet = damp(this.wet, this.rain, 0.35, dt);
+    this.haze = damp(this.haze, this.target.haze || 0, 0.4, dt);
 
     const px = o.x || 0, pz = o.z || 0;
     this.rainGroup.position.set(px, 0, pz);
@@ -13682,14 +13809,23 @@ class WeatherSystem {
     /* fog thickens and goes grey, the sun loses its bite */
     const sky = this.game.sky;
     if (sky && sky.fog) {
-      sky.fog.density = this.baseFog + this.wet * 0.0055;
+      sky.fog.density = this.baseFog + this.wet * 0.0055 + this.haze * 0.0170;
       const hour = sky.hour;
       const dark = hour < 6.4 || hour > 18.6;
       const c = this.baseFogColor.clone().lerp(this.fogWet, this.wet);
+      if (this.haze > 0.01) {
+        const warm = new T.Color(0xc9b79c);
+        c.lerp(warm, this.haze * 0.75);   /* warm grey morning air */
+        /* the sky has to agree with the air, or the horizon glows blue through
+           the smog: pull its own colours toward the same warm grey */
+        const u = sky.uniforms;
+        if (u && u.uHorizon && u.uHorizon.value) u.uHorizon.value.lerp(warm, this.haze * 0.8);
+        if (u && u.uZenith && u.uZenith.value) u.uZenith.value.lerp(warm, this.haze * 0.45);
+      }
       if (dark) c.multiplyScalar(0.35 + 0.25 * (1 - this.wet));
       sky.fog.color.copy(c);
     }
-    if (sky && sky.sun) sky.sun.intensity *= 1 - 0.55 * this.wet;
+    if (sky && sky.sun) sky.sun.intensity *= 1 - 0.55 * this.wet - 0.30 * this.haze;
     if (this.flash > 0) {
       this.flash = Math.max(0, this.flash - dt * 2.6);
       if (sky && sky.sun) sky.sun.intensity += this.flash * 1.4;
@@ -13904,7 +14040,12 @@ class Player {
       this.stepTimer -= dt * this.speed;
       if (this.stepTimer <= 0) {
         this.stepTimer = 1.05;
-        if (audio) audio.step(this.speed > 6 ? 1.3 : 0.8);
+        if (audio) {
+          const surf = typeof stepSurfaceAt === 'function'
+            ? stepSurfaceAt(this.pos.x, this.pos.z, !!audio.indoor)
+            : 'concrete';
+          audio.step(this.speed > 6 ? 1.3 : 0.8, surf);
+        }
       }
     }
 
@@ -14545,7 +14686,8 @@ class TrafficSystem {
      corner, brake into the turn, and reverse out if a wall stops it. Straight
      at the player only when the bumper actually has a clear line. */
   drivePursuit(v, dt, player, playerVehicle) {
-    const tp = playerVehicle ? playerVehicle.pos : player.pos;
+    /* a car with a hunt point (a guard job's attackers) goes for that, not the player */
+    const tp = v.hunt || (playerVehicle ? playerVehicle.pos : player.pos);
     const dx = tp.x - v.pos.x, dz = tp.z - v.pos.z;
     const dist = Math.hypot(dx, dz) || 1;
     const st = v.__pursuit || (v.__pursuit = { path: null, k: 0, t: 0, stuck: 0, rev: 0 });
@@ -15264,7 +15406,14 @@ const MISSION_CHAIN = [
   { kind: 'taxi', title: 'Night shift', reward: 450 },
   { kind: 'race', title: 'Street race', reward: 600 },
   { kind: 'theft', title: 'Boost job', reward: 800 },
-  { kind: 'chase', title: 'Bounty', reward: 1000 }
+  { kind: 'chase', title: 'Bounty', reward: 1000 },
+  /* the second half of the board: a timed express run, a fleeing fugitive, a
+     guard job, a long checkpoint sprint and a three-part haul */
+  { kind: 'express', title: 'Express parcel', reward: 700 },
+  { kind: 'bounty', title: 'Fugitive', reward: 900 },
+  { kind: 'defend', title: 'Guard duty', reward: 1100 },
+  { kind: 'sprint', title: 'City sprint', reward: 1300 },
+  { kind: 'multi', title: 'Three stops', reward: 1600 }
 ];
 
 class MissionSystem {
@@ -15283,6 +15432,7 @@ class MissionSystem {
     this.chainStep = 0;
     this.chapter = 0;
     this.markers = [];
+    this.hostiles = [];
     this.markerGeo = new T.CylinderGeometry(2.4, 2.4, 0.06, 24, 1, true);
     this.buildMarkerMesh();
   }
@@ -15329,6 +15479,17 @@ class MissionSystem {
   clear() {
     for (const m of this.markers) this.group.remove(m);
     this.markers = [];
+    this.dropHostiles();
+  }
+
+  /* hostile cars from a guard job: off the road and out of the world */
+  dropHostiles() {
+    const t = this.game && this.game.traffic;
+    for (const v of this.hostiles || []) {
+      if (v.mesh && v.mesh.parent) v.mesh.parent.remove(v.mesh);
+      if (t) { const i = t.cars.indexOf(v); if (i >= 0) t.cars.splice(i, 1); }
+    }
+    this.hostiles = [];
   }
 
   /* pick a random spot on a sidewalk for a marker */
@@ -15412,6 +15573,57 @@ class MissionSystem {
         text: 'Chase the suspect down', reward: 700
       };
       this.markers.push(this.marker(target.pos.x, target.pos.z, 0xff4d4d));
+    } else if (kind === 'express') {
+      /* a tight clock: the pay drops the longer you take */
+      this.active = {
+        kind, stage: 0, time: 65, pickup: a, dropoff: b,
+        text: 'Express: grab the parcel', reward: 700
+      };
+      this.markers.push(this.marker(a.x, a.z, 0xffb340));
+    } else if (kind === 'bounty') {
+      /* the fugitive really runs: quicker than the traffic, and he will not stop */
+      let target = null, best = 0;
+      for (const v of vehicles) {
+        if (!v.aiDriver || v.hidden) continue;
+        const d = Math.hypot(v.pos.x - player.pos.x, v.pos.z - player.pos.z);
+        if (d > best) { best = d; target = v; }
+      }
+      if (!target) { return this.start(player, vehicles, null, 'delivery'); }
+      if (target.ai) target.ai.speed = 21;
+      target.bounty = true;
+      this.active = {
+        kind, stage: 0, time: 120, target, hold: 0,
+        text: 'Run the fugitive down', reward: 900
+      };
+      this.markers.push(this.marker(target.pos.x, target.pos.z, 0xff4d4d));
+    } else if (kind === 'defend') {
+      /* hold a spot for 45 s while cars come for it */
+      this.active = {
+        kind, stage: 0, time: 45, spot: a, hits: 0, spawned: false,
+        text: 'Hold the corner for 45 s', reward: 1100
+      };
+      this.markers.push(this.marker(a.x, a.z, 0x4dffb0));
+    } else if (kind === 'sprint') {
+      /* seven checkpoints on a 90 second clock */
+      const points = [];
+      let prev = { x: player.pos.x, z: player.pos.z }, tries = 0;
+      for (let i = 0; i < 7; i++) {
+        const need = i === 0 ? 40 : 55;
+        let p = this.randomSpot();
+        while (Math.hypot(p.x - prev.x, p.z - prev.z) < need && tries++ < 300) p = this.randomSpot();
+        points.push(p);
+        prev = p;
+      }
+      this.active = { kind, stage: 0, time: 90, points, text: 'Hit all 7 checkpoints', reward: 1300 };
+      this.markers.push(this.marker(points[0].x, points[0].z, 0x4dffb0));
+    } else if (kind === 'multi') {
+      /* three stops: pick up, drop, pick up, drop - a new marker after each leg */
+      this.active = {
+        kind, stage: 0, time: 240,
+        stops: [a, b, this.randomSpot(), this.randomSpot()],
+        text: 'Stop 1 of 3: collect the crate', reward: 1600
+      };
+      this.markers.push(this.marker(a.x, a.z, 0xff5fd2));
     } else {
       /* race: 5 checkpoints */
       const points = [];
@@ -15499,6 +15711,85 @@ class MissionSystem {
       } else if (hud) {
         this.complete(player, m.reward, 'Suspect lost the car - still paid', hud);
       }
+    } else if (m.kind === 'express') {
+      if (m.stage === 0 && near(m.pickup)) {
+        m.stage = 1;
+        m.text = 'Express: run it to the drop';
+        this.clear();
+        this.markers.push(this.marker(m.dropoff.x, m.dropoff.z, 0xffb340));
+        if (hud) hud.toast('Parcel in hand - go');
+        this.sfx(hud, 'pickup');
+      } else if (m.stage === 1 && near(m.dropoff)) {
+        const bonus = Math.round(Math.max(0, m.time) * 6);
+        this.complete(player, m.reward + bonus, 'Express delivered' + (bonus > 0 ? ` (fast bonus $${bonus})` : ''), hud);
+      }
+    } else if (m.kind === 'bounty') {
+      const t = m.target;
+      if (t && !t.hidden && t.mesh && t.mesh.parent) {
+        const d = Math.hypot(px - t.pos.x, pz - t.pos.z);
+        for (const mk of this.markers) mk.position.set(t.pos.x, 0, t.pos.z);
+        if (t.ai) t.ai.speed = 21;          /* he keeps running */
+        m.hold = d < 8 ? m.hold + dt : Math.max(0, m.hold - dt * 0.6);
+        m.escape = d > 60 ? (m.escape || 0) + dt : Math.max(0, (m.escape || 0) - (d < 40 ? dt * 1.5 : 0));
+        m.dist = Math.round(d);
+        m.text = `Fugitive · ${m.dist} m · caught ${Math.min(100, Math.round(m.hold / 2.5 * 100))}%` +
+          (m.escape > 0 ? ` · <span style="color:#ff6b6b">escaping ${Math.min(100, Math.round(m.escape / 8 * 100))}%</span>` : '');
+        if (m.hold >= 2.5) this.complete(player, m.reward, 'Fugitive caught', hud);
+        else if (m.escape >= 8) this.fail(hud, 'The fugitive got away. Stay inside 60 m.');
+      } else if (hud) {
+        this.fail(hud, 'The fugitive wrecked the car. Try again.');
+      }
+    } else if (m.kind === 'defend') {
+      /* cars come for the corner; keep them off it for 45 s */
+      const g = hud && hud.game;
+      if (!m.spawned && g && g.traffic) {
+        m.spawned = true;
+        for (let i = 0; i < 2; i++) {
+          const ang = (i / 2) * Math.PI * 2 + Math.random();
+          const sx = m.spot.x + Math.cos(ang) * 85, sz = m.spot.z + Math.sin(ang) * 85;
+          const v = g.traffic.spawnCar('muscle', sx, sz, Math.atan2(m.spot.x - sx, m.spot.z - sz));
+          v.aiDriver = true;
+          v.pursue = true;
+          v.hunt = m.spot;                 /* drivePursuit aims at the spot, not the player */
+          v.aggressor = true;
+          this.hostiles.push(v);
+        }
+      }
+      for (const v of this.hostiles) {
+        const d = Math.hypot(v.pos.x - m.spot.x, v.pos.z - m.spot.z);
+        if (d < 4.5) m.hits += dt;
+        else if (d > 150) { v.pos.set(m.spot.x + 90, 0, m.spot.z + 90); }
+      }
+      m.text = `Guard the corner · ${Math.max(0, Math.round(m.time))} s` +
+        (m.hits > 0.5 ? ' · <span style="color:#ff6b6b">they are through</span>' : '');
+      if (m.hits > 2.5) this.fail(hud, 'They reached the corner. Keep the cars off it.');
+    } else if (m.kind === 'sprint') {
+      const p = m.points[m.stage];
+      if (near(p, 4.5)) {
+        m.stage++;
+        this.clear();
+        if (m.stage >= m.points.length) {
+          this.complete(player, m.reward, 'Sprint finished', hud);
+        } else {
+          this.markers.push(this.marker(m.points[m.stage].x, m.points[m.stage].z, 0x4dffb0));
+          if (hud) hud.toast(`Checkpoint ${m.stage}/${m.points.length}`);
+          this.sfx(hud, 'checkpoint');
+        }
+      }
+    } else if (m.kind === 'multi') {
+      const p = m.stops[m.stage];
+      if (near(p, 4.2)) {
+        m.stage++;
+        this.clear();
+        if (m.stage >= m.stops.length) {
+          this.complete(player, m.reward, 'All three stops done', hud);
+        } else {
+          this.markers.push(this.marker(m.stops[m.stage].x, m.stops[m.stage].z, 0xff5fd2));
+          m.text = m.stage % 2 === 1 ? `Leg ${Math.ceil(m.stage / 2)} of 3: drop it` : `Leg ${Math.ceil(m.stage / 2) + 1} of 3: next pickup`;
+          if (hud) hud.toast(`Stop ${m.stage + 1} of 4 done`);
+          this.sfx(hud, 'checkpoint');
+        }
+      }
     } else if (m.kind === 'race') {
       const p = m.points[m.stage];
       if (near(p, 4.5)) {
@@ -15513,7 +15804,11 @@ class MissionSystem {
         }
       }
     }
-    if (m.time <= 0 && this.active) this.fail(hud, 'Out of time. A new job starts in a few seconds.');
+    if (m.time <= 0 && this.active) {
+      /* guard duty is the one job where running the clock down is the win */
+      if (m.kind === 'defend') this.complete(player, m.reward, 'Corner held', hud);
+      else this.fail(hud, 'Out of time. A new job starts in a few seconds.');
+    }
   }
 
   /* mid-mission save: only the missions made of fixed spots can be rebuilt from numbers.
@@ -15695,10 +15990,22 @@ class Puffs {
    pedestrian or car within range, draws a short tracer, flashes a light and plays a shot.
    Shooting in public is a crime, so the wanted level jumps and the police come.
    ============================================================ */
+/* the three guns: the pistol you start with, a shotgun for close work and an
+   SMG for the middle distance. Each has its own rate, spread, reach and price */
+const WEAPON_DEFS = [
+  { id: 'pistol', name: 'PISTOL', price: 0, pack: 12, packPrice: 40, cd: 0.28, pellets: 1, spread: 0.006, range: 70, dmg: 1, kick: 1, muzzle: 0.24 },
+  { id: 'shotgun', name: 'SHOTGUN', price: 1200, pack: 8, packPrice: 60, cd: 0.85, pellets: 7, spread: 0.055, range: 34, dmg: 1, kick: 2.4, muzzle: 0.42 },
+  { id: 'smg', name: 'SMG', price: 2500, pack: 30, packPrice: 90, cd: 0.085, pellets: 1, spread: 0.030, range: 55, dmg: 1, kick: 0.6, muzzle: 0.30 }
+];
+
 class Weapons {
   constructor(game) {
     this.game = game;
-    this.ammo = 36;
+    /* rounds are kept per gun; this.pool is the real store, this.ammo reads and
+       writes the gun in hand so the rest of the game keeps working unchanged */
+    this.pool = { pistol: 36, shotgun: 0, smg: 0 };
+    this.owned = ['pistol'];
+    this.current = 'pistol';
     this.cooldown = 0;
     this.tracers = [];
     this.flash = 0;
@@ -15723,16 +16030,41 @@ class Weapons {
     if (!hand) return;
     const g = new T.Group();
     const metal = new T.MeshStandardMaterial({ color: 0x2b3038, roughness: 0.45, metalness: 0.65 });
+    const dark = new T.MeshStandardMaterial({ color: 0x191c22, roughness: 0.85 });
+    const wood = new T.MeshStandardMaterial({ color: 0x6b4a2b, roughness: 0.82 });
+    /* three models hang off the same hand: only the one in hand is visible */
+    const pistol = new T.Group();
     const slide = new T.Mesh(new T.BoxGeometry(0.055, 0.075, 0.24), metal);
     slide.position.set(0, 0.02, 0.10);
-    const grip = new T.Mesh(new T.BoxGeometry(0.05, 0.15, 0.075),
-      new T.MeshStandardMaterial({ color: 0x191c22, roughness: 0.85 }));
+    const grip = new T.Mesh(new T.BoxGeometry(0.05, 0.15, 0.075), dark);
     grip.position.set(0, -0.07, -0.01);
     grip.rotation.x = 0.25;
-    g.add(slide, grip);
+    pistol.add(slide, grip);
+    const shotgun = new T.Group();
+    const sBarrel = new T.Mesh(new T.BoxGeometry(0.062, 0.062, 0.62), metal);
+    sBarrel.position.set(0, 0.03, 0.24);
+    const sPump = new T.Mesh(new T.BoxGeometry(0.078, 0.078, 0.20), wood);
+    sPump.position.set(0, -0.02, 0.14);
+    const sStock = new T.Mesh(new T.BoxGeometry(0.06, 0.10, 0.30), wood);
+    sStock.position.set(0, -0.03, -0.18);
+    shotgun.add(sBarrel, sPump, sStock);
+    const smg = new T.Group();
+    const mBody = new T.Mesh(new T.BoxGeometry(0.072, 0.10, 0.34), metal);
+    mBody.position.set(0, 0.02, 0.10);
+    const mMag = new T.Mesh(new T.BoxGeometry(0.05, 0.17, 0.07), dark);
+    mMag.position.set(0, -0.09, 0.06);
+    const mStock = new T.Mesh(new T.BoxGeometry(0.04, 0.05, 0.16), dark);
+    mStock.position.set(0, 0.01, -0.14);
+    smg.add(mBody, mMag, mStock);
+    const inner = new T.Group();
+    g.add(inner);
+    inner.add(pistol, shotgun, smg);
+    this.inner = inner;
+    this.gunModels = { pistol, shotgun, smg };
+    for (const k in this.gunModels) this.gunModels[k].visible = k === this.current;
     this.muzzle = new T.Object3D();
     this.muzzle.position.set(0, 0.02, 0.24);
-    g.add(this.muzzle);
+    inner.add(this.muzzle);
     /* Mixamo bones carry their own scale: undo it so the pistol keeps real metres */
     const ws = new T.Vector3();
     hand.getWorldScale(ws);
@@ -15749,11 +16081,15 @@ class Weapons {
       ch.root.getWorldQuaternion(rootQ);
       const fwd = new T.Vector3(0, 0, 1).applyQuaternion(rootQ).normalize();
       const drop = fwd.clone(); drop.y -= 0.25; drop.normalize();
-      const m = new T.Matrix4().lookAt(new T.Vector3(0, 0, 0), drop, new T.Vector3(0, 1, 0));
+      /* Matrix4.lookAt points the object's -Z at the target, and this gun's barrel
+         runs along +Z, so aim at the negated direction to get the barrel forward */
+      const m = new T.Matrix4().lookAt(new T.Vector3(0, 0, 0), drop.clone().negate(), new T.Vector3(0, 1, 0));
       const qWant = new T.Quaternion().setFromRotationMatrix(m);
       g.quaternion.copy(qh.clone().invert().multiply(qWant));
     } catch (e) {}
     this.gun = g;
+    this.hand = hand;
+    g.position.set(0, 0.06, 0.03);   /* grip sits in the palm, not at the wrist bone */
     this.gunBaseZ = g.position.z;
     /* the arm has to come up while the pistol is out; the animation writes the bones
        every frame, so the pose is applied through the player's after-animate hook */
@@ -15770,15 +16106,112 @@ class Weapons {
     const b = this.armBones;
     if (!b || !b.arm || !b.arm.rotation || !this.gun) return;
     if (player.vehicle || !this.gun.visible) return;
-    /* arm forward and slightly down, elbow bent: the pistol points down the street */
-    b.arm.rotation.x = 0.62;
-    b.arm.rotation.z = -0.12;
-    if (b.elbow && b.elbow.rotation) b.elbow.rotation.x = 0.45;
+    /* arm up and forward, elbow bent so the hand comes to chest height, the way
+       a pistol is actually held. The rig re-writes these bones every frame, so
+       the pose has to be re-applied here, after the animation. */
+    /* this rig swings the arm forward on Z, X takes it out to the side. Measured
+       on the bone (hand position relative to the root): z -1.2, x 0 puts the hand
+       0.32 m in front and level with the shoulder at 1.13 m, which is a natural
+       low-ready hold with the elbow out instead of across the chest. */
+    /* measured on this rig: the arm swings forward on Z, and the forearm's own
+       Y lifts the hand. arm.z -1.3 + elbow.y 1.4 puts the hand 0.47 m in front,
+       0.24 m out to the side and 1.34 m up - a pistol held out in front of the
+       chest with the elbow out, not across the body. */
+    b.arm.rotation.x = 0.9;
+    b.arm.rotation.y = 0;
+    b.arm.rotation.z = -1.05;
+    if (b.elbow && b.elbow.rotation) {
+      b.elbow.rotation.x = -0.35;
+      b.elbow.rotation.y = 0;
+      b.elbow.rotation.z = 0.05;  /* elbow tucked by the ribs, forearm forward: gun in front of the chest */
+    }
+    this.aimGun(player);
   }
 
-  get ready() { return this.ammo > 0 && this.cooldown <= 0; }
+  /* the barrel has to follow the character's forward axis after the pose moved
+     the hand: solve the local quaternion again each frame */
+  aimGun(player) {
+    if (!this.hand || !this.gun) return;
+    const ch = player.char || player.character;
+    if (!ch || !ch.root) return;
+    try {
+      this.hand.updateWorldMatrix(true, false);
+      const qh = new T.Quaternion();
+      this.hand.getWorldQuaternion(qh);
+      const rootQ = new T.Quaternion();
+      ch.root.getWorldQuaternion(rootQ);
+      const fwd = new T.Vector3(0, 0, 1).applyQuaternion(rootQ).normalize();
+      const drop = fwd.clone();
+      drop.y -= 0.16;
+      drop.normalize();
+      /* the barrel runs along +Z and lookAt aims -Z at its target, so aim at the
+         negated direction: otherwise the gun points back through the character */
+      const m = new T.Matrix4().lookAt(new T.Vector3(0, 0, 0), drop.clone().negate(), new T.Vector3(0, 1, 0));
+      const qWant = new T.Quaternion().setFromRotationMatrix(m);
+      this.gun.quaternion.copy(qh.clone().invert().multiply(qWant));
+    } catch (e) {}
+  }
 
-  addAmmo(n) { this.ammo += n; if (this.game.hud) this.game.hud.setAmmo(this.ammo); }
+  get def() { return WEAPON_DEFS.find((w) => w.id === this.current) || WEAPON_DEFS[0]; }
+  get ammo() { return this.pool[this.current] || 0; }
+  set ammo(v) { this.pool[this.current] = Math.max(0, Math.min(999, Math.round(v || 0))); }
+  get ready() { return this.ammo > 0 && this.cooldown <= 0; }
+  hasWeapon(id) { return this.owned.indexOf(id) >= 0; }
+  defOf(id) { return WEAPON_DEFS.find((w) => w.id === id) || WEAPON_DEFS[0]; }
+
+  addAmmo(n) {
+    this.pool[this.current] = Math.max(0, Math.min(999, (this.pool[this.current] || 0) + n));
+    this.syncHud();
+  }
+
+  syncHud() {
+    const hud = this.game.hud;
+    if (!hud) return;
+    if (hud.setWeapon) hud.setWeapon(this.def.name);
+    if (hud.setAmmo) hud.setAmmo(this.ammo);
+  }
+
+  switchTo(id) {
+    if (!this.hasWeapon(id)) return false;
+    this.current = id;
+    this.cooldown = Math.max(this.cooldown, 0.18);
+    if (this.muzzle) this.muzzle.position.z = this.def.muzzle;
+    if (this.gunModels) for (const k in this.gunModels) this.gunModels[k].visible = k === id;
+    this.syncHud();
+    if (this.game.audio && this.game.audio.blip) this.game.audio.blip(520, 0.05, 'square', 0.05);
+    return true;
+  }
+
+  cycle() {
+    const list = WEAPON_DEFS.filter((w) => this.hasWeapon(w.id));
+    if (!list.length) return false;
+    const i = list.findIndex((w) => w.id === this.current);
+    return this.switchTo(list[(i + 1) % list.length].id);
+  }
+
+  /* what the garage desk can sell next, and what a pack of rounds costs */
+  nextUnowned() { return WEAPON_DEFS.find((w) => w.price > 0 && !this.hasWeapon(w.id)) || null; }
+
+  buyWeapon(id) {
+    const def = this.defOf(id);
+    const p = this.game.player;
+    if (this.hasWeapon(id)) return { ok: false, msg: `You already own the ${def.name.toLowerCase()}` };
+    if (p.money < def.price) return { ok: false, msg: `Not enough cash - the ${def.name.toLowerCase()} costs $${def.price}` };
+    p.money -= def.price;
+    this.owned.push(id);
+    this.pool[id] = (this.pool[id] || 0) + def.pack;
+    this.switchTo(id);
+    return { ok: true, msg: `Bought the ${def.name.toLowerCase()} with ${def.pack} rounds  -$${def.price}` };
+  }
+
+  buyAmmo() {
+    const def = this.def;
+    const p = this.game.player;
+    if (p.money < def.packPrice) return { ok: false, msg: `Not enough cash - ${def.pack} rounds cost $${def.packPrice}` };
+    p.money -= def.packPrice;
+    this.addAmmo(def.pack);
+    return { ok: true, msg: `${def.pack} ${def.name.toLowerCase()} rounds  -$${def.packPrice}` };
+  }
 
   /* distance from a point to a ray, and how far along the ray the closest point is */
   rayPoint(origin, dir, p) {
@@ -15789,50 +16222,68 @@ class Weapons {
     return { t, d: Math.hypot(p.x - cx, (p.y || 0) - cy, p.z - cz) };
   }
 
-  fire(player, hud) {
+  /* one trigger pull: every pellet of the shot is cast, so the shotgun really
+     spreads and the SMG really sprays */
+  castRay(origin, dir, range) {
     const g = this.game;
-    if (this.cooldown > 0) return false;
-    if (this.ammo <= 0) {
-      this.cooldown = 0.25;
-      if (g.audio && g.audio.blip) g.audio.blip(150, 0.05, 'square', 0.05);
-      if (hud) hud.toast('No rounds left - buy ammo at the garage desk');
-      return false;
-    }
-    this.ammo--;
-    this.shots++;
-    this.cooldown = 0.28;
-    if (hud) hud.setAmmo(this.ammo);
-
-    const cam = g.camera;
-    const origin = new T.Vector3();
-    cam.getWorldPosition(origin);
-    const dir = new T.Vector3();
-    cam.getWorldDirection(dir);
-    const RANGE = 70;
-
-    /* nearest thing the ray passes close to (police cruisers live on traffic.cars, not vehicles) */
     let hit = null;
     const cars = g.vehicles.concat(g.police ? g.police.cars : []);
     for (const v of cars) {
       if (!v.mesh || !v.mesh.visible) continue;
       const r = this.rayPoint(origin, dir, { x: v.pos.x, y: 0.8, z: v.pos.z });
-      if (r.t > 0 && r.t < RANGE && r.d < 2.1 && (!hit || r.t < hit.t)) hit = { kind: 'car', v, t: r.t };
+      if (r.t > 0 && r.t < range && r.d < 2.1 && (!hit || r.t < hit.t)) hit = { kind: 'car', v, t: r.t };
     }
     for (const p of g.traffic ? g.traffic.peds : []) {
       if (p.hidden) continue;
       const at = g.traffic.pedPos(p);
       const r = this.rayPoint(origin, dir, { x: at.x, y: 1.0, z: at.z });
-      if (r.t > 0 && r.t < RANGE && r.d < 1.1 && (!hit || r.t < hit.t)) hit = { kind: 'ped', p, at, t: r.t };
+      if (r.t > 0 && r.t < range && r.d < 1.1 && (!hit || r.t < hit.t)) hit = { kind: 'ped', p, at, t: r.t };
     }
+    return hit;
+  }
 
-    const end = hit
-      ? new T.Vector3(origin.x + dir.x * hit.t, origin.y + dir.y * hit.t, origin.z + dir.z * hit.t)
-      : new T.Vector3(origin.x + dir.x * RANGE, origin.y + dir.y * RANGE, origin.z + dir.z * RANGE);
+  fire(player, hud) {
+    const g = this.game;
+    const def = this.def;
+    if (this.cooldown > 0) return false;
+    if (this.ammo <= 0) {
+      this.cooldown = 0.25;
+      if (g.audio && g.audio.blip) g.audio.blip(150, 0.05, 'square', 0.05);
+      if (hud) hud.toast(`${def.name.toLowerCase()} is empty - buy rounds at the garage desk`);
+      return false;
+    }
+    this.ammo--;
+    this.shots++;
+    this.cooldown = def.cd;
+    if (hud) hud.setAmmo(this.ammo);
+
+    const cam = g.camera;
+    const origin = new T.Vector3();
+    cam.getWorldPosition(origin);
+    const aim = new T.Vector3();
+    cam.getWorldDirection(aim);
+
+    const hits = [];
+    for (let i = 0; i < def.pellets; i++) {
+      const d = aim.clone();
+      if (def.spread > 0) {
+        d.x += (Math.random() - 0.5) * def.spread * 2;
+        d.y += (Math.random() - 0.5) * def.spread * 2;
+        d.z += (Math.random() - 0.5) * def.spread * 2;
+        d.normalize();
+      }
+      const h = this.castRay(origin, d, def.range);
+      if (h) hits.push(h);
+    }
+    const main = hits.length ? hits.reduce((a, b) => (a.t <= b.t ? a : b)) : null;
+    const end = main
+      ? new T.Vector3(origin.x + aim.x * main.t, origin.y + aim.y * main.t, origin.z + aim.z * main.t)
+      : new T.Vector3(origin.x + aim.x * def.range, origin.y + aim.y * def.range, origin.z + aim.z * def.range);
     this.tracer(origin, end);
 
     /* muzzle flash at the gun tip when it is in hand, otherwise in front of the camera */
-    this.recoil = 1;
-    let mx = origin.x + dir.x * 1.2, my = origin.y + dir.y * 1.2 - 0.2, mz = origin.z + dir.z * 1.2;
+    this.recoil = def.kick;
+    let mx = origin.x + aim.x * 1.2, my = origin.y + aim.y * 1.2 - 0.2, mz = origin.z + aim.z * 1.2;
     if (this.muzzle && this.gun && this.gun.visible) {
       try {
         const wp = new T.Vector3();
@@ -15841,13 +16292,20 @@ class Weapons {
       } catch (e) {}
     }
     this.light.position.set(mx, my, mz);
-    this.light.intensity = 9;
+    this.light.intensity = def.id === 'shotgun' ? 14 : def.id === 'smg' ? 7 : 9;
     this.light.visible = true;
-    this.flash = 0.06;
+    this.flash = def.id === 'smg' ? 0.04 : 0.06;
 
     if (g.audio && g.audio.blip) {
-      g.audio.blip(120, 0.07, 'square', 0.14);
-      setTimeout(() => { try { g.audio.blip(70, 0.12, 'sawtooth', 0.09); } catch (e) {} }, 25);
+      if (def.id === 'shotgun') {
+        g.audio.blip(85, 0.11, 'square', 0.18);
+        setTimeout(() => { try { g.audio.blip(52, 0.18, 'sawtooth', 0.12); } catch (e) {} }, 20);
+      } else if (def.id === 'smg') {
+        g.audio.blip(140, 0.04, 'square', 0.10);
+      } else {
+        g.audio.blip(120, 0.07, 'square', 0.14);
+        setTimeout(() => { try { g.audio.blip(70, 0.12, 'sawtooth', 0.09); } catch (e) {} }, 25);
+      }
     }
 
     /* a shot clears the street: people nearby run off instead of strolling through it */
@@ -15864,31 +16322,34 @@ class Weapons {
       }
     }
 
-    if (hit && hit.kind === 'ped') {
-      this.hits++;
-      hit.p.hidden = true;
-      hit.p.reviveAt = (g.police ? g.police.now || 0 : 0) + 25;
-      if (hit.p.ch && hit.p.ch.root) hit.p.ch.root.visible = false;
-      if (g.police) g.police.report(2, 'Shots fired - the cops are coming');
-    } else if (hit && hit.kind === 'car') {
-      this.hits++;
-      hit.v.hitPoints = (hit.v.hitPoints || 0) + 1;
-      /* sparks at the impact and a bullet hole that stays on the body */
-      if (g.fx && g.fx.burst) {
-        try { g.fx.burst(end.x, end.y, end.z, 9, 0xffd08a, 3.4, 0.08, 0.32, 6); } catch (e) {}
+    /* apply the pellets, one effect per target however many landed on it */
+    const pedsDown = new Set(), carsHit = new Set();
+    for (const h of hits) {
+      if (h.kind === 'ped' && !pedsDown.has(h.p)) {
+        pedsDown.add(h.p);
+        this.hits++;
+        h.p.hidden = true;
+        h.p.reviveAt = (g.police ? g.police.now || 0 : 0) + 25;
+        if (h.p.ch && h.p.ch.root) h.p.ch.root.visible = false;
+      } else if (h.kind === 'car' && !carsHit.has(h.v)) {
+        carsHit.add(h.v);
+        this.hits++;
+        h.v.hitPoints = (h.v.hitPoints || 0) + def.dmg;
+        if (g.fx && g.fx.burst) {
+          try { g.fx.burst(end.x, end.y, end.z, 9, 0xffd08a, 3.4, 0.08, 0.32, 6); } catch (e) {}
+        }
+        try {
+          const local = h.v.mesh.worldToLocal(end.clone());
+          const hole = new T.Mesh(new T.SphereGeometry(def.id === 'shotgun' ? 0.08 : 0.055, 6, 5),
+            new T.MeshBasicMaterial({ color: 0x121212 }));
+          hole.position.copy(local);
+          h.v.mesh.add(hole);
+        } catch (e) {}
+        if (h.v.hitPoints >= 6 && g.blowUp) g.blowUp(h.v);
       }
-      try {
-        const local = hit.v.mesh.worldToLocal(end.clone());
-        const hole = new T.Mesh(new T.SphereGeometry(0.055, 6, 5),
-          new T.MeshBasicMaterial({ color: 0x121212 }));
-        hole.position.copy(local);
-        hit.v.mesh.add(hole);
-      } catch (e) {}
-      if (hit.v.hitPoints >= 6 && g.blowUp) { g.blowUp(hit.v); }   /* blowUp reports the explosion itself */
-      else if (g.police) g.police.report(1, 'Shots fired - the cops are coming');
-    } else if (g.police) {
-      g.police.report(1, 'Shots fired - the cops are coming');
     }
+    if (pedsDown.size) { if (g.police) g.police.report(2, 'Shots fired - the cops are coming'); }
+    else if (g.police) g.police.report(1, 'Shots fired - the cops are coming');
     return true;
   }
 
@@ -15907,15 +16368,22 @@ class Weapons {
 
   update(dt) {
     this.cooldown = Math.max(0, this.cooldown - dt);
+    /* the HUD is built after the save loads, so the gun line is re-synced
+       whenever the gun or the round count changes */
+    const hudKey = this.current + ':' + this.ammo;
+    if (this._hudKey !== hudKey) { this._hudKey = hudKey; this.syncHud(); }
     const player = this.game.player;
     if (player) {
       this.ensureGun(player);
       if (this.gun) {
         this.gun.visible = !player.vehicle;
-        /* recoil: the pistol kicks back, then eases home */
+        /* recoil: the gun kicks back inside the hand, then eases home. It lives on
+           the inner group so it cannot overwrite the aim rotation of the hand group */
         this.recoil = Math.max(0, (this.recoil || 0) - dt * 6);
-        this.gun.position.z = this.gunBaseZ - this.recoil * 0.05;
-        this.gun.rotation.x = this.recoil * 0.35;
+        if (this.inner) {
+          this.inner.position.z = -this.recoil * 0.05;
+          this.inner.rotation.x = this.recoil * 0.35;
+        }
       }
     }
     if (this.flash > 0) {
@@ -15943,11 +16411,20 @@ class Weapons {
    every few seconds and when the tab is hidden. ?nosave=1 turns
    it off (the test harnesses use it so runs start clean).
    ============================================================ */
-const NC_SAVE_KEY = 'nc.save.v1';
+const NC_SAVE_KEY = 'nc.save.v1';       /* slot 1 keeps the original key */
+const NC_SLOT_KEY = 'nc.slot';
+const NC_SLOT_COUNT = 3;
 class SaveSystem {
   constructor(game) {
     this.g = game;
     this.enabled = !/[?&]nosave=1/.test(location.search);
+    /* three profiles: slot 1 is the old key so existing players keep their game */
+    this.slot = 1;
+    try {
+      const s = parseInt(localStorage.getItem(NC_SLOT_KEY), 10);
+      if (s >= 1 && s <= NC_SLOT_COUNT) this.slot = s;
+    } catch (e) {}
+    this.attachSlotKeys();
     this.clock = 0;
     this.lastJson = '';
     if (this.enabled) {
@@ -15956,6 +16433,52 @@ class SaveSystem {
       document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); });
     }
   }
+  /* the key for a slot; slot 1 stays on the original name */
+  slotKey(n) { return (n || this.slot) === 1 ? NC_SAVE_KEY : NC_SAVE_KEY + '.' + (n || this.slot); }
+
+  /* every place that used the constant now goes through the active slot */
+  attachSlotKeys() {
+    this.key = () => this.slotKey(this.slot);
+  }
+
+  /* what is in a slot, for the menu buttons */
+  slotSummary(n) {
+    try {
+      const raw = localStorage.getItem(this.slotKey(n));
+      if (!raw) return { slot: n, empty: true };
+      const d = JSON.parse(raw);
+      return {
+        slot: n, empty: false,
+        money: Math.round(d.money || 0),
+        completed: d.completed || 0,
+        cars: Array.isArray(d.owned) ? d.owned.length : 0,
+        chapter: d.chainChapter || 0,
+        name: d.name || ('Slot ' + n),
+        playedAt: d.playedAt || 0
+      };
+    } catch (e) { return { slot: n, empty: true }; }
+  }
+
+  /* switch profiles: the current one is written first, then the page reloads so
+     every system starts clean on the new slot */
+  useSlot(n) {
+    if (!(n >= 1 && n <= NC_SLOT_COUNT)) return false;
+    this.save();                       /* write the profile we are leaving */
+    try { localStorage.setItem(NC_SLOT_KEY, String(n)); } catch (e) {}
+    this.slot = n;
+    /* stop writing: the page reloads now, and the pagehide autosave would
+       otherwise dump the old game into the slot we just switched to */
+    this.enabled = false;
+    this.lastJson = '';
+    return true;
+  }
+
+  wipeSlot(n) {
+    try { localStorage.removeItem(this.slotKey(n)); } catch (e) {}
+    /* same reason: a pagehide save must not rebuild the slot we just deleted */
+    if (n === this.slot) { this.enabled = false; this.lastJson = ''; }
+  }
+
   snapshot() {
     const g = this.g, p = g.player;
     const pos = p.vehicle ? p.vehicle.pos : p.pos;
@@ -15968,15 +16491,25 @@ class SaveSystem {
       chainStep: g.mission.chainStep || 0,
       chainChapter: g.mission.chapter || 0,
       ammo: g.weapons ? g.weapons.ammo : 0,
+      gunPool: g.weapons ? Object.assign({}, g.weapons.pool) : null,
+      guns: g.weapons ? g.weapons.owned.slice() : null,
+      gun: g.weapons ? g.weapons.current : null,
       owned: Array.isArray(p.owned) ? p.owned.slice(0, 24) : [],
       x: +pos.x.toFixed(2), z: +pos.z.toFixed(2),
       hour: +g.sky.hour.toFixed(2),
+      playedAt: Date.now(),
+      name: (this.slotName || ('Slot ' + this.slot)),
+      look: g.character ? {
+        hairStyle: g.character.hairStyle,
+        hair: g.character.colors.hair, shirt: g.character.colors.shirt,
+        pants: g.character.colors.pants, skin: g.character.colors.skin
+      } : null,
       mission: g.mission.serialize()
     };
   }
   read() {
     try {
-      const raw = localStorage.getItem(NC_SAVE_KEY);
+      const raw = localStorage.getItem(this.slotKey(this.slot));
       if (!raw) return null;
       const d = JSON.parse(raw);
       if (!d || d.v !== 1) return null;
@@ -15999,10 +16532,33 @@ class SaveSystem {
     g.mission.chainStep = Number.isFinite(d.chainStep) && d.chainStep >= 0 ? Math.floor(d.chainStep) : 0;
     g.mission.chapter = Number.isFinite(d.chainChapter) && d.chainChapter >= 0 ? Math.floor(d.chainChapter) : 0;
     /* rounds bought with real money have to survive a reload too */
-    if (g.weapons && Number.isFinite(d.ammo)) g.weapons.ammo = Math.max(0, Math.min(999, Math.round(d.ammo)));
+    if (g.weapons) {
+      if (d.gunPool && typeof d.gunPool === 'object') {
+        for (const k of ['pistol', 'shotgun', 'smg']) {
+          const n = d.gunPool[k];
+          if (Number.isFinite(n)) g.weapons.pool[k] = Math.max(0, Math.min(999, Math.round(n)));
+        }
+      } else if (Number.isFinite(d.ammo)) {
+        g.weapons.ammo = Math.max(0, Math.min(999, Math.round(d.ammo)));
+      }
+      if (Array.isArray(d.guns)) {
+        g.weapons.owned = ['pistol'].concat(d.guns.filter((id) => id !== 'pistol' && g.weapons.defOf(id).price > 0));
+      }
+      if (typeof d.gun === 'string' && g.weapons.hasWeapon(d.gun)) g.weapons.switchTo(d.gun);
+      else g.weapons.switchTo('pistol');
+    }
     /* owned cars: anything that is not a known car id is dropped, so a damaged save
        still loads instead of crashing on a car that does not exist */
     g.player.owned = Array.isArray(d.owned) ? d.owned.filter((id) => CAR_TYPES.some((c) => c.id === id)).slice(0, 24) : [];
+    /* the character you built is part of the profile */
+    if (d.look && g.character) {
+      const L = d.look;
+      try {
+        if (Number.isFinite(L.hairStyle)) g.character.setHair(L.hairStyle);
+        if (Number.isFinite(L.hair)) g.character.setHair(undefined, L.hair);
+        for (const k of ['shirt', 'pants', 'skin']) if (Number.isFinite(L[k])) g.character.setColor(k, L[k]);
+      } catch (e) {}
+    }
     g.player.pos.set(d.x, 0.0, d.z);
     if (Number.isFinite(d.hour)) g.sky.hour = d.hour;
     return d;
@@ -16012,12 +16568,12 @@ class SaveSystem {
     try {
       const j = JSON.stringify(this.snapshot());
       if (j === this.lastJson) return false;
-      localStorage.setItem(NC_SAVE_KEY, j);
+      localStorage.setItem(this.slotKey(this.slot), j);
       this.lastJson = j;
       return true;
     } catch (e) { return false; }
   }
-  clear() { try { localStorage.removeItem(NC_SAVE_KEY); } catch (e) {} }
+  clear() { try { localStorage.removeItem(this.slotKey(this.slot)); } catch (e) {} }
   update(dt) {
     this.clock += dt;
     if (this.clock >= 4) { this.clock = 0; this.save(); }
@@ -16433,8 +16989,34 @@ class HUD {
     const el = this.el.ammo;
     if (!el) return;
     const v = Math.max(0, Math.round(n || 0));
-    el.textContent = v + (v === 1 ? ' round' : ' rounds');
+    this.lastAmmo = v;
+    el.textContent = (this.weaponName ? this.weaponName + ' \u00b7 ' : '') + v + (v === 1 ? ' round' : ' rounds');
     el.style.color = v ? '#cfefff' : '#ff8a8a';
+  }
+  /* which gun is in hand */
+  setWeapon(name) {
+    this.weaponName = name || '';
+    this.setAmmo(this.lastAmmo || 0);
+  }
+
+  /* a one-off teaching line for a new player: shows above the key hints and
+     fades on its own */
+  hint(text, secs = 4.5) {
+    let el = document.getElementById('tutHint');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'tutHint';
+      el.style.cssText = 'position:absolute;left:50%;bottom:64px;transform:translateX(-50%);' +
+        'max-width:min(520px,86vw);text-align:center;font:600 14px system-ui;line-height:1.45;' +
+        'color:#eaf7ff;background:rgba(8,14,22,0.86);border:1px solid rgba(120,220,255,0.35);' +
+        'border-radius:12px;padding:10px 16px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:30';
+      (this.root || document.body).appendChild(el);
+    }
+    el.innerHTML = text;
+    el.style.opacity = '1';
+    this.hintTimer = secs;
+    /* the key strip says the same thing: hide it while a hint is up */
+    if (this.el && this.el.hint) this.el.hint.style.visibility = 'hidden';
   }
 
   setPrompt(text) {
@@ -16469,6 +17051,14 @@ class HUD {
     if (this.toastTimer > 0) {
       this.toastTimer -= dt;
       if (this.toastTimer <= 0) this.el.toast.style.opacity = '0';
+    }
+    if (this.hintTimer > 0) {
+      this.hintTimer -= dt;
+      if (this.hintTimer <= 0) {
+        const el = document.getElementById('tutHint');
+        if (el) el.style.opacity = '0';
+        if (this.el && this.el.hint) this.el.hint.style.visibility = '';
+      }
     }
   }
 
@@ -16837,10 +17427,10 @@ class HUD {
 const QUALITY_PRESETS = {
   /* scale = pixel ratio, post = the glow pass, peds/cars = how many of the
      spawned crowd and traffic stay in play, shadow = shadow map on/off */
-  low:    { label: 'Low',      scale: 1.0,  shadow: 0,    shadowSize: 0,    mirror: 96,  post: false, peds: 4,  cars: 8  },
-  medium: { label: 'Medium',   scale: 1.0,  shadow: 1024, shadowSize: 512,  mirror: 128, post: true,  peds: 8, cars: 12 },
-  high:   { label: 'High',     scale: 1.25, shadow: 2048, shadowSize: 1024, mirror: 256, post: true,  peds: 16, cars: 18 },
-  ultra:  { label: 'Ultra 4K', scale: 2.0,  shadow: 4096, shadowSize: 2048, mirror: 512, post: true,  peds: 22, cars: 24 }
+  low:    { label: 'Low',      scale: 1.0,  shadow: 0,    shadowSize: 0,    mirror: 96,  post: false, peds: 12, cars: 14 },
+  medium: { label: 'Medium',   scale: 1.0,  shadow: 1024, shadowSize: 512,  mirror: 128, post: true,  peds: 30, cars: 24 },
+  high:   { label: 'High',     scale: 1.25, shadow: 2048, shadowSize: 1024, mirror: 256, post: true,  peds: 50, cars: 36 },
+  ultra:  { label: 'Ultra 4K', scale: 2.0,  shadow: 4096, shadowSize: 2048, mirror: 512, post: true,  peds: 72, cars: 44 }
 };
 const QUALITY_ORDER = ['low', 'medium', 'high', 'ultra'];
 /* pick a preset from a measured frame rate - the first probe starts at Low and
@@ -16864,6 +17454,14 @@ function storedQuality() {
 }
 function saveQuality(n) {
   try { localStorage.setItem('nc-quality', n); } catch (e) { /* ignore */ }
+}
+
+/* did the player actually pick a preset, or is this the default? */
+function storedQualityChoice() {
+  try {
+    const v = localStorage.getItem('nc-quality');
+    return v && QUALITY_PRESETS[v] ? v : null;
+  } catch (e) { return null; }
 }
 
 /* ===== 92_qa_player.js ===== */
@@ -18983,7 +19581,10 @@ class Game {
     this.isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
       || (window.innerWidth < 820 && 'ontouchstart' in window)
       || /[?&]mobile=1/.test(location.search);
+    /* phones start on Medium: Low looked bare once the crowd and traffic went
+       up. A player who picked a preset keeps their choice. */
     this.qualityName = storedQuality();
+    if (this.isMobile && !storedQualityChoice()) this.qualityName = 'medium';
     this.quality = QUALITY_PRESETS[this.qualityName];
     window.__LOW = this.qualityName === 'low';
     this.renderer = new T.WebGLRenderer({
@@ -19094,7 +19695,7 @@ class Game {
     this.vehicles.push(spawnCar);
 
     this.traffic = new TrafficSystem(this.scene, this.city, this.collision);
-    this.traffic.init(this.isMobile ? 12 : 18, this.isMobile ? 18 : 28);
+    this.traffic.init(this.isMobile ? 24 : 46, this.isMobile ? 34 : 78);
     for (const v of this.traffic.cars) this.vehicles.push(v);
     /* wanted level and the cars that chase you */
     this.police = new Police(this);
@@ -19119,6 +19720,7 @@ class Game {
     this.explosionTimer = 0;
 
     this.mission = new MissionSystem(this.scene, this.city);
+    this.mission.game = this;
     this.missionNext = 0;
     this.save = new SaveSystem(this);
     this.savedState = this.save.load();
@@ -19126,7 +19728,7 @@ class Game {
 
     /* a small pool of real point lights re-used by the nearest street lamps */
     this.lampLights = [];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 10; i++) {
       const l = new T.PointLight(0xffcf9a, 0, 26, 2);
       l.visible = false;
       this.scene.add(l);
@@ -19228,6 +19830,7 @@ class Game {
       this.started = true;
       this.input.wantLock = !this.isMobile;
       if (!(this.savedState && this.mission.restore(this.savedState.mission))) this.mission.start(this.player, this.vehicles);
+      if (!this.savedState) this.startTutorial();
       this.savedState = null;
     };
     d.querySelector('#goBtn').addEventListener('click', go);
@@ -19353,12 +19956,17 @@ class Game {
         <button class="mbtn" id="mTime">Skip 2 hours</button>
       </div>
       <p id="aboutVer" style="color:#a9c6d6;font:600 12px system-ui;margin:2px 0 6px">Build ${(window.NC_VERSION || 'dev')}</p>
-      <h2>Character</h2>
-      <div class="row" id="hairRow"></div>
-      <div class="row" style="margin-top:10px" id="shirtRow"></div>
-      <div class="row" style="margin-top:10px" id="pantsRow"></div>
-      <div class="row" style="margin-top:10px" id="skinRow"></div>
-      <div class="row" style="margin-top:10px" id="hairColorRow"></div>
+      <h2>Profile</h2>
+      <div class="row" id="slotRow" style="flex-direction:column;gap:7px;width:min(340px,84vw)"></div>
+      <h2>Sound</h2>
+      <div class="row" style="flex-direction:column;gap:7px;width:min(320px,82vw)">
+        ${[['master', 'Master'], ['music', 'Radio'], ['sfx', 'Effects'], ['engine', 'Engine'], ['ambience', 'Street']].map(([k, label]) => `
+          <label style="display:flex;align-items:center;gap:10px;font:600 12px system-ui;color:#a9c6d6;width:100%">
+            <span style="width:70px;text-align:left">${label}</span>
+            <input type="range" min="0" max="100" value="100" data-vol="${k}" style="flex:1;accent-color:#39e0ff">
+            <span data-for="${k}" style="width:32px;text-align:right;color:#cfefff">100</span>
+          </label>`).join('')}
+      </div>
       <h2>Graphics</h2>
       <div class="row">
         <button class="mbtn" id="mQHigh">High</button>
@@ -19386,6 +19994,62 @@ class Game {
       this.hud.toast('New mission');
     };
     ov.querySelector('#mTime').onclick = () => { this.sky.hour = (this.sky.hour + 2) % 24; };
+    /* the three profiles: money, jobs, cars and when you last played */
+    const slotRow = ov.querySelector('#slotRow');
+    if (slotRow && this.save && this.save.slotSummary) {
+      const fmtAgo = (t) => {
+        if (!t) return 'empty';
+        const s = Math.max(0, (Date.now() - t) / 1000);
+        if (s < 90) return 'just now';
+        if (s < 5400) return Math.round(s / 60) + ' min ago';
+        if (s < 172800) return Math.round(s / 3600) + ' h ago';
+        return Math.round(s / 86400) + ' d ago';
+      };
+      for (let n = 1; n <= 3; n++) {
+        const sum = this.save.slotSummary(n);
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%';
+        const b = document.createElement('button');
+        b.className = 'mbtn' + (n === this.save.slot ? ' primary' : '');
+        b.style.cssText = 'flex:1;text-align:left;font:600 12px system-ui';
+        b.innerHTML = sum.empty
+          ? `Slot ${n} &nbsp;·&nbsp; <span style="opacity:0.6">empty</span>`
+          : `Slot ${n} &nbsp;·&nbsp; $${sum.money} &nbsp;·&nbsp; ${sum.completed} jobs &nbsp;·&nbsp; ${sum.cars} cars<br><span style="opacity:0.6;font-weight:500">${fmtAgo(sum.playedAt)}</span>`;
+        b.onclick = () => {
+          if (n === this.save.slot) { this.setPaused(false); return; }
+          this.save.useSlot(n);
+          location.reload();
+        };
+        row.appendChild(b);
+        if (!sum.empty) {
+          const del = document.createElement('button');
+          del.className = 'mbtn';
+          del.textContent = '\u2715';
+          del.title = 'Delete this profile';
+          del.style.cssText = 'padding:8px 10px';
+          del.onclick = () => {
+            if (!confirm(`Delete slot ${n}?`)) return;
+            this.save.wipeSlot(n);
+            if (n === this.save.slot) { location.reload(); return; }
+            location.reload();
+          };
+          row.appendChild(del);
+        }
+        slotRow.appendChild(row);
+      }
+    }
+    /* the sound sliders: master, radio, effects, engine, street */
+    const vols = this.audio ? (this.audio.userVolume || this.audio.loadVolumes()) : null;
+    ov.querySelectorAll('input[data-vol]').forEach((inp) => {
+      const k = inp.getAttribute('data-vol');
+      const out = ov.querySelector(`[data-for="${k}"]`);
+      if (vols && typeof vols[k] === 'number') inp.value = String(Math.round(vols[k] * 100));
+      if (out) out.textContent = inp.value;
+      inp.oninput = () => {
+        if (out) out.textContent = inp.value;
+        if (this.audio && this.audio.setVolumeLayer) this.audio.setVolumeLayer(k, Number(inp.value) / 100);
+      };
+    });
     ov.querySelector('#mQHigh').onclick = () => this.setQuality('high');
     ov.querySelector('#mQLow').onclick = () => this.setQuality('low');
     ov.querySelector('#mFps').onclick = () => this.setFpsVisible(!this.fpsVisible);
@@ -19406,25 +20070,9 @@ class Game {
     if (expBtn) expBtn.onclick = () => this.startShotRecording(this.selectedShot || 'streetfollow', { seconds: 15, w: 1080, h: 1080 });
     const vertBtn = ov.querySelector('#exportVertBtn');
     if (vertBtn) vertBtn.onclick = () => this.startShotRecording(this.selectedShot || 'streetfollow', { seconds: 15, w: 1080, h: 1920 });
-    this.buildSwatches(ov.querySelector('#hairRow'), HAIR_STYLES.map((n) => n), (i) => {
-      this.character.setHair(i);
-    });
-    this.buildSwatches(ov.querySelector('#shirtRow'), SHIRT_COLORS, (i, el) => {
-      this.character.setColor('shirt', SHIRT_COLORS[i]);
-      this.markSel(el);
-    });
-    this.buildSwatches(ov.querySelector('#pantsRow'), PANTS_COLORS, (i, el) => {
-      this.character.setColor('pants', PANTS_COLORS[i]);
-      this.markSel(el);
-    });
-    this.buildSwatches(ov.querySelector('#skinRow'), SKIN_TONES, (i, el) => {
-      this.character.setColor('skin', SKIN_TONES[i]);
-      this.markSel(el);
-    });
-    this.buildSwatches(ov.querySelector('#hairColorRow'), HAIR_COLORS, (i, el) => {
-      this.character.setHair(undefined, HAIR_COLORS[i]);
-      this.markSel(el);
-    });
+    /* The character swatches are gone: the player is the GLTF rig and its
+       setHair/setColor are no-ops, so those buttons changed nothing and only
+       made the menu look broken. Real customisation is a separate job. */
   }
 
   buildSwatches(row, list, onPick) {
@@ -19455,13 +20103,19 @@ class Game {
   }
 
   setQuality(q) {
-    this.quality = q;
-    const low = q === 'low';
+    /* keep the preset object, not the name: applyDetail reads quality.cars/peds,
+       and the old code left a string here so the density never changed */
+    const name = QUALITY_PRESETS[q] ? q : 'low';
+    this.qualityName = name;
+    this.quality = QUALITY_PRESETS[name];
+    window.__LOW = name === 'low';
+    const low = name === 'low';
     this.renderer.setPixelRatio(low ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = !low && !this.isMobile;
     if (this.sky && this.sky.sun) this.sky.sun.castShadow = !low && !this.isMobile;
     this.scene.traverse((o) => { if (o.isMesh && o.material) o.material.needsUpdate = true; });
-    this.hud.toast(low ? 'Fast mode' : 'High quality');
+    this.applyDetail();
+    if (this.hud) this.hud.toast(low ? 'Fast mode' : 'High quality');
   }
 
   setPaused(p) {
@@ -19971,7 +20625,10 @@ class Game {
       /* a quality change must not delete the suspect in the middle of a chase (it paid out as
          'suspect lost the car'); every other car is trimmed as before */
       const isSuspect = this.mission && this.mission.active && this.mission.active.target === v;
-      v.hidden = i >= (q.cars || 8) && !isSuspect;
+      /* police cruisers and anything chasing must never be trimmed: with a bigger
+         crowd they sit at the end of the list and used to be hidden by the count */
+      const keep = isSuspect || v.police || v.pursue || v.hunt;
+      v.hidden = i >= (q.cars || 8) && !keep;
       if (v.mesh) v.mesh.visible = !v.hidden;
     }
     const peds = (this.traffic && this.traffic.peds) || [];
@@ -20144,6 +20801,8 @@ class Game {
       indoor: !!this.indoor,
       inCar: !!v,
       vehicleSpeed: v ? Math.abs(v.vF) : 0,
+      sirenNear: !!(this.police && this.police.cars && this.police.cars.some((c) => !c.hidden &&
+        Math.hypot(c.pos.x - (v ? v.pos.x : this.player.pos.x), c.pos.z - (v ? v.pos.z : this.player.pos.z)) < 60)),
       cars: tr ? tr.cars : null,
       peds
     };
@@ -20167,9 +20826,12 @@ class Game {
       if (this.started && this.hud && this.hud.setFps) this.hud.setFps(this.fpsLast, QUALITY_PRESETS[this.qualityName].label);
     }
 
+    if (this.input.take('photo')) this.togglePhoto();
+    if (this.photo && this.input.take('photoSave')) this.photoCapture();
     if (!this.paused) {
       /* the camera director drives the whole frame itself when a shot is playing */
-      if (this.director && this.director.playing) this.director.frame(dt);
+      if (this.photo) this.photoTick(dt);
+      else if (this.director && this.director.playing) this.director.frame(dt);
       else this.step(dt);
     } else {
       /* keep the world alive behind the menu, just slowly */
@@ -20204,7 +20866,141 @@ class Game {
     this.input.endFrame();
   }
 
+  /* ---------- first run hints ---------- */
+  /* Four short lines for someone who has never played this: what the controls
+     are, how to get in a car, and that jobs start on their own. Each line waits
+     for the moment it makes sense, and none of them come back once seen. */
+  startTutorial() {
+    try { if (localStorage.getItem('nc.tutorial') === '1') return; } catch (e) {}
+    this.tutorial = {
+      time: 0,
+      steps: [
+        { at: 2.5, text: this.isMobile ? 'Left thumb walks, right thumb looks. Tap the buttons to jump or act.' : 'WASD to walk · drag the mouse to look · Space to jump' },
+        { at: 8, text: this.isMobile ? 'Tap a car and press the act button to get in.' : 'Walk up to a car and press <b>E</b> to get in', when: (g) => !g.player.vehicle },
+        { at: 16, text: 'Hold the throttle to drive · <b>Space</b> is the handbrake', when: (g) => !!g.player.vehicle },
+        { at: 24, text: 'Jobs start on their own - follow the glowing marker' },
+        { at: 40, text: this.isMobile ? 'The menu has your profile, sound and graphics.' : 'Press <b>Esc</b> for your profile, sound and graphics' }
+      ]
+    };
+  }
+
+  tutorialTick(dt) {
+    const t = this.tutorial;
+    if (!t) return;
+    t.time += dt;
+    for (const step of t.steps) {
+      if (step.done || t.time < step.at) continue;
+      if (step.when && !step.when(this)) continue;
+      step.done = true;
+      if (this.hud && this.hud.hint) this.hud.hint(step.text, 5.5);
+    }
+    if (t.steps.every((s) => s.done)) {
+      this.tutorial = null;
+      try { localStorage.setItem('nc.tutorial', '1'); } catch (e) {}
+    }
+  }
+
+  /* ---------- photo mode ---------- */
+  /* freeze the world, hide the HUD and fly the camera around: drag to look,
+     WASD to move the point you orbit, wheel to zoom, I to save a PNG. */
+  togglePhoto() {
+    if (this.photo) this.exitPhoto(); else this.enterPhoto();
+  }
+
+  enterPhoto() {
+    if (this.photo) return;
+    this.photo = {
+      yaw: this.camRig ? this.camRig.yaw : 0,
+      pitch: 0.28,
+      dist: 7,
+      pivot: new T.Vector3(this.player.pos.x, 1.3, this.player.pos.z)
+    };
+    if (this.hud && this.hud.root) this.hud.root.style.display = 'none';
+    let bar = document.getElementById('photoBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'photoBar';
+      bar.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;' +
+        'font:600 12px system-ui;color:#dff3ff;background:rgba(8,12,20,0.82);border:1px solid rgba(120,220,255,0.35);' +
+        'border-radius:12px;padding:9px 14px;display:flex;gap:12px;align-items:center;white-space:nowrap';
+      bar.innerHTML = '<b style="color:#39e0ff;letter-spacing:2px">PHOTO</b>' +
+        '<span style="opacity:0.85">drag look · WASD move · wheel zoom · I save · O exit</span>' +
+        '<button id="photoSave" style="font:700 11px system-ui;padding:6px 12px;border-radius:9px;cursor:pointer;' +
+        'border:1px solid rgba(120,220,255,0.5);background:rgba(57,224,255,0.18);color:#cfefff">SAVE PNG</button>';
+      document.body.appendChild(bar);
+      const btn = bar.querySelector('#photoSave');
+      if (btn) btn.onclick = () => this.photoCapture();
+      const cv = this.renderer.domElement;
+      cv.addEventListener('pointerdown', (e) => { this.photoDrag = { x: e.clientX, y: e.clientY }; });
+      window.addEventListener('pointerup', () => { this.photoDrag = null; });
+      window.addEventListener('pointermove', (e) => {
+        if (!this.photo || !this.photoDrag) return;
+        const dx = e.clientX - this.photoDrag.x, dy = e.clientY - this.photoDrag.y;
+        this.photoDrag = { x: e.clientX, y: e.clientY };
+        this.photo.yaw -= dx * 0.005;
+        this.photo.pitch = clamp(this.photo.pitch + dy * 0.004, -0.2, 1.35);
+      });
+      cv.addEventListener('wheel', (e) => {
+        if (!this.photo) return;
+        e.preventDefault();
+        this.photo.dist = clamp(this.photo.dist * (1 + Math.sign(e.deltaY) * 0.12), 1.5, 60);
+      }, { passive: false });
+    }
+    bar.style.display = 'flex';
+  }
+
+  exitPhoto() {
+    if (!this.photo) return;
+    this.photo = null;
+    this.photoDrag = null;
+    if (this.hud && this.hud.root) this.hud.root.style.display = '';
+    const bar = document.getElementById('photoBar');
+    if (bar) bar.style.display = 'none';
+  }
+
+  photoTick(dt) {
+    const ph = this.photo;
+    if (!ph) return;
+    const k = this.input.keys || {};
+    const spd = (k.ShiftLeft || k.ShiftRight ? 22 : 9) * dt;
+    const fx = -Math.sin(ph.yaw), fz = -Math.cos(ph.yaw);
+    const rx = Math.cos(ph.yaw), rz = -Math.sin(ph.yaw);
+    if (k.KeyW) { ph.pivot.x += fx * spd; ph.pivot.z += fz * spd; }
+    if (k.KeyS) { ph.pivot.x -= fx * spd; ph.pivot.z -= fz * spd; }
+    if (k.KeyA) { ph.pivot.x -= rx * spd; ph.pivot.z -= rz * spd; }
+    if (k.KeyD) { ph.pivot.x += rx * spd; ph.pivot.z += rz * spd; }
+    if (k.KeyQ) ph.pivot.y -= spd * 0.7;
+    if (k.KeyE) ph.pivot.y += spd * 0.7;
+    ph.pivot.y = clamp(ph.pivot.y, 0.3, 60);
+    const cp = Math.cos(ph.pitch), sp = Math.sin(ph.pitch);
+    this.camera.position.set(
+      ph.pivot.x + Math.sin(ph.yaw) * ph.dist * cp,
+      ph.pivot.y + sp * ph.dist,
+      ph.pivot.z + Math.cos(ph.yaw) * ph.dist * cp
+    );
+    this.camera.lookAt(ph.pivot);
+  }
+
+  photoCapture() {
+    try {
+      this.renderer.render(this.scene, this.camera);
+      const url = this.renderer.domElement.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'neon-coast-' + new Date().toISOString().replace(/[:.]/g, '-') + '.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      if (this.hud && this.hud.toast) this.hud.toast('Photo saved');
+      return true;
+    } catch (e) { return false; }
+  }
+
   step(dt) {
+    this.tutorialTick(dt);
+    /* the mix follows the simulation step, so it also runs in the scripted
+       tests that drive step() directly */
+    if (this.audio && this.audio.mixUpdate) this.audio.mixUpdate(dt, this.audioState());
     /* left click must do something: interact on foot (talk, pick up, get in),
        horn in a car. Handled here, on the fixed step, so it never waits for a
        rendered frame. */
@@ -20214,6 +21010,7 @@ class Game {
     }
     /* J fires the pistol, on foot only */
     if (this.weapons) {
+      if (this.input.take('weaponNext')) this.weapons.cycle();
       if (this.input.take('fire') && !this.player.vehicle) this.weapons.fire(this.player, this.hud);
       this.weapons.update(dt);
     }
@@ -20496,23 +21293,25 @@ class Game {
   updateLampLights(pos) {
     const spots = this.city.lampSpots;
     const n = this.sky.night;
+    const want = Math.min(this.lampLights.length, (this.quality && this.quality.peds >= 26) ? 10 : 6);
     if (n < 0.12) {
       for (const l of this.lampLights) l.visible = false;
       return;
     }
-    /* nearest six lamps to the player get a real light */
+    /* the nearest lamps to the player get a real light, so the street is lit
+       wherever you are instead of only around one fixed corner */
     const near = [];
     for (const sp of spots) {
       const d = (sp.x - pos.x) * (sp.x - pos.x) + (sp.z - pos.z) * (sp.z - pos.z);
-      if (near.length < 6) { near.push({ d, sp }); near.sort((a, b) => a.d - b.d); }
-      else if (d < near[5].d) { near[5] = { d, sp }; near.sort((a, b) => a.d - b.d); }
+      if (near.length < want) { near.push({ d, sp }); near.sort((a, b) => a.d - b.d); }
+      else if (d < near[want - 1].d) { near[want - 1] = { d, sp }; near.sort((a, b) => a.d - b.d); }
     }
     this.lampLights.forEach((l, i) => {
-      const item = near[i];
-      if (!item || item.d > 90 * 90) { l.visible = false; return; }
+      const item = i < want ? near[i] : null;
+      if (!item || item.d > 110 * 110) { l.visible = false; return; }
       l.visible = true;
       l.position.set(item.sp.x, 6.3, item.sp.z);
-      l.intensity = 320 * n;
+      l.intensity = 380 * n;
     });
   }
 
