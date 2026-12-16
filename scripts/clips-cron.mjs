@@ -342,7 +342,12 @@ async function ensureYtDlp() {
 
 function commitAndPush() {
   if (process.env.CLIPS_NO_PUSH === '1') { log('git: commit and push skipped (CLIPS_NO_PUSH)'); return false; }
-  const paths = ['data/clips.json', 'data/clips-queue.json', 'public/clips', 'public/favicons'];
+  // Only a changed feed earns a commit. Every commit to main triggers a production deploy, and
+  // the Hobby plan allows 100 deployments a day across the whole team, so a run that found
+  // nothing usable ("no post in the queue had a usable video") must leave the repo alone.
+  // data/clips-queue.json is this run's work list, not site content: it stays uncommitted, and
+  // clips-sync already skips anything in data/clips.json, so a stale queue cannot duplicate.
+  const paths = ['data/clips.json', 'public/clips', 'public/favicons'];
   const st = run('git', ['status', '--porcelain', '--', ...paths]);
   if (!String(st.stdout || '').trim()) { log('git: nothing to commit'); return false; }
   run('git', ['config', 'user.name', 'naukriq-clips']);
