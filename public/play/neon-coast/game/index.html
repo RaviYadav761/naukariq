@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v121";</script>
+<script>window.NC_VERSION="v123";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -11743,6 +11743,7 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
     const p = new T.PointLight(cfg.lightColor || 0xffe8c0, 0, l[3] || 14, 2);
     p.position.set(l[0], l[4] !== undefined ? l[4] : H - 0.5, l[1]);
     group.add(p);
+    p.userData.base = l[2] || 13;   /* probes restore this instead of guessing */
     lamps.push({ light: p, base: l[2] || 13 });
   }
   let lightsOn = cfg.lit !== false;
@@ -14036,6 +14037,96 @@ function buildSalon(scene, spec, game) {
   });
 }
 
+
+/* ============================================================
+   dhaba - roadside eatery: open front, charpai, tandoor, pass
+   ============================================================ */
+function buildDhaba(scene, spec, game) {
+  return makeRoom(scene, spec, game, {
+    kind: 'dhaba', label: 'Roadside dhaba',
+    w: 14.6, d: 12.4, h: 3.4,
+    wall: 0xe8d6bc, floor: 0x8a6a4a, floorRough: 0.92,
+    ceiling: 0xd6c1a4,
+    roof: 0x8c8f93, parapet: 0xd8d4c8,
+    doorX: -4.2, doorW: 1.3, doorH: 2.3, doorColor: 0x6b4a2b, doorFrame: 0x2a2d31, doorGlass: true,
+    sign: { text: 'HIGHWAY DHABA', bg: '#2a1206', fg: '#ffd166', w: 3.8, sub: 'OPEN 24 HOURS' },
+    awning: 0x2f6f4a,
+    windows: [
+      { side: 'front', at: 2.2, w: 3.6, h: 1.5, y: 0.95 },
+      { side: 'left', at: 1.6, w: 2.4, h: 1.3, y: 1.0 }
+    ],
+    fixtures: [[-4.2, 2.6, 1.1, 1.1], [0.6, 2.6, 1.1, 1.1], [4.8, 2.6, 1.1, 1.1], [-3.0, -4.8, 1.0, 1.0]],
+    lights: [[-4.0, 2.6, 24, 15], [1.4, 2.6, 22, 15], [5.4, 2.6, 18, 13], [-3.2, -4.8, 16, 11]],
+    lightColor: 0xffd9a0,
+    floorAccents: [{ x: 0.6, z: 1.4, w: 11.0, d: 8.0, color: 0x7a5a3c, rough: 0.95 }]
+  }, (R) => {
+    /* ---- kitchen pass: a half wall across the back, open above the slab,
+       with a walk-through gap on the right ---- */
+    R.box(-3.2, 0.55, -3.4, 8.2, 1.1, 0.24, 0xe0cdb0);
+    R.box(-3.2, 1.14, -3.4, 8.4, 0.09, 0.52, 0x8a5a34);
+    R.block(-3.2, -3.4, 8.2, 0.24, 1.2);
+    /* steel serving trays waiting on the pass */
+    for (let i = 0; i < 4; i++) R.cyl(-6.2 + i * 1.5, 1.2, -3.36, 0.17, 0.03, 0xb9c3c8, 10);
+
+    /* ---- the kitchen behind it ---- */
+    R.cyl(-5.9, 0.42, -5.3, 0.42, 0.84, 0x8a5a3a, 12);      /* tandoor */
+    R.cyl(-5.9, 0.87, -5.3, 0.33, 0.05, 0x2a1a12, 12);
+    R.glow(-5.9, 0.9, -5.3, 0.44, 0.05, 0.44, 0xff7a3d);    /* embers */
+    R.box(-1.4, 0.45, -5.9, 3.4, 0.9, 0.7, 0x9aa3ab);       /* stove line */
+    R.box(-1.4, 0.92, -5.9, 3.5, 0.07, 0.8, 0xb9c3c8);
+    for (let i = 0; i < 4; i++) {
+      R.box(-2.6 + i * 0.8, 1.05, -5.9, 0.3, 0.26, 0.3, 0xb9c3c8);
+      R.glow(-2.6 + i * 0.8, 0.99, -5.9, 0.22, 0.04, 0.22, 0x5fd0ff);
+    }
+    R.box(-1.4, 2.15, -6.1, 3.8, 0.06, 0.42, 0xc8ccd0);     /* shelf over the stove */
+    for (let i = 0; i < 8; i++) {
+      R.box(-3.0 + i * 0.45, 2.34, -6.1, 0.2, 0.3, 0.2, [0xf0c94a, 0xd94f4f, 0x35b58a, 0xf2f2ee][i % 4]);
+    }
+    pFridge(R, 1.9, -5.9, 0, 0.95, 1.9, 0.72, 0xd8dde0);
+
+    /* ---- menu board and neon, both on the back wall where they are seen ---- */
+    /* the menu board hangs over the pass so it is read from the tables, not
+       hidden behind the half wall on the far back wall */
+    R.board(ipBoardTexture(['#MENU', 'Dal tadka        90', 'Paneer butter   140',
+      'Tandoori roti     12', 'Chai              15'], '#1c2a1c', '#ffe9b0', {}),
+      1.9, 2.05, -3.27, 2.0, 1.35, 0);
+    /* neon: a lit pink panel with dark letters, plus glow strips top and
+       bottom. Pink letters on a black box read as a black box at distance */
+    R.box(-3.6, 2.62, -3.32, 3.4, 0.84, 0.1, 0x14161a);
+    R.board(ipBoardTexture(['DHABA'], '#ff5ea0', '#1a0a14', { frame: false }),
+      -3.6, 2.62, -3.24, 2.9, 0.6, 0);
+    R.glow(-3.6, 2.98, -3.26, 3.1, 0.05, 0.03, 0xff9ec4);
+    R.glow(-3.6, 2.26, -3.26, 3.1, 0.05, 0.03, 0xff9ec4);
+
+    /* ---- six table sets, four chairs each ---- */
+    const spots = [[-5.4, 3.7], [-2.0, 3.7], [1.4, 3.7], [-3.7, 0.7], [-0.3, 0.7], [3.1, 0.7]];
+    for (const [tx, tz] of spots) {
+      pTable(R, tx, tz, 0, 0.95, 0.95, 0.72, 0xc79a68, 0x3a2a1c);
+      for (const [dx, dz, rot] of [[-0.82, 0, Math.PI / 2], [0.82, 0, -Math.PI / 2],
+        [0, -0.82, 0], [0, 0.82, Math.PI]]) {
+        pChair(R, tx + dx, tz + dz, rot, 0x4a2a1c);
+      }
+      R.cyl(tx, 0.76, tz, 0.15, 0.02, 0xb9c3c8, 10);        /* thali */
+      R.cyl(tx + 0.26, 0.79, tz + 0.12, 0.05, 0.12, 0x9fd8ef, 8);  /* glass */
+      pPendant(R, tx, tz, 3.4, 0.9, 0xffcf8a);
+    }
+
+    /* ---- charpai along the left wall, the thing every dhaba has ---- */
+    R.box(-6.6, 0.2, 0.6, 0.92, 0.4, 2.1, 0x6b4a2b);
+    for (let i = 0; i < 8; i++) R.box(-6.6, 0.42, -0.36 + i * 0.27, 0.86, 0.06, 0.12, 0xb9a06a);
+    R.box(-6.6, 0.62, -0.32, 0.86, 0.06, 0.06, 0x6b4a2b);
+
+    /* water cooler and a plant by the front window */
+    R.box(6.5, 0.5, -1.5, 0.5, 1.0, 0.5, 0xcfd8dc);
+    R.box(6.5, 1.06, -1.5, 0.36, 0.12, 0.36, 0x9fd8ef);
+    pPlant(R, 6.3, -5.5, 0.95);
+    pPlant(R, -6.5, 5.2, 0.85);
+
+    /* ---- string lights across the dining room ---- */
+    for (let i = 0; i < 8; i++) R.glow(-6.3 + i * 1.85, 2.9, 2.6, 0.13, 0.13, 0.13, 0xffd166);
+  });
+}
+
 /* ============================================================
    registry
    ============================================================ */
@@ -14055,9 +14146,11 @@ EXTRA_INTERIORS.cafe = { label: 'Cafe', w: 14.6, d: 12.0, build: buildCafe, kind
   views: { in: { p: [-6.6, 1.65, 4.8], t: [1.0, 1.15, -1.8] }, in2: { p: [5.6, 1.65, -2.6], t: [-3.4, 1.15, 1.4] } } };
 
 /* kinds still to be placed in the city, in the order they should appear */
-const INTERIOR_QUEUE = ['penthouse', 'garage', 'police', 'office', 'restaurant', 'gym',
+const INTERIOR_QUEUE = ['penthouse', 'garage', 'dhaba', 'police', 'office', 'restaurant', 'gym',
   'store', 'cafe', 'classroom', 'salon', 'clinic', 'apartment'];
 
+EXTRA_INTERIORS.dhaba = { label: 'Roadside dhaba', w: 14.6, d: 12.4, build: buildDhaba, kind: 'shop',
+  views: { in: { p: [-6.0, 1.62, 5.2], t: [2.4, 1.15, -2.6] }, in2: { p: [4.6, 1.62, 4.6], t: [-4.0, 1.1, -1.0] } } };
 EXTRA_INTERIORS.clinic = { label: 'Clinic', w: 13.2, d: 12.0, build: buildClinic, kind: 'shop',
   views: { in: { p: [-6.0, 1.62, 4.6], t: [2.6, 1.15, -1.2] }, in2: { p: [1.0, 1.62, -0.4], t: [5.0, 1.1, -3.6] } } };
 EXTRA_INTERIORS.office = { label: 'Office', w: 15.2, d: 13.0, build: buildOffice, kind: 'shop',
