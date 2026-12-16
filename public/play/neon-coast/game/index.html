@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v191";</script>
+<script>window.NC_VERSION="v196";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -11897,8 +11897,16 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
   const fixtures = [];
   const fixtureMat = new T.MeshBasicMaterial({ color: 0xfff0c8 });
   for (const f of (cfg.fixtures || [[0, 0]])) {
-    const m = new T.Mesh(new T.BoxGeometry(f[2] || 1.1, 0.07, f[3] || 1.1), fixtureMat);
-    m.position.set(f[0], H - 0.06, f[1]);
+    const fw = f[2] || 1.1, fd = f[3] || 1.1;
+    /* a bezel around the panel: without it a bright rectangle in the ceiling
+       reads as a hole rather than a light */
+    const bezel = new T.Mesh(new T.BoxGeometry(fw + 0.22, 0.1, fd + 0.22),
+      new T.MeshStandardMaterial({ color: 0x22262a, roughness: 0.85 }));
+    bezel.position.set(f[0], H - 0.03, f[1]);
+    bezel.userData.roof = true;
+    group.add(bezel);
+    const m = new T.Mesh(new T.BoxGeometry(fw, 0.06, fd), fixtureMat);
+    m.position.set(f[0], H - 0.07, f[1]);
     m.userData.roof = true;
     group.add(m);
     fixtures.push(m);
@@ -12456,11 +12464,15 @@ function pPendant(R, x, z, yTop, drop, col = 0xffe0a0) {
   /* the cord was a 1.5 cm four-sided stick, which vanished past two metres and
      left the shade floating under the ceiling. Thicker, rounder, with a rose
      where it meets the ceiling and a cap where it meets the shade. */
-  R.cyl(x, yTop - drop, z, 0.028, drop, 0x2a2a2e, 6);
-  R.cyl(x, yTop - 0.05, z, 0.09, 0.05, 0x2a2a2e, 8);
-  R.cyl(x, yTop - drop - 0.05, z, 0.05, 0.05, 0x2a2a2e, 8);
-  R.cyl(x, yTop - drop - 0.16, z, 0.16, 0.16, col, 8);
-  R.glow(x, yTop - drop - 0.2, z, 0.12, 0.05, 0.12, 0xfff2d0);
+  /* a flat ceiling rose (wide and thin, so it does not read as a pipe joint),
+     a straight thin cord, then one bell shade every pendant shares */
+  R.cyl(x, yTop - 0.03, z, 0.15, 0.03, 0x2a2a2e, 12);
+  R.cyl(x, yTop - drop, z, 0.022, drop, 0x232327, 6);
+  R.cyl(x, yTop - drop - 0.04, z, 0.045, 0.04, 0x2a2a2e, 8);
+  /* bell: a wide brim over a narrower body */
+  R.cyl(x, yTop - drop - 0.30, z, 0.10, 0.26, col, 12);
+  R.cyl(x, yTop - drop - 0.34, z, 0.19, 0.05, col, 12);
+  R.glow(x, yTop - drop - 0.35, z, 0.16, 0.03, 0.16, 0xfff2d0);
 }
 
 /* swing a two-door cabinet open or shut */
@@ -13038,7 +13050,10 @@ function buildCafe(scene, spec, game) {
   return makeRoom(scene, spec, game, {
     kind: 'cafe', label: 'Cafe',
     w: 14.6, d: 12, h: 3.3,
-    wall: 0x6f695f, floor: 0x4a2f1c, floorRough: 0.6, fillBase: 22, ceiling: 0x3a3a3c,
+    /* warm dark wood, matte: the old floor carried a stone map with a tight
+       repeat, which read as wet cobblestone under the lamps */
+    wall: 0x585349, floor: 0x4a2f1c, floorRough: 0.96, fillBase: 36, ceiling: 0x3a3a3c,
+    floorTex: 'wood', floorTile: 2.6, floorTint: 0x8a6a4a,
     roof: 0x6e7278, parapet: 0xd8d4c8,
     doorX: -4.8, doorW: 1.2, doorH: 2.35, doorColor: 0x2f3a3a, doorGlass: true, doorFrame: 0x1a1c20,
     doorRail: 0xb9c3c8,
@@ -13050,7 +13065,7 @@ function buildCafe(scene, spec, game) {
       { side: 'left', at: 2.0, w: 2.2, h: 1.4, y: 0.9 }
     ],
     fixtures: [[-4.4, 2.6, 1.2, 1.2], [1.6, 1.4, 1.2, 1.2], [-1.0, -3.4, 1.0, 1.0], [4.6, 3.6, 1.0, 1.0]],
-    lights: [[-4.2, 2.2, 18, 18], [1.4, 2.0, 18, 18], [-2.6, -3.6, 14, 16]],
+    lights: [[-4.2, 2.2, 32, 19], [1.4, 2.0, 32, 19], [-2.6, -3.6, 25, 17]],
     floorAccents: [{ x: -4.6, z: -1.9, w: 6.6, d: 1.3, color: 0xd8d4c8, rough: 0.4 }],
     /* the room template's prop list: same layout as before, now data */
     props: [
@@ -13067,9 +13082,9 @@ function buildCafe(scene, spec, game) {
     ]
   }, (R) => {
     /* ---- counter run + back bar ---- */
-    pCounter(R, -3.6, -1.95, 0, 6.4, 0.95, 0.96, 0x3a2a1c, 0xd8d4c8);
+    pCounter(R, -3.6, -1.95, 0, 6.4, 0.95, 0.96, 0x3a2a1c, 0x8d9296);
     R.box(-3.6, 0.45, -6.05, 6.6, 0.9, 0.72, 0x3a2a1c);
-    R.box(-3.6, 0.92, -6.05, 6.7, 0.07, 0.8, 0xd8d4c8);
+    R.box(-3.6, 0.92, -6.05, 6.7, 0.07, 0.8, 0x8d9296);
     for (let i = 0; i < 3; i++) R.box(-3.6, 1.35 + i * 0.42, -6.28, 6.2, 0.05, 0.3, 0xc8ccd0);
     for (let i = 0; i < 12; i++) {
       R.box(-6.4 + (i % 6) * 1.0, 1.55 + Math.floor(i / 6) * 0.42, -6.26, 0.16, 0.26, 0.16,
@@ -13129,7 +13144,7 @@ function buildCafe(scene, spec, game) {
     /* ---- tables: these come from cfg.props (the room template), not from here ---- */
 
     /* ---- window bar on the right ---- */
-    pCounter(R, 6.55, 1.9, Math.PI / 2, 5.4, 0.55, 1.02, 0x3a2a1c, 0xd8d4c8);
+    pCounter(R, 6.55, 1.9, Math.PI / 2, 5.4, 0.55, 1.02, 0x3a2a1c, 0x8d9296);
 
     /* ---- plants + decor ---- */
 
