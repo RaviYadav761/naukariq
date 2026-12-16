@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v162";</script>
+<script>window.NC_VERSION="v164";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -9719,6 +9719,12 @@ function buildCity(scene) {
         { axis: 'x', side: 1 }, { axis: 'x', side: -1 }
       ];
       const inner = S.BLOCK - S.SIDEWALK * 2;
+      /* buildings are collected first and built after the rooms are known, so a
+         building whose footprint runs into a room can be dropped. Before this,
+         a room was centred on its lot and the neighbour's wall stood inside it
+         (the gym's pale left wall). */
+      const pending = [];
+      const reserved = [];
       for (let ei = 0; ei < edges.length; ei++) {
         const e = edges[ei];
         const count = downtown ? (rng() < 0.45 ? 1 : 2) : (rng() < 0.35 ? 2 : 3);
@@ -9766,18 +9772,34 @@ function buildCity(scene) {
               w: roomW, d: roomD, scale: fit,
               face, yaw, label: def ? def.label : ''
             });
+            /* the room's world rectangle, which no building may enter */
+            const rw = roomW * fit, rd = roomD * fit, rm = 0.55;
+            const hx = (e.axis === 'z' ? rw : rd) / 2 + rm;
+            const hz = (e.axis === 'z' ? rd : rw) / 2 + rm;
+            reserved.push({ minX: px - hx, maxX: px + hx, minZ: pz - hz, maxZ: pz + hz });
             cursor += lw + gap;
             continue;
           }
-          makeBuilding({ solid, glow, signs, atlas, nextSign }, {
+          pending.push({
             x: px, z: pz, w, d, h, style, face, shop,
             wallColor: residential ? pick([PAL.quartz, PAL.pink, PAL.mint, PAL.sand2, PAL.white])
               : pick([PAL.quartz, PAL.quartz2, PAL.white, PAL.sand2, PAL.mint]),
             awning: pick([PAL.teal, PAL.pink, PAL.neonAmber, PAL.mint, 0xd94f4f])
           });
-          addCollider(px - w / 2, px + w / 2, pz - d / 2, pz + d / 2, h + 3);
           cursor += lw + gap;
         }
+      }
+
+      /* build everything that does not stand in a room */
+      for (const b of pending) {
+        let clash = false;
+        for (const r of reserved) {
+          if (b.x + b.w / 2 > r.minX && b.x - b.w / 2 < r.maxX &&
+              b.z + b.d / 2 > r.minZ && b.z - b.d / 2 < r.maxZ) { clash = true; break; }
+        }
+        if (clash) { S.blockedBuildings = (S.blockedBuildings || 0) + 1; continue; }
+        makeBuilding({ solid, glow, signs, atlas, nextSign }, b);
+        addCollider(b.x - b.w / 2, b.x + b.w / 2, b.z - b.d / 2, b.z + b.d / 2, b.h + 3);
       }
 
       /* lot content */
@@ -13453,10 +13475,14 @@ function buildGym(scene, spec, game) {
     R.cyl(-2.1, 1.2, 5.8, 0.09, 0.06, 0xf0c94a, 8);
     R.cyl(-2.1, 1.26, 5.8, 0.05, 0.06, 0xd8b23a, 8);
     R.box(-3.8, 1.19, 5.8, 0.46, 0.05, 0.3, 0x3a3f45);       /* shelf */
+    /* towels: 7.5 cm thick with a real gap between them, and a soft rolled edge
+       (an inset box) so the stack does not read as a pile of white plates */
     for (let i = 0; i < 3; i++) {
-      const c = [0xd7dde2, 0xb9c2c9, 0xe8edf1][i];
-      R.box(-3.8, 1.235 + i * 0.05, 5.8, 0.34 - i * 0.01, 0.045, 0.22, c);
-      R.box(-3.8, 1.252 + i * 0.05, 5.8, 0.35 - i * 0.01, 0.008, 0.23, 0xa9b4bc);
+      const c = [0xc9d2d8, 0xb2bcc4, 0xd8e0e5][i];
+      const y = 1.25 + i * 0.098;
+      R.box(-3.8, y, 5.8, 0.32 - i * 0.012, 0.078, 0.21, c);
+      R.box(-3.8, y + 0.045, 5.8, 0.29 - i * 0.012, 0.022, 0.185, 0xdde5ea);
+      R.box(-3.8, y - 0.042, 5.8, 0.30 - i * 0.012, 0.012, 0.19, 0x8f9aa2);
     }
     R.block(-3.0, 5.85, 3.1, 0.8, 1.2);
 
