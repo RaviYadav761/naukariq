@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v123";</script>
+<script>window.NC_VERSION="v124";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -11272,6 +11272,26 @@ function ipBoardTexture(lines, bg, fg, opts = {}) {
   return canvasTexture(c);
 }
 
+
+/* one big word across the whole canvas: ipBoardTexture draws 40 px text, which
+   turns to mush on a 4 m sign. The letters get a glow so they read as neon. */
+function ipNeonTexture(word, bg, fg, glowCol) {
+  const { c, x } = makeCanvas(512, 192);
+  x.fillStyle = bg; x.fillRect(0, 0, 512, 192);
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '900 128px system-ui, Arial, sans-serif';
+  x.shadowColor = glowCol || fg;
+  x.shadowBlur = 26;
+  x.fillStyle = fg;
+  x.fillText(word, 256, 104);
+  x.shadowBlur = 0;
+  x.fillStyle = '#ffffff';
+  x.globalAlpha = 0.35;
+  x.fillText(word, 256, 104);
+  x.globalAlpha = 1;
+  return canvasTexture(c);
+}
+
 /* ---------- surface textures ----------
    Every room used to be flat colour on flat colour, so a garage, a clinic
    and a flat all read the same in the frame no matter what the palette
@@ -12230,7 +12250,12 @@ function pPlant(R, x, z, s = 1) {
 
 /* a pendant lamp hanging over a table */
 function pPendant(R, x, z, yTop, drop, col = 0xffe0a0) {
-  R.cyl(x, yTop - drop, z, 0.015, drop, 0x2a2a2e, 4);
+  /* the cord was a 1.5 cm four-sided stick, which vanished past two metres and
+     left the shade floating under the ceiling. Thicker, rounder, with a rose
+     where it meets the ceiling and a cap where it meets the shade. */
+  R.cyl(x, yTop - drop, z, 0.028, drop, 0x2a2a2e, 6);
+  R.cyl(x, yTop - 0.05, z, 0.09, 0.05, 0x2a2a2e, 8);
+  R.cyl(x, yTop - drop - 0.05, z, 0.05, 0.05, 0x2a2a2e, 8);
   R.cyl(x, yTop - drop - 0.16, z, 0.16, 0.16, col, 8);
   R.glow(x, yTop - drop - 0.2, z, 0.12, 0.05, 0.12, 0xfff2d0);
 }
@@ -14092,11 +14117,11 @@ function buildDhaba(scene, spec, game) {
       1.9, 2.05, -3.27, 2.0, 1.35, 0);
     /* neon: a lit pink panel with dark letters, plus glow strips top and
        bottom. Pink letters on a black box read as a black box at distance */
-    R.box(-3.6, 2.62, -3.32, 3.4, 0.84, 0.1, 0x14161a);
-    R.board(ipBoardTexture(['DHABA'], '#ff5ea0', '#1a0a14', { frame: false }),
-      -3.6, 2.62, -3.24, 2.9, 0.6, 0);
-    R.glow(-3.6, 2.98, -3.26, 3.1, 0.05, 0.03, 0xff9ec4);
-    R.glow(-3.6, 2.26, -3.26, 3.1, 0.05, 0.03, 0xff9ec4);
+    R.box(-3.4, 2.55, -3.32, 4.5, 1.16, 0.1, 0x1a0a14);
+    R.board(ipNeonTexture('DHABA', '#2a0a18', '#ff77b0', '#ff3d8f'),
+      -3.4, 2.55, -3.23, 4.2, 1.0, 0);
+    R.glow(-3.4, 3.16, -3.26, 4.3, 0.05, 0.03, 0xff9ec4);
+    R.glow(-3.4, 1.94, -3.26, 4.3, 0.05, 0.03, 0xff9ec4);
 
     /* ---- six table sets, four chairs each ---- */
     const spots = [[-5.4, 3.7], [-2.0, 3.7], [1.4, 3.7], [-3.7, 0.7], [-0.3, 0.7], [3.1, 0.7]];
