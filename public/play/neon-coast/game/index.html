@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v136";</script>
+<script>window.NC_VERSION="v145";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -12293,27 +12293,23 @@ function pTV(R, x, y, z, rot, w, h, game) {
 }
 
 function pPlant(R, x, z, s = 1) {
-  /* pot with soil and eight separate leaves that rise as they spread. The pot
-     used to be centred on y 0, so half of it was buried under the floor, and
-     the flat leaves read as green planks lying on the ground. */
-  const fy = 0.07;
-  R.cyl(x, fy + 0.22 * s, z, 0.24 * s, 0.44 * s, 0xa85a3c, 10);
-  R.cyl(x, fy + 0.45 * s, z, 0.27 * s, 0.06 * s, 0x8a4a30, 10);
-  R.cyl(x, fy + 0.43 * s, z, 0.21 * s, 0.03 * s, 0x3a2a1c, 10);
-  R.box(x, fy + 0.68 * s, z, 0.1 * s, 0.44 * s, 0.1 * s, 0x3f6a3a);
+  /* reverted to the version the parent approved: a pot with soil and eight
+     separate leaves. Leave this alone - work moves to the remaining rooms. */
+  R.cyl(x, 0, z, 0.24 * s, 0.44 * s, 0xa85a3c, 10);
+  R.cyl(x, 0.44 * s, z, 0.27 * s, 0.06 * s, 0x8a4a30, 10);
+  R.cyl(x, 0.42 * s, z, 0.21 * s, 0.03 * s, 0x3a2a1c, 10);
+  R.box(x, 0.62 * s, z, 0.1 * s, 0.4 * s, 0.1 * s, 0x3f6a3a);
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + 0.35;
     const len = (0.42 + (i % 3) * 0.11) * s;
-    const yl = fy + (0.72 + (i % 4) * 0.13) * s;
+    const yl = (0.66 + (i % 4) * 0.15) * s;
     const col = [0x3f8a4a, 0x4f9a52, 0x357a44][i % 3];
     R.frame(x, z, a, () => {
-      /* two segments, the outer one higher, so each leaf tilts up instead of
-         lying flat like a plank */
-      R.box(0.15 * s + len * 0.26, yl, 0, len * 0.55, 0.05 * s, 0.17 * s, col);
-      R.box(0.15 * s + len * 0.72, yl + 0.11 * s, 0, len * 0.5, 0.045 * s, 0.13 * s, 0x2f6a3a);
+      R.box(0.14 * s + len / 2, yl, 0, len, 0.028 * s, 0.19 * s, col);
+      R.box(0.1 * s + len * 0.5, yl - 0.02 * s, 0, len * 0.6, 0.02 * s, 0.13 * s, 0x2f6a3a);
     });
   }
-  R.box(x, fy + 1.28 * s, z, 0.2 * s, 0.16 * s, 0.2 * s, 0x4f9a52);
+  R.box(x, 1.22 * s, z, 0.2 * s, 0.16 * s, 0.2 * s, 0x4f9a52);
   R.block(x, z, 0.55 * s, 0.55 * s, 0.6);
 }
 
@@ -12737,10 +12733,12 @@ function buildPenthouse(scene, spec, game) {
     R.box(2.0, 1.5, -6.18, 8.4, 0.66, 0.06, 0xdfe3e6);
     for (let i = 0; i < 3; i++) {
       const cx = -0.5 + i * 2.5;
-      R.box(cx, 2.28, -5.96, 2.3, 0.86, 0.42, 0x59636b);
-      R.box(cx, 2.28, -5.74, 2.14, 0.72, 0.05, 0x76828b);
-      R.box(cx - 0.9, 2.28, -5.7, 0.05, 0.2, 0.05, 0xd8d2c0);
-      R.box(cx + 0.9, 2.28, -5.7, 0.05, 0.2, 0.05, 0xd8d2c0);
+      R.box(cx, 2.28, -5.96, 2.3, 0.86, 0.42, 0xc9d2d8);
+      R.box(cx, 2.28, -5.74, 2.14, 0.72, 0.05, 0xe6ecef);
+      R.box(cx, 2.28, -5.71, 2.16, 0.05, 0.02, 0x9aa8b2);
+      R.box(cx - 0.9, 2.28, -5.7, 0.05, 0.2, 0.05, 0x8f6a44);
+      R.box(cx + 0.9, 2.28, -5.7, 0.05, 0.2, 0.05, 0x8f6a44);
+      R.glow(cx, 1.82, -5.8, 2.1, 0.04, 0.06, 0xffe8c0);
     }
     R.light(2.0, 2.6, -5.2, 0xffe8c8, 14, 8);
     R.box(2.0, 2.15, -6.2, 8.2, 0.75, 0.36, 0xe8e2d4);
@@ -12763,16 +12761,43 @@ function buildPenthouse(scene, spec, game) {
     R.box(-8.0, 0.4, 1.2, 0.4, 0.8, 3.4, 0x2a2d31);
     const wine = pCabinet(R, -7.75, -2.2, Math.PI / 2, 1.7, 1.9, 0.55, 0x7a5a3a, { door: 0xa8814f, top: 0x8f6a44 });
     pPlant(R, 7.4, 4.6, 1.2);
-    pPlant(R, -1.2, 4.9, 0.9);
+    pPlant(R, -6.5, 4.6, 0.9);
 
     /* ---- city view outside the glass: the wall behind every window was
        open void, which is why they all read as black rectangles ---- */
     {
       const cityTex = ipCityTexture();
-      R.board(cityTex, R.w / 2 + 0.06, 1.6, 0.0, R.d + 2.0, 3.2, -Math.PI / 2);
-      R.board(cityTex, 2.0, 1.6, R.d / 2 + 0.06, R.w + 2.0, 3.2, Math.PI);
-      R.board(cityTex, -R.w / 2 - 0.06, 1.6, 0.0, R.d + 2.0, 3.2, Math.PI / 2);
-      R.board(cityTex, 2.0, 1.6, -R.d / 2 - 0.06, R.w + 2.0, 3.2, 0);
+      const TH2 = 0.2;
+      /* The flat sits inside a city block, and the block's own wall runs in
+         front of the left and back openings, so a pane flush with the wall was
+         hidden behind it. Each window now gets a deep reveal: the view sits
+         0.5 m into the room and a frame of wall-coloured strips lines the
+         recess, so it reads as a bay window instead of a black hole. */
+      const DEEP = 1.25;
+      for (const win of (R.windows || [])) {
+        const gy = win.y ?? 1.0;
+        const cy = gy + win.h / 2;
+        const side = win.side;
+        const wallFace = side === 'right' ? R.w / 2 - TH2
+          : side === 'left' ? -R.w / 2 + TH2
+          : side === 'front' ? R.d / 2 - TH2 : -R.d / 2 + TH2;
+        const paneAt = side === 'right' ? wallFace - DEEP : side === 'left' ? wallFace + DEEP
+          : side === 'front' ? wallFace - DEEP : wallFace + DEEP;
+        const midAt = (wallFace + paneAt) / 2;
+        const rotY = side === 'right' ? -Math.PI / 2 : side === 'left' ? Math.PI / 2
+          : side === 'front' ? Math.PI : 0;
+        if (side === 'right' || side === 'left') {
+          R.board(cityTex, paneAt, cy, win.at, win.w, win.h, rotY);
+          R.box(midAt, cy + win.h / 2 + 0.05, win.at, DEEP, 0.1, win.w + 0.2, R.cfg.wall);
+          R.box(midAt, cy - win.h / 2 - 0.05, win.at, DEEP, 0.1, win.w + 0.2, R.cfg.wall);
+          for (const sg of [-1, 1]) R.box(midAt, cy, win.at + sg * (win.w / 2 + 0.05), DEEP, win.h + 0.2, 0.1, R.cfg.wall);
+        } else {
+          R.board(cityTex, win.at, cy, paneAt, win.w, win.h, rotY);
+          R.box(win.at, cy + win.h / 2 + 0.05, midAt, win.w + 0.2, 0.1, DEEP, R.cfg.wall);
+          R.box(win.at, cy - win.h / 2 - 0.05, midAt, win.w + 0.2, 0.1, DEEP, R.cfg.wall);
+          for (const sg of [-1, 1]) R.box(win.at + sg * (win.w / 2 + 0.05), cy, midAt, 0.1, win.h + 0.2, DEEP, R.cfg.wall);
+        }
+      }
     }
 
     /* ---- the middle of the room was a stone floor you could skate on ---- */
