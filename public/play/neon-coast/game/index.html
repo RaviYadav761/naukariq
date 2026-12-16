@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v160";</script>
+<script>window.NC_VERSION="v161";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -9752,10 +9752,18 @@ function buildCity(scene) {
           if (enterable) {
             const yaw = face === 0 ? 0 : face === 1 ? Math.PI : face === 2 ? Math.PI / 2 : -Math.PI / 2;
             const def = (typeof EXTRA_INTERIORS !== 'undefined') ? EXTRA_INTERIORS[enterable] : null;
+            /* the room's footprint is derived from the lot it stands on. A room
+               deeper or wider than its lot used to be centred on the lot, so half
+               the overshoot pushed through the neighbour's wall and half out into
+               the street - that is the building that showed up inside the gym.
+               Scale the whole room down proportionally instead. */
+            const roomW = fixed ? clamp(enterable === 'shop' ? 15 : 13, 9, Math.max(9, lw - 1.2)) : def.w;
+            const roomD = fixed ? clamp(d - 1, 9, 12) : def.d;
+            const fit = Math.max(0.74, Math.min(1,
+              (lw - 0.9) / roomW, (d - 0.9) / roomD));
             S.interiors.push({
               kind: enterable, x: px, z: pz,
-              w: fixed ? clamp(enterable === 'shop' ? 15 : 13, 9, Math.max(9, lw - 1.2)) : def.w,
-              d: fixed ? clamp(d - 1, 9, 12) : def.d,
+              w: roomW, d: roomD, scale: fit,
               face, yaw, label: def ? def.label : ''
             });
             cursor += lw + gap;
@@ -11514,6 +11522,9 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
   const group = new T.Group();
   group.position.set(spec.x, 0.2, spec.z);
   group.rotation.y = spec.yaw || 0;
+  /* the room is scaled to the lot it stands on, so it never grows through a
+     neighbour's wall or out into the street (see 40_city.js) */
+  if (spec.scale && spec.scale !== 1) group.scale.setScalar(spec.scale);
   scene.add(group);
   group.updateMatrixWorld(true);
 
@@ -11617,31 +11628,26 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
   }
 
   /* ---------------- ceiling + roof ---------------- */
-  const ceil = new T.Mesh(new T.PlaneGeometry(w, d),
-    /* ceilFlat: an unlit ceiling. A lit one picks up a long specular smear from
-       every point light, which reads as a light leak rather than a surface. */
+  /* A ceiling has to be an unlit slab, not a lit plane. Two bugs came from the
+     plane: a lit one picks up a long specular smear from every point light, and
+     sitting 4 cm under the wall top it left a thin slot right round the room
+     through which the lit roof above showed as white streaks at grazing angles.
+     A box that caps the walls seals both, and MeshBasicMaterial cannot receive
+     light at all. */
+  const ceilCol = cfg.ceiling || ipShade(cfg.wall || 0xf2efe6, 0.88);
+  const ceil = new T.Mesh(new T.BoxGeometry(w + 0.5, 0.16, d + 0.5),
     cfg.ceilFlat
-      ? new T.MeshBasicMaterial({ color: cfg.ceiling || ipShade(cfg.wall || 0xf2efe6, 0.88), side: T.DoubleSide })
-      : new T.MeshStandardMaterial({ color: cfg.ceiling || ipShade(cfg.wall || 0xf2efe6, 0.88), roughness: 0.95, side: T.DoubleSide }));
-  ceil.rotation.x = Math.PI / 2;
-  ceil.position.y = H;
-  /* the roof right above it was shadowing the ceiling and the shadow map left
-     acne all over it: every room had a black speckled lid. No shadow receipt
-     up there, and the ceiling reads as the pale surface it is. */
+      ? new T.MeshBasicMaterial({ color: ceilCol })
+      : new T.MeshStandardMaterial({ color: ceilCol, roughness: 0.95 }));
+  ceil.position.y = H + 0.08;
   ceil.receiveShadow = false;
-  /* a stray map made every ceiling the same dark speckled lid; the room's own
-     ceiling colour wins, and the plane sits just under the roof slab so the
-     roof's underside cannot show through */
-  ceil.material.map = null;
-  ceil.material.needsUpdate = true;
-  ceil.position.y = H - 0.04;
   ceil.userData.roof = true;
   group.add(ceil);
   const roof = new T.Mesh(new T.BoxGeometry(w + 0.6, 0.32, d + 0.6),
     new T.MeshStandardMaterial({ color: cfg.roof || 0x8c8f93, roughness: 0.9 }));
   /* the slab used to sit 5 cm over the ceiling plane and its lit underside
      showed through it as two white streaks; lift it clear */
-  roof.position.y = H + 0.75;
+  roof.position.y = H + 0.95;
   roof.castShadow = true;
   roof.userData.roof = true;
   group.add(roof);
@@ -11664,7 +11670,7 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
      every interior ceiling was really this lit slab - that is where the white
      streaks from each point light came from. It belongs outside, above the
      ceiling plane, where it still reads as the roof band from the street. */
-  cornice.position.y = H + 0.05;
+  cornice.position.y = H + 0.32;
   cornice.castShadow = true;
   cornice.userData.roof = true;
   group.add(cornice);
@@ -11819,7 +11825,9 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
   }
   /* lights: [x, z, intensity, distance, y] in room-local metres */
   for (const l of (cfg.lights || [])) {
-    const p = new T.PointLight(cfg.lightColor || 0xffe8c0, 0, l[3] || 14, 2);
+    /* the reach stops short of the roof void: a light that falls on the slab
+       above the ceiling only ever shows up as a bright smear */
+    const p = new T.PointLight(cfg.lightColor || 0xffe8c0, 0, Math.min(l[3] || 14, H * 1.45), 2);
     p.position.set(l[0], l[4] !== undefined ? l[4] : H - 0.5, l[1]);
     group.add(p);
     p.userData.base = l[2] || 13;   /* probes restore this instead of guessing */
