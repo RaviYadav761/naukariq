@@ -33,9 +33,9 @@
   --color-okbg: #EAF3EA;
   --color-okfg: #2F7D32;
 
-  --font-sans: var(--ff-inter), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-display: var(--ff-display), "Instrument Serif", Georgia, "Times New Roman", serif;
-  --font-mono: var(--ff-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html { background: var(--color-bg); scroll-behavior: smooth; }
