@@ -1,4 +1,19 @@
-# Handover: the /clips/ feed (naukriq.me)
+# Handover: the clips feed (naukriq.me)
+
+> **Update, 16 Dec 2026 - read this first; the section below it is from 15 Dec and is out of date.**
+>
+> - The page is **preview only**: thumbnail, title, source link. No mp4, no video file, no download.
+>   The site does not host clips.
+> - **The page path comes from the `CLIPS_SLUG` environment variable** (Vercel, Production). The
+>   repo is public, so a slug written into the repo is not private. `scripts/gen-clips-route.mjs`
+>   runs in `prebuild` and writes `app/<CLIPS_SLUG>/page.tsx` (git-excluded, never committed); the
+>   page body lives in `components/ClipsPage.tsx`. With no `CLIPS_SLUG` set, no route is generated.
+>   To change the path: set a new `CLIPS_SLUG` in Vercel and redeploy - no code change.
+> - Still `noindex` (page metadata + `X-Robots-Tag` in `vercel.json`), still out of the sitemap and
+>   the navigation, and `/clips/` itself is still a 404.
+> - The daily publish is one run after 21:00 IST while the Vercel quota is tight; the GitHub Actions
+>   cron is disabled on purpose.
+
 
 Read this before touching the clips feed. Everything below was verified on 15 Dec 2026.
 
