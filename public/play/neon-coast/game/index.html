@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v134";</script>
+<script>window.NC_VERSION="v136";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -12283,7 +12283,9 @@ function pTV(R, x, y, z, rot, w, h, game) {
       light.intensity = damp(light.intensity, 5, 6, dt);
       light.color.setHSL((st.t * 0.09) % 1, 0.45, 0.62);
     } else {
-      screen.material.color.setScalar(0.05);
+      /* a switched-off TV used to go 95% black, which read as a black hole
+         punched in the wall; standby keeps the picture dimly visible */
+      screen.material.color.setScalar(0.55);
       light.intensity = damp(light.intensity, 0, 6, dt);
     }
   };
@@ -12291,23 +12293,27 @@ function pTV(R, x, y, z, rot, w, h, game) {
 }
 
 function pPlant(R, x, z, s = 1) {
-  /* a pot with soil and eight separate angled leaves. It used to be two green
-     boxes on a stick, which read as a green crate next to everything else. */
-  R.cyl(x, 0, z, 0.24 * s, 0.44 * s, 0xa85a3c, 10);
-  R.cyl(x, 0.44 * s, z, 0.27 * s, 0.06 * s, 0x8a4a30, 10);
-  R.cyl(x, 0.42 * s, z, 0.21 * s, 0.03 * s, 0x3a2a1c, 10);
-  R.box(x, 0.62 * s, z, 0.1 * s, 0.4 * s, 0.1 * s, 0x3f6a3a);   /* stem cluster */
+  /* pot with soil and eight separate leaves that rise as they spread. The pot
+     used to be centred on y 0, so half of it was buried under the floor, and
+     the flat leaves read as green planks lying on the ground. */
+  const fy = 0.07;
+  R.cyl(x, fy + 0.22 * s, z, 0.24 * s, 0.44 * s, 0xa85a3c, 10);
+  R.cyl(x, fy + 0.45 * s, z, 0.27 * s, 0.06 * s, 0x8a4a30, 10);
+  R.cyl(x, fy + 0.43 * s, z, 0.21 * s, 0.03 * s, 0x3a2a1c, 10);
+  R.box(x, fy + 0.68 * s, z, 0.1 * s, 0.44 * s, 0.1 * s, 0x3f6a3a);
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + 0.35;
     const len = (0.42 + (i % 3) * 0.11) * s;
-    const yl = (0.66 + (i % 4) * 0.15) * s;
+    const yl = fy + (0.72 + (i % 4) * 0.13) * s;
     const col = [0x3f8a4a, 0x4f9a52, 0x357a44][i % 3];
     R.frame(x, z, a, () => {
-      R.box(0.14 * s + len / 2, yl, 0, len, 0.028 * s, 0.19 * s, col);
-      R.box(0.1 * s + len * 0.5, yl - 0.02 * s, 0, len * 0.6, 0.02 * s, 0.13 * s, 0x2f6a3a);
+      /* two segments, the outer one higher, so each leaf tilts up instead of
+         lying flat like a plank */
+      R.box(0.15 * s + len * 0.26, yl, 0, len * 0.55, 0.05 * s, 0.17 * s, col);
+      R.box(0.15 * s + len * 0.72, yl + 0.11 * s, 0, len * 0.5, 0.045 * s, 0.13 * s, 0x2f6a3a);
     });
   }
-  R.box(x, 1.22 * s, z, 0.2 * s, 0.16 * s, 0.2 * s, 0x4f9a52);
+  R.box(x, fy + 1.28 * s, z, 0.2 * s, 0.16 * s, 0.2 * s, 0x4f9a52);
   R.block(x, z, 0.55 * s, 0.55 * s, 0.6);
 }
 
@@ -12725,6 +12731,18 @@ function buildPenthouse(scene, spec, game) {
 
     /* ---- kitchen ---- */
     pCounter(R, 2.0, -6.05, 0, 8.6, 0.74, 0.94, 0x2a2d31, 0xf2efe6);
+    /* the wall over the counter had no light and no cabinets, so it read as
+       two black holes next to the lit walls. Proper wall cabinets with doors,
+       handles and a backsplash, plus a light under the ceiling. */
+    R.box(2.0, 1.5, -6.18, 8.4, 0.66, 0.06, 0xdfe3e6);
+    for (let i = 0; i < 3; i++) {
+      const cx = -0.5 + i * 2.5;
+      R.box(cx, 2.28, -5.96, 2.3, 0.86, 0.42, 0x59636b);
+      R.box(cx, 2.28, -5.74, 2.14, 0.72, 0.05, 0x76828b);
+      R.box(cx - 0.9, 2.28, -5.7, 0.05, 0.2, 0.05, 0xd8d2c0);
+      R.box(cx + 0.9, 2.28, -5.7, 0.05, 0.2, 0.05, 0xd8d2c0);
+    }
+    R.light(2.0, 2.6, -5.2, 0xffe8c8, 14, 8);
     R.box(2.0, 2.15, -6.2, 8.2, 0.75, 0.36, 0xe8e2d4);
     R.box(2.0, 0.98, -5.9, 0.5, 0.04, 0.4, 0xb9c3c8);
     R.cyl(2.0, 0.98, -5.9, 0.03, 0.34, 0xb9c3c8, 6);
@@ -12743,7 +12761,7 @@ function buildPenthouse(scene, spec, game) {
     pTable(R, -3.5, 1.2, 0, 1.9, 1.05, 0.4, IPAL.woodLight, IPAL.steel);
     const tv = pTV(R, -8.02, 1.8, 1.2, Math.PI / 2, 2.4, 1.35, game);
     R.box(-8.0, 0.4, 1.2, 0.4, 0.8, 3.4, 0x2a2d31);
-    const wine = pCabinet(R, -7.75, -2.2, Math.PI / 2, 1.7, 1.9, 0.55, 0x4a3a2c, { door: 0x6b4a2b });
+    const wine = pCabinet(R, -7.75, -2.2, Math.PI / 2, 1.7, 1.9, 0.55, 0x7a5a3a, { door: 0xa8814f, top: 0x8f6a44 });
     pPlant(R, 7.4, 4.6, 1.2);
     pPlant(R, -1.2, 4.9, 0.9);
 
