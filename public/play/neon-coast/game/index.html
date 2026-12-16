@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v131";</script>
+<script>window.NC_VERSION="v134";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -11311,6 +11311,36 @@ function ipBigBoardTexture(lines, bg, fg) {
   return canvasTexture(c);
 }
 
+
+/* a city view for the penthouse windows: the wall behind the glass was open
+   void, so every window read as a black rectangle */
+function ipCityTexture() {
+  const { c, x } = makeCanvas(1024, 384);
+  const g = x.createLinearGradient(0, 0, 0, 384);
+  g.addColorStop(0, '#0d1b2a'); g.addColorStop(0.55, '#26415e');
+  g.addColorStop(0.8, '#c96a3a'); g.addColorStop(1, '#3a2a2a');
+  x.fillStyle = g; x.fillRect(0, 0, 1024, 384);
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 46; i++) {
+    const bw = 40 + rnd() * 70;
+    const bx = rnd() * 1024;
+    const bh = 90 + rnd() * 210;
+    const shade = 18 + Math.floor(rnd() * 26);
+    x.fillStyle = `rgb(${shade},${shade + 6},${shade + 14})`;
+    x.fillRect(bx, 384 - bh, bw, bh);
+    for (let wy = 384 - bh + 10; wy < 370; wy += 14) {
+      for (let wx = bx + 6; wx < bx + bw - 8; wx += 12) {
+        if (rnd() < 0.42) {
+          x.fillStyle = rnd() < 0.7 ? 'rgba(255,214,140,0.85)' : 'rgba(150,220,255,0.7)';
+          x.fillRect(wx, wy, 5, 6);
+        }
+      }
+    }
+  }
+  return canvasTexture(c);
+}
+
 /* ---------- surface textures ----------
    Every room used to be flat colour on flat colour, so a garage, a clinic
    and a flat all read the same in the frame no matter what the palette
@@ -12666,8 +12696,8 @@ function buildPenthouse(scene, spec, game) {
     sign: { text: 'PENTHOUSE 2B', bg: '#101418', fg: '#ffd9a0', w: 2.6 },
     windows: [
       { side: 'front', at: 4.0, w: 2.6, h: 2.3, y: 0, noGlass: true },
-      { side: 'right', at: 1.0, w: 2.4, h: 2.3, y: 0.25 },
-      { side: 'right', at: -3.0, w: 2.4, h: 2.3, y: 0.25 },
+      { side: 'right', at: 1.0, w: 2.4, h: 2.3, y: 0.25, noGlass: true },
+      { side: 'right', at: -3.0, w: 2.4, h: 2.3, y: 0.25, noGlass: true },
       { side: 'left', at: -1.5, w: 2.0, h: 1.4, y: 1.2 },
       { side: 'back', at: -5.0, w: 1.8, h: 1.2, y: 1.35 }
     ],
@@ -12716,6 +12746,51 @@ function buildPenthouse(scene, spec, game) {
     const wine = pCabinet(R, -7.75, -2.2, Math.PI / 2, 1.7, 1.9, 0.55, 0x4a3a2c, { door: 0x6b4a2b });
     pPlant(R, 7.4, 4.6, 1.2);
     pPlant(R, -1.2, 4.9, 0.9);
+
+    /* ---- city view outside the glass: the wall behind every window was
+       open void, which is why they all read as black rectangles ---- */
+    {
+      const cityTex = ipCityTexture();
+      R.board(cityTex, R.w / 2 + 0.06, 1.6, 0.0, R.d + 2.0, 3.2, -Math.PI / 2);
+      R.board(cityTex, 2.0, 1.6, R.d / 2 + 0.06, R.w + 2.0, 3.2, Math.PI);
+      R.board(cityTex, -R.w / 2 - 0.06, 1.6, 0.0, R.d + 2.0, 3.2, Math.PI / 2);
+      R.board(cityTex, 2.0, 1.6, -R.d / 2 - 0.06, R.w + 2.0, 3.2, 0);
+    }
+
+    /* ---- the middle of the room was a stone floor you could skate on ---- */
+    R.box(-3.6, 0.082, 1.2, 6.4, 0.024, 4.6, 0x6e2f3a);       /* living rug */
+    R.box(-3.6, 0.096, 1.2, 6.0, 0.01, 4.2, 0x8a3a46);
+    R.box(-6.4, 0.098, 1.2, 1.6, 0.008, 2.4, 0xa85a6a);       /* rug border band */
+    /* two armchairs facing the sofa, a floor lamp between them */
+    for (const [ax, az, ar] of [[-2.2, 0.0, Math.PI * 0.75], [-2.2, 2.6, Math.PI * 0.25]]) {
+      R.frame(ax, az, ar, () => {
+        R.box(0, 0.3, 0, 0.9, 0.3, 0.9, 0x3a4a5a);           /* seat base */
+        R.box(0, 0.48, 0.02, 0.74, 0.12, 0.72, 0x46586a);    /* cushion */
+        R.box(0, 0.66, 0.36, 0.9, 0.62, 0.18, 0x33414f);     /* back */
+        for (const sx of [-0.41, 0.41]) {
+          R.box(sx, 0.52, 0.06, 0.14, 0.24, 0.86, 0x33414f); /* arms */
+        }
+        for (const [lx, lz] of [[-0.34, -0.34], [0.34, -0.34], [-0.34, 0.34], [0.34, 0.34]]) {
+          R.box(lx, 0.07, lz, 0.07, 0.14, 0.07, 0x2a2d31);   /* legs */
+        }
+      });
+      R.block(ax, az, 1.0, 1.0, 0.9);
+    }
+    R.cyl(-2.2, 0, 1.35, 0.16, 0.02, 0x2a2d31, 10);           /* lamp base */
+    R.cyl(-2.2, 0.02, 1.35, 0.03, 1.5, 0x2a2d31, 6);          /* lamp pole */
+    R.cyl(-2.2, 1.52, 1.35, 0.26, 0.28, 0xf2efe6, 10);        /* shade */
+    R.glow(-2.2, 1.6, 1.35, 0.34, 0.1, 0.34, 0xfff0c8);
+    /* books and a bowl on the coffee table */
+    R.box(-3.9, 0.45, 1.05, 0.3, 0.05, 0.22, 0x8a2f2f);
+    R.box(-3.9, 0.5, 1.05, 0.28, 0.04, 0.2, 0x2f6fd0);
+    R.cyl(-3.1, 0.45, 1.45, 0.14, 0.07, 0xb9c3c8, 10);
+    /* sideboard along the far wall with a lamp and two books */
+    R.box(-6.9, 0.42, -3.9, 0.55, 0.84, 2.6, IPAL.woodDark);
+    R.box(-6.9, 0.87, -3.9, 0.6, 0.05, 2.66, IPAL.wood);
+    R.cyl(-6.9, 0.9, -4.6, 0.12, 0.36, 0xdfe3e6, 10);
+    R.cyl(-6.9, 1.24, -4.6, 0.2, 0.18, 0xf2efe6, 10);
+    R.box(-6.9, 0.92, -3.2, 0.3, 0.08, 0.22, 0x35b58a);
+    R.block(-6.9, -3.9, 0.65, 2.7, 0.95);
 
     /* ---- dining ---- */
     pTable(R, -4.6, -3.9, 0, 2.2, 1.05, 0.76, IPAL.wood, IPAL.woodDark);
