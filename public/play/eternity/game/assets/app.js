@@ -1,4 +1,4 @@
-/* Project Eternity v0.21.0 build bimar-aur-dawa */
+/* Project Eternity v0.22.1 build kheti */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -6303,6 +6303,181 @@ window.PE = window.PE || {};
   PE.Health = Health;
 })(window.PE);
 
+/* ===== farm.js ===== */
+/* Project Eternity - farm.js
+ * Din 22: kheti. Khet me teen kiyari hain. Beej kharido, boo do, paani do -
+ * do-teen din me fasal taiyar. Kaato to saaman tumhare haath me aata hai, aur
+ * usse apni dukaan (Din 20) par bech sakte ho. Paani roz do to fasal ek din
+ * pehle taiyar hoti hai.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var CROPS = {
+    sabzi: { id: 'sabzi', name: 'Sabzi', days: 2, seed: 10, yield: 3, item: 'tamatar', itemName: 'Tamatar (1 kg)' },
+    gehu: { id: 'gehu', name: 'Gehu', days: 3, seed: 15, yield: 4, item: 'aata', itemName: 'Aata (5 kg)' }
+  };
+
+  var PLOT_IDS = ['k1', 'k2', 'k3'];
+
+  var Farm = {
+    CROPS: CROPS,
+    PLOTS: PLOT_IDS,
+
+    state: null,
+
+    reset: function () {
+      var plots = {};
+      PLOT_IDS.forEach(function (id) {
+        plots[id] = { id: id, crop: null, plantedDay: 0, readyDay: 0, wateredDay: 0, harvests: 0 };
+      });
+      this.state = { plots: plots, harvests: 0, planted: 0 };
+      return this;
+    },
+
+    clock: function () {
+      return (PE.Sim && PE.Sim.clock) ? PE.Sim.clock : { day: 1, minuteOfDay: 0 };
+    },
+
+    plot: function (id) {
+      if (!this.state.plots[id]) {
+        this.state.plots[id] = { id: id, crop: null, plantedDay: 0, readyDay: 0, wateredDay: 0, harvests: 0 };
+      }
+      return this.state.plots[id];
+    },
+
+    crop: function (cropId) { return CROPS[cropId] || null; },
+
+    // beej bo do
+    plant: function (plotId, cropId, quiet) {
+      var g = PE.Game;
+      var c = this.crop(cropId);
+      if (!g || !c) return { ok: false, msg: 'Beej nahi mila' };
+      var p = this.plot(plotId);
+      if (p.crop) return { ok: false, msg: 'Is kiyari me pehle se ' + CROPS[p.crop].name + ' lagi hai' };
+      if (g.player.money < c.seed) return { ok: false, msg: 'Beej ka ₹' + c.seed + ' chahiye - paise kam hain' };
+      var day = this.clock().day;
+      g.player.money -= c.seed;
+      p.crop = c.id;
+      p.plantedDay = day;
+      p.readyDay = day + c.days;
+      p.wateredDay = 0;
+      this.state.planted += 1;
+      if (!quiet) {
+        PE.UI.refreshMoney();
+        PE.Sim.pushEvent({ kind: 'money', text: g.player.name + ' ne ' + c.name + ' ke beej boye (₹' + c.seed + ')', icon: 'coin', minor: true });
+      }
+      return { ok: true, seed: c.seed, readyDay: p.readyDay };
+    },
+
+    // paani do - roz ek baar, ek din pehle taiyar
+    water: function (plotId, quiet) {
+      var p = this.plot(plotId);
+      var day = this.clock().day;
+      if (!p.crop) return { ok: false, msg: 'Is kiyari me kuch boya nahi hai' };
+      if (p.wateredDay === day) return { ok: false, msg: 'Aaj paani de diya - kal phir dena' };
+      p.wateredDay = day;
+      if (p.readyDay > day + 1) p.readyDay -= 1;
+      if (!quiet) {
+        PE.Sim.pushEvent({ kind: 'khet', text: 'Tumne ' + CROPS[p.crop].name + ' ki kiyari ko paani diya', icon: 'sun', minor: true });
+      }
+      return { ok: true, readyDay: p.readyDay };
+    },
+
+    daysLeft: function (plotId) {
+      var p = this.plot(plotId);
+      if (!p.crop) return null;
+      return Math.max(0, p.readyDay - this.clock().day);
+    },
+
+    isReady: function (plotId) {
+      var p = this.plot(plotId);
+      return !!(p.crop && this.clock().day >= p.readyDay);
+    },
+
+    // fasal kaato
+    harvest: function (plotId, quiet) {
+      var g = PE.Game;
+      var p = this.plot(plotId);
+      if (!p.crop) return { ok: false, msg: 'Is kiyari me kuch nahi hai' };
+      var c = CROPS[p.crop];
+      if (this.clock().day < p.readyDay) {
+        return { ok: false, msg: c.name + ' taiyar nahi - ' + (p.readyDay - this.clock().day) + ' din baaki' };
+      }
+      g.player.inventory[c.item] = (g.player.inventory[c.item] || 0) + c.yield;
+      p.crop = null;
+      p.plantedDay = 0;
+      p.readyDay = 0;
+      p.wateredDay = 0;
+      p.harvests += 1;
+      this.state.harvests += 1;
+      if (!quiet) {
+        PE.Sim.pushEvent({ kind: 'money', text: g.player.name + ' ne ' + c.name + ' ki fasal kaati - ' + c.yield + ' ' + c.itemName, icon: 'coin' });
+        if (PE.Drift) {
+          PE.Drift.add('Khet me tumhari pehli fasal taiyar hui - ' + c.yield + ' ' + c.itemName +
+            '. Ab use apni dukaan par bech sakte ho', 'aam', null, this.clock().minuteOfDay);
+        }
+      }
+      return { ok: true, item: c.item, qty: c.yield };
+    },
+
+    // khet ka poora haal
+    status: function () {
+      var self = this;
+      return PLOT_IDS.map(function (id) {
+        var p = self.plot(id);
+        var c = p.crop ? CROPS[p.crop] : null;
+        return {
+          id: id,
+          crop: p.crop,
+          cropName: c ? c.name : null,
+          ready: self.isReady(id),
+          daysLeft: self.daysLeft(id),
+          wateredToday: p.wateredDay === self.clock().day,
+          yield: c ? c.yield : 0,
+          itemName: c ? c.itemName : null
+        };
+      });
+    },
+
+    serialize: function () {
+      var self = this;
+      var plots = {};
+      PLOT_IDS.forEach(function (id) {
+        var p = self.plot(id);
+        plots[id] = { crop: p.crop, plantedDay: p.plantedDay, readyDay: p.readyDay, wateredDay: p.wateredDay, harvests: p.harvests };
+      });
+      return { plots: plots, harvests: this.state.harvests, planted: this.state.planted };
+    },
+
+    // purane save me khet hota hi nahi - khaali kiyariyan
+    apply: function (data) {
+      this.reset();
+      if (!data || typeof data !== 'object') return this;
+      var self = this;
+      if (data.plots && typeof data.plots === 'object') {
+        PLOT_IDS.forEach(function (id) {
+          var s = data.plots[id];
+          if (!s) return;
+          var p = self.plot(id);
+          p.crop = CROPS[s.crop] ? s.crop : null;
+          p.plantedDay = s.plantedDay || 0;
+          p.readyDay = s.readyDay || 0;
+          p.wateredDay = s.wateredDay || 0;
+          p.harvests = s.harvests || 0;
+        });
+      }
+      this.state.harvests = data.harvests || 0;
+      this.state.planted = data.planted || 0;
+      return this;
+    }
+  };
+
+  Farm.reset();
+  PE.Farm = Farm;
+})(window.PE);
+
 /* ===== save.js ===== */
 /* Project Eternity - save.js
  * Serialise / restore the whole world, autosave, JSON export & import.
@@ -6313,7 +6488,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.21.0';
+  var VERSION = '0.22.1';
 
   var Save = {
     KEY: 'slot1',
@@ -6351,6 +6526,7 @@ window.PE = window.PE || {};
         spread: (PE.Spread ? PE.Spread.serialize() : null),
         stall: (PE.Stall ? PE.Stall.serialize() : null),
         health: (PE.Health ? PE.Health.serialize() : null),
+        farm: (PE.Farm ? PE.Farm.serialize() : null),
         gone: (PE.Sim.gone || {}),
         events: (PE.Events ? JSON.parse(JSON.stringify(PE.Events.state)) : null),
         agents: sim.agents.map(function (a) {
@@ -6476,6 +6652,8 @@ window.PE = window.PE || {};
       if (PE.Stall) PE.Stall.apply(data.stall || null);
       // Din 21: sehat; purane save me nahi hoti to poori sehat
       if (PE.Health) PE.Health.apply(data.health || null);
+      // Din 22: kheti; purane save me khet nahi hota to khaali kiyariyan
+      if (PE.Farm) PE.Farm.apply(data.farm || null);
       PE.Sim.gone = (data.gone && typeof data.gone === 'object') ? data.gone : {};
       // jo chala gaya wo boot par bane agents me se hat jaye
       Object.keys(PE.Sim.gone).forEach(function (gid) {
@@ -7158,6 +7336,7 @@ window.PE = window.PE || {};
           ['Kasba ka haal (mela, chunav, bimari)', function () { self.openPanel('kasba'); }],
           ['Khabar (kasba ki charcha)', function () { self.openPanel('khabar'); }],
           ['Apni dukaan (bazaar)', function () { self.openPanel('stall'); }],
+          ['Khet (kheti)', function () { self.openPanel('farm'); }],
           ['Paisa aur saaman', function () { self.openPanel('money'); }],
           ['Save / Export / Import', function () { self.openPanel('save'); }],
           ['Settings', function () { self.openPanel('settings'); }],
@@ -7499,6 +7678,66 @@ window.PE = window.PE || {};
         body.appendChild(el('p', 'muted', 'Grahak har ghante aate hain - waqt badhao (3x / 10x) to dukaan chalegi. Izzat zyada ho to zyada grahak, afwah failne par kam.'));
       }
 
+      if (which === 'farm') {
+        // Din 22: kheti - beej, paani, fasal
+        title.textContent = 'Khet';
+        var F22 = PE.Farm;
+        var st22 = F22.status();
+        var top22 = el('div', 'card');
+        top22.innerHTML = '<div class="kv"><span>Kiyariyan</span><b>' + F22.PLOTS.length + '</b></div>' +
+          '<div class="kv"><span>Ab tak fasal</span><b>' + F22.state.harvests + '</b></div>' +
+          '<div class="muted" style="margin-top:6px">Beej boyo, roz paani do (ek din pehle taiyar), aur taiyar hone par kaato. Fasal apni dukaan par bech sakte ho.</div>';
+        body.appendChild(top22);
+        st22.forEach(function (pl, i) {
+          var card = el('div', 'card');
+          card.style.marginTop = '8px';
+          var head = '<b>Kiyari ' + (i + 1) + '</b>';
+          if (!pl.crop) {
+            card.innerHTML = head + '<div class="muted" style="margin-top:4px">Khaali hai - beej boyo.</div>';
+            var acts = el('div', 'acts');
+            Object.keys(F22.CROPS).forEach(function (cid) {
+              var c = F22.CROPS[cid];
+              var b2 = el('button', 'btn', c.name + ' · ₹' + c.seed + ' (' + c.days + ' din)');
+              b2.addEventListener('click', function () {
+                var r = F22.plant(pl.id, cid, false);
+                PE.UI.toast(r.msg || (r.ok ? c.name + ' boya - ' + c.days + ' din me taiyar' : 'Nahi boya'), 3200);
+                self.openPanel('farm');
+              });
+              acts.appendChild(b2);
+            });
+            card.appendChild(acts);
+          } else {
+            var line = pl.cropName + ' · ' + (pl.ready ? 'taiyar hai' : pl.daysLeft + ' din baaki') +
+              (pl.wateredToday ? ' · aaj paani diya' : '');
+            card.innerHTML = head + '<div class="muted" style="margin-top:4px">' + U.esc(line) + '</div>';
+            var acts2 = el('div', 'acts');
+            if (!pl.ready) {
+              var wb = el('button', 'btn', pl.wateredToday ? 'Paani diya' : 'Paani do');
+              wb.disabled = pl.wateredToday;
+              wb.addEventListener('click', function () {
+                var r = F22.water(pl.id, false);
+                PE.UI.toast(r.msg || (r.ok ? 'Paani de diya - fasal ek din pehle taiyar hogi' : 'Nahi hua'), 3000);
+                self.openPanel('farm');
+              });
+              acts2.appendChild(wb);
+            } else {
+              var hb = el('button', 'btn primary', 'Kaato · ' + pl.yield + ' ' + pl.itemName);
+              hb.addEventListener('click', function () {
+                var r = F22.harvest(pl.id, false);
+                PE.UI.toast(r.msg || (r.ok ? 'Fasal kaati - ' + r.qty + ' ' + F22.CROPS[pl.crop].itemName : 'Nahi hua'), 3200);
+                self.openPanel('farm');
+              });
+              acts2.appendChild(hb);
+            }
+            card.appendChild(acts2);
+          }
+          body.appendChild(card);
+        });
+        body.appendChild(el('p', 'muted', 'Din aage badhao (upar 1x / 3x / 10x) - fasal din se hi badhti hai. ' +
+          'Tez waqt muft nahi: har din dukaan ka kiraya ₹15 chalta hai, kasbe ke daam aur logon ki baat badalti hai, ' +
+          'aur bimar ho to din yun hi nikal jate hain.'));
+      }
+
       if (which === 'money') {
         title.textContent = 'Paisa aur saaman';
         var mc = el('div', 'card');
@@ -7660,6 +7899,7 @@ window.PE = window.PE || {};
           '<div class="kv"><span>Jaanch</span><b>3 log afwah = dukaan band</b></div>' +
           '<div class="kv"><span>Apni dukaan</span><b>bazaar me, daam tumhara</b></div>' +
           '<div class="kv"><span>Sehat</span><b>kaam se girti, bimar par kaam band</b></div>' +
+          '<div class="kv"><span>Khet</span><b>3 kiyariyan, 2 fasal</b></div>' +
           '<div class="kv"><span>Save</span><b>' +
             (PE.store.mode === 'idb' ? 'IndexedDB' : PE.store.mode === 'local' ? 'localStorage' : 'memory only') +
           '</b></div>';
@@ -7693,7 +7933,8 @@ window.PE = window.PE || {};
           'Din 18: suni baat ka daam - jo dukandaar ya kaam dene wala tumhare baare me sun chuka hai, uska bhav badalta hai (achhi baat par 5% kam, afwah par 8% zyada) aur kaam par paisa bhi (10% zyada / 8% kam). Afwah suna hua aur izzat 40 se kam ho to wo kaam hi nahi deta, udhaar bhi nahi.<br>' +
           'Din 19: kasba faisla - 3 ya zyada log tumhare baare me afwah maan lein to dukaanein kharid band kar deti hain ("pehle baat saaf karo"), khabar panel me "Kasba ki jaanch" card ginti dikhata hai, aur baat saaf hone par dukaan phir khul jati hai. Kaam par rok nahi.<br>' +
           'Din 20: apni dukaan - bazaar me apni dukaan kholo, jo saaman tumhare paas hai uska daam khud lagao, aur grahak har ghante khud aate hain. Izzat zyada ho to zyada grahak, afwah failne par kam; kiraya ₹15/din.<br>' +
-          'Din 21 (ab): sehat aur bimari - kaam karne se sehat girti hai, sehat khatam ho to bimar pad jate ho aur kaam band. Dawa Kirana Store se (₹30), ya dost khud le kar aata hai (rishta theek ho to); afwah faili ho to koi nahi aata. Ek din aaram se bhi theek.</p>';
+          'Din 21: sehat aur bimari - kaam karne se sehat girti hai, sehat khatam ho to bimar pad jate ho aur kaam band. Dawa Kirana Store se (₹30), ya dost khud le kar aata hai (rishta theek ho to); afwah faili ho to koi nahi aata. Ek din aaram se bhi theek.<br>' +
+          'Din 22 (ab): kheti - khet me teen kiyariyan, beej boyo, roz paani do (ek din pehle taiyar), fasal kaato aur apni dukaan par becho.</p>';
         body.appendChild(p);
         var lim = el('div', 'card');
         lim.innerHTML = '<b>Jo abhi nahi hai</b><p class="muted">' +
@@ -7703,8 +7944,14 @@ window.PE = window.PE || {};
         body.appendChild(lim);
       }
       // neeche aur content hai to halka fade - line kata hua na lage
+      // neeche aur content hai to saaf hint (parent ne landscape me maanga)
+      var hint = el('div', 'scrollhint', '↓ neeche aur hai');
+      body.appendChild(hint);
       var markFade = function () {
-        body.classList.toggle('scrollfade', body.scrollHeight > body.clientHeight + 4);
+        var scrollable = body.scrollHeight > body.clientHeight + 4;
+        body.classList.toggle('scrollfade', scrollable);
+        var atBottom = (body.scrollTop + body.clientHeight) >= (body.scrollHeight - 6);
+        hint.style.display = (scrollable && !atBottom) ? 'block' : 'none';
       };
       markFade();                       // turant (layout abhi bana hai)
       setTimeout(markFade, 0);
@@ -9396,6 +9643,60 @@ window.PE = window.PE || {};
       PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap21[i] || 0; a.heard = heardSnap21[i] || null; });
       Sp21.words = wordsSnap21;
       St21.state = stSnap21;
+
+      // ---- Din 22: kheti ----
+      var Fa22 = PE.Farm, Sa22 = PE.Stall, St22 = PE.Standing, Sp22 = PE.Spread;
+      var daySnap22 = PE.Sim.clock.day, minSnap22 = PE.Sim.clock.minuteOfDay;
+      var moneySnap22 = this.player.money, debtSnap22 = this.player.debt || 0;
+      var invSnap22 = JSON.parse(JSON.stringify(this.player.inventory));
+      var farmSnap22 = JSON.parse(JSON.stringify(Fa22.serialize()));
+      var stallSnap22 = JSON.parse(JSON.stringify(Sa22.serialize()));
+      var relSnap22 = PE.Sim.agents.map(function (a) { return a.rel.player; });
+      var heardSnap22 = PE.Sim.agents.map(function (a) { return a.heard || null; });
+      var stSnap22 = JSON.parse(JSON.stringify(St22.state));
+      PE.Sim.clock.day = 24;
+      PE.Sim.clock.minuteOfDay = 8 * 60;
+      Sp22.reset();
+      PE.Sim.agents.forEach(function (a) { a.heard = null; a.rel.player = 60; });
+      St22.reset();
+      Fa22.reset();
+      this.player.inventory = {};
+      this.player.money = 200; this.player.debt = 0;
+      check('khet me teen kiyariyan hain', Fa22.PLOTS.length === 3 && Fa22.status().every(function (p) { return !p.crop; }), Fa22.PLOTS.length);
+      var moneyB22 = this.player.money;
+      var pl22 = Fa22.plant('k1', 'sabzi', true);
+      check('beej boya jaata hai aur paisa katta hai', pl22.ok && this.player.money === moneyB22 - 10 && Fa22.plot('k1').readyDay === 26, this.player.money + ' ready ' + Fa22.plot('k1').readyDay);
+      var w22 = Fa22.water('k1', true);
+      check('paani se fasal ek din pehle taiyar', w22.ok && Fa22.plot('k1').readyDay === 25, Fa22.plot('k1').readyDay);
+      check('ek din me ek hi baar paani', Fa22.water('k1', true).ok === false, 'dusri baar');
+      var early22 = Fa22.harvest('k1', true);
+      check('taiyar se pehle fasal nahi milti', !early22.ok, early22.msg);
+      PE.Sim.clock.day = 25;
+      var harv22 = Fa22.harvest('k1', true);
+      check('taiyar hone par fasal milti hai', harv22.ok && this.player.inventory.tamatar === 3, JSON.stringify(this.player.inventory));
+      check('khet khaali ho jata hai', !Fa22.plot('k1').crop && Fa22.state.harvests === 1, Fa22.state.harvests);
+      // fasal apni dukaan par bikti hai
+      Sa22.reset();
+      this.player.money = 200;
+      var open22 = Sa22.open(true);
+      Sa22.setPrice('tamatar', Sa22.fairPrice('tamatar'));
+      var sale22 = Sa22.sellOne(true);
+      check('khet ki fasal dukaan par bikti hai', open22.ok && !!sale22 && sale22.bought === true && sale22.item.indexOf('Tamatar') !== -1, sale22 && sale22.item);
+      // save: khet bachta hai
+      Fa22.plant('k2', 'gehu', true);
+      var ser22 = PE.Save.serialize(this);
+      check('save me khet jata hai', !!ser22.farm && !!ser22.farm.plots.k2.crop, JSON.stringify(ser22.farm && ser22.farm.plots.k2));
+      var round22 = PE.Farm.apply(ser22.farm);
+      check('save se khet wapas aata hai', round22.plot('k2').crop === 'gehu' && round22.plot('k2').readyDay === 28, round22.plot('k2').readyDay);
+      // wapas
+      this.player.money = moneySnap22; this.player.debt = debtSnap22;
+      this.player.inventory = invSnap22;
+      Fa22.apply(farmSnap22);
+      Sa22.apply(stallSnap22);
+      PE.Sim.clock.day = daySnap22;
+      PE.Sim.clock.minuteOfDay = minSnap22;
+      PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap22[i] || 0; a.heard = heardSnap22[i] || null; });
+      St22.state = stSnap22;
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));
