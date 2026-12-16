@@ -343,6 +343,55 @@ for (const r of ROWS) {
   r.related = keep;
 }
 
+export const SRC_SLUG: Record<string, string> = {
+  'Show HN': 'show-hn',
+  'Launch HN': 'launch-hn',
+  'auto: hacker news': 'show-hn',
+  Lobsters: 'lobsters',
+  'auto: lobsters': 'lobsters',
+  'toolhype.dev': 'toolhype',
+  GitHub: 'github',
+  'auto: github': 'github',
+};
+
+// Entries collected by the scheduled script carry an internal "auto: " prefix.
+// Readers see the plain source name; the raw string stays the lookup key.
+const SRC_DISPLAY: Record<string, string> = {
+  'auto: hacker news': 'Show HN',
+  'auto: lobsters': 'Lobsters',
+  'auto: github': 'GitHub',
+};
+export const sourceLabel = (s: string): string => SRC_DISPLAY[s] || s;
+
+// Score = percentile within the launch's own source platform (Show HN, GitHub,
+// Lobsters, Launch HN, toolhype). A raw count is only comparable inside its source:
+// 37 Lobsters points and 79,061 GitHub stars are both "top of their platform".
+// Group by the platform a reader sees, not by the raw string: recovered rows carry an
+// "auto: " prefix ("auto: hacker news") and have to be scored in the same pool as their
+// plain siblings, otherwise a handful of rows get a percentile within a handful of rows
+// and the "percentile within its own platform" claim on the page turns false. Launch HN
+// keeps its own group: the footer lists it apart and its point counts are far lower.
+// Zero is a real platform number (a launch on 0 Lobsters points), so it must not be
+// read as "no score": only an editor entry or a missing metric has no platform score.
+export function hasPlatformScore(r: Row): boolean {
+  return !!r.metric && r.metric !== 'Editor entry' && typeof r.metric_value === 'number';
+}
+
+const PCT_GROUPS: Record<string, Row[]> = {};
+for (const r of ROWS) {
+  if (!hasPlatformScore(r)) continue;
+  const platform = SRC_SLUG[r.source] || r.source;
+  (PCT_GROUPS[platform] ||= []).push(r);
+}
+for (const group of Object.values(PCT_GROUPS)) {
+  const n = group.length;
+  for (const r of group) {
+    const below = group.filter((x) => x.metric_value < r.metric_value).length;
+    const equal = group.filter((x) => x.metric_value === r.metric_value).length;
+    r.score = Math.round(((below + equal / 2) / n) * 1000) / 10;
+  }
+}
+
 // Traction order: score desc, then the earlier launch date first on ties (matches the previous build exactly).
 const byTraction = [...ROWS].sort((a, b) => b.score - a.score || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 byTraction.forEach((r, i) => {
@@ -403,7 +452,7 @@ export function tierOf(r: Row): string {
 
 export function metricLabel(r: Row): string {
   const m = r.metric || '';
-  if (m === 'Editor entry' || !r.metric_value) return 'listed by the editors, no platform score';
+  if (!hasPlatformScore(r)) return 'listed by the editors, no platform score';
   const v = r.metric_value || 0;
   if (m === 'HN points') return `${v.toLocaleString('en-US')} Hacker News points`;
   if (m === 'GitHub stars') return `${v.toLocaleString('en-US')} GitHub stars`;
@@ -443,26 +492,6 @@ export function monthName(ym: string): string {
   if (Number.isNaN(dt.getTime())) return ym;
   return dt.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
-
-export const SRC_SLUG: Record<string, string> = {
-  'Show HN': 'show-hn',
-  'Launch HN': 'launch-hn',
-  'auto: hacker news': 'show-hn',
-  Lobsters: 'lobsters',
-  'auto: lobsters': 'lobsters',
-  'toolhype.dev': 'toolhype',
-  GitHub: 'github',
-  'auto: github': 'github',
-};
-
-// Entries collected by the scheduled script carry an internal "auto: " prefix.
-// Readers see the plain source name; the raw string stays the lookup key.
-const SRC_DISPLAY: Record<string, string> = {
-  'auto: hacker news': 'Show HN',
-  'auto: lobsters': 'Lobsters',
-  'auto: github': 'GitHub',
-};
-export const sourceLabel = (s: string): string => SRC_DISPLAY[s] || s;
 
 export const PRICING: Record<string, string> = { free: 'Free', paid: 'Paid', freemium: 'Freemium' };
 
@@ -605,7 +634,7 @@ export function pricingLabel(r: Row): string {
 
 // The 0-100 score is the primary number everywhere a ranking is listed.
 export function scoreText(r: Row): string {
-  return `${Math.round(r.score || 0)}/100`;
+  return `${Math.floor(r.score || 0)}/100`;
 }
 
 export function rowLabel(r: Row): { name: string; domain: string | null } {

@@ -64,7 +64,7 @@ export default function Home() {
     ],
     [
       'How is the rank worked out?',
-      'Each launch gets a 0-100 score built from the number its own platform published: Hacker News points, GitHub stars, a Lobsters score, a toolhype buzz figure. That original number is printed next to it so you can check the maths. Nothing is estimated, because a made-up number would be worse than no number.',
+      'Each launch gets a 0-100 percentile score within its own platform, built from the number its own platform published: Hacker News points, GitHub stars, a Lobsters score, a toolhype buzz figure. That original number is printed next to it so you can check the maths. Nothing is estimated, because a made-up number would be worse than no number.',
     ],
     [
       'How often does the directory update?',
@@ -127,7 +127,7 @@ export default function Home() {
 
             <p className="mt-3 max-w-[56ch] text-[13px] leading-relaxed text-mut">
               <b className="font-semibold text-txt">How the rank works:</b> the score is the platform&apos;s own number
-              (Hacker News points, GitHub stars, Lobsters score, toolhype buzz) put on one 0-100 scale. Nothing is
+              (Hacker News points, GitHub stars, Lobsters score, toolhype buzz) turned into a 0-100 percentile within its own platform. Nothing is
               estimated, no row is paid for, and there are no traffic guesses.
             </p>
 
@@ -161,10 +161,10 @@ export default function Home() {
                       <span className="num w-4 shrink-0 text-[11px] text-dim">{i + 1}</span>
                       <Mark40 domain={r.domain} name={r.name} size={34} />
                       <span className="min-w-0 flex-1">
-                        <span className="line-clamp-2 break-words text-[13px] font-semibold leading-snug text-txt group-hover:text-accent">{r.name}</span>
+                        <span className="break-words text-[13px] font-semibold leading-snug text-txt group-hover:text-accent">{r.name}</span>
                       </span>
                       <span className="w-[104px] shrink-0 text-right" title={`${metricLabel(r)} (${sourceLabel(r.source)})`}>
-                        <span className="num block text-[13px] font-semibold text-txt">{Math.round(r.score || 0)}<span className="text-[10px] font-normal text-dim">/100</span></span>
+                        <span className="num block text-[13px] font-semibold text-txt">{Math.floor(r.score || 0)}<span className="text-[10px] font-normal text-dim">/100</span></span>
                         <span className="block truncate text-[10px] leading-tight text-dim">{r.metric_value?.toLocaleString('en-US') || '\u2014'} · {sourceLabel(r.source)}</span>
                       </span>
                     </Link>
@@ -172,7 +172,7 @@ export default function Home() {
                 ))}
               </ul>
               <div className="mt-2 flex items-center justify-between border-t border-line pt-3">
-                <p className="text-[10.5px] text-dim">Score is 0-100; the platform&apos;s own count sits under it. Ties are ordered by earlier launch.</p>
+                <p className="text-[10.5px] text-dim">Score is a percentile within the source platform. The raw count sits under it.</p>
                 <Link href="/latest/" className="shrink-0 whitespace-nowrap text-[11.5px] font-semibold text-txt hover:text-accent">
                   View all {ROWS.length} →
                 </Link>
@@ -265,7 +265,7 @@ export default function Home() {
           {[
             ['01', 'It collects public launches', `Every morning the build reads Show HN, Launch HN, Lobsters, toolhype.dev and new GitHub repositories, then keeps the ones that actually got a launch response.`],
             ['02', 'It reads the platform\'s own number', 'Points, stars, scores and buzz are taken from the platform itself, with the date they were read. A launch with no platform score is listed as having none, not given an estimate.'],
-            ['03', 'It puts them on one scale', 'A 0-100 traction score makes a Hacker News thread and a GitHub repository comparable. The original number stays visible next to it, so you can check the maths yourself.'],
+            ['03', 'It scores them within their platform', 'A 0-100 percentile inside each source (a Lobsters story is ranked against Lobsters stories, a repo against repos) makes a Hacker News thread and a GitHub repository comparable. The original number stays visible next to it, so you can check the maths yourself.'],
           ].map(([n, t, d], i) => (
             <Reveal key={n} delay={i * 60}>
               <div className="h-full border-t-2 border-txt pt-3">

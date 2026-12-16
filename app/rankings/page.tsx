@@ -86,7 +86,7 @@ export default function RankingsPage() {
         <p className="eyebrow">What is being ranked</p>
         <p className="mt-2 max-w-[80ch] text-[14px] leading-relaxed text-txt">
           <b className="font-semibold">Launch traction</b>: the number the announcing platform published for that launch
-          (Hacker News points, GitHub stars, Lobsters score, toolhype buzz), put on one 0-100 scale so different platforms
+          (Hacker News points, GitHub stars, Lobsters score, toolhype buzz), turned into a 0-100 percentile within its own platform so different platforms
           can be compared. It is not a traffic rank, and no row is paid for. The Tranco column is a separate domain
           popularity rank and only exists where the launch owns its domain.
         </p>
@@ -119,7 +119,7 @@ export default function RankingsPage() {
               </div>
               <p className={`mt-3 truncate font-semibold text-txt group-hover:text-accent ${i === 0 ? 'text-[22px] tracking-[-0.03em]' : 'text-[15px]'}`}>{r.name}</p>
               <p className="truncate text-[11.5px] text-dim">{r.domain}</p>
-              <p className="mt-3 text-[12px] text-mut">Score {Math.round(r.score || 0)}/100 · {metricLabel(r)}</p>
+              <p className="mt-3 text-[12px] text-mut">Score {Math.floor(r.score || 0)}/100 · {metricLabel(r)}</p>
               <p className="mt-1 text-[11px] text-dim">{rankLine(r)}</p>
               <span className="bar mt-3 block">
                 <i style={{ width: `${Math.min(100, Math.max(6, Math.round(r.score || 0)))}%` }} />
@@ -145,7 +145,7 @@ export default function RankingsPage() {
               <div className="flex items-baseline gap-2.5">
                 <span className="num w-8 shrink-0 text-[11px] text-dim">{r.trank}</span>
                 <Link href={`/site/${r.slug}/`} className="min-w-0 flex-1 break-words text-[14px] font-semibold text-txt hover:text-accent">{r.name}</Link>
-                <span className="num shrink-0 text-[13px] font-semibold text-txt">{Math.round(r.score || 0)}<span className="text-[10px] font-normal text-dim">/100</span></span>
+                <span className="num shrink-0 text-[13px] font-semibold text-txt">{Math.floor(r.score || 0)}<span className="text-[10px] font-normal text-dim">/100</span></span>
               </div>
               <p className="mt-1 pl-[42px] text-[11.5px] text-mut">{CATNAME[r.category] || 'Other'} · {metricLabel(r)} · {sourceLabel(r.source)}</p>
               <p className="mt-0.5 pl-[42px] text-[11px] text-dim">{r.domain} · launched {prettyDate(r.date)}{r.traffic && !r.hosted_on ? ` · Tranco #${r.traffic.toLocaleString('en-US')}` : ''}</p>
@@ -185,7 +185,7 @@ export default function RankingsPage() {
                   </td>
                   <td className="px-3 py-2.5 text-mut">{CATNAME[r.category] || 'Other'}</td>
                   <td className="px-3 py-2.5 text-mut">
-                    <b className="font-semibold text-txt">{Math.round(r.score || 0)}</b><span className="text-dim">/100</span>
+                    <b className="font-semibold text-txt">{Math.floor(r.score || 0)}</b><span className="text-dim">/100</span>
                     <span className="mt-0.5 block text-[10.5px] text-dim">{metricLabel(r)} · {sourceLabel(r.source)}</span>
                   </td>
                   <td className="hidden px-3 py-2.5 lg:table-cell">
