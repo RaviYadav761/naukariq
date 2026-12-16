@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v127";</script>
+<script>window.NC_VERSION="v130";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -11292,6 +11292,25 @@ function ipNeonTexture(word, bg, fg, glowCol) {
   return canvasTexture(c);
 }
 
+
+/* a board with lettering you can actually read from across a room: the
+   standard ipBoardTexture draws 40 px heads, which vanish on a 2.6 m panel */
+function ipBigBoardTexture(lines, bg, fg) {
+  const { c, x } = makeCanvas(512, 384);
+  x.fillStyle = bg; x.fillRect(0, 0, 512, 384);
+  x.strokeStyle = fg; x.lineWidth = 8; x.strokeRect(8, 8, 496, 368);
+  x.textAlign = 'left'; x.textBaseline = 'middle';
+  let y = 70;
+  for (const ln of lines) {
+    const head = ln.startsWith('#');
+    x.font = head ? '900 62px system-ui, Arial, sans-serif' : '700 40px system-ui, Arial, sans-serif';
+    x.fillStyle = head ? fg : fg;
+    x.fillText(head ? ln.slice(1) : ln, 34, y);
+    y += head ? 78 : 60;
+  }
+  return canvasTexture(c);
+}
+
 /* ---------- surface textures ----------
    Every room used to be flat colour on flat colour, so a garage, a clinic
    and a flat all read the same in the frame no matter what the palette
@@ -13493,10 +13512,25 @@ function buildOffice(scene, spec, game) {
     for (const [cx2, cz2, r2] of [[2.9, -2.9, Math.PI], [4.0, -2.9, Math.PI], [5.1, -2.9, Math.PI],
       [2.9, -4.3, 0], [4.0, -4.3, 0], [5.1, -4.3, 0]]) pChair(R, cx2, cz2, r2, 0x3a4a5a);
     /* whiteboard on the back wall */
-    const board = ipBoardTexture(['#Q4 PLAN', '- ship interiors', '- fix the mirrors', '- cars: doors', '- launch 12th'],
-      '#f6f8fa', '#2a3a44', {});
-    R.board(board, 4.0, 2.2, -6.3, 2.6, 1.4);
-    R.box(4.0, 2.2, -6.36, 2.7, 1.5, 0.04, 0xb9c3c8);
+    const board = ipBigBoardTexture(['#Q4 PLAN', 'ship interiors', 'fix the mirrors', 'cars: doors', 'launch 12th'],
+      '#f7fafb', '#1e2f3a');
+    R.board(board, 4.0, 2.2, -5.92, 2.6, 1.4);
+    R.box(4.0, 2.2, -5.98, 2.7, 1.5, 0.04, 0xb9c3c8);
+    /* the meeting room was a table on bare floor: rug, credenza, jug, plant,
+       clock and a light panel of its own */
+    R.box(4.0, 0.012, -3.6, 3.8, 0.024, 2.8, 0x55606c);
+    R.box(4.0, 0.026, -3.6, 3.4, 0.01, 2.4, 0x66717d);
+    R.box(6.25, 0.42, -3.9, 0.55, 0.84, 2.6, 0x3a3f45);
+    R.box(6.25, 0.87, -3.9, 0.6, 0.05, 2.66, 0x8f9aa3);
+    R.cyl(6.25, 0.96, -4.5, 0.14, 0.34, 0x9fd8ef, 10);        /* jug */
+    for (let i = 0; i < 4; i++) R.cyl(6.25, 0.92, -3.5 + i * 0.2, 0.045, 0.1, 0xf2f2ee, 8);
+    R.box(6.25, 1.5, -3.9, 0.06, 0.9, 1.5, 0xdfe6ec);         /* notice strip */
+    R.glow(4.0, 3.30, -3.6, 2.0, 0.05, 0.7, 0xf6fbff);
+    R.box(6.53, 1.95, -2.6, 0.06, 0.5, 0.5, 0x2a2d31);        /* clock, right wall */
+    R.box(6.51, 1.95, -2.6, 0.04, 0.42, 0.42, 0xf7f4ea);
+    R.box(6.49, 2.01, -2.6, 0.02, 0.16, 0.03, 0x22262a);
+    R.box(6.49, 1.95, -2.54, 0.02, 0.03, 0.13, 0x22262a);
+    pPlant(R, 5.9, -6.0, 1.0);
     /* printer, cooler, plants, lockers */
     R.box(-6.6, 0.55, -1.2, 0.8, 1.1, 0.6, 0xdfe3e6);
     R.box(-6.6, 1.16, -1.2, 0.7, 0.1, 0.5, 0x9aa3ab);
