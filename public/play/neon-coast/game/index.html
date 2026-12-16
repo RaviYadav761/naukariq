@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v106";</script>
+<script>window.NC_VERSION="v121";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -12018,9 +12018,26 @@ function pShelf(R, x, z, rot, w, h, d, levels = 3, stock = [0xe8402c, 0xf0c94a, 
       /* an end display facing the walkway, so the shelf end is not a blank */
       for (let l = 0; l < 2; l++) {
         for (const sz of [-1, 1]) {
-          for (let i = 0; i < 3; i++) {
-            R.box(-w * 0.3 + i * w * 0.3, 0.55 + l * 0.75, sz * (d / 2 + 0.02), w * 0.24, 0.24, 0.14,
-              stock[(i + l + (sz > 0 ? 2 : 0)) % stock.length]);
+          /* a bookcase shows a packed row of thin spines on its end face too;
+             three fat panels read as boxes, not books */
+          const en = opts.spine ? 8 : 3;
+          for (let i = 0; i < en; i++) {
+            const ez = sz * (d / 2 + 0.02);
+            if (opts.spine) {
+              const es = (w * 0.94) / en;
+              const ex = -w * 0.47 + es * (i + 0.5);
+              const ebh = 0.19 + ((i + l) % 4) * 0.045;
+              R.box(ex, 0.46 + l * 0.75 + ebh / 2, ez, es * 0.9, ebh, 0.14,
+                stock[(i + l + (sz > 0 ? 2 : 0)) % stock.length]);
+              R.box(ex, 0.46 + l * 0.75 + ebh * 0.68, ez + sz * 0.075, es * 0.58, ebh * 0.22, 0.012, 0xfbf7ec);
+              R.box(ex, 0.46 + l * 0.75 + ebh * 0.4, ez + sz * 0.075, es * 0.58, ebh * 0.07, 0.012, 0x2a2d31);
+            } else {
+              const ex = -w * 0.3 + i * w * 0.3;
+              R.box(ex, 0.55 + l * 0.75, ez, w * 0.24, 0.24, 0.14,
+                stock[(i + l + (sz > 0 ? 2 : 0)) % stock.length]);
+              R.box(ex, 0.58 + l * 0.75, ez + sz * 0.075, w * 0.17, 0.13, 0.012, 0xfbf7ec);
+              R.box(ex, 0.49 + l * 0.75, ez + sz * 0.075, w * 0.17, 0.03, 0.012, 0x2a2d31);
+            }
           }
         }
       }
@@ -12028,21 +12045,40 @@ function pShelf(R, x, z, rot, w, h, d, levels = 3, stock = [0xe8402c, 0xf0c94a, 
         const y = 0.1 + l * ((h - 0.2) / levels);
         R.box(0, y, 0, w, 0.05, d - t, 0xb8bcc0);
         if (l < levels) {
-          const n = Math.max(2, Math.round(d / 0.28));
+          /* books sit packed and thin on a real shelf, so the book mode packs
+             roughly four times as many on the same board as shop packets */
+          const n = opts.spine ? Math.max(8, Math.round(d / 0.075)) : Math.max(2, Math.round(d / 0.28));
           const step = (d - 2 * t) / n;
           for (let i = 0; i < n; i++) {
             const pz = -d / 2 + t + step * (i + 0.5);
             for (const sx of [-1, 1]) {
-              const bh = 0.13 + ((i + l + (sx > 0 ? 1 : 0)) % 4) * 0.05;
+              const bh = opts.spine
+                ? 0.17 + ((i * 2 + l + (sx > 0 ? 1 : 0)) % 5) * 0.045
+                : 0.13 + ((i + l + (sx > 0 ? 1 : 0)) % 4) * 0.05;
               const col = stock[(i * 3 + (sx > 0 ? 2 : 0) + l) % stock.length];
-              R.box(sx * (w * 0.21), y + 0.055 + bh / 2, pz, w * 0.32, bh, step * 0.72, col);
+              const bd = opts.spine ? step * 0.94 : step * 0.72;
+              R.box(sx * (w * 0.21), y + 0.055 + bh / 2, pz, w * 0.32, bh, bd, col);
               /* every packet carries a label: a pale panel on the face, and a
                  colour strip on some. Plain colour blocks read as blocks. */
               const lx = sx * (w * 0.21 + w * 0.161);
-              R.box(lx, y + 0.055 + bh * 0.62, pz, 0.014, bh * 0.34, step * 0.46, 0xf7f4ea);
-              if ((i + l) % 3 === 0) {
-                R.box(lx, y + 0.055 + bh * 0.26, pz, 0.016, bh * 0.18, step * 0.5,
-                  stock[(i + l + 3) % stock.length]);
+              if (opts.spine) {
+                /* books: a thin spine label instead of a packet panel */
+                R.box(lx, y + 0.055 + bh * 0.66, pz, 0.016, bh * 0.24, bd * 0.8, 0xfbf7ec);
+                R.box(lx, y + 0.055 + bh * 0.34, pz, 0.016, bh * 0.08, bd * 0.8, 0x2a2d31);
+                /* the shelf can be turned either way, so the label wraps onto
+                   the other pair of faces too - head-on it was a plain block */
+                for (const fz of [-1, 1]) {
+                  R.box(sx * (w * 0.21), y + 0.055 + bh * 0.66, pz + fz * bd * 0.47,
+                    w * 0.24, bh * 0.24, 0.014, 0xfbf7ec);
+                  R.box(sx * (w * 0.21), y + 0.055 + bh * 0.34, pz + fz * bd * 0.47,
+                    w * 0.24, bh * 0.08, 0.014, 0x2a2d31);
+                }
+              } else {
+                R.box(lx, y + 0.055 + bh * 0.62, pz, 0.014, bh * 0.34, step * 0.46, 0xf7f4ea);
+                if ((i + l) % 3 === 0) {
+                  R.box(lx, y + 0.055 + bh * 0.26, pz, 0.016, bh * 0.18, step * 0.5,
+                    stock[(i + l + 3) % stock.length]);
+                }
               }
             }
           }
@@ -12414,12 +12450,27 @@ function buildApartment(scene, spec, game) {
       R.box(-R.w / 2 + 0.34, fy, fz, 0.03, 0.5, 0.36, fc);
     }
     /* wall clock over the kitchen doorway */
-    R.cyl(-1.2, 2.35, 0.02, 0.19, 0.05, 0xf2f2ee, 14);
-    R.box(-1.2, 2.4, 0.06, 0.02, 0.12, 0.02, 0x22262a);
-    R.box(-1.17, 2.35, 0.06, 0.09, 0.02, 0.02, 0x22262a);
+    R.box(-1.2, 1.98, -0.80, 0.52, 0.52, 0.06, 0x2a2d31);
+    R.box(-1.2, 1.98, -0.77, 0.44, 0.44, 0.04, 0xf7f4ea);
+    R.box(-1.2, 2.04, -0.745, 0.03, 0.17, 0.02, 0x22262a);
+    R.box(-1.14, 1.98, -0.745, 0.14, 0.03, 0.02, 0x22262a);
+    /* the partition's living-room face was a big empty white wall: a picture
+       and a clock give the eye somewhere to land */
+    /* the TV hangs from z 1.18 to 2.83, so the dressing goes on the clear
+       stretch left of it: two frames and the clock, all at eye height so
+       nothing reads as hanging off the ceiling */
+    R.box(1.18, 1.85, 0.05, 0.05, 0.62, 0.46, 0x6b4a2b);
+    R.box(1.15, 1.85, 0.05, 0.03, 0.5, 0.34, 0x3a6a5a);
+    R.box(1.18, 1.83, -0.78, 0.05, 0.48, 0.38, 0x6b4a2b);
+    R.box(1.15, 1.83, -0.78, 0.03, 0.38, 0.28, 0x8a5a7a);
+    /* a real clock face: rim, face, two hands */
+    R.box(1.18, 1.90, 0.74, 0.06, 0.5, 0.5, 0x2a2d31);
+    R.box(1.145, 1.90, 0.74, 0.04, 0.42, 0.42, 0xf7f4ea);
+    R.box(1.12, 1.96, 0.74, 0.02, 0.16, 0.03, 0x22262a);
+    R.box(1.12, 1.90, 0.80, 0.02, 0.03, 0.13, 0x22262a);
     /* bookshelf against the living-room wall */
     pShelf(R, -5.55, 4.2, Math.PI / 2, 0.9, 1.55, 1.5, 3,
-      [0x8a2f2f, 0x2f6fd0, 0x35b58a, 0xd9a52a, 0x8a5a7a], { open: true });
+      [0x8a2f2f, 0x2f6fd0, 0x35b58a, 0xd9a52a, 0x8a5a7a], { open: true, spine: true });
 
     /* ---- partitions ---- */
     buildWall(R.ctx, { cx: 1.3, cz: 0, len: 10.3, along: 'z', thick: 0.2, h: 2.95, color: 0xe6dccc, gaps: [{ at: 3.4, w: 1.0, h: 2.05 }] });
@@ -12429,9 +12480,28 @@ function buildApartment(scene, spec, game) {
     /* ---- living room ---- */
     pSofa(R, -5.6, 2.6, Math.PI / 2, 2.8, 0x2f6fd0);
     pTable(R, -4.0, 2.6, 0, 1.6, 0.9, 0.42, IPAL.wood, IPAL.woodDark);
-    R.box(0.95, 0.35, 2.0, 0.5, 0.66, 2.4, IPAL.woodDark);
-    const tv = pTV(R, 1.19, 1.62, 2.0, -Math.PI / 2, 1.65, 0.95, game);
+    /* TV console: legs, a mid shelf and two drawer fronts, so it reads as
+       furniture rather than a brown block */
+    R.box(0.95, 0.60, 1.78, 0.54, 0.08, 2.6, IPAL.wood);
+    R.box(0.95, 0.24, 1.78, 0.48, 0.05, 2.45, IPAL.woodDark);
+    for (const dz of [-1.15, 1.15]) {
+      for (const dx of [-0.21, 0.21]) R.box(0.95 + dx, 0.12, 1.78 + dz, 0.08, 0.24, 0.08, 0x2a2d31);
+    }
+    R.box(0.70, 0.44, 1.35, 0.04, 0.26, 0.7, 0x6b4a2b);
+    R.box(0.70, 0.44, 2.22, 0.04, 0.26, 0.7, 0x6b4a2b);
+    R.box(0.67, 0.44, 1.35, 0.02, 0.05, 0.2, 0xb9c3c8);
+    R.box(0.67, 0.44, 2.22, 0.02, 0.05, 0.2, 0xb9c3c8);
+    /* books on the lower shelf - they were left floating when the console moved */
+    R.box(0.95, 0.335, 1.02, 0.22, 0.14, 0.3, 0x8a2f2f);
+    R.box(0.95, 0.345, 1.34, 0.22, 0.16, 0.1, 0x2f6fd0);
+    R.box(0.95, 0.325, 1.48, 0.22, 0.12, 0.12, 0x35b58a);
+    const tv = pTV(R, 1.19, 1.58, 2.0, -Math.PI / 2, 1.45, 0.84, game);
     pPlant(R, 0.3, 4.6, 0.9);
+    /* the far stretch of that wall was still bare: a slim console with a vase */
+    R.box(1.02, 0.38, -1.7, 0.34, 0.76, 1.15, IPAL.wood);
+    R.box(1.02, 0.77, -1.7, 0.38, 0.04, 1.2, IPAL.woodDark);
+    R.box(1.02, 0.96, -1.9, 0.14, 0.34, 0.14, 0x8a5a7a);
+    R.box(1.02, 1.16, -1.9, 0.16, 0.06, 0.16, 0x3a6a5a);
     /* a hanging pendant over the sofa instead of one blown-out glow box */
     pPendant(R, -4.0, 2.6, R.h, 0.62, 0xffe6a8);
     R.glow(-4.0, R.h - 0.66, 2.6, 0.24, 0.03, 0.24, 0xfff0c8);
@@ -13189,7 +13259,7 @@ function buildClinic(scene, spec, game) {
   return makeRoom(scene, spec, game, {
     kind: 'clinic', label: 'Clinic',
     w: 13.2, d: 12, h: 3.2,
-    wall: 0xe9f1ed, floor: 0xd4dee1, floorRough: 0.3,
+    wall: 0xe4ece8, floor: 0xc9d4d8, floorRough: 0.3,
     wallTex: 'tile', wallTile: 1.3, floorTex: 'tile', floorTexN: 3, floorTile: 2.4,
     ceiling: 0xdae4e0,
     roof: 0x8c8f93, parapet: 0xd8d4c8,
@@ -13200,8 +13270,8 @@ function buildClinic(scene, spec, game) {
       { side: 'right', at: 2.0, w: 2.0, h: 1.2, y: 1.1 }
     ],
     fixtures: [[-3.4, 2.4, 1.2, 1.2], [1.6, 2.4, 1.2, 1.2], [3.4, -3.4, 1.0, 1.0]],
-    lights: [[-3.0, 2.3, 13, 13], [2.4, 2.3, 13, 13], [3.6, -3.6, 10, 11]],
-    lightColor: 0xeaf7ff,
+    lights: [[-3.0, 2.3, 7, 11], [2.4, 2.3, 7, 11], [3.6, -3.6, 6, 9]],
+    lightColor: 0xe6f3ff,
     floorAccents: [{ x: -4.4, z: 3.6, w: 3.6, d: 3.0, color: 0xc8d4da, rough: 0.5 }]
   }, (R) => {
     /* the things that say "clinic" from the doorway: a red cross on the wall,
@@ -13212,9 +13282,36 @@ function buildClinic(scene, spec, game) {
     R.box(crossX, 2.15, crossZ - 0.03, 0.62, 0.2, 0.05, 0xd0342c);
     R.board(ipBoardTexture(['#OPD', '9:00 - 13:00', '17:00 - 20:00', 'Walk-ins welcome'], '#0b2a3a', '#a0e8ff', {}),
       4.2, 2.2, R.d / 2 - 0.30, 1.5, 0.9, Math.PI);
+    /* waiting-room dressing: a plant, a magazine table, a bin and a wall clock.
+       The room read empty with only a counter and three chairs. */
+    pPlant(R, -3.2, 5.1, 1.05);
+    pTable(R, -4.7, 2.5, 0, 0.85, 0.55, 0.44, 0x8a6a4a, 0x6b4a2b);
+    for (let i = 0; i < 4; i++) {
+      R.box(-4.9 + i * 0.14, 0.47 + (i % 2) * 0.02, 2.5, 0.12, 0.02, 0.2,
+        [0xd94f4f, 0x2f6fd0, 0xf0c94a, 0x35b58a][i]);
+    }
+    R.cyl(-2.4, 0.22, 5.2, 0.17, 0.44, 0x3a3f45, 10);   /* bin */
+    R.cyl(-2.4, 0.46, 5.2, 0.18, 0.04, 0x9aa3ab, 10);
+    /* clock on the partition face (it used to float mid-room as a flat disc) */
+    R.box(1.6, 2.50, -1.45, 0.52, 0.52, 0.06, 0x2a2d31);
+    R.box(1.6, 2.50, -1.42, 0.44, 0.44, 0.04, 0xf7f4ea);
+    R.box(1.6, 2.56, -1.395, 0.03, 0.17, 0.02, 0x22262a);
+    R.box(1.66, 2.50, -1.395, 0.14, 0.03, 0.02, 0x22262a);
+    /* medicine shelf against the right wall, stocked */
+    pShelf(R, R.w / 2 - 0.55, 1.7, Math.PI / 2, 0.9, 1.7, 1.6, 3,
+      [0xf2f2ee, 0xd94f4f, 0x35b58a, 0x9fd8ef, 0xf0c94a], { open: true });
+    /* notice board on the partition */
+    R.board(ipBoardTexture(['#NOTICE', 'Registration counter', 'Token pehle lein', 'OPD 9-1, 5-8', 'Emergency: 108'],
+      '#f7f9f9', '#0b2a3a', {}), 4.9, 2.05, -1.45, 1.2, 0.9, 0);
+    /* a doctor stool by the exam bed */
+    pStool(R, 3.3, -2.9, 0x2f8f8a, 0.55);
+
     /* reception counter facing the door */
     pCounter(R, 2.4, 3.4, Math.PI, 3.6, 0.9, 1.06, 0xe8ecee, 0xcfd8dc);
-    R.box(2.4, 0.6, 3.85, 3.4, 0.5, 0.06, 0x2f8f8a);     /* teal front panel */
+    /* teal counter front: it read almost black from the waiting side, so a
+       brighter teal, taller panel and a pale top edge */
+    R.box(2.4, 0.58, 2.84, 3.4, 0.62, 0.07, 0x3ab0a6);
+    R.box(2.4, 0.90, 2.81, 3.42, 0.05, 0.05, 0xdfefec);
     /* water dispenser by the chairs */
     R.box(-5.6, 0.55, 4.6, 0.4, 1.1, 0.4, 0xeceff0);
     R.box(-5.6, 1.28, 4.6, 0.3, 0.34, 0.3, 0x9fd8ef);
