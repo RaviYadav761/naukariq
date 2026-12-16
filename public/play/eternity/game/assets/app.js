@@ -1,4 +1,4 @@
-/* Project Eternity v0.20.0 build apni-dukaan */
+/* Project Eternity v0.21.0 build bimar-aur-dawa */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -725,7 +725,8 @@ window.PE = window.PE || {};
     { id: 'kirana', label: 'Kirana Store', owner: 'vikram', loc: 'dukaan_kirana', items: [
       { id: 'aata', name: 'Aata (5 kg)', price: 40 },
       { id: 'chai', name: 'Chai patti', price: 30 },
-      { id: 'tel', name: 'Sarson tel (1 l)', price: 60 }
+      { id: 'tel', name: 'Sarson tel (1 l)', price: 60 },
+      { id: 'dawa', name: 'Dawa (bukhar/sar dard)', price: 30 }
     ] },
     { id: 'darzi', label: 'Fatima ki Darzi', owner: 'fatima', loc: 'dukaan_fatima', items: [
       { id: 'silai', name: 'Kurta silai', price: 80 },
@@ -3277,6 +3278,14 @@ window.PE = window.PE || {};
           break;
         }
         case 'ask_feel': {
+          // Din 21: bimar ho to yahi asli baat hai
+          if (PE.Health && PE.Health.isSick()) {
+            parts.push(U.pick(rnd, ['Tum bimar lag rahe ho - chehra utra hua hai. Dawa lo, kaam abhi mat karo.',
+              'Bukhar jaisa lag raha hai. Aaram karo, warna do din kharab ho jayenge.']));
+            if (agent.rel.player > 40) parts.push('Chaho to main dawa le aaun? Bolo to laata hoon.');
+            effects.rel += 0.5;
+            break;
+          }
           parts.push(say(agent, P.ASK_FEEL.shared, ctx));
           if (agent.mood < 35 && U.chance(rnd, 0.5)) parts.push('Tumse baat kar ke thoda halka laga, sach.');
           break;
@@ -3443,6 +3452,11 @@ window.PE = window.PE || {};
             'Kasba me naye ho, isliye zyada nahi bolunga.'
           ]));
         }
+      }
+      // Din 21: bimar player ko log khud dekh lete hain
+      if (PE.Health && PE.Health.isSick() && intent.id !== 'ask_feel' && U.chance(rnd, 0.5)) {
+        parts.push(U.pick(rnd, ['Tum bimar lag rahe ho. Kaam-vaam chhodo, aaram karo.',
+          'Chehra dekh kar lagta hai bukhar hai. Dawa lo pehle.']));
       }
       if (agent.mood < 20 && U.chance(rnd, 0.35)) parts.push('Aaj man nahi hai baat karne ka, sach.');
       if (agent.rel.player < -30 && U.chance(rnd, 0.45)) parts.push('Ab zyada mat bolo, mood kharab hota hai.');
@@ -3725,6 +3739,8 @@ window.PE = window.PE || {};
       if (PE.Econ && PE.Econ.restock) PE.Econ.restock();
       if (PE.Events) PE.Events.onDay();
       if (PE.Drift) PE.Drift.onNewDay(this.clock.day);
+      // Din 21: bimar ho to aaram se theek, warna sehat thodi wapas
+      if (PE.Health) PE.Health.tick();
       this.agents.forEach(function (a) {
         a.talkedToday = false;
         // consolidate strong memories into long term, then let weak ones fade
@@ -4171,6 +4187,13 @@ window.PE = window.PE || {};
       if (PE.Standing) PE.Standing.note('buys');
       shop.stock[itemId] -= 1;
       g.player.inventory[itemId] = (g.player.inventory[itemId] || 0) + 1;
+      // Din 21: dawa kharidte hi kaam aati hai
+      var dawaUse = false;
+      if (itemId === 'dawa' && PE.Health) {
+        dawaUse = PE.Health.cure(false);
+        g.player.inventory[itemId] = Math.max(0, (g.player.inventory[itemId] || 1) - 1);
+        if (g.player.inventory[itemId] <= 0) delete g.player.inventory[itemId];
+      }
 
       this.stats.playerBuys++;
       var lg = this.ledgerOf(shop);
@@ -4191,7 +4214,7 @@ window.PE = window.PE || {};
           'aam', null, PE.Sim.clock.minuteOfDay);
       }
       PE.UI.refreshMoney();
-      return { ok: true, price: price, debt: debt, talk: talk, bhavTalk: bhavTalk, bhav: bhav, knownBhav: known,
+      return { ok: true, price: price, debt: debt, talk: talk, bhavTalk: bhavTalk, bhav: bhav, knownBhav: known, dawaUsed: dawaUse,
         heard: hb, heardTalk: this.heardTalk(shop.owner, 'shop'),
         msg: item.name + ' mil gaya, ' + price + ' rupaye diye' + (debt ? ' (udhaar)' : '') };
     },
@@ -4265,6 +4288,11 @@ window.PE = window.PE || {};
       if (g.player.lastWork[spot.id] === day) {
         return { ok: false, msg: 'Aaj yahan kaam kar liya. Kal aana.' };
       }
+      // Din 21: bimar ho to kaam nahi ho sakta
+      if (PE.Health && PE.Health.isSick()) {
+        return { ok: false, blocked: 'bimar',
+          msg: 'Tum bimar ho - kaam nahi kar sakte. Pehle dawa lo ya aaram karo (ek din me apne aap theek ho jaoge).' };
+      }
       var basePay = U.randInt(PE.Sim.rnd, spot.pay[0], spot.pay[1]);
       var wtalk = PE.Standing ? PE.Standing.workLine(spot, { base: basePay }) : null;
       // Din 14: kam izzat par kaam dene wala mana kar deta hai
@@ -4287,6 +4315,8 @@ window.PE = window.PE || {};
       var pay = Math.round(basePay * payMul);
       PE.Sim.tick(45);
       g.player.money += pay;
+      // Din 21: mehnat se sehat girti hai
+      if (PE.Health) PE.Health.strain(PE.Health.WORK_COST);
       if (PE.Standing) PE.Standing.note('work');
       // izzat ki udhaar pehle chukti hai
       if (g.player.debt && g.player.debt > 0) {
@@ -4344,7 +4374,8 @@ window.PE = window.PE || {};
       var hwW = this.heardMul(spot.owner), heardTalkW = this.heardTalk(spot.owner, 'work');
       var heardNoWork = (hwW.kind === 'afwah' && PE.Standing && PE.Standing.score() < 40);
       var noWork = !!(PE.Standing && PE.Standing.workRefused()) || heardNoWork;
-        PE.UI.setContextAction({ kind: 'work', label: noWork ? 'Kaam nahi milega' : (done ? 'Kaam ho gaya' : 'Kaam karo'), data: spot, disabled: done || noWork });
+        var sickCtx = !!(PE.Health && PE.Health.isSick());
+        PE.UI.setContextAction({ kind: 'work', label: sickCtx ? 'Bimar - aaram karo' : (noWork ? 'Kaam nahi milega' : (done ? 'Kaam ho gaya' : 'Kaam karo')), data: spot, disabled: done || noWork || sickCtx });
         return;
       }
       PE.UI.setContextAction(null);
@@ -4575,13 +4606,19 @@ window.PE = window.PE || {};
         ? ('Sunne me aaya: ' + hwW.from + ' ne tumhare baare me jhooth failaya · kaam nahi milega')
         : (hwW.kind === 'sach' ? hwW.line.replace('daam 5% kam', 'paisa 10% zyada')
                                : hwW.line.replace('daam 8% zyada', 'paisa 8% kam'))) : null;
-      var noWork = !!(PE.Standing && PE.Standing.workRefused()) || heardNoWorkW;
+      var sickW = !!(PE.Health && PE.Health.isSick());
+      // bimar ho to kaam dene wala bhi yahi kehta hai
+      if (sickW && wtalk) {
+        wtalk = { who: wtalk.who, text: 'Bimar ho to kaam nahi kar sakte. Pehle theek ho jao - kaam padi rahegi, bhaag nahi rahi.' };
+      }
+      var noWork = !!(PE.Standing && PE.Standing.workRefused()) || heardNoWorkW || sickW;
       var doneToday = g.player.lastWork[spot.id] === PE.Sim.clock.day;
       sheet.innerHTML = '<div class="brand">Kaam</div><h1 class="title" style="font-size:21px">' + U.esc(spot.label) + '</h1>' +
-        '<div class="sub">' + U.esc(spot.desc) + '<br>' + (doneToday ? '<b>Aaj yahan kaam ho gaya</b> - kal aana.' :
+        '<div class="sub">' + U.esc(spot.desc) + '<br>' + (sickW ? '<b class="warn">Tum bimar ho - kaam nahi kar sakte. Dawa lo (Kirana Store) ya ek din aaram karo.</b>' :
+          (doneToday ? '<b>Aaj yahan kaam ho gaya</b> - kal aana.' :
           ('45 minute lagega, ' + (noWork ? 'paisa nahi milega' : (lo + '-' + hi + ' rupaye milenge')) +
-           (!noWork && wtag ? ' · <b style="color:#58c8a0">' + U.esc(wtag) + '</b>' : ''))) +
-        (doneToday ? '' : '<br><b style="color:' + (wbhav.honest ? '#58c8a0' : (wkKnown ? '#58c8a0' : '#e8b04b')) + '">' + U.esc(wbhavLine) + '</b>' +
+           (!noWork && wtag ? ' · <b style="color:#58c8a0">' + U.esc(wtag) + '</b>' : '')))) +
+        ((doneToday || sickW) ? '' : '<br><b style="color:' + (wbhav.honest ? '#58c8a0' : (wkKnown ? '#58c8a0' : '#e8b04b')) + '">' + U.esc(wbhavLine) + '</b>' +
           (heardLineW ? '<br><b style="color:' + (hwW.kind === 'sach' ? '#58c8a0' : '#e8b04b') + '">' +
             U.esc(heardLineW) + '</b>' : '')) + '</div>';
       if (wtalk) {
@@ -4598,9 +4635,10 @@ window.PE = window.PE || {};
           '<div class="muted" style="margin-top:4px">"' + U.esc(heardTalkW.text) + '"</div>';
         sheet.appendChild(hcardW);
       }
-      var go = el('button', 'btn primary wide', noWork ? 'Kaam nahi milega' : (doneToday ? 'Aaj kaam ho gaya' : 'Kaam shuru karo'));
+      var go = el('button', 'btn primary wide', sickW ? 'Bimar ho - pehle dawa lo'
+        : (noWork ? 'Kaam nahi milega' : (doneToday ? 'Aaj kaam ho gaya' : 'Kaam shuru karo')));
       go.id = 'workGo';
-      if (noWork || doneToday) go.disabled = true;
+      if (noWork || doneToday || sickW) go.disabled = true;
       go.addEventListener('click', function () {
         var r = self.work(spot);
         PE.UI.toast(r.msg, 3200);
@@ -6116,6 +6154,155 @@ window.PE = window.PE || {};
   PE.Stall = Stall;
 })(window.PE);
 
+/* ===== health.js ===== */
+/* Project Eternity - health.js
+ * Din 21: sehat aur bimari. Mehnat se sehat girti hai; sehat khatam ho to player
+ * bimar pad jata hai aur kaam band ho jata hai. Dawa do tarah se milti hai -
+ * dukaan se kharido, ya kasba khud le kar aata hai: rishta theek ho to koi dost
+ * dawa laata hai, aur afwah faili ho to koi nahi aata. Aaram se ek din me apne
+ * aap bhi theek hota hai.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var Health = {
+    MAX: 100,
+    WORK_COST: 14,        // ek kaam se sehat kitni girti hai
+    SICK_AT: 25,          // isse neeche kaam karo to bimar
+    CURE_HP: 60,
+
+    state: null,
+
+    reset: function () {
+      this.state = { hp: this.MAX, sick: false, sinceDay: 0, cures: 0, fellSickDay: 0 };
+      return this;
+    },
+
+    clock: function () {
+      return (PE.Sim && PE.Sim.clock) ? PE.Sim.clock : { day: 1, minuteOfDay: 0 };
+    },
+
+    hp: function () { return Math.max(0, Math.round(this.state.hp)); },
+    isSick: function () { return !!this.state.sick; },
+
+    // kaam karne se sehat girti hai; bahut thak kar kaam karo to bimar
+    strain: function (n, quiet) {
+      var amount = (typeof n === 'number') ? n : this.WORK_COST;
+      this.state.hp = Math.max(0, this.state.hp - amount);
+      if (!this.state.sick && this.state.hp <= this.SICK_AT) {
+        this.setSick(quiet);
+        return { sick: true, hp: this.hp() };
+      }
+      return { sick: this.state.sick, hp: this.hp() };
+    },
+
+    // bimar padna - aur kasba ka response
+    setSick: function (quiet) {
+      var c = this.clock();
+      this.state.sick = true;
+      this.state.sinceDay = c.day;
+      this.state.fellSickDay = c.day;
+      var g = PE.Game;
+      var shadow = !!(PE.Spread && PE.Spread.underShadow && PE.Spread.underShadow());
+      var helper = null;
+      if (!shadow && PE.Sim && PE.Sim.agents) {
+        var pool = PE.Sim.agents.filter(function (a) {
+          return (a.town || 'A') !== 'B' && (a.rel.player || 0) > 40;
+        });
+        if (pool.length) helper = PE.util.pick(PE.Sim.rnd, pool);
+      }
+      if (helper) {
+        // dost khud dawa le kar aata hai
+        this.state.sick = false;
+        this.state.hp = this.CURE_HP;
+        this.state.cures += 1;
+        helper.relShift('player', 2);
+        helper.remember('Tum bimar the, maine dawa di', 'help', 2, 3, c);
+        if (!quiet) {
+          PE.Sim.pushEvent({ kind: 'khabar', text: helper.short + ' ne tumhare liye dawa laayi - tum theek ho gaye', icon: 'news' });
+          if (PE.Drift) {
+            PE.Drift.add(helper.short + ' ne tum bimar hone par dawa laa kar di - rishta theek hai to kasba khud aata hai',
+              'aam', null, c.minuteOfDay);
+          }
+        }
+        return { sick: false, helper: helper.short };
+      }
+      if (!quiet) {
+        PE.Sim.pushEvent({ kind: 'khabar', text: 'Tum bimar pad gaye - kaam band, aaram karo', icon: 'news' });
+        if (PE.Drift) {
+          PE.Drift.add(shadow
+            ? 'Tum bimar pade, par kasbe me afwah faili hai - koi dawa lene nahi aaya'
+            : 'Tum bimar pade - koi dawa lene nahi aaya, khud intezaam karo',
+            'aam', null, c.minuteOfDay);
+        }
+      }
+      return { sick: true, helper: null };
+    },
+
+    // dawa se theek
+    cure: function (quiet) {
+      if (!this.state.sick && this.state.hp >= this.MAX) return false;
+      this.state.sick = false;
+      this.state.hp = this.CURE_HP;
+      this.state.cures += 1;
+      var c = this.clock();
+      if (!quiet && PE.Drift) {
+        PE.Drift.add('Tumne dawa li aur theek ho gaye', 'aam', null, c.minuteOfDay);
+      }
+      return true;
+    },
+
+    // ek din aaram = apne aap theek (dheere dheere)
+    tick: function (quiet) {
+      var c = this.clock();
+      if (this.state.sick && c.day > this.state.sinceDay) {
+        this.state.sick = false;
+        this.state.hp = Math.max(this.state.hp, 45);
+        var msg = 'Aaram se tum theek ho gaye - kal se phir kaam kar sakte ho';
+        if (!quiet) {
+          PE.Sim.pushEvent({ kind: 'khabar', text: msg, icon: 'news' });
+          if (PE.Drift) PE.Drift.add(msg, 'aam', null, c.minuteOfDay);
+        }
+        return { recovered: true };
+      }
+      // bimar na ho to aaram se sehat thodi wapas aati hai
+      if (!this.state.sick && this.state.hp < this.MAX && c.minuteOfDay % 180 < 60) {
+        this.state.hp = Math.min(this.MAX, this.state.hp + 6);
+      }
+      return null;
+    },
+
+    label: function () {
+      if (this.state.sick) return 'bimar';
+      if (this.hp() < 40) return 'thaka hua';
+      if (this.hp() < 70) return 'theek';
+      return 'chust';
+    },
+
+    serialize: function () {
+      var s = this.state;
+      return { hp: Math.round(s.hp), sick: !!s.sick, sinceDay: s.sinceDay || 0, cures: s.cures || 0, fellSickDay: s.fellSickDay || 0 };
+    },
+
+    // purane save me sehat hoti hi nahi - poori sehat se shuru
+    apply: function (data) {
+      this.reset();
+      if (!data || typeof data !== 'object') return this;
+      var hp = Number(data.hp);
+      this.state.hp = isFinite(hp) ? Math.max(0, Math.min(this.MAX, hp)) : this.MAX;
+      this.state.sick = !!data.sick;
+      this.state.sinceDay = data.sinceDay || 0;
+      this.state.cures = data.cures || 0;
+      this.state.fellSickDay = data.fellSickDay || 0;
+      return this;
+    }
+  };
+
+  Health.reset();
+  PE.Health = Health;
+})(window.PE);
+
 /* ===== save.js ===== */
 /* Project Eternity - save.js
  * Serialise / restore the whole world, autosave, JSON export & import.
@@ -6126,7 +6313,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.20.0';
+  var VERSION = '0.21.0';
 
   var Save = {
     KEY: 'slot1',
@@ -6163,6 +6350,7 @@ window.PE = window.PE || {};
         standing: (PE.Standing ? PE.Standing.serialize() : null),
         spread: (PE.Spread ? PE.Spread.serialize() : null),
         stall: (PE.Stall ? PE.Stall.serialize() : null),
+        health: (PE.Health ? PE.Health.serialize() : null),
         gone: (PE.Sim.gone || {}),
         events: (PE.Events ? JSON.parse(JSON.stringify(PE.Events.state)) : null),
         agents: sim.agents.map(function (a) {
@@ -6286,6 +6474,8 @@ window.PE = window.PE || {};
       if (PE.Spread) PE.Spread.apply(data.spread || null);
       // Din 20: apni dukaan; purane save me nahi hoti to band dukaan
       if (PE.Stall) PE.Stall.apply(data.stall || null);
+      // Din 21: sehat; purane save me nahi hoti to poori sehat
+      if (PE.Health) PE.Health.apply(data.health || null);
       PE.Sim.gone = (data.gone && typeof data.gone === 'object') ? data.gone : {};
       // jo chala gaya wo boot par bane agents me se hat jaye
       Object.keys(PE.Sim.gone).forEach(function (gid) {
@@ -7313,7 +7503,9 @@ window.PE = window.PE || {};
         title.textContent = 'Paisa aur saaman';
         var mc = el('div', 'card');
         var st = PE.Standing;
-        mc.innerHTML = '<div class="kv"><span>Tumhare paas</span><b>₹' + Math.round(g.player.money) + '</b></div>' +
+        mc.innerHTML = '<div class="kv"><span>Sehat</span><b>' + (PE.Health ? (PE.Health.hp() + '/100 · ' + PE.Health.label()) : '-') + '</b></div>' +
+          (PE.Health && PE.Health.isSick() ? '<div class="muted" style="margin-top:4px;color:#e2604d">Tum bimar ho - kaam nahi kar sakte. Dawa lo (Kirana Store, ₹30) ya ek din aaram karo.</div>' : '') +
+          '<div class="kv"><span>Tumhare paas</span><b>₹' + Math.round(g.player.money) + '</b></div>' +
           (g.player.debt > 0 ? '<div class="kv"><span>Udhaar (chukana hai)</span><b class="warn">₹' + Math.round(g.player.debt) + '</b></div>' : '') +
           '<div class="kv"><span>Izzat</span><b>' + (st ? st.score() + '/100 · ' + st.tier().label : Math.round(g.reputation())) + '</b></div>' +
           (st ? '<div class="muted" style="margin-top:6px">' + U.esc(st.tier().blurb) + '</div>' : '');
@@ -7456,7 +7648,7 @@ window.PE = window.PE || {};
           '<div class="kv"><span>Log</span><b>' + PE.Sim.agents.length + ' AI inhabitants</b></div>' +
           '<div class="kv"><span>Safar</span><b>bus, ₹20, 18 min</b></div>' +
           '<div class="kv"><span>Baat</span><b>local engine + mic</b></div>' +
-          '<div class="kv"><span>Dukaan</span><b>6 (17 saaman)</b></div>' +
+          '<div class="kv"><span>Dukaan</span><b>6 (18 saaman)</b></div>' +
           '<div class="kv"><span>Becho</span><b>60% daam par wapas</b></div>' +
           '<div class="kv"><span>Khabar</span><b>har din ka badlav</b></div>' +
           '<div class="kv"><span>Naye log</span><b>Din 4 aur Din 9 par</b></div>' +
@@ -7467,6 +7659,7 @@ window.PE = window.PE || {};
           '<div class="kv"><span>Charcha</span><b>baat aage failti hai</b></div>' +
           '<div class="kv"><span>Jaanch</span><b>3 log afwah = dukaan band</b></div>' +
           '<div class="kv"><span>Apni dukaan</span><b>bazaar me, daam tumhara</b></div>' +
+          '<div class="kv"><span>Sehat</span><b>kaam se girti, bimar par kaam band</b></div>' +
           '<div class="kv"><span>Save</span><b>' +
             (PE.store.mode === 'idb' ? 'IndexedDB' : PE.store.mode === 'local' ? 'localStorage' : 'memory only') +
           '</b></div>';
@@ -7499,7 +7692,8 @@ window.PE = window.PE || {};
           'Din 17: baat aage failti hai - jo baat tum kisi se sunte ho, wo agle ghanton me doosre logon tak jaati hai, unka tumse rishta badalta hai aur unki baat bhi badal jaati hai. Kisi se poochho "mere baare me kya suna" - suni-sunai baat saaf ho jati hai.<br>' +
           'Din 18: suni baat ka daam - jo dukandaar ya kaam dene wala tumhare baare me sun chuka hai, uska bhav badalta hai (achhi baat par 5% kam, afwah par 8% zyada) aur kaam par paisa bhi (10% zyada / 8% kam). Afwah suna hua aur izzat 40 se kam ho to wo kaam hi nahi deta, udhaar bhi nahi.<br>' +
           'Din 19: kasba faisla - 3 ya zyada log tumhare baare me afwah maan lein to dukaanein kharid band kar deti hain ("pehle baat saaf karo"), khabar panel me "Kasba ki jaanch" card ginti dikhata hai, aur baat saaf hone par dukaan phir khul jati hai. Kaam par rok nahi.<br>' +
-          'Din 20 (ab): apni dukaan - bazaar me apni dukaan kholo, jo saaman tumhare paas hai uska daam khud lagao, aur grahak har ghante khud aate hain. Izzat zyada ho to zyada grahak, afwah failne par kam; kiraya ₹15/din.</p>';
+          'Din 20: apni dukaan - bazaar me apni dukaan kholo, jo saaman tumhare paas hai uska daam khud lagao, aur grahak har ghante khud aate hain. Izzat zyada ho to zyada grahak, afwah failne par kam; kiraya ₹15/din.<br>' +
+          'Din 21 (ab): sehat aur bimari - kaam karne se sehat girti hai, sehat khatam ho to bimar pad jate ho aur kaam band. Dawa Kirana Store se (₹30), ya dost khud le kar aata hai (rishta theek ho to); afwah faili ho to koi nahi aata. Ek din aaram se bhi theek.</p>';
         body.appendChild(p);
         var lim = el('div', 'card');
         lim.innerHTML = '<b>Jo abhi nahi hai</b><p class="muted">' +
@@ -8198,6 +8392,12 @@ window.PE = window.PE || {};
       var self = this;
       var out = { pass: true, checks: [], version: PE.Save.VERSION };
 
+      function healForTest() {
+        // Din 21: kaam se sehat girti hai - purane test blocks kaam karte hain,
+        // isliye unhe poori sehat do, warna woh bimar ho kar fail ho jayenge
+        if (PE.Health) { PE.Health.state.hp = PE.Health.MAX; PE.Health.state.sick = false; }
+      }
+
       function check(name, cond, detail) {
         out.checks.push({ name: name, pass: !!cond, detail: detail === undefined ? null : detail });
         if (!cond) out.pass = false;
@@ -8336,7 +8536,7 @@ window.PE = window.PE || {};
       check('6 shops loaded (4 + 2 naye)', PE.Econ.shops.length === 6, PE.Econ.shops.length);
       var itemCount = 0;
       PE.Econ.shops.forEach(function (s) { itemCount += s.items.length; });
-      check('17 items dono kasbon me', itemCount === 17, itemCount);
+      check('18 items dono kasbon me', itemCount === 18, itemCount);
       check('8 kaam ki jagah (5 + 3)', PE.DATA.WORK_SPOTS.length === 8, PE.DATA.WORK_SPOTS.length);
       check('naye kasbe ki 2 dukaan', PE.Econ.shopsInTown('B').length === 2, PE.Econ.shopsInTown('B').length);
       check('purane kasbe ki 4 dukaan', PE.Econ.shopsInTown('A').length === 4, PE.Econ.shopsInTown('A').length);
@@ -8398,8 +8598,10 @@ window.PE = window.PE || {};
       check('naye din hisaab zero se shuru', lgNew.day === lgDay + 1 && lgNew.sold === 0 && lgNew.bought === 0, lgNew.day);
       PE.Sim.clock.day -= 1;
       var w0 = this.player.money;
+      healForTest();
       var wk = PE.Econ.work(PE.DATA.WORK_SPOTS[0]);
       check('work pays', wk.ok && this.player.money > w0, wk.pay);
+      healForTest();
       var wk2 = PE.Econ.work(PE.DATA.WORK_SPOTS[0]);
       check('work once per day', !wk2.ok, wk2.msg);
 
@@ -8519,6 +8721,7 @@ window.PE = window.PE || {};
       var keepDebt10 = this.player.debt;
       var keepLastWork10 = JSON.parse(JSON.stringify(this.player.lastWork || {}));
       this.player.lastWork = {};
+      healForTest();
       var wk10 = PE.Econ.work(PE.DATA.WORK_SPOTS[0]);
       this.player.lastWork = keepLastWork10;
       check('kaam karke udhaar chukta hai', wk10.ok && this.player.debt < keepDebt10, 'debt ' + this.player.debt);
@@ -8702,6 +8905,7 @@ window.PE = window.PE || {};
       St14.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = -95; });
       var wLow = St14.workLine(spot14, { base: 45 });
       check('kam izzat par kaam se mana', St14.workRefused() === true, St14.workPayMul());
+      healForTest();
       var wTry = PE.Econ.work(spot14);
       check('kam izzat par kaam shuru nahi hota', !wTry.ok && wTry.blocked === 'izzat', wTry.msg);
       // zyada izzat: zyada paisa
@@ -8710,6 +8914,7 @@ window.PE = window.PE || {};
       var wHi = St14.workLine(spot14, { base: 45 });
       var moneyBefore14 = this.player.money;
       this.player.lastWork = {};
+      healForTest();
       var wRun = PE.Econ.work(spot14);
       check('izzat wale ko kaam milta hai aur zyada paisa', wRun.ok && wRun.pay >= wRun.basePay, wRun.msg);
       // beech ka izzat: paisa kam
@@ -8804,10 +9009,12 @@ window.PE = window.PE || {};
       check('kaam ka bhav bhi afwah wala ho sakta hai', !!wspot16, wspot16 && wspot16.id);
       if (wspot16) {
         this.player.knownBhav = {}; this.player.lastWork = {}; this.player.money = 500; this.player.debt = 0;
+        healForTest();
         var wkShort = E16.work(wspot16);
         check('afwah wale kaam me paisa kat jata hai', wkShort.ok && wkShort.pay < wkShort.basePay, wkShort.pay + ' vs ' + wkShort.basePay);
         E16.markWorkBhavKnown(wspot16.id);
         this.player.lastWork = {};
+        healForTest();
         var wkFull = E16.work(wspot16);
         check('sach pate par paisa poora', wkFull.ok && wkFull.pay === wkFull.basePay, wkFull.pay + ' = ' + wkFull.basePay);
       }
@@ -8947,16 +9154,19 @@ window.PE = window.PE || {};
       wOwner18.heard = null;
       St18.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = -44; });
       this.player.lastWork = {}; this.player.money = 100; this.player.debt = 0;
+      healForTest();
       var plainWork18 = E18.work(w18);
       check('bina suni baat ke usi izzat par kaam milta hai', plainWork18.ok, (plainWork18.msg || '').slice(0, 50) + ' izzat ' + St18.score());
       wOwner18.heard = { from: tellA18, kind: 'afwah', day: 12, text: 'jhooth' };
       this.player.lastWork = {};
+      healForTest();
       var refused18 = E18.work(w18);
       check('afwah suna kaam dene wala kaam se mana karta hai', !refused18.ok && refused18.blocked === 'suni-baat', (refused18.msg || '').slice(0, 60));
       // achhi baat suni + izzat theek -> zyada paisa
       wOwner18.heard = { from: tellB18, kind: 'sach', day: 12, text: 'sach' };
       St18.reset(); PE.Sim.agents.forEach(function (a) { a.rel.player = 60; });
       this.player.lastWork = {};
+      healForTest();
       var goodWork18 = E18.work(w18);
       check('achhi baat suna kaam dene wala zyada paisa deta hai', goodWork18.ok && goodWork18.pay > goodWork18.basePay, goodWork18.pay + ' vs ' + goodWork18.basePay);
       // suni baat hatne par bhav wapas theek
@@ -9005,6 +9215,7 @@ window.PE = window.PE || {};
       check('faisle par dukaan kharid band', !blocked19.ok && blocked19.blocked === 'safai', (blocked19.msg || '').slice(0, 60));
       // kaam par rok nahi - raasta khula rehta hai
       var wspot19 = PE.DATA.WORK_SPOTS[0];
+      healForTest();
       var work19 = E19.work(wspot19);
       check('kaam par rok nahi hai', work19.ok, (work19.msg || '').slice(0, 50));
       // dukandaar ki baat me safai ki baat
@@ -9107,6 +9318,84 @@ window.PE = window.PE || {};
       PE.Sim.clock.minuteOfDay = minSnap20;
       PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap20[i] || 0; a.heard = heardSnap20[i] || null; });
       St20.state = stSnap20;
+
+      // ---- Din 21: sehat aur bimari ----
+      var He21 = PE.Health, E21 = PE.Econ, St21 = PE.Standing, Sp21 = PE.Spread;
+      var daySnap21 = PE.Sim.clock.day, minSnap21 = PE.Sim.clock.minuteOfDay;
+      var moneySnap21 = this.player.money, debtSnap21 = this.player.debt || 0;
+      var invSnap21 = JSON.parse(JSON.stringify(this.player.inventory));
+      var healthSnap21 = JSON.parse(JSON.stringify(He21.serialize()));
+      var relSnap21 = PE.Sim.agents.map(function (a) { return a.rel.player; });
+      var heardSnap21 = PE.Sim.agents.map(function (a) { return a.heard || null; });
+      var wordsSnap21 = JSON.parse(JSON.stringify(Sp21.words));
+      var stockSnap21 = E21.shops.map(function (sh) { return JSON.parse(JSON.stringify(sh.stock)); });
+      var closedSnap21 = E21.shops.map(function (sh) { return sh.closedUntil || 0; });
+      var stSnap21 = JSON.parse(JSON.stringify(St21.state));
+      PE.Sim.clock.day = 18;
+      PE.Sim.clock.minuteOfDay = 10 * 60;
+      Sp21.reset();
+      PE.Sim.agents.forEach(function (a) { a.heard = null; a.rel.player = 0; });
+      St21.reset();
+      E21.shops.forEach(function (sh) { sh.closedUntil = 0; });
+      this.player.money = 300; this.player.debt = 0; this.player.lastWork = {};
+      He21.reset();
+      check('sehat poori se shuru hoti hai', He21.hp() === 100 && !He21.isSick(), He21.hp());
+      // kaam se sehat girti hai
+      var wspot21 = PE.DATA.WORK_SPOTS[0];
+      PE.Sim.agents.forEach(function (a) { a.rel.player = 60; });
+      var work21 = E21.work(wspot21);
+      check('kaam se sehat girti hai', work21.ok && He21.hp() === 100 - He21.WORK_COST, He21.hp());
+      // sehat khatam par bimar (rishta kam rakho, warna dost dawa laa kar theek kar dega)
+      PE.Sim.agents.forEach(function (a) { a.rel.player = 0; });
+      He21.state.hp = He21.SICK_AT + 1;
+      He21.strain(He21.WORK_COST, true);
+      check('sehat ghatne par bimar padte hain', He21.isSick(), He21.hp());
+      this.player.lastWork = {};
+      var sickWork21 = E21.work(wspot21);
+      check('bimar ho to kaam band', !sickWork21.ok && sickWork21.blocked === 'bimar', (sickWork21.msg || '').slice(0, 60));
+      // dawa se theek
+      He21.cure(true);
+      check('dawa se theek ho jate hain', !He21.isSick() && He21.hp() === He21.CURE_HP, He21.hp());
+      // dost dawa le kar aata hai
+      He21.reset(); He21.state.hp = 10;
+      PE.Sim.agents.forEach(function (a) { a.rel.player = 60; a.heard = null; });
+      var helped21 = He21.setSick(true);
+      check('dost khud dawa le kar aata hai', !!helped21.helper && !He21.isSick(), helped21.helper);
+      // afwah faili ho to koi nahi aata
+      He21.reset(); He21.state.hp = 10;
+      PE.Sim.agents.forEach(function (a) { a.rel.player = 60; });
+      PE.Sim.agents.slice(0, 3).forEach(function (a) { a.heard = { from: 'Kamla', kind: 'afwah', day: 18, text: 'jhooth' }; });
+      var alone21 = He21.setSick(true);
+      check('afwah faili ho to koi dawa nahi laata', alone21.sick === true && !alone21.helper, JSON.stringify(alone21));
+      PE.Sim.agents.forEach(function (a) { a.heard = null; });
+      // ek din aaram se theek
+      He21.state.sick = true;
+      He21.state.sinceDay = 17;
+      He21.tick(true);
+      check('ek din aaram se theek ho jate hain', !He21.isSick(), He21.hp());
+      // dawa kharidne par turant asar
+      He21.state.sick = true; He21.state.hp = 5;
+      var kirana21 = null;
+      E21.shops.forEach(function (sh) { if (!kirana21 && sh.items.some(function (it) { return it.id === 'dawa'; })) kirana21 = sh; });
+      check('dawa dukaan par milti hai', !!kirana21, kirana21 && kirana21.id);
+      if (kirana21) {
+        this.player.money = 200;
+        var buy21 = E21.buy(kirana21.id, 'dawa');
+        check('dawa kharidne par theek ho jate hain', buy21.ok && buy21.dawaUsed === true && !He21.isSick(), buy21.price);
+      }
+      // save: sehat bachti hai
+      var ser21 = PE.Save.serialize(this);
+      check('save me sehat jati hai', !!ser21.health && typeof ser21.health.hp === 'number', JSON.stringify(ser21.health));
+      // wapas
+      this.player.money = moneySnap21; this.player.debt = debtSnap21;
+      this.player.inventory = invSnap21;
+      He21.apply(healthSnap21);
+      E21.shops.forEach(function (sh, i) { sh.stock = stockSnap21[i]; sh.closedUntil = closedSnap21[i]; });
+      PE.Sim.clock.day = daySnap21;
+      PE.Sim.clock.minuteOfDay = minSnap21;
+      PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap21[i] || 0; a.heard = heardSnap21[i] || null; });
+      Sp21.words = wordsSnap21;
+      St21.state = stSnap21;
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));
