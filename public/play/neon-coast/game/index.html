@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v130";</script>
+<script>window.NC_VERSION="v131";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -12261,10 +12261,24 @@ function pTV(R, x, y, z, rot, w, h, game) {
 }
 
 function pPlant(R, x, z, s = 1) {
-  R.cyl(x, 0, z, 0.28 * s, 0.5 * s, 0xb8694a, 8);
-  R.box(x, 1.0 * s, z, 0.7 * s, 1.0 * s, 0.7 * s, 0x3f8a4a);
-  R.box(x, 1.55 * s, z, 0.42 * s, 0.35 * s, 0.42 * s, 0x4f9a52);
-  R.block(x, z, 0.6 * s, 0.6 * s, 0.6);
+  /* a pot with soil and eight separate angled leaves. It used to be two green
+     boxes on a stick, which read as a green crate next to everything else. */
+  R.cyl(x, 0, z, 0.24 * s, 0.44 * s, 0xa85a3c, 10);
+  R.cyl(x, 0.44 * s, z, 0.27 * s, 0.06 * s, 0x8a4a30, 10);
+  R.cyl(x, 0.42 * s, z, 0.21 * s, 0.03 * s, 0x3a2a1c, 10);
+  R.box(x, 0.62 * s, z, 0.1 * s, 0.4 * s, 0.1 * s, 0x3f6a3a);   /* stem cluster */
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 0.35;
+    const len = (0.42 + (i % 3) * 0.11) * s;
+    const yl = (0.66 + (i % 4) * 0.15) * s;
+    const col = [0x3f8a4a, 0x4f9a52, 0x357a44][i % 3];
+    R.frame(x, z, a, () => {
+      R.box(0.14 * s + len / 2, yl, 0, len, 0.028 * s, 0.19 * s, col);
+      R.box(0.1 * s + len * 0.5, yl - 0.02 * s, 0, len * 0.6, 0.02 * s, 0.13 * s, 0x2f6a3a);
+    });
+  }
+  R.box(x, 1.22 * s, z, 0.2 * s, 0.16 * s, 0.2 * s, 0x4f9a52);
+  R.block(x, z, 0.55 * s, 0.55 * s, 0.6);
 }
 
 /* a pendant lamp hanging over a table */
@@ -13518,8 +13532,9 @@ function buildOffice(scene, spec, game) {
     R.box(4.0, 2.2, -5.98, 2.7, 1.5, 0.04, 0xb9c3c8);
     /* the meeting room was a table on bare floor: rug, credenza, jug, plant,
        clock and a light panel of its own */
-    R.box(4.0, 0.012, -3.6, 3.8, 0.024, 2.8, 0x55606c);
-    R.box(4.0, 0.026, -3.6, 3.4, 0.01, 2.4, 0x66717d);
+    /* the floor plane sits at y 0.07, so a rug below that is invisible */
+    R.box(4.0, 0.082, -3.6, 4.8, 0.024, 3.4, 0x6e2f3a);
+    R.box(4.0, 0.096, -3.6, 4.4, 0.01, 3.0, 0x8a3a46);
     R.box(6.25, 0.42, -3.9, 0.55, 0.84, 2.6, 0x3a3f45);
     R.box(6.25, 0.87, -3.9, 0.6, 0.05, 2.66, 0x8f9aa3);
     R.cyl(6.25, 0.96, -4.5, 0.14, 0.34, 0x9fd8ef, 10);        /* jug */
