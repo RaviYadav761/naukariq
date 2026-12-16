@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v208";</script>
+<script>window.NC_VERSION="v219";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -10508,7 +10508,9 @@ class PlanarMirror {
         varying vec2 vUv;
         void main() {
           vec3 base = texture2D(tDiffuse, vUv).rgb;
-          gl_FragColor = vec4(base * uTint * 1.35, 1.0);
+          /* a floor value keeps the glass from reading as a black slab when the
+             reflection target has not been drawn yet (or is empty) */
+          gl_FragColor = vec4(base * uTint * 1.35 + vec3(0.085, 0.095, 0.115), 1.0);
         }`
     });
     this.mesh = new T.Mesh(new T.PlaneGeometry(width, height), mat);
@@ -12066,14 +12068,27 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
     mirror.mesh.position.set(m.x, m.y, m.z);
     mirror.mesh.rotation.y = m.rotY || 0;
     group.add(mirror.mesh);
-    /* frame bars around the glass, in the room's own axis */
+    /* frame bars around the glass, in the room's own axis. This used to be one
+       solid plate the size of the mirror, which covered the glass completely -
+       the salon mirror read as a dark panel with two light smudges. */
     const fm = new T.MeshStandardMaterial({ color: m.frame || 0x2a2d31, roughness: 0.6 });
     const along = Math.abs(Math.sin(m.rotY || 0)) > 0.5;
-    const fw = along ? 0.07 : m.w + 0.16;
-    const fd = along ? m.w + 0.16 : 0.07;
-    mirrorFrameMesh = new T.Mesh(new T.BoxGeometry(fw, m.h + 0.16, fd), fm);
-    mirrorFrameMesh.position.set(m.x, m.y, m.z);
-    group.add(mirrorFrameMesh);
+    const B = 0.09, TH2 = 0.10;
+    const bars = [];
+    for (const sg of [-1, 1]) {
+      bars.push(along
+        ? { w: TH2, h: B, d: m.w + 0.16, y: sg * (m.h / 2 + B / 2), o: 0 }
+        : { w: m.w + 0.16, h: B, d: TH2, y: sg * (m.h / 2 + B / 2), o: 0 });
+      bars.push(along
+        ? { w: TH2, h: m.h + 0.16, d: B, y: 0, o: sg * (m.w / 2 + B / 2) }
+        : { w: B, h: m.h + 0.16, d: TH2, y: 0, o: sg * (m.w / 2 + B / 2) });
+    }
+    for (const b of bars) {
+      const bar = new T.Mesh(new T.BoxGeometry(b.w, b.h, b.d), fm);
+      bar.position.set(m.x + (along ? 0 : b.o), m.y + b.y, m.z + (along ? b.o : 0));
+      group.add(bar);
+    }
+    mirrorFrameMesh = null;
   }
 
   /* ---------------- the API the room builder draws with ---------------- */
@@ -12681,12 +12696,15 @@ function pTreadmill(R, x, z, rot) {
 }
 
 /* barber chair: base, seat, armrests and a back that reclines */
-function pBarberChair(R, x, z, rot) {
+function pBarberChair(R, x, z, rot, uph) {
+  /* upholstery colour: the chair used to be fixed near-black, so from behind it
+     read as a plain dark slab instead of a chair */
+  const U = uph || 0x2a2a2e;
   const st = { reclined: false, amt: 0 };
   R.frame(x, z, rot, () => {
     R.cyl(0, 0, 0, 0.36, 0.1, 0x8f9aa3, 12);
     R.cyl(0, 0.1, 0, 0.12, 0.42, 0xb9c3c8, 10);
-    R.box(0, 0.58, 0, 0.64, 0.16, 0.66, 0x2a2a2e);
+    R.box(0, 0.58, 0, 0.64, 0.16, 0.66, U);
     R.box(0, 0.7, 0.32, 0.5, 0.06, 0.16, 0x3a3f45);
     for (const s of [-1, 1]) R.box(s * 0.36, 0.74, 0, 0.08, 0.1, 0.5, 0x3a3f45);
   });
@@ -12697,7 +12715,7 @@ function pBarberChair(R, x, z, rot) {
   const piv = new T.Group();
   piv.position.set(0, 0.64, -0.3);
   const back = new T.Mesh(new T.BoxGeometry(0.6, 0.95, 0.14),
-    new T.MeshStandardMaterial({ color: 0x2a2a2e, roughness: 0.55 }));
+    new T.MeshStandardMaterial({ color: U, roughness: 0.55 }));
   back.position.set(0, 0.46, 0);
   back.castShadow = true;
   piv.add(back);
@@ -14555,31 +14573,86 @@ function buildPolice(scene, spec, game) {
 }
 
 /* ============================================================
-   12. salon - barber chairs, mirror wall, basin, till
+   12. salon - barber chairs, product wall, basin, till
    ============================================================ */
 function buildSalon(scene, spec, game) {
   return makeRoom(scene, spec, game, {
     kind: 'salon', label: 'Salon',
     w: 13.2, d: 11.5, h: 3.2,
-    wall: 0x2f2a36, floor: 0x4a3a44, floorRough: 0.35,
+    /* the room was dark purple on a 0.35-roughness floor, which read as a wet
+       purple mirror. Same template as the cafe and classroom: matte tiled
+       floor, per-room fill, unlit ceiling. */
+    wall: 0x54505f, floor: 0x6a6470, floorRough: 0.88, ceiling: 0x33313a, fillBase: 44,
+    floorTex: 'tile', floorTile: 1.7, floorTint: 0x403a4a,
     roof: 0x22262a, parapet: 0x2a2d31, cornice: 0x2a2d31,
     doorX: -4.2, doorW: 1.2, doorH: 2.3, doorColor: 0x1a1c20, doorFrame: 0x14161a, doorGlass: true,
     sign: { text: 'SALON VICE', bg: '#160b2a', fg: '#ff5fd2', w: 3.2, sub: 'CUTS  ·  SHAVE  ·  COLOUR' },
     awning: 0x8a3a7a,
     windows: [{ side: 'front', at: 1.6, w: 2.8, h: 1.4, y: 0.9 }],
     fixtures: [[-2.6, 2.2, 1.1, 1.1], [2.2, 2.2, 1.1, 1.1], [-2.6, -2.4, 1.1, 1.1], [2.2, -2.4, 1.1, 1.1]],
-    lights: [[-2.4, 2.3, 30, 14], [2.4, 2.3, 30, 14], [0.0, -3.0, 22, 12]],
+    lights: [[-2.4, 2.3, 40, 15], [2.4, 2.3, 40, 15], [0.0, -3.0, 30, 13]],
     lightColor: 0xffe8f4,
-    mirror: { x: 5.9, y: 1.75, z: 0.6, w: 4.6, h: 2.2, rotY: -Math.PI / 2, frame: 0x14161a },
-    floorAccents: [{ x: 1.0, z: 0.6, w: 6.0, d: 5.0, color: 0x6a4a5a, rough: 0.4 }]
+    floorAccents: [{ x: 1.0, z: 0.6, w: 6.0, d: 5.0, color: 0x4e4858, rough: 0.9, tex: true }]
   }, (R) => {
-    /* two barber chairs facing the mirror wall */
+    /* two barber chairs facing the product wall, each with its own trolley */
     const chairs = [];
     for (let i = 0; i < 2; i++) {
       const cz2 = -0.9 + i * 3.0;
-      chairs.push(pBarberChair(R, 3.2, cz2, -Math.PI / 2));
+      chairs.push(pBarberChair(R, 3.2, cz2, -Math.PI / 2, 0x7a5a46));
       R.box(3.4, 0.02, cz2, 1.6, 0.02, 1.6, 0x2a2a2e);
+      /* work trolley: steel top, two shelves, tools laid out */
+      const tz = cz2 - 1.25;
+      R.mbox(2.9, 0.78, tz, 0.55, 0.05, 0.42);
+      R.mbox(2.9, 0.40, tz, 0.5, 0.04, 0.38);
+      for (const [dx, dz] of [[-0.22, -0.16], [0.22, -0.16], [-0.22, 0.16], [0.22, 0.16]]) {
+        R.cyl(2.9 + dx, 0, tz + dz, 0.02, 0.40, 0x2a2d31, 6);
+      }
+      R.box(2.86, 0.83, tz - 0.1, 0.18, 0.06, 0.06, 0xcfd8dc);
+      R.cyl(2.95, 0.81, tz + 0.08, 0.03, 0.12, 0x39e0ff, 6);
+      R.box(2.82, 0.44, tz, 0.3, 0.05, 0.24, 0xf2f2ee);
     }
+    /* second row of stations so two chairs are not floating in a hall */
+    for (let i = 0; i < 2; i++) {
+      const cz3 = 0.4 + i * 2.6;
+      chairs.push(pBarberChair(R, 0.6, cz3, -Math.PI / 2, 0x7a5a46));
+      R.box(0.8, 0.02, cz3, 1.6, 0.02, 1.6, 0x2a2a2e);
+      const tz2 = cz3 - 1.25;
+      R.mbox(0.3, 0.78, tz2, 0.55, 0.05, 0.42);
+      R.mbox(0.3, 0.40, tz2, 0.5, 0.04, 0.38);
+      for (const [dx, dz] of [[-0.22, -0.16], [0.22, -0.16], [-0.22, 0.16], [0.22, 0.16]]) {
+        R.cyl(0.3 + dx, 0, tz2 + dz, 0.02, 0.40, 0x2a2d31, 6);
+      }
+      R.box(0.26, 0.83, tz2 - 0.1, 0.18, 0.06, 0.06, 0xcfd8dc);
+    }
+    /* the product wall that replaced the mirror: two shelves, bottles, and a
+       pair of wall lights so the wall is not a purple void */
+    for (let l = 0; l < 2; l++) {
+      R.box(5.75, 1.55 + l * 0.55, 0.6, 0.26, 0.05, 4.2, 0x3a3a44);
+      for (let i = 0; i < 9; i++) {
+        R.cyl(5.72, 1.58 + l * 0.55, -1.3 + i * 0.48, 0.07, 0.26,
+          [0xff5fd2, 0x39e0ff, 0xf0c94a, 0xf2f2ee, 0x35b58a][(i + l) % 5], 8);
+      }
+    }
+    for (const sz of [-1.9, 3.1]) {
+      R.mbox(5.86, 2.35, sz, 0.12, 0.3, 0.12);
+      R.glow(5.74, 2.3, sz, 0.16, 0.18, 0.3, 0xffd9a8);
+    }
+    /* waiting corner: real chairs with backs and legs, a coffee table with
+       magazines, and a plant - the old white stumps and the pink slab are gone */
+    for (const [cx2, cz4] of [[-5.9, 1.0], [-5.9, 2.0], [-4.9, 3.0]]) {
+      pChair(R, cx2, cz4, cx2 < -5.4 ? Math.PI / 2 : 0, 0x4a3a52);
+    }
+    pTable(R, -5.0, 1.6, 0, 1.0, 0.6, 0.42, 0x3a2a44, 0x2a2a2e);
+    for (let i = 0; i < 3; i++) R.box(-5.0, 0.46 + i * 0.03, 1.6, 0.3, 0.03, 0.22, [0xf2f2ee, 0x39e0ff, 0xff5fd2][i]);
+    pPlant(R, -6.2, -0.6, 1.0);
+    R.mbox(1.2, 1.45, -5.3, 1.7, 0.04, 0.04);
+    for (let i = 0; i < 3; i++) {
+      R.box(0.6 + i * 0.6, 1.05, -5.3, 0.34, 0.55, 0.08, [0xf2f2ee, 0xffd9e8, 0xdff2ff][i]);
+    }
+    /* a second mirror-less wall gets framed posters so the room is not bare */
+    const styleTex = ipBoardTexture(['#STYLES', 'Crop   200', 'Fade   260', 'Beard   90'],
+      '#1a1024', '#a0e8ff', {});
+    R.board(styleTex, 5.9, 1.7, -3.4, 1.2, 0.9, -Math.PI / 2);
     /* basin unit against the back wall */
     R.box(-0.6, 0.5, -5.2, 2.4, 1.0, 0.6, 0x3a3a44);
     R.box(-0.6, 1.02, -5.2, 2.5, 0.07, 0.7, 0xcfd8dc);
@@ -14608,6 +14681,17 @@ function buildSalon(scene, spec, game) {
         R.cyl(-5.6 + i * 0.45, 1.63 + l * 0.5, -5.5, 0.07, 0.24,
           [0xff5fd2, 0x39e0ff, 0xf0c94a, 0xf2f2ee, 0x35b58a][(i + l) % 5], 8);
       }
+    }
+    /* warm sconces on the long walls */
+    for (const [sx, sz2] of [[-6.35, -1.6], [-6.35, 1.4], [3.0, -5.55]]) {
+      R.mbox(sx, 2.2, sz2, 0.14, 0.26, 0.14);
+      R.glow(sx + (sx < 0 ? 0.13 : 0), 2.12, sz2, 0.16, 0.14, 0.32, 0xffe2b8);
+      const sc = new T.PointLight(0xffcf96, 11, 7.5, 2);
+      /* userData.base is what the room's lamp pass (and the probe) restores, so a
+         sconce must not be left to default to the ceiling lamp intensity */
+      sc.userData.base = 11;
+      sc.position.set(sx + (sx < 0 ? 0.35 : 0), 2.1, sz2);
+      R.group.add(sc);
     }
     /* neon strip + poster */
     R.glow(0, 2.85, -5.6, 4.4, 0.08, 0.05, 0xff5fd2);
@@ -14648,10 +14732,11 @@ function buildSalon(scene, spec, game) {
         game.audio.blip(till.open ? 880 : 440, 0.1, 'square', 0.09);
       }
     }));
-    const mirP = R.world(4.6, 2.4);
+    /* the mirror is gone: the interaction sits at the product wall instead */
+    const shelfP = R.world(4.9, 0.6);
     R.add(new PropAction({
-      x: mirP.x, z: mirP.z, radius: 2.2, label: 'Look in the mirror',
-      fn: () => { game.hud.toast('Needs a trim, honestly'); }
+      x: shelfP.x, z: shelfP.z, radius: 2.0, label: 'Read the product labels',
+      fn: () => { game.hud.toast('Argan oil, clay pomade, and something called sea salt spray'); }
     }));
 
     return (dt) => {
