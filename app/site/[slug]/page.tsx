@@ -6,7 +6,7 @@ import ShareRow from '@/components/ShareRow';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import {
-  CATNAME, DAY_SET, DOMAIN, INDEXABLE, NAME_COUNT, NEIGHBOURS, PRICING, ROWS, SRC_SLUG, TODAY, alternatives, metricLabel, monthName,
+  CATNAME, DAY_SET, DOMAIN, INDEXABLE, NAME_COUNT, NEIGHBOURS, PRICING, ROWS, SRC_SLUG, TODAY, alternatives, metricLabel, monthName, pricingLabel,
   prettyDate, rankLine, shortDesc, tierOf, type Row,
   sourceLabel,
 } from '@/lib/data';
@@ -170,7 +170,7 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
                 )}
               </Tag>
               {cname !== 'Other' ? <Tag>{cname}</Tag> : null}
-              <Tag>{PRICING[r.pricing] || 'Pricing not stated'}</Tag>
+              <Tag>{pricingLabel(r)}</Tag>
             </div>
 
             <div className="mt-5 flex flex-wrap gap-2">
@@ -262,7 +262,7 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
         <Facts
           items={[
             ['Category', <Link key="c" href={`/category/${r.category}/`} className="text-txt underline decoration-line underline-offset-2 hover:text-accent">{cname} launches</Link>],
-            ['Pricing', PRICING[r.pricing] || 'Not stated'],
+            ['Pricing', PRICING[r.pricing] || (pricingLabel(r) === 'Pricing not stated' ? 'Not stated' : pricingLabel(r))],
             ['Announced on', <a key="s" href={r.source_url} rel="nofollow noopener" target="_blank" className="hover:text-accent">{sourceLabel(r.source)} ↗</a>],
             ['Website', <a key="w" href={r.url} rel="nofollow noopener" target="_blank" className="hover:text-accent">{r.domain} ↗</a>],
           ]}

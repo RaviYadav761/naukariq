@@ -119,7 +119,7 @@ export default function RankingsPage() {
               </div>
               <p className={`mt-3 truncate font-semibold text-txt group-hover:text-accent ${i === 0 ? 'text-[22px] tracking-[-0.03em]' : 'text-[15px]'}`}>{r.name}</p>
               <p className="truncate text-[11.5px] text-dim">{r.domain}</p>
-              <p className="mt-3 text-[12px] text-mut">{metricLabel(r)}</p>
+              <p className="mt-3 text-[12px] text-mut">Score {Math.round(r.score || 0)}/100 · {metricLabel(r)}</p>
               <p className="mt-1 text-[11px] text-dim">{rankLine(r)}</p>
               <span className="bar mt-3 block">
                 <i style={{ width: `${Math.min(100, Math.max(6, Math.round(r.score || 0)))}%` }} />
@@ -138,14 +138,29 @@ export default function RankingsPage() {
       >
         The full ranking
       </SectionTitle>
-      <div className="overflow-x-auto surface">
+      <div className="surface md:hidden">
+        <ol>
+          {ORDER.map((r) => (
+            <li key={r.slug} className="border-t border-line px-3 py-3 first:border-t-0">
+              <div className="flex items-baseline gap-2.5">
+                <span className="num w-8 shrink-0 text-[11px] text-dim">{r.trank}</span>
+                <Link href={`/site/${r.slug}/`} className="min-w-0 flex-1 break-words text-[14px] font-semibold text-txt hover:text-accent">{r.name}</Link>
+                <span className="num shrink-0 text-[13px] font-semibold text-txt">{Math.round(r.score || 0)}<span className="text-[10px] font-normal text-dim">/100</span></span>
+              </div>
+              <p className="mt-1 pl-[42px] text-[11.5px] text-mut">{CATNAME[r.category] || 'Other'} · {metricLabel(r)} · {sourceLabel(r.source)}</p>
+              <p className="mt-0.5 pl-[42px] text-[11px] text-dim">{r.domain} · launched {prettyDate(r.date)}{r.traffic && !r.hosted_on ? ` · Tranco #${r.traffic.toLocaleString('en-US')}` : ''}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="hidden overflow-x-auto surface md:block">
         <table className="w-full min-w-[760px] text-left text-[12px]">
           <thead className="bg-surf2 text-[9.5px] uppercase tracking-[0.1em] text-dim">
             <tr>
               <th className="px-3 py-2.5 font-semibold">#</th>
               <th className="px-3 py-2.5 font-semibold">Launch</th>
               <th className="px-3 py-2.5 font-semibold">Category</th>
-              <th className="px-3 py-2.5 font-semibold">Platform score</th>
+              <th className="px-3 py-2.5 font-semibold">Score (0-100)</th>
               <th className="hidden px-3 py-2.5 font-semibold lg:table-cell">Scale</th>
               {hasChange ? <th className="px-3 py-2.5 font-semibold">Change</th> : null}
               <th className="px-3 py-2.5 font-semibold">Tranco rank</th>
@@ -170,8 +185,8 @@ export default function RankingsPage() {
                   </td>
                   <td className="px-3 py-2.5 text-mut">{CATNAME[r.category] || 'Other'}</td>
                   <td className="px-3 py-2.5 text-mut">
-                    {metricLabel(r)}
-                    <span className="mt-0.5 block text-[10.5px] text-dim">{sourceLabel(r.source)}</span>
+                    <b className="font-semibold text-txt">{Math.round(r.score || 0)}</b><span className="text-dim">/100</span>
+                    <span className="mt-0.5 block text-[10.5px] text-dim">{metricLabel(r)} · {sourceLabel(r.source)}</span>
                   </td>
                   <td className="hidden px-3 py-2.5 lg:table-cell">
                     <span className="bar block w-[74px]">

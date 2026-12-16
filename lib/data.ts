@@ -595,13 +595,26 @@ export const API_GUIDE: Record<string, string> = {
     'Hacker News and Spaceflight News need no key and are the simplest way to get a feed going. NewsAPI documents 100 requests per day on its developer plan, GNews 100 per day, Currents 600 per day, and The Guardian a free key with a generous daily limit. For programming questions, the Stack Exchange API has a free daily quota.',
 };
 
+// Price badge. The launch copy sometimes states a price while the structured field is
+// unknown; show that price instead of contradicting the copy with "not stated".
+export function pricingLabel(r: Row): string {
+  if (PRICING[r.pricing]) return PRICING[r.pricing];
+  const m = (r.desc || '').match(/\$\s?\d[\d,]*(?:\.\d+)?/);
+  return m ? `Priced at ${m[0].replace(/\s/g, '')}` : 'Pricing not stated';
+}
+
+// The 0-100 score is the primary number everywhere a ranking is listed.
+export function scoreText(r: Row): string {
+  return `${Math.round(r.score || 0)}/100`;
+}
+
 export function rowLabel(r: Row): { name: string; domain: string | null } {
   return NAME_COUNT[r.name] === 1 ? { name: r.name, domain: null } : { name: r.name, domain: r.domain };
 }
 
 export function metaLine(r: Row, showCat = true): string {
   const cat = showCat ? `${CATNAME[r.category] || 'Other'} \u00b7 ` : '';
-  const price = PRICING[r.pricing] || 'Pricing not stated';
+  const price = pricingLabel(r);
   const tranco = r.traffic && !r.hosted_on ? ` \u00b7 Tranco #${r.traffic.toLocaleString('en-US')}` : '';
   return `${cat}${metricLabel(r)} \u00b7 ${price}${tranco}`;
 }

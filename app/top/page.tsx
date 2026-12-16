@@ -29,10 +29,10 @@ export default function TopPage() {
       </Lede>
       <div className="mt-5">
         {ORDER.map((r) => (
-          <div key={r.slug} className="grid grid-cols-[36px_1fr_auto] items-baseline gap-3 border-b border-line py-2.5">
+          <div key={r.slug} className="grid grid-cols-[36px_1fr] items-baseline gap-x-3 gap-y-0.5 border-b border-line py-2.5 sm:grid-cols-[36px_1fr_auto]">
             <span className="text-[11px] tabular-nums text-dim">{r.trank}</span>
-            <Link href={`/site/${r.slug}/`} className="min-w-0 truncate text-[13.5px] font-semibold text-txt hover:text-accent">{r.name}</Link>
-            <span className="whitespace-nowrap text-[11px] text-dim">{metricLabel(r)} · {CATNAME[r.category] || 'Other'}</span>
+            <Link href={`/site/${r.slug}/`} className="min-w-0 break-words text-[13.5px] font-semibold text-txt hover:text-accent">{r.name}</Link>
+            <span className="col-start-2 text-[11px] text-dim sm:col-start-3 sm:row-start-1 sm:whitespace-nowrap">Score {Math.round(r.score || 0)}/100 · {metricLabel(r)} · {CATNAME[r.category] || 'Other'}</span>
           </div>
         ))}
       </div>

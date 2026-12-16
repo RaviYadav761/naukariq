@@ -17,6 +17,7 @@ export default function SearchPage() {
     catLabel: CATNAME[r.category] || 'Other',
     date: r.date,
     metric: metricLabel(r),
+    score: Math.round(r.score || 0),
     trank: r.trank,
   }));
   return (

@@ -161,24 +161,19 @@ export default function Home() {
                       <span className="num w-4 shrink-0 text-[11px] text-dim">{i + 1}</span>
                       <Mark40 domain={r.domain} name={r.name} size={34} />
                       <span className="min-w-0 flex-1">
-                        <span className="line-clamp-2 break-words text-[13px] font-semibold leading-snug text-txt group-hover:text-accent sm:line-clamp-1">{r.name}</span>
-                        <span className="mt-1 block">
-                          <span className="bar block w-full">
-                            <i style={{ width: `${Math.min(100, Math.max(6, Math.round(r.score || 0)))}%` }} />
-                          </span>
-                        </span>
+                        <span className="line-clamp-2 break-words text-[13px] font-semibold leading-snug text-txt group-hover:text-accent">{r.name}</span>
                       </span>
-                      <span className="w-[58px] shrink-0 text-right">
-                        <span className="num block text-[11px] font-semibold text-txt">{r.metric_value?.toLocaleString('en-US') || '—'}</span>
-                        <span className="block text-[9.5px] uppercase tracking-[0.08em] text-dim">{sourceLabel(r.source)}</span>
+                      <span className="w-[104px] shrink-0 text-right" title={`${metricLabel(r)} (${sourceLabel(r.source)})`}>
+                        <span className="num block text-[13px] font-semibold text-txt">{Math.round(r.score || 0)}<span className="text-[10px] font-normal text-dim">/100</span></span>
+                        <span className="block truncate text-[10px] leading-tight text-dim">{r.metric_value?.toLocaleString('en-US') || '\u2014'} · {sourceLabel(r.source)}</span>
                       </span>
                     </Link>
                   </li>
                 ))}
               </ul>
               <div className="mt-2 flex items-center justify-between border-t border-line pt-3">
-                <p className="text-[10.5px] text-dim">Each score is the platform&apos;s own count, on one scale.</p>
-                <Link href="/latest/" className="text-[11.5px] font-semibold text-txt hover:text-accent">
+                <p className="text-[10.5px] text-dim">Score is 0-100; the platform&apos;s own count sits under it. Ties are ordered by earlier launch.</p>
+                <Link href="/latest/" className="shrink-0 whitespace-nowrap text-[11.5px] font-semibold text-txt hover:text-accent">
                   View all {ROWS.length} →
                 </Link>
               </div>

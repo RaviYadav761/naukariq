@@ -9,6 +9,7 @@ export type SearchRow = {
   catLabel: string;
   date: string;
   metric: string;
+  score: number;
   trank: number;
 };
 
@@ -94,10 +95,10 @@ export default function SearchClient({ rows, cats }: { rows: SearchRow[]; cats: 
       ) : null}
       <div className="mt-1">
         {shown.map((r) => (
-          <div key={r.slug} className="grid grid-cols-[36px_1fr_auto] items-baseline gap-3 border-b border-line py-2.5">
+          <div key={r.slug} className="grid grid-cols-[36px_1fr] items-baseline gap-x-3 gap-y-0.5 border-b border-line py-2.5 sm:grid-cols-[36px_1fr_auto]">
             <span className="text-[11px] tabular-nums text-dim">{r.trank}</span>
-            <a href={`/site/${r.slug}/`} className="min-w-0 truncate text-[13.5px] font-semibold text-txt hover:text-accent">{r.name}</a>
-            <span className="whitespace-nowrap text-[11px] text-dim">{r.catLabel} · {r.metric} · {r.date}</span>
+            <a href={`/site/${r.slug}/`} className="min-w-0 break-words text-[13.5px] font-semibold text-txt hover:text-accent">{r.name}</a>
+            <span className="col-start-2 text-[11px] text-dim sm:col-start-3 sm:row-start-1 sm:whitespace-nowrap">{r.catLabel} · Score {r.score}/100 · {r.metric} · {r.date}</span>
           </div>
         ))}
       </div>
