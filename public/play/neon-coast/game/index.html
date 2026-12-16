@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v90";</script>
+<script>window.NC_VERSION="v101";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -10549,8 +10549,16 @@ function buildWall(ctx, o) {
     const cz = o.along === 'z' ? o.cz + mid : o.cz;
     const w = o.along === 'x' ? len : o.thick;
     const d = o.along === 'z' ? len : o.thick;
-    const mat = new T.MeshStandardMaterial({ color: o.color, roughness: 0.9, transparent: true, opacity: 1 });
+    const mat = new T.MeshStandardMaterial({ color: o.tex ? 0xffffff : o.color, roughness: 0.9, transparent: true, opacity: 1 });
+    if (o.tex) mat.map = o.tex;
     const mesh = new T.Mesh(new T.BoxGeometry(w, hh, d), mat);
+    if (o.tex) {
+      /* tile the texture in world metres instead of stretching one copy */
+      const tile = o.texTile || 2.2, uv = mesh.geometry.attributes.uv;
+      const su = len / tile, sv = hh / tile;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv);
+      uv.needsUpdate = true;
+    }
     mesh.userData.wall = true;
     mesh.position.set(cx, (o.y0 || 0) + yOff + hh / 2, cz);
     mesh.castShadow = true; mesh.receiveShadow = true;
@@ -11264,6 +11272,155 @@ function ipBoardTexture(lines, bg, fg, opts = {}) {
   return canvasTexture(c);
 }
 
+/* ---------- surface textures ----------
+   Every room used to be flat colour on flat colour, so a garage, a clinic
+   and a flat all read the same in the frame no matter what the palette
+   said. These small canvas textures give each surface a material: ribbed
+   steel, poured concrete, tiles, plaster, brick, wood, carpet. The shell
+   tiles them over its own geometry, so the scale stays in world metres. */
+function ipShade(hex, k) {
+  const c = new T.Color(hex);
+  c.multiplyScalar(k);
+  return '#' + c.getHexString();
+}
+function ipTiled(c) {
+  const t = canvasTexture(c);
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  /* a fine pattern minifies into flat grey without anisotropy: the shop floor
+     was averaging its chequer away at every distance past a metre */
+  t.anisotropy = 16;
+  return t;
+}
+function ipSpeckle(x, S, n, dark, light, size) {
+  for (let i = 0; i < n; i++) {
+    const px = Math.random() * S, py = Math.random() * S;
+    const r = size * (0.4 + Math.random() * 1.2);
+    x.fillStyle = Math.random() < 0.55 ? dark : light;
+    x.globalAlpha = 0.05 + Math.random() * 0.16;
+    x.beginPath(); x.arc(px, py, r, 0, Math.PI * 2); x.fill();
+  }
+  x.globalAlpha = 1;
+}
+function ipSurface(kind, base, opts = {}) {
+  const S = 256;
+  const { c, x } = makeCanvas(S, S);
+  const dark = ipShade(base, 0.72), light = ipShade(base, 1.16);
+  x.fillStyle = ipShade(base, 1.0); x.fillRect(0, 0, S, S);
+
+  if (kind === 'panel') {
+    /* ribbed steel cladding: a soft highlight down the middle of each rib */
+    const step = 32;
+    for (let i = 0; i < S; i += step) {
+      const g = x.createLinearGradient(i, 0, i + step, 0);
+      g.addColorStop(0, ipShade(base, 0.78));
+      g.addColorStop(0.16, ipShade(base, 1.10));
+      g.addColorStop(0.5, ipShade(base, 1.0));
+      g.addColorStop(0.84, ipShade(base, 0.9));
+      g.addColorStop(1, ipShade(base, 0.74));
+      x.fillStyle = g; x.fillRect(i, 0, step, S);
+    }
+    /* rust runs down a few ribs */
+    for (let i = 0; i < 5; i++) {
+      const rx = Math.random() * S, rw = 2 + Math.random() * 4;
+      const g2 = x.createLinearGradient(0, Math.random() * S * 0.4, 0, S);
+      g2.addColorStop(0, 'rgba(120,72,40,0)');
+      g2.addColorStop(1, 'rgba(120,72,40,0.22)');
+      x.fillStyle = g2; x.fillRect(rx, 0, rw, S);
+    }
+    ipSpeckle(x, S, 90, '#2a2f34', '#cfd6da', 1.6);
+  } else if (kind === 'concrete') {
+    ipSpeckle(x, S, 420, dark, light, 1.5);
+    /* pour patches + form-tie dots */
+    for (let i = 0; i < 7; i++) {
+      const px = Math.random() * S, py = Math.random() * S, r = 20 + Math.random() * 46;
+      const g = x.createRadialGradient(px, py, 0, px, py, r);
+      g.addColorStop(0, 'rgba(0,0,0,0.06)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, Math.PI * 2); x.fill();
+    }
+    x.fillStyle = 'rgba(0,0,0,0.10)';
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+      x.beginPath(); x.arc(28 + i * 66, 30 + j * 66, 2.4, 0, Math.PI * 2); x.fill();
+    }
+  } else if (kind === 'tile') {
+    const n = opts.n || 4, cell = S / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      x.fillStyle = ipShade(base, 0.88 + Math.random() * 0.18);
+      x.fillRect(i * cell + 3, j * cell + 3, cell - 6, cell - 6);
+    }
+    x.strokeStyle = ipShade(base, 0.55); x.lineWidth = 4;
+    for (let i = 0; i <= n; i++) {
+      x.beginPath(); x.moveTo(i * cell, 0); x.lineTo(i * cell, S); x.stroke();
+      x.beginPath(); x.moveTo(0, i * cell); x.lineTo(S, i * cell); x.stroke();
+    }
+    ipSpeckle(x, S, 60, '#000000', '#ffffff', 1.2);
+  } else if (kind === 'brick') {
+    const bh = 26, bw = 62;
+    x.fillStyle = ipShade(base, 0.62); x.fillRect(0, 0, S, S);
+    for (let row = 0, y = 0; y < S; y += bh, row++) {
+      const off = (row % 2) * bw / 2;
+      for (let bx = -bw; bx < S + bw; bx += bw) {
+        x.fillStyle = ipShade(base, 0.9 + Math.random() * 0.2);
+        x.fillRect(bx + off + 3, y + 3, bw - 6, bh - 6);
+      }
+    }
+    ipSpeckle(x, S, 120, '#000000', '#ffffff', 1.4);
+  } else if (kind === 'plaster') {
+    ipSpeckle(x, S, 260, dark, light, 1.1);
+    x.globalAlpha = 0.05;
+    for (let i = 0; i < 26; i++) {
+      x.strokeStyle = '#000000'; x.lineWidth = 1;
+      const px = Math.random() * S, py = Math.random() * S;
+      x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.random() * 30 - 15, py + Math.random() * 30 - 15); x.stroke();
+    }
+    x.globalAlpha = 1;
+  } else if (kind === 'chequer') {
+    /* two-tone shop floor: reads as tiles from across the room */
+    const n = opts.n || 4, cell = S / n;
+    const alt = opts.alt !== undefined ? opts.alt : ipShade(base, 0.30);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      x.fillStyle = ((i + j) % 2) ? alt : ipShade(base, 1.0);
+      x.fillRect(i * cell, j * cell, cell, cell);
+      x.fillStyle = 'rgba(0,0,0,0.22)';
+      x.fillRect(i * cell, j * cell, cell, 4);
+      x.fillRect(i * cell, j * cell, 4, cell);
+    }
+    ipSpeckle(x, S, 120, '#000000', '#ffffff', 1.1);
+  } else if (kind === 'wood') {
+    /* planks with grain, running one way */
+    const ph = S / 5;
+    for (let p0 = 0; p0 < 5; p0++) {
+      x.fillStyle = ipShade(base, 0.9 + Math.random() * 0.18);
+      x.fillRect(0, p0 * ph, S, ph - 2);
+      for (let g = 0; g < 22; g++) {
+        x.strokeStyle = ipShade(base, 0.8 + Math.random() * 0.2);
+        x.globalAlpha = 0.16 + Math.random() * 0.2; x.lineWidth = 1;
+        const gy = p0 * ph + Math.random() * ph;
+        x.beginPath(); x.moveTo(0, gy);
+        x.bezierCurveTo(S * 0.3, gy + Math.random() * 4 - 2, S * 0.6, gy + Math.random() * 4 - 2, S, gy);
+        x.stroke();
+      }
+      x.globalAlpha = 1;
+      x.fillStyle = 'rgba(0,0,0,0.28)'; x.fillRect(0, p0 * ph + ph - 2, S, 2);
+    }
+  } else if (kind === 'carpet') {
+    ipSpeckle(x, S, 900, dark, light, 0.9);
+    x.globalAlpha = 0.05;
+    for (let i = 0; i < S; i += 3) { x.fillStyle = '#000000'; x.fillRect(i, 0, 1, S); }
+    x.globalAlpha = 1;
+  } else if (kind === 'asphalt') {
+    ipSpeckle(x, S, 700, '#111417', ipShade(base, 1.3), 1.2);
+    for (let i = 0; i < 3; i++) {
+      const px = Math.random() * S, py = Math.random() * S, r = 24 + Math.random() * 40;
+      const g = x.createRadialGradient(px, py, 0, px, py, r);
+      g.addColorStop(0, 'rgba(12,12,14,0.42)');
+      g.addColorStop(1, 'rgba(12,12,14,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, Math.PI * 2); x.fill();
+    }
+  }
+  return ipTiled(c);
+}
+
 /* ---------- an interaction you can trigger with E ---------- */
 class PropAction {
   constructor(o) {
@@ -11309,17 +11466,24 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
   };
 
   /* ---------------- floor ---------------- */
-  const floor = new T.Mesh(new T.PlaneGeometry(w, d),
-    new T.MeshStandardMaterial({ color: cfg.floor, roughness: cfg.floorRough ?? 0.7 }));
+  let floorMat;
+  if (cfg.floorTex) {
+    const ft = ipSurface(cfg.floorTex, cfg.floor, { n: cfg.floorTexN });
+    ft.repeat.set(w / (cfg.floorTile || 3.2), d / (cfg.floorTile || 3.2));
+    floorMat = new T.MeshStandardMaterial({ map: ft, color: 0xffffff, roughness: cfg.floorRough ?? 0.7 });
+  } else {
+    floorMat = new T.MeshStandardMaterial({ color: cfg.floor, roughness: cfg.floorRough ?? 0.7 });
+  }
+  const floor = new T.Mesh(new T.PlaneGeometry(w, d), floorMat);
   floor.rotation.x = -Math.PI / 2;
-  floor.position.y = 0.02;
+  floor.position.y = 0.07;   /* above the lot's ground plane, which was covering it */
   floor.receiveShadow = true;
   group.add(floor);
   for (const a of (cfg.floorAccents || [])) {
     const p = new T.Mesh(new T.PlaneGeometry(a.w, a.d),
       new T.MeshStandardMaterial({ color: a.color, roughness: a.rough ?? 0.6 }));
     p.rotation.x = -Math.PI / 2;
-    p.position.set(a.x, 0.028 + (a.lift || 0), a.z);
+    p.position.set(a.x, 0.078 + (a.lift || 0), a.z);
     p.receiveShadow = true;
     group.add(p);
   }
@@ -11334,10 +11498,12 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
        below it is filled back in right after the walls go up */
     (gaps[win.side] || gaps.back).push({ at: win.at, w: win.w, h: (win.y ?? 1.0) + win.h });
   }
-  buildWall(ctx, { cx: 0, cz: d / 2 - TH / 2, len: w, along: 'x', thick: TH, h: H, color: cfg.wall, gaps: gaps.front });
-  buildWall(ctx, { cx: 0, cz: -d / 2 + TH / 2, len: w, along: 'x', thick: TH, h: H, color: cfg.wall, gaps: gaps.back });
-  buildWall(ctx, { cx: -w / 2 + TH / 2, cz: 0, len: d, along: 'z', thick: TH, h: H, color: cfg.wall, gaps: gaps.left });
-  buildWall(ctx, { cx: w / 2 - TH / 2, cz: 0, len: d, along: 'z', thick: TH, h: H, color: cfg.wall, gaps: gaps.right });
+  const wallTex = cfg.wallTex ? ipSurface(cfg.wallTex, cfg.wall) : null;
+  const wallTile = cfg.wallTile || 2.2;
+  buildWall(ctx, { cx: 0, cz: d / 2 - TH / 2, len: w, along: 'x', thick: TH, h: H, color: cfg.wall, gaps: gaps.front, tex: wallTex, texTile: wallTile });
+  buildWall(ctx, { cx: 0, cz: -d / 2 + TH / 2, len: w, along: 'x', thick: TH, h: H, color: cfg.wall, gaps: gaps.back, tex: wallTex, texTile: wallTile });
+  buildWall(ctx, { cx: -w / 2 + TH / 2, cz: 0, len: d, along: 'z', thick: TH, h: H, color: cfg.wall, gaps: gaps.left, tex: wallTex, texTile: wallTile });
+  buildWall(ctx, { cx: w / 2 - TH / 2, cz: 0, len: d, along: 'z', thick: TH, h: H, color: cfg.wall, gaps: gaps.right, tex: wallTex, texTile: wallTile });
 
   /* window glass, sill below it, frame bars */
   const glassMat = new T.MeshStandardMaterial({ color: 0xbfe8ff, roughness: 0.06, metalness: 0.15, transparent: true, opacity: 0.3 });
@@ -11386,6 +11552,16 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
     new T.MeshStandardMaterial({ color: cfg.ceiling || 0xf2efe6, roughness: 0.95, side: T.DoubleSide }));
   ceil.rotation.x = Math.PI / 2;
   ceil.position.y = H;
+  /* the roof right above it was shadowing the ceiling and the shadow map left
+     acne all over it: every room had a black speckled lid. No shadow receipt
+     up there, and the ceiling reads as the pale surface it is. */
+  ceil.receiveShadow = false;
+  /* a stray map made every ceiling the same dark speckled lid; the room's own
+     ceiling colour wins, and the plane sits just under the roof slab so the
+     roof's underside cannot show through */
+  ceil.material.map = null;
+  ceil.material.needsUpdate = true;
+  ceil.position.y = H - 0.04;
   ceil.userData.roof = true;
   group.add(ceil);
   const roof = new T.Mesh(new T.BoxGeometry(w + 0.6, 0.32, d + 0.6),
@@ -11824,9 +12000,58 @@ function pCabinet(R, x, z, rot, w, h, d, col = IPAL.woodDark, opts = {}) {
 }
 
 /* shop shelving with rows of stock - open frame, stock on the boards */
-function pShelf(R, x, z, rot, w, h, d, levels = 3, stock = [0xe8402c, 0xf0c94a, 0x35b58a, 0x39e0ff, 0xff7a3d]) {
+function pShelf(R, x, z, rot, w, h, d, levels = 3, stock = [0xe8402c, 0xf0c94a, 0x35b58a, 0x39e0ff, 0xff7a3d], opts = {}) {
   R.frame(x, z, rot, () => {
     const t = 0.07;
+    if (opts.open) {
+      /* a shop gondola: a spine down the middle and both long faces open, so
+         the goods face the shopper. Closed side panels made every shelf a
+         blank white box with stock hidden inside. */
+      R.box(0, h / 2, 0, 0.1, h, d, 0xb0b4b8);
+      /* slim corner posts instead of full-width end panels: the ends used to be
+         1.5 m x 2 m grey slabs that blocked the whole aisle from the door */
+      for (const sz of [-1, 1]) for (const sx of [-1, 1]) {
+        R.box(sx * (w / 2 - 0.05), h / 2, sz * (d / 2 - 0.05), 0.1, h, 0.1, 0xb0b4b8);
+      }
+      R.box(0, h, 0, w + 0.06, 0.06, d + 0.06, 0xc8ccd0);
+      R.box(0, 0.06, 0, w, 0.12, d, 0xb0b4b8);
+      /* an end display facing the walkway, so the shelf end is not a blank */
+      for (let l = 0; l < 2; l++) {
+        for (const sz of [-1, 1]) {
+          for (let i = 0; i < 3; i++) {
+            R.box(-w * 0.3 + i * w * 0.3, 0.55 + l * 0.75, sz * (d / 2 + 0.02), w * 0.24, 0.24, 0.14,
+              stock[(i + l + (sz > 0 ? 2 : 0)) % stock.length]);
+          }
+        }
+      }
+      for (let l = 0; l <= levels; l++) {
+        const y = 0.1 + l * ((h - 0.2) / levels);
+        R.box(0, y, 0, w, 0.05, d - t, 0xb8bcc0);
+        if (l < levels) {
+          const n = Math.max(2, Math.round(d / 0.28));
+          const step = (d - 2 * t) / n;
+          for (let i = 0; i < n; i++) {
+            const pz = -d / 2 + t + step * (i + 0.5);
+            for (const sx of [-1, 1]) {
+              const bh = 0.13 + ((i + l + (sx > 0 ? 1 : 0)) % 4) * 0.05;
+              const col = stock[(i * 3 + (sx > 0 ? 2 : 0) + l) % stock.length];
+              R.box(sx * (w * 0.21), y + 0.055 + bh / 2, pz, w * 0.32, bh, step * 0.72, col);
+              /* every packet carries a label: a pale panel on the face, and a
+                 colour strip on some. Plain colour blocks read as blocks. */
+              const lx = sx * (w * 0.21 + w * 0.161);
+              R.box(lx, y + 0.055 + bh * 0.62, pz, 0.014, bh * 0.34, step * 0.46, 0xf7f4ea);
+              if ((i + l) % 3 === 0) {
+                R.box(lx, y + 0.055 + bh * 0.26, pz, 0.016, bh * 0.18, step * 0.5,
+                  stock[(i + l + 3) % stock.length]);
+              }
+            }
+          }
+          /* a thin price rail on both faces */
+          for (const sx of [-1, 1]) R.box(sx * (w * 0.45), y + 0.02, 0, 0.02, 0.05, d - t, 0x8f959b);
+        }
+      }
+      return;
+    }
     for (const s of [-1, 1]) R.box(s * (w / 2 - t / 2), h / 2, 0, t, h, d, 0xc8ccd0);
     R.box(0, h / 2, -d / 2 + t / 2, w, h, t, 0xb0b4b8);
     R.box(0, h, 0, w + 0.05, 0.06, d + 0.05, 0xc8ccd0);
@@ -11835,11 +12060,21 @@ function pShelf(R, x, z, rot, w, h, d, levels = 3, stock = [0xe8402c, 0xf0c94a, 
       const y = 0.1 + l * ((h - 0.2) / levels);
       R.box(0, y, 0, w - 2 * t, 0.05, d - t, 0xb8bcc0);
       if (l < levels) {
-        const n = Math.max(2, Math.round(w / 0.36));
+        /* goods run the LENGTH of the shelf on both faces. They used to be
+           spread across the shelf's width only, so a 5 m shop shelf showed
+           goods on one 1.5 m band and bare boards for the rest. */
+        const n = Math.max(2, Math.round(d / 0.36));
+        const step = (d - 2 * t) / n;
         for (let i = 0; i < n; i++) {
-          const px = -w / 2 + t + ((w - 2 * t) / n) * (i + 0.5);
-          R.box(px, y + 0.19, 0, 0.26, 0.3, d * 0.66, stock[(i + l) % stock.length]);
+          const pz = -d / 2 + t + step * (i + 0.5);
+          for (const sx of [-1, 1]) {
+            const bh = 0.2 + ((i + l + (sx > 0 ? 1 : 0)) % 3) * 0.07;
+            R.box(sx * w * 0.21, y + 0.03 + bh / 2, pz, w * 0.36, bh, step * 0.78,
+              stock[(i * 2 + (sx > 0 ? 1 : 0) + l) % stock.length]);
+          }
         }
+        /* a price rail along the shelf edge */
+        for (const sx of [-1, 1]) R.box(sx * (w / 2 - t + 0.02), y + 0.03, 0, 0.03, 0.1, d - t, 0xf2f2ee);
       }
     }
   });
@@ -12675,7 +12910,8 @@ function buildStore(scene, spec, game) {
   return makeRoom(scene, spec, game, {
     kind: 'store', label: 'Kirana store',
     w: 14.2, d: 12.5, h: 3.4,
-    wall: 0xe4e8e2, floor: 0xd0ccc0, floorRough: 0.55,
+    wall: 0xefe6d4, floor: 0xded6c4, floorRough: 0.5,
+    wallTex: 'tile', wallTile: 1.5, floorTex: 'chequer', floorTile: 2.8, floorTexN: 2, ceiling: 0xf2e8d2,
     roof: 0x6e7278, parapet: 0xd8d4c8,
     doorX: -4.4, doorW: 1.3, doorH: 2.4, doorColor: 0x2f6a4a, doorFrame: 0x1a1c20, doorGlass: true,
     sign: { text: 'KIRANA', bg: '#0b2a18', fg: '#a0ffa0', w: 3.2, sub: 'PROVISION STORE' },
@@ -12686,14 +12922,20 @@ function buildStore(scene, spec, game) {
     ],
     fixtures: [[-3.6, 2.4, 1.2, 1.2], [0.2, 2.4, 1.2, 1.2], [3.4, 2.4, 1.2, 1.2],
       [-3.6, -2.0, 1.2, 1.2], [0.2, -2.0, 1.2, 1.2]],
-    lights: [[-3.0, 2.6, 40, 18], [2.6, 2.6, 40, 18], [-2.0, -3.4, 32, 16]],
+    lights: [[-3.0, 2.4, 15, 15], [2.6, 2.4, 15, 15], [-2.0, -3.4, 12, 13]],
+    lightColor: 0xffdcae,
     floorAccents: [{ x: 0, z: 4.6, w: 11.0, d: 2.4, color: 0xbdb8a8, rough: 0.6 }]
   }, (R) => {
+    /* the shop's own tube lights, hung just under the ceiling */
+    for (const [lx, lz] of [[-3.6, 2.4], [0.2, 2.4], [-3.6, -2.0], [3.4, -2.0]]) {
+      R.glow(lx, R.h - 0.12, lz, 1.9, 0.07, 0.16, 0xfff6e0);
+      R.box(lx, R.h - 0.06, lz, 2.0, 0.06, 0.22, 0xd8dce0);
+    }
     /* three shelf aisles with a walkway between them */
     const aisleX = [-4.4, -1.6, 1.2];
     for (let i = 0; i < aisleX.length; i++) {
       pShelf(R, aisleX[i], -0.4, 0, 1.5, 2.0, 5.2, 3,
-        [0xe8402c, 0xf0c94a, 0x35b58a, 0x39e0ff, 0xff7a3d, 0x9b59b6]);
+        [0xe8402c, 0xf0c94a, 0x35b58a, 0x39e0ff, 0xff7a3d, 0x9b59b6, 0xd94f4f, 0xf2f2ee], { open: true });
     }
     /* drinks chiller along the back wall */
     R.box(4.6, 1.0, -6.0, 3.4, 2.0, 0.85, 0x1f2a33);
@@ -12705,10 +12947,38 @@ function buildStore(scene, spec, game) {
       }
     }
     R.block(4.6, -6.0, 3.4, 0.9, 2.0);
-    /* counter + till near the door */
-    pCounter(R, 4.4, 4.4, 0, 4.2, 0.95, 0.96, 0x8a6a4a, 0xd8d4c8);
-    R.box(3.0, 1.2, 4.4, 0.55, 0.4, 0.45, 0x2a2d31);
-    R.box(3.0, 1.42, 4.34, 0.38, 0.16, 0.03, 0x39e0ff);
+    /* counter + till near the door: wooden front with a kick rail, stone top,
+       a glass sweet case and the till. It used to be one black box. */
+    R.box(4.4, 0.44, 4.4, 4.2, 0.88, 0.9, 0x8a6a4a);
+    for (let i = 0; i < 6; i++) R.box(2.6 + i * 0.72, 0.44, 3.94, 0.5, 0.74, 0.03, 0x9a7a56);
+    R.box(4.4, 0.06, 4.4, 4.3, 0.08, 1.02, 0xd8d4c8);     /* stone top */
+    R.box(4.4, 0.06, 3.9, 4.3, 0.2, 0.05, 0x6b4a2b);      /* kick rail */
+    /* glass sweet case */
+    const caseGlass = new T.MeshStandardMaterial({ color: 0xdfeef6, roughness: 0.06, metalness: 0.2, transparent: true, opacity: 0.22 });
+    const caseBox = new T.Mesh(new T.BoxGeometry(1.5, 0.52, 0.62), caseGlass);
+    caseBox.position.set(5.2, 1.36, 4.4);
+    R.mesh(caseBox);
+    /* frame edges so the glass reads as a box, not a smear */
+    for (const sy of [1.1, 1.62]) R.box(5.2, sy, 4.4, 1.54, 0.04, 0.66, 0x9aa3ab);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      R.box(5.2 + sx * 0.75, 1.36, 4.4 + sz * 0.31, 0.04, 0.52, 0.04, 0x9aa3ab);
+    }
+    for (let i = 0; i < 6; i++) {
+      R.box(4.6 + i * 0.24, 1.2, 4.4, 0.2, 0.14, 0.4,
+        [0xf0c94a, 0xe8402c, 0xd9a52a, 0x9b59b6, 0x35b58a, 0xff7a3d][i]);
+    }
+    /* hanging strips of sachets above the counter */
+    R.box(4.4, 2.35, 3.95, 3.6, 0.03, 0.03, 0x9aa3ab);
+    for (let i = 0; i < 12; i++) {
+      R.box(2.7 + i * 0.3, 2.1, 3.95, 0.22, 0.36, 0.04,
+        [0xe8402c, 0x2f6fd0, 0xf0c94a, 0x35b58a][i % 4]);
+    }
+    /* the till: grey body, lit screen, drawer front and a receipt printer */
+    R.box(3.0, 1.18, 4.4, 0.4, 0.34, 0.34, 0x3a3f45);
+    R.box(3.0, 1.2, 4.22, 0.3, 0.2, 0.02, 0x39e0ff);
+    R.box(3.0, 1.02, 4.4, 0.44, 0.12, 0.36, 0x9aa3ab);
+    R.box(2.66, 1.1, 4.4, 0.16, 0.2, 0.3, 0x2a2d31);
+    R.box(2.66, 1.22, 4.4, 0.14, 0.03, 0.24, 0xf2f2ee);
     const tillDrawer = new T.Mesh(new T.BoxGeometry(0.5, 0.1, 0.4), new T.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.6 }));
     tillDrawer.position.set(3.0, 1.0, 4.7);
     R.mesh(tillDrawer);
@@ -13044,6 +13314,7 @@ function buildGarage(scene, spec, game) {
     kind: 'garage', label: 'Garage',
     w: 15.4, d: 13, h: 4.4,
     wall: 0x8f959b, floor: 0x55595e, floorRough: 0.9,
+    wallTex: 'panel', wallTile: 2.6, floorTex: 'asphalt', floorTile: 3.6,
     roof: 0x3a3f45, parapet: 0x6e7278, cornice: 0x6e7278,
     doorX: 0, doorW: 3.8, doorH: 3.2, doorKind: 'roller', doorColor: 0x9aa3ab, doorFrame: 0x3a3f45,
     doorRange: 5.0,
@@ -13069,21 +13340,40 @@ function buildGarage(scene, spec, game) {
     platform.position.set(0, 0.2, -1.4);
     platform.castShadow = true;
     liftGroup.add(platform);
-    const carBody = new T.Mesh(new T.BoxGeometry(1.9, 0.75, 4.3),
-      new T.MeshStandardMaterial({ color: 0xd94f4f, roughness: 0.35, metalness: 0.35 }));
-    carBody.position.set(0, 0.72, -1.4);
-    carBody.castShadow = true;
-    liftGroup.add(carBody);
-    const carTop = new T.Mesh(new T.BoxGeometry(1.7, 0.6, 2.2),
-      new T.MeshStandardMaterial({ color: 0x2a3a44, roughness: 0.2, metalness: 0.3 }));
-    carTop.position.set(0, 1.4, -1.6);
-    liftGroup.add(carTop);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      const wheel = new T.Mesh(new T.CylinderGeometry(0.34, 0.34, 0.24, 12),
-        new T.MeshStandardMaterial({ color: 0x14161a, roughness: 0.9 }));
+    /* a car on the lift, built as a silhouette rather than one slab: sills,
+       bonnet, cabin with a glass band, boot and four wheels with hubs */
+    const carG = new T.Group();
+    carG.position.set(0, 0.2, -1.4);
+    liftGroup.add(carG);
+    const paint = new T.MeshStandardMaterial({ color: 0xc0342c, roughness: 0.32, metalness: 0.45 });
+    const glass = new T.MeshStandardMaterial({ color: 0x1c2a33, roughness: 0.12, metalness: 0.5 });
+    const trim = new T.MeshStandardMaterial({ color: 0x22262a, roughness: 0.7, metalness: 0.3 });
+    const add = (bw, bh, bd, y, z, mat) => {
+      const m = new T.Mesh(new T.BoxGeometry(bw, bh, bd), mat);
+      m.position.set(0, y, z);
+      m.castShadow = true;
+      carG.add(m);
+      return m;
+    };
+    add(1.86, 0.40, 4.20, 0.44, 0, paint);            /* sills / lower body */
+    add(1.80, 0.20, 1.36, 0.72, -1.42, paint);        /* bonnet */
+    add(1.80, 0.18, 1.02, 0.71, 1.52, paint);         /* boot */
+    add(1.70, 0.42, 1.92, 0.94, -0.10, glass);        /* glasshouse */
+    add(1.62, 0.16, 1.80, 1.17, -0.10, paint);        /* roof */
+    add(1.88, 0.10, 0.16, 0.40, -2.12, trim);         /* front bumper */
+    add(1.88, 0.10, 0.16, 0.40, 2.02, trim);          /* rear bumper */
+    for (const sx of [-1, 1]) for (const sz of [-1.42, 1.36]) {
+      const wheel = new T.Mesh(new T.CylinderGeometry(0.36, 0.36, 0.26, 14),
+        new T.MeshStandardMaterial({ color: 0x121417, roughness: 0.92 }));
       wheel.rotation.z = Math.PI / 2;
-      wheel.position.set(sx * 0.92, 0.45, -1.4 + sz * 1.4);
-      liftGroup.add(wheel);
+      wheel.position.set(sx * 0.86, 0.36, sz);
+      wheel.castShadow = true;
+      carG.add(wheel);
+      const hub = new T.Mesh(new T.CylinderGeometry(0.19, 0.19, 0.28, 12),
+        new T.MeshStandardMaterial({ color: 0x9aa3ab, roughness: 0.35, metalness: 0.7 }));
+      hub.rotation.z = Math.PI / 2;
+      hub.position.set(sx * 0.87, 0.36, sz);
+      carG.add(hub);
     }
     /* tyre rack on the right wall */
     R.box(7.0, 1.2, 2.4, 0.8, 2.4, 3.6, 0x3a3f45);
@@ -13097,10 +13387,17 @@ function buildGarage(scene, spec, game) {
       }
     }
     R.block(7.0, 2.4, 0.85, 3.6, 2.4);
-    /* tool wall: pegboard with wrenches */
-    R.box(-7.4, 1.9, 1.0, 0.12, 1.6, 4.0, 0x6e7278);
+    /* tool wall: pegboard with wrenches. It used to sit at x -7.4, outside the
+       room's own wall, so it read as a grey rectangle floating in the air. */
+    const pegX = -(R.w / 2 - 0.30);
+    const pegZ = 2.3;                       /* clear of the window at z -2..0 */
+    R.box(pegX, 1.9, pegZ, 0.10, 1.6, 3.2, 0x6e7278);
+    R.box(pegX + 0.06, 1.9, pegZ, 0.04, 1.68, 3.28, 0x4a4e53);
+    for (const bz of [pegZ - 1.5, pegZ + 1.5]) {
+      R.box(pegX + 0.09, 1.9, bz, 0.06, 1.7, 0.09, 0x9aa3ab);
+    }
     for (let i = 0; i < 9; i++) {
-      R.box(-7.3, 1.5 + (i % 3) * 0.42, -0.7 + Math.floor(i / 3) * 1.2, 0.06, 0.34, 0.08, 0xb9c3c8);
+      R.box(pegX + 0.08, 1.5 + (i % 3) * 0.42, pegZ - 1.0 + Math.floor(i / 3) * 1.0, 0.05, 0.34, 0.08, 0xb9c3c8);
     }
     /* workbench + vice + toolbox */
     pCounter(R, -6.4, -3.4, Math.PI / 2, 3.4, 0.7, 0.92, 0x6b4a2b, 0x9aa3ab);
