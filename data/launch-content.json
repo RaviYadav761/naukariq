@@ -2127,5 +2127,653 @@
   "who": "People who read Hacker News for the links and find the site's own styling and metadata distracting.",
   "take": "Removing everything but the list is a real preference, not a feature, and the page is consistent about it. What it cannot do is filter what gets posted, so unslop here means the page rather than the stories.",
   "checked": "2026-12-14"
+ },
+ "luciole-mono": {
+  "what": "A monospaced cut of Luciole, the typeface made for readers with low vision. Every character sits on a fixed grid so the letterforms work in a terminal or a code editor.",
+  "maker": "Laurent Bourcellier and Jonathan Perez at the CTRDV, the team behind Luciole (typographies.fr). The page names both.",
+  "does": [
+   "Regular, bold, italic and bold italic, all on one fixed grid",
+   "Zero is slashed and narrower than the O; i, j and l are redrawn with serifs so they fill their cell and stop blurring into 1 and |",
+   "Preview samples for shell, Git, Python, Rust, TypeScript and a server log",
+   "Six preview themes from classic xterm to Solarized, Gruvbox and Dracula",
+   "11 pt is called out as the crisp size"
+  ],
+  "who": "Developers who already read in Luciole, or anyone who wants a low-vision letterform in the terminal.",
+  "take": "The page makes its own case honestly: it says Atkinson Hyperlegible Mono already exists and is excellent, so this is for people who prefer Luciole's shapes rather than a new accessibility claim. No licence and no download link are stated on the page.",
+  "checked": "2026-12-16"
+ },
+ "open-source-guitar-practice-studio-with-stem-extraction": {
+  "what": "A free, open-source practice studio for guitar and bass: it splits a song into stems on your own machine, writes tabs, and runs amp models, in the browser or as a desktop app.",
+  "maker": "Published at guitarist.tools. The page does not name an individual developer.",
+  "does": [
+   "Separates vocals, drums, bass and lead/rhythm guitar locally, not on a server",
+   "Smart metronome that follows the track's real tempo bar by bar",
+   "Tab editor for 4 to 8 string instruments, plus 14 practice drills",
+   "Live NAM amp rigs",
+   "Named markers, saved loop sections, custom cover artwork",
+   "Web version and desktop builds for macOS, Windows and Linux, plus iOS and Android"
+  ],
+  "who": "Guitar and bass players who practise over recordings and want stems, tabs and amp tone in one place without a subscription.",
+  "take": "Offline stem separation is the real difference: a practice session does not depend on an API quota or an upload. The page is served in 11 languages.",
+  "checked": "2026-12-16"
+ },
+ "genspark": {
+  "what": "An all-in-one AI agent workspace: one agent that researches, makes slides, docs and sheets, generates images and video, and can place phone calls.",
+  "maker": "Genspark. The company's own site answered with a Cloudflare check page instead of content, so this comes from the toolhype listing.",
+  "does": [
+   "Super Agent research",
+   "Slides, documents and sheets from one request",
+   "Image and video generation",
+   "Phone calls placed on your behalf"
+  ],
+  "who": "People who want a finished deliverable rather than a chat answer.",
+  "take": "The listing calls it freemium and gives it a 47/100 X buzz score from 444 posts in the seven days to 11 December. Pricing, limits and anything on the vendor's own page are unverified because that page could not be read.",
+  "checked": "2026-12-16"
+ },
+ "orca": {
+  "what": "An agent development environment: it runs coding agents such as Claude Code and Codex side by side, each in its own git worktree, with bots that take jobs from Slack, Linear or GitHub.",
+  "maker": "Orca (orca.dev). The site links to a GitHub repository and to downloads for macOS, Windows and Linux.",
+  "does": [
+   "Runs several coding agents in parallel, each in its own worktree",
+   "Bots that take a job from Slack, Linear or GitHub and hand it back when a person is needed",
+   "Mobile companion apps for iOS and Android, and an Android APK",
+   "Enterprise tier listed alongside Bots, Docs and Changelog"
+  ],
+  "who": "Developers already running more than one coding agent who want them side by side with a review point.",
+  "take": "The bots angle is what is new here: work arrives from the tools a team already uses and the agent comes back when it needs a person. Pricing is not stated on the landing page.",
+  "checked": "2026-12-16"
+ },
+ "viktor": {
+  "what": "An AI agent that works inside Slack, Microsoft Teams and email, connects to other tools and reports back on what it did.",
+  "maker": "Viktor (viktor.com). The site states a $2B valuation ten months after launch, in a Series B led by DST Global; that is the company's own claim and has not been checked elsewhere.",
+  "does": [
+   "Lives in Slack, Microsoft Teams and email",
+   "Connects to more than 9,800 tools",
+   "Runs tools that have no API",
+   "Reports results back to the team",
+   "Writes code and handles email as named jobs"
+  ],
+  "who": "Teams that want an agent inside the chat they already use rather than another dashboard.",
+  "take": "The pitch is deliberately not a tool but a hire, and the pricing to match is not shown on the landing page. The valuation figure is marketing copy on the company's own site.",
+  "checked": "2026-12-16"
+ },
+ "alter-yc-s25": {
+  "what": "A credential and access layer for AI agents: a vault for OAuth tokens and API keys, a policy engine, per-agent identities, and a human approval step for sensitive calls.",
+  "maker": "Alter (alterauth.com), listed as a Y Combinator S25 company.",
+  "does": [
+   "Credential vault for OAuth tokens and managed API keys",
+   "Policy engine that denies by default, down to the individual parameter",
+   "Per-agent keys with delegation and identity-provider integration",
+   "Sensitive calls wait for a named approver",
+   "Tamper-evident audit record with evidence on demand",
+   "130+ integrations"
+  ],
+  "who": "Teams putting agents into client or customer accounts who need per-call control and an audit trail.",
+  "take": "It positions itself as privileged access management for agents rather than another key store, and the approval step plus per-parameter policy is what separates the two. Pricing is not stated on the page.",
+  "checked": "2026-12-16"
+ },
+ "relai-agent-eval-loop": {
+  "what": "An open-source plugin for coding agents that turns requirements, traces and expert feedback into executable evals, then improves the agent against them.",
+  "maker": "RELAI (relai.ai). The plugin source is at github.com/relai-ai/agent-eval-loop.",
+  "does": [
+   "Installs as a plugin into Claude Code and Codex",
+   "Builds evals from requirements, run traces and human feedback",
+   "Runs the agent against those evals so a change can be measured rather than eyeballed"
+  ],
+  "who": "People running coding agents who want a measured improvement loop.",
+  "take": "Install is two commands per agent, a marketplace add then an install, per the page. Licence and pricing are not stated on the landing page.",
+  "checked": "2026-12-16"
+ },
+ "freehand": {
+  "what": "A Microsoft Research project on agent harnesses. Its claim is that preset workflows help a weak model and cage a strong one, so it ships a harness that decides almost nothing for the model.",
+  "maker": "A Microsoft Research team with academic co-authors from Xi'an Jiaotong, Zhejiang and Fudan universities; first author Zezi Zeng, page dated December 2026.",
+  "does": [
+   "A paper plus code",
+   "Prompt is about 200 words and describes only how the runtime works: no workflows, no behavioural rules",
+   "One bash interface where the model sets each command's timeout and writes its own scripts",
+   "The model keeps its own memory and is given a cost meter"
+  ],
+  "who": "People building or choosing an agent harness, not end users looking for a product.",
+  "take": "The result it reports: better than the first-party harness of Codex, Claude Code and Gemini CLI in all 11 settings, by 5.1 points on average at 45% lower cost, and 17-62% faster in a side-by-side rerun, while weaker models still do better in the first-party harnesses. Those are the authors' numbers from their own paper.",
+  "checked": "2026-12-16"
+ },
+ "redis-city": {
+  "what": "An interactive 3D model of Redis: each component links to the source, and a console lets you run your own commands and watch the execution flow.",
+  "maker": "poltora (poltora.dev). In the Hacker News thread the author says most of the frontend was built with LLMs.",
+  "does": [
+   "3D map of Redis components",
+   "Each component links to the source code by line",
+   "Console for entering commands and following the execution"
+  ],
+  "who": "People learning how Redis works inside.",
+  "take": "The page itself is JavaScript-only and returned no readable text, so this comes from the Show HN post and the author's replies. Free to open, no account mentioned.",
+  "checked": "2026-12-16"
+ },
+ "weedout": {
+  "what": "A Safari extension for macOS that removes videos YouTube labels as made with AI from the home feed, search, related videos, playlists and Shorts.",
+  "maker": "masteranza, published as a project page on GitHub Pages.",
+  "does": [
+   "Filters AI-labelled videos out of home, search, related videos, playlists and Shorts shelves",
+   "Optional auto-skip of AI-labelled Shorts",
+   "Dim mode wilts them in place instead of removing them",
+   "No blocking screens"
+  ],
+  "who": "Mac users who want AI-generated videos out of their YouTube feed.",
+  "take": "It is a one-time purchase, $1.99 on the Mac App Store, for macOS 13 and later, with no subscription. The page says a labelled video is gone in about half a second and cached ones never appear.",
+  "checked": "2026-12-16"
+ },
+ "lieflat-less-ai-tone": {
+  "what": "A writing skill that rewrites text to strip AI-sounding patterns, built on a study of 5.2 million Chinese characters and 500,000 human judgments.",
+  "maker": "lieflat.work, where the page sits alongside several other lieflat skills.",
+  "does": [
+   "Measures AI writing patterns through linguistic experiments",
+   "Rewrites text to keep the meaning while removing the tone",
+   "Ships as part of a larger resource pack of lieflat skills"
+  ],
+  "who": "Writers working in Chinese who want an AI-assisted draft to read less machine-made.",
+  "take": "The evidence base is the unusual part: 5.2 million characters and 500,000 judgments, per the page. The listing reports 10,600 GitHub stars. Support for English is not stated.",
+  "checked": "2026-12-16"
+ },
+ "hackerhack": {
+  "what": "An aggregator of posts that were themselves posted to Hacker News, described by its maker as HackerBooks but for posts.",
+  "maker": "Posted to Hacker News by the user mw888, who added that no AI was used to build it.",
+  "does": [
+   "Collects Hacker News posts that other Hacker News posts mention",
+   "Sits alongside the same maker's other aggregators, HackerBooks, HackerTube and Wikihack"
+  ],
+  "who": "People who like following what Hacker News readers keep recommending to each other.",
+  "take": "There is no separate product page, so this entry points at the Hacker News thread (185 points, 43 days before this check) rather than reviewing a site.",
+  "checked": "2026-12-16"
+ },
+ "zero-c": {
+  "what": "A fork of bflat that compiles C# and F# into a small native program: no .NET runtime, no garbage collector, nothing to install on the machine that runs it.",
+  "maker": "Published by onurgumus on GitHub Pages. The project describes itself as a fork of bflat.",
+  "does": [
+   "Compiles C# and F# straight into a native binary",
+   "Keeps the language's syntax, type checking and generics: C# records and pattern matching, F# unions, active patterns and units of measure",
+   "Ordinary code works as written: new, lists, dictionaries and strings, with memory freed when the program ends",
+   "When memory matters, a scope frees everything allocated inside it on exit",
+   "Targets run from Linux down to a 386"
+  ],
+  "who": "People who want C# or F# without shipping a runtime alongside it.",
+  "take": "The site is documentation (Get started, Tutorial, Concepts, Reference) rather than a product page, and the text read does not state a licence or a release download.",
+  "checked": "2026-12-16"
+ },
+ "dragdropmath": {
+  "what": "Algebra done by hand: you drag any part of an expression and the rest rearranges, so a solving step is a movement rather than a typed command.",
+  "maker": "Not stated. The site is JavaScript-only and returned no readable text.",
+  "does": [
+   "Not stated; the page could not be read, so this entry rests on the listing only"
+  ],
+  "who": "Not stated.",
+  "take": "The listing is all there is to go on: 182 Hacker News points on 27 November. Nothing here is confirmed from the product itself, and the domain's Tranco popularity rank is #3,915,181.",
+  "checked": "2026-12-16"
+ },
+ "soduwork": {
+  "what": "An AI-native collaboration platform for companies: people set the standard, agents do the work, and the result is accepted against evidence.",
+  "maker": "SoduWork (soduwork.ai); the open-source build is at github.com/mdiri-ai/SoduWork. The site is written in Chinese and English.",
+  "does": [
+   "Several agents working together on one job, on cloud or local models",
+   "Connects enterprise chat and knowledge tools: WeCom, DingTalk and Feishu",
+   "Ships finished files rather than chat replies: docx, xlsx, pptx and code",
+   "Turns a working method into a reusable plugin",
+   "Default workspace and permissions per model"
+  ],
+  "who": "Companies that want agents delivering accepted work inside tools their staff already use.",
+  "take": "The phrasing is the product's own: define the standard, let the agent deliver, accept against evidence. The listing reports 10,488 GitHub stars and the page offers a download plus an open-source build, but pricing is not stated in the text read.",
+  "checked": "2026-12-16"
+ },
+ "high-quality-duck-audio-synthesizer": {
+  "what": "A duck pond you listen to: a small flock of mallards, where every quack is synthesized live and heard from where you stand on the bank.",
+  "maker": "celphase, published as a project page on GitHub Pages.",
+  "does": [
+   "Three hens, two drakes and two broods of ducklings, no recordings",
+   "Sound is synthesized as it happens, positioned by your distance from the bird",
+   "Peas to throw, a headphone mode, and rings at 5, 10, 20 and 40 metres",
+   "Space bar pauses"
+  ],
+  "who": "Anyone who wants to hear spatial audio done properly, or who likes ducks.",
+  "take": "The point is the technique, not the birds: each quack is generated in real time and placed in space, which is why the page tells you to put headphones on. Nothing to install, no account.",
+  "checked": "2026-12-16"
+ },
+ "ai-pose-gallery-zh": {
+  "what": "A Chinese-language reference library for AI image prompts: poses, clothing and portraits collected into one atlas.",
+  "maker": "Published by anhao on GitHub (ai-pose-gallery-zh) with a hosted app at ai-pose-gallery.anhao.app.",
+  "does": [
+   "1,439 sets in the gallery, per the listing",
+   "Three kinds of reference in one place: pose, costume and portrait",
+   "Chinese interface"
+  ],
+  "who": "People writing image prompts in Chinese who want a starting reference instead of describing a pose from scratch.",
+  "take": "The page is a JavaScript app and returned only its title, so the counts come from the listing and the GitHub repository. The listing reports 10,460 GitHub stars.",
+  "checked": "2026-12-16"
+ },
+ "pryzmera": {
+  "what": "A desktop PDF viewer built for very large technical documents: it opens big files fast and keeps panning and zooming smooth.",
+  "maker": "Pryzmera (pryzmera.com), with Windows downloads and a pricing page.",
+  "does": [
+   "Claims documents open up to 10x faster and pages render over 1000x faster than other viewers, the vendor's own benchmark",
+   "Aimed at technical drawings and thousand-page manuals",
+   "Text search, offline activation and documentation on the site"
+  ],
+  "who": "Engineers and drafters who open huge drawings and manuals all day.",
+  "take": "The speed figures are the vendor's own claims on its homepage, not an independent test. It is a paid Windows download with a free 30-day trial; the price itself is not shown in the text read.",
+  "checked": "2026-12-16"
+ },
+ "i-put-employees-inside-s-p-500-market-cap-bubbles": {
+  "what": "A chart of the S&P 500 where each company is a bubble sized by market cap, filled with stick figures standing for employees, so you can see value per worker.",
+  "maker": "Big Whale Hunting (bigwhalehunting.com).",
+  "does": [
+   "Bubble area is proportional to market capitalisation, grouped by sector",
+   "One stick figure per employee, all the same size, so density shows employees per dollar of market cap",
+   "Only companies with at least a set number of employees and a market cap above a threshold appear",
+   "Bubbles crowd with small figures when a company is worth little per worker"
+  ],
+  "who": "People who want to see which companies earn the most per head, at a glance.",
+  "take": "The visual argument is the whole product: a big bubble with a handful of figures is worth a lot per worker, a crowded small one is not. Free to open; the page does not state its data source or the date of the figures in the text read.",
+  "checked": "2026-12-16"
+ },
+ "firenook": {
+  "what": "A drop-in replacement for the Firebase emulator suite that runs the same services on the same ports, but faster and with a console and an agent interface on top.",
+  "maker": "Firenook (firenook.dev).",
+  "does": [
+   "Runs Firestore, Authentication, Cloud Storage, Cloud Functions, Pub/Sub, Cloud Tasks, Eventarc and Extensions on their usual ports",
+   "A console showing every service live on the Emulator UI's port",
+   "An MCP interface exposing 55 tools over the running emulators",
+   "A compatibility page that says what each service covers and what it does not",
+   "Benchmarks measured on a real application, compared side by side with the official suite"
+  ],
+  "who": "Teams developing against Firebase locally who are tired of how slow the official emulators are.",
+  "take": "The honesty is unusual: the site has a page listing what each service does not cover, next to the benchmark and the comparison with the official suite. Pricing is not stated in the text read.",
+  "checked": "2026-12-16"
+ },
+ "ds-bot": {
+  "what": "An open-source desktop app and plugin for DeepSeek Harness that runs a team of long-lived bots on your own computer for coding, writing, research and email.",
+  "maker": "Fei-Craft on GitHub (Fei-Craft/DS-Bot), with a site at dsbot.app.",
+  "does": [
+   "Runs on Windows, macOS and Linux, local-first",
+   "A team of bots rather than one, with a main bot coordinating",
+   "Gmail access through Google OAuth, used only on your machine, so bots can search, read, draft, organise and send mail when you ask",
+   "Also handles productivity, coding, writing and research"
+  ],
+  "who": "People who want agent helpers running locally on their own machine, with their mail kept on it too.",
+  "take": "The privacy line is explicit: the Gmail API calls are made from your computer, not a server. The listing reports 10,326 GitHub stars; pricing is not stated because the app is open source.",
+  "checked": "2026-12-16"
+ },
+ "the-delightql-query-language": {
+  "what": "A query language that compiles to SQL, with a documented mapping between its own features and the SQL it produces.",
+  "maker": "Published at delightql.org; announced on Lobsters, where it scored 7.",
+  "does": [
+   "Data query, definition and manipulation statements",
+   "A page mapping each language feature to the SQL it targets",
+   "Effects and directives, with sections for what is settled, a known limitation and what is unspecified",
+   "Documentation as a PDF, plus examples and a playground",
+   "A described runtime and a tree normal form"
+  ],
+  "who": "People writing analytical queries who want a smaller, checkable language over SQL.",
+  "take": "The feature-to-SQL mapping and the settled / limitation / unspecified split are the parts worth reading; the author's announcement was a short Lobsters post rather than a launch page.",
+  "checked": "2026-12-16"
+ },
+ "llm-attention-visualization": {
+  "what": "An interactive look at the attention mechanism inside a transformer: which earlier tokens a model draws on while it generates, shown rather than described.",
+  "maker": "Isham Faizal, on his own site ishamf.dev; the page is dated 7 September 2026 and is part of his experiments series.",
+  "does": [
+   "Visualises attention during the generation phase",
+   "Shows how a token's output is weighted across the tokens before it",
+   "Written up as a three-minute read alongside the visualisation"
+  ],
+  "who": "People learning how transformers work who want to see the weighting instead of reading about it.",
+  "take": "It is an explainer with a visualisation, not a tool for inspecting your own model: the page walks through why a model must be selective about which earlier tokens it uses.",
+  "checked": "2026-12-16"
+ },
+ "nx2apple": {
+  "what": "A one-click macOS app for playing your own Switch games on an iPhone or iPad, built on static binary translation and Metal shaders.",
+  "maker": "LNPANDY on GitHub (LNPANDY/NX2Apple); the project page credits nxnative.",
+  "does": [
+   "A compatibility index of 645 profiles for static binary translation and Metal shader pipelines across macOS, iPhone and iPad",
+   "Downloads for macOS on Apple Silicon and for Windows x64",
+   "Binary builds published on GitHub releases",
+   "Page in English and Chinese, with a 10,000-star milestone page"
+  ],
+  "who": "People who own Switch games and want them running on Apple hardware, which is a legally grey area the page does not discuss.",
+  "take": "It reached 10,000 GitHub stars, and the compatibility list is the useful part: 645 profiles is an honest statement of what works and what does not. The page does not say anything about where game files come from.",
+  "checked": "2026-12-16"
+ },
+ "german-enigma-machine-walkthrough": {
+  "what": "A step-by-step walkthrough of how the German Enigma machine turned a typed letter into a different lit letter, and why pressing the same key twice gave a different result.",
+  "maker": "Published at raemond.com, with the source on GitHub.",
+  "does": [
+   "Starts from a battery and a bulb and builds up to the full machine",
+   "Shows the rotor path that makes a letter map to a different one each press",
+   "Sets the machine in its historical use: German armed forces traffic between 1932 and the end of the Second World War"
+  ],
+  "who": "People who want to understand the machine itself rather than the history around it.",
+  "take": "The teaching order is the point: it begins with the simplest electrical circuit and adds one part at a time, so the stepping and the reflector arrive as answers to questions you already have.",
+  "checked": "2026-12-16"
+ },
+ "use-your-openai-subscription-to-create-audiobooks": {
+  "what": "A page that once turned PDFs into MP3 audiobooks; it now forwards to StudyPlayer, an AI audio study player.",
+  "maker": "pdftomp3.com, now pointing at studyplayer.ai.",
+  "does": [
+   "Turns PDFs, textbooks, research papers and study material into spoken audio",
+   "Highlights each sentence as it is read",
+   "Interactive explanations and hands-free questions while listening",
+   "Web and mobile, with existing accounts and credits carried over"
+  ],
+  "who": "Students who would rather listen to their reading than sit with it.",
+  "take": "The launch you are reading about no longer exists in that form: the URL redirects to StudyPlayer and the page tells existing users to sign in there. Treat this as a redirect notice, not a working product page.",
+  "checked": "2026-12-16"
+ },
+ "zcode": {
+  "what": "Z.ai's own coding agent harness for its GLM-5.4 model, with several agents working on one goal inside a desktop app.",
+  "maker": "Z.ai (zai-org on GitHub). The site is in Chinese with an English toggle.",
+  "does": [
+   "Multi-agent collaboration on a single task",
+   "Runs on macOS on Apple Silicon, with other downloads listed",
+   "A workspace and task view, with skills",
+   "The page shows real task logs with timings, from a two-minute fix to a five-hour job"
+  ],
+  "who": "Developers who want to use Z.ai's model in an agent harness rather than through an API.",
+  "take": "The screenshots are unusually concrete: named tasks with elapsed times, including a five-in-a-row game, a site rewrite and a docs search fix. The listing reports 9,170 GitHub stars.",
+  "checked": "2026-12-16"
+ },
+ "a-walkable-3d-art-history-museum-built-from-wikipedia": {
+  "what": "A walkable 3D museum of art history, assembled from Wikipedia and WikiArt, where you move through time from 1500 to 2026.",
+  "maker": "Made by justdataplease.com; the page credits Wikipedia and WikiArt and marks the project for educational use only.",
+  "does": [
+   "Rooms organised by period, with year handles or pinch to travel through time",
+   "A gallery wall, a star map of works, and a list of every artist",
+   "You can make your own room",
+   "Scroll to move, drag to pan"
+  ],
+  "who": "People who want to wander art history rather than search it.",
+  "take": "The credits are explicit and the project asks you to donate to Wikipedia, which is the honest way to ship something built on free knowledge. It is open source per the page.",
+  "checked": "2026-12-16"
+ },
+ "radius": {
+  "what": "A meetup site for finding groups, events and activities in a city, with a live feed of what people near you have just scheduled.",
+  "maker": "Radius (radius.to).",
+  "does": [
+   "City and group pages, plus a near-me view",
+   "An activity feed of new events and new groups",
+   "Event listings with venue, date and how many are going",
+   "Listed cities include New York, London and Toronto, with events in smaller places too"
+  ],
+  "who": "People looking for local groups and events outside the big meetup platforms.",
+  "take": "The feed is the differentiator: it shows small, real listings such as a Sibiu web meetup and a Pittsburgh Star Trek club, which suggests it is not just scraped from the large platforms.",
+  "checked": "2026-12-16"
+ },
+ "logo-design-skill": {
+  "what": "A skill that turns a coding agent into a logo designer, taking a brief through to production-ready SVG files and brand guidelines.",
+  "maker": "kaankiziltug on GitHub; the page sits on designway.md.",
+  "does": [
+   "Asks the right questions, or states its assumptions and moves on",
+   "Maps the category and competitors before drawing",
+   "Produces SVG files and brand guidelines",
+   "Works with Claude, Gemini CLI and Codex"
+  ],
+  "who": "People who need an identity quickly and would rather direct an agent than a designer.",
+  "take": "Free and MIT-licensed, per the page. The listing reports 9,153 GitHub stars; the site also covers websites, slides, email, dashboards and mobile apps as page types.",
+  "checked": "2026-12-16"
+ },
+ "frostyard-github-io": {
+  "what": "WSL-style development on a Linux host: one virtual machine holds systemd-nspawn containers, so each project gets its own machine without a second OS.",
+  "maker": "frostyard, published as documentation on GitHub Pages with the source in frostyard/nsl.",
+  "does": [
+   "One VM per host, with systemd-nspawn containers inside it",
+   "Host files, ports and desktop applications shared through to the container",
+   "Editors over SSH",
+   "Isolated machines, export and import, images and updates",
+   "Storage and recovery, with a written trust model"
+  ],
+  "who": "Linux developers who liked how WSL separates a project from the host but do not want to run Windows to get it.",
+  "take": "The trust model page is the part worth reading before installing: containers sharing a kernel is a different security story from a full VM, and the docs say so rather than leaving it implied.",
+  "checked": "2026-12-16"
+ },
+ "nvidia-nemotron-3-5": {
+  "what": "NVIDIA's open family of foundation models for agentic work, which the company positions as buildable and fine-tunable rather than only callable.",
+  "maker": "NVIDIA, on its Nemotron foundation-models page.",
+  "does": [
+   "Open model family for agentic AI with multimodal input",
+   "Presented for building and fine-tuning rather than only as a hosted API"
+  ],
+  "who": "Teams that want an open model they can run or tune themselves.",
+  "take": "The vendor page served a region-and-partner landing shell and little else readable, so the specifics here come from the listing, which gives it a 46/100 toolhype buzz score. The model sizes, licence and benchmarks are not stated in what could be read.",
+  "checked": "2026-12-16"
+ },
+ "hyperframes": {
+  "what": "A free AI video editor that works on the transcript: you edit the words and the footage follows, with captions, silence removal and titles handled from the same place.",
+  "maker": "HyperFrames (hyperframes.studio).",
+  "does": [
+   "Edit footage by editing its transcript",
+   "Automatic captions",
+   "Removes silences and filler words",
+   "Titles, charts and maps",
+   "Desktop app for Mac, Windows and Linux, plus a browser version",
+   "Usable from Claude, ChatGPT or Grok, per the site",
+   "Use cases listed for shorts, long video to clips, launch videos and product demos"
+  ],
+  "who": "People editing talking-head and short-form video who would rather cut text than scrub a timeline.",
+  "take": "The pricing claim on the page is free, which is unusual for this category, and it also runs inside chat assistants rather than only as its own app. The listing gives it a 46/100 buzz score.",
+  "checked": "2026-12-16"
+ },
+ "open-bot-avatar": {
+  "what": "An open-source specification for describing a bot's avatar as JSON, with a renderer that has no dependencies.",
+  "maker": "Dominik Scholz, published on GitHub Pages.",
+  "does": [
+   "A JSON spec for bot avatars",
+   "A zero-dependency renderer",
+   "MIT licensed, per the listing"
+  ],
+  "who": "Developers who want a consistent way to draw a bot's face across apps without pulling in an image pipeline.",
+  "take": "The project page is JavaScript-only and returned nothing but its title, so the description and the MIT licence come from the listing rather than from the project itself.",
+  "checked": "2026-12-16"
+ },
+ "treg": {
+  "what": "One MCP server and one key that puts more than 4,300 data and tool providers behind a single interface, billed per call instead of by subscription.",
+  "maker": "treg (treg.to); the project is open source.",
+  "does": [
+   "4,300+ data and tool providers behind one key, from any agent",
+   "Pay per call, with no subscription and no per-seat fee",
+   "No markup on the provider's own price",
+   "Lists each vendor's entry plan for comparison: Clay $185 a month, Apollo $59, Hunter $49, Semrush $139, Firecrawl $19"
+  ],
+  "who": "Teams wiring agents to data providers who do not want five subscriptions and five keys.",
+  "take": "The pricing table is the argument: those monthly plans are what the vendors charge, and treg bills the call instead. The page dates the plan prices to November 2026 and the call prices to 4 December 2026.",
+  "checked": "2026-12-16"
+ },
+ "desktopcolors-com": {
+  "what": "An archive of every solid desktop background colour shipped by classic operating systems and desktop environments, with the hex value and the year for each.",
+  "maker": "desktopcolors.com.",
+  "does": [
+   "Colours grouped by platform and by year",
+   "Hex value for each, with the system and year it shipped",
+   "Cards or list view, sorted by popularity, year, newest or alphabetically",
+   "Example entries: #008080 for Windows 95 (1995, 61 colours), #3a6ea5 for Windows 2000 (62), #b3b3da for Mac OS 8 (13)"
+  ],
+  "who": "Designers and people restoring old interfaces who want the exact shade rather than an approximation.",
+  "take": "The teal is the point: #008080 turns up as both Windows 95 and Windows 98, which is the kind of detail the archive exists to settle. Free, no account.",
+  "checked": "2026-12-16"
+ },
+ "neobrutalism-dev": {
+  "what": "A component library for neobrutalism-style interfaces: heavy borders, flat colour and hard shadows, ready to drop into a React project.",
+  "maker": "Neobrutalism.dev, with the developer listed as available for hire on the page.",
+  "does": [
+   "64 components, charts and star shapes",
+   "Built for React and Tailwind v4, on shadcn/ui and Base UI",
+   "Palette picker",
+   "Templates and documentation, with a command search"
+  ],
+  "who": "Developers who want the loud bordered look without hand-building every state.",
+  "take": "The page reports 5.7k stars. The palette picker matters more than it sounds: neobrutalism lives or dies on colour contrast, and the library keeps the palettes consistent across components.",
+  "checked": "2026-12-16"
+ },
+ "ui-sdk-dev": {
+  "what": "A library of behaviours, not components: instead of shipping an agent a Select, it ships the pieces a Select is made of, so the agent can build and drive interfaces.",
+  "maker": "Vercel Labs, published at ui-sdk.dev with the source at github.com/vercel-labs/ui.",
+  "does": [
+   "Primitives such as createPopup, createSelection and createTypeahead",
+   "Lets an agent assemble a Select from its parts rather than pick one off a shelf",
+   "Documentation covers frameworks, components, agents and guides"
+  ],
+  "who": "People building agents that have to operate a user interface rather than only return text.",
+  "take": "The argument on the page is worth the read: give an agent a component and it can place one, give it the behaviours and it can build and drive anything assembled from them. The listing reports 8,958 GitHub stars.",
+  "checked": "2026-12-16"
+ },
+ "archive95-an-independent-archive-of-the-early-web": {
+  "what": "An independent archive of the early web, searchable by title, text or URL, with material pulled from old magazines, CD-ROMs and directories rather than from one crawler.",
+  "maker": "Archive95 (archive95.net). The site links a GitHub dataset and posts on Twitter, Bluesky and Mastodon.",
+  "does": [
+   "Search across a named list of sources: Exonet, Lynx, CDWin, SGI, Atlas, WWWdir, NSGuide, RiscDisc, WWcatalog, HotWired and a long run of 1990s magazine discs",
+   "Search by title, content or URL",
+   "Filters for text, media and other formats, and for orphans, errors and broken pages",
+   "A stats page and a downloadable dataset"
+  ],
+  "who": "People researching what the web looked like before the big crawlers, or looking for a page that only survives on a magazine CD.",
+  "take": "Naming every source and offering an orphans filter is the honest part: this archive knows exactly which holes it has. The listing gives it a Tranco rank of #342,209 and 162 Hacker News points.",
+  "checked": "2026-12-16"
+ },
+ "ai-infra-book": {
+  "what": "An open book on AI infrastructure that works quantitatively: from one model execution outward to chips, networks, inference and training systems, and what each does to data movement.",
+  "maker": "bojieli on GitHub, published as a book site; written in Chinese with English, Traditional Chinese and Russian translations.",
+  "does": [
+   "Twelve chapters, from model architecture and accelerator design to supernodes, datacentre networks, distributed inference, training systems and scheduling",
+   "The thread through all of it is data movement: reuse, placement and waiting",
+   "Downloadable as PDF and EPUB",
+   "Companion materials alongside the text"
+  ],
+  "who": "Engineers who want the numbers behind AI systems rather than a tour of the components.",
+  "take": "The page says the earlier book in this series passed 45,000 GitHub stars; the listing reports 8,745 for this one. Reading order guidance is included, which matters for a twelve-chapter technical book.",
+  "checked": "2026-12-16"
+ },
+ "picomq": {
+  "what": "Durable, real-time streams over HTTP and Kafka, stored on S3-compatible object storage rather than on a broker's own disk.",
+  "maker": "PicoMQ (picomq.com), with a GitHub repository, docs and a Discord.",
+  "does": [
+   "Streams addressed over HTTP and Kafka",
+   "Storage on any S3-compatible object store",
+   "Unlimited streams: one per use case instead of packing every record into one topic",
+   "Each stream is independently addressable and bottomless"
+  ],
+  "who": "Teams that already run object storage and would rather not operate a Kafka cluster to get streams.",
+  "take": "The design decision is the pitch: streams live on object storage, so retention stops being a disk-size question. The page does not state pricing in the text read.",
+  "checked": "2026-12-16"
+ },
+ "almanac-yc-s26": {
+  "what": "A Mac app agent that reads the apps you already use and builds a picture of your life and work, then acts on it.",
+  "maker": "Almanac (usealmanac.com), backed by Y Combinator.",
+  "does": [
+   "Connects the apps you already work in and reads along",
+   "Compiles what it reads into a running record: customers, family and friends, company history, how you work",
+   "Acts on that record rather than only answering questions",
+   "Mac app for Apple Silicon, macOS 12 or later"
+  ],
+  "who": "People whose work context is spread across mail, notes and chat, and who want an agent that already knows it.",
+  "take": "The premise is a second brain that writes itself, which only works if the connected apps cover enough of your day. Pricing sits on its own page and is not stated in the text read.",
+  "checked": "2026-12-16"
+ },
+ "voronoi-go": {
+  "what": "Go played on a Voronoi diagram instead of a grid: stones claim territory by proximity, so the board is a map rather than a lattice.",
+  "maker": "voronoigo.com. The page's readable text was mostly build comments, so the description comes from the listing.",
+  "does": [
+   "Voronoi cells instead of grid intersections",
+   "Territory captured by proximity",
+   "Not stated beyond that; the page could not be read as content"
+  ],
+  "who": "Go players who want a variant that changes what a position even is.",
+  "take": "The listing is the source here: 158 Hacker News points on 27 August, no domain rank of its own. The site itself did not yield readable text.",
+  "checked": "2026-12-16"
+ },
+ "qwen3-4b-with-the-ai-writing-tics-trained-out": {
+  "what": "A small open model fine-tuned to write without the habits that make text read as machine-written, and small enough to run locally.",
+  "maker": "Erik Markus Kannike, written up on 100toolkit.com in October 2026.",
+  "does": [
+   "Trained on a MacBook Air",
+   "Writes without em dashes, without the not-X-but-Y construction and without lists of three",
+   "Needs no system prompt to hold that style",
+   "Runs locally with Ollama"
+  ],
+  "who": "People who want an assistant whose default voice does not need correcting every time.",
+  "take": "The honesty is refreshing: the author names the exact tics he trained out, which is a narrower and more testable claim than a general promise of human-sounding writing. The listing reports a Tranco rank of #2,298,096.",
+  "checked": "2026-12-16"
+ },
+ "routeup-stable-local-https-urls-and-opt-in-public-tunnels": {
+  "what": "A command line tool that gives every app on your machine a stable, browser-trusted HTTPS name, with public tunnels only when you ask for one.",
+  "maker": "Routeup (routeup.dev), announced on Lobsters where it scored 6.",
+  "does": [
+   "A stable HTTPS name per local app, the same URL every time",
+   "Local by default: routes stay on your machine, no account or token needed",
+   "Opt-in public tunnels when you want to share",
+   "The CLI sends no telemetry, and the site uses cookie-free self-hosted analytics"
+  ],
+  "who": "Developers tired of changing localhost ports and self-signed certificate warnings.",
+  "take": "Stable names rather than random tunnel URLs is the small idea that saves the most time. The privacy stance is stated plainly on the page: no telemetry, no account for local use.",
+  "checked": "2026-12-16"
+ },
+ "running-an-optimal-trace": {
+  "what": "Software and a write-up for planning the shortest route that covers every trail in an area, a pursuit the hiking community calls tracing or redlining.",
+  "maker": "Anish Athalye, on his own site, September 2026.",
+  "does": [
+   "Route planning for covering every trail in a given area",
+   "A worked example: tracing Angel Island in San Francisco in a single run",
+   "Scale context: a White Mountains trace covers over 1,450 miles of unique trails"
+  ],
+  "who": "Runners and hikers working through a trail system who want the efficient order rather than a guess.",
+  "take": "The write-up starts from a failed manual attempt, which is the right place to start: the problem is easy to state and hard to plan by hand once a park has more than a handful of paths.",
+  "checked": "2026-12-16"
+ },
+ "idroid": {
+  "what": "An ordinary Android app that boots a real copy of iOS to its home screen in under a minute, with no flashing, no root and no emulator.",
+  "maker": "tiann on GitHub (tiann/iDroid), with a site at idroid.run; the project is open source and marked work in progress.",
+  "does": [
+   "Runs as a normal app; the Android phone is left as it is",
+   "Boots to the iOS home screen in under a minute, per the page",
+   "Native speed, up to 120 FPS claimed",
+   "No flashing, no root, no emulation",
+   "An APK download and a device requirements page"
+  ],
+  "who": "People curious enough to run iOS beside Android, and developers who want to see how it is done.",
+  "take": "The page is marked as work in progress, and the claim worth checking before installing is how it runs iOS without emulation. The listing reports 8,713 GitHub stars.",
+  "checked": "2026-12-16"
+ },
+ "i-wrote-a-basic-interpreter-that-boots-on-uefi-machines": {
+  "what": "A BASIC interpreter that boots straight to a prompt on a bare x64 PC, or runs as a Windows application, with the memory and sound BASIC never got.",
+  "maker": "Tarjan, published on itch.io as Thoreau BASIC.",
+  "does": [
+   "Boots on UEFI machines straight into a BASIC prompt",
+   "Also runs as a Windows application",
+   "32-channel wavetable sound",
+   "JIT compilation and multithreading",
+   "24-bit colour with no fixed resolution limit",
+   "Runs GW-BASIC programs with almost no changes"
+  ],
+  "who": "People who learned to program in BASIC and want to see what it could have become.",
+  "take": "The premise is stated as a question, what if BASIC had kept evolving, and the answer is measured in gigabytes of RAM and a JIT rather than nostalgia. Name your own price on itch.io.",
+  "checked": "2026-12-16"
+ },
+ "low-poly-version-of-helsinki": {
+  "what": "A low-poly 3D render of Helsinki built from the city's own open data, with real-time public transport vehicles moving through it.",
+  "maker": "wyozi, published at helsinki.catjam.fi.",
+  "does": [
+   "City geometry generated from Helsinki's open data",
+   "Live public transport vehicle positions from the city's open data stream",
+   "Rendered in a low-poly style"
+  ],
+  "who": "People who know Helsinki, and anyone interested in what a city's open data can be turned into.",
+  "take": "The page itself is JavaScript-only and returned no readable text; this comes from the Show HN post and the author's own note about using open data plus the live transport feed. 158 points and 52 comments on Hacker News.",
+  "checked": "2026-12-16"
+ },
+ "bla-tools": {
+  "what": "An open-source MCP server and command line tool that hardens software against AI agents trying to reverse-engineer it, without changing how the software runs.",
+  "maker": "bla-agents (bla.tools), source at github.com/qybaihe/bla.",
+  "does": [
+   "Audits, protects and verifies JavaScript, Electron, WebAssembly, Python, SQLite, AI models and native binaries",
+   "Aims at automated reverse-engineering workflows while keeping runtime behaviour unchanged",
+   "Ships a CLI, an MCP server, benchmarks and CrackMe exercises",
+   "Guides and an enterprise tier"
+  ],
+  "who": "Teams shipping client-side code or model files who expect an agent to take them apart.",
+  "take": "It names the threat precisely, AI reverse-engineering agents, and the benchmark and CrackMe pages exist so the protection claim can be tested rather than trusted. The listing reports 8,706 GitHub stars.",
+  "checked": "2026-12-16"
  }
 }
