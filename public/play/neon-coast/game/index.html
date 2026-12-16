@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v101";</script>
+<script>window.NC_VERSION="v103";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -11549,7 +11549,7 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
 
   /* ---------------- ceiling + roof ---------------- */
   const ceil = new T.Mesh(new T.PlaneGeometry(w, d),
-    new T.MeshStandardMaterial({ color: cfg.ceiling || 0xf2efe6, roughness: 0.95, side: T.DoubleSide }));
+    new T.MeshStandardMaterial({ color: cfg.ceiling || ipShade(cfg.wall || 0xf2efe6, 0.88), roughness: 0.95, side: T.DoubleSide }));
   ceil.rotation.x = Math.PI / 2;
   ceil.position.y = H;
   /* the roof right above it was shadowing the ceiling and the shadow map left
@@ -13143,7 +13143,9 @@ function buildClinic(scene, spec, game) {
   return makeRoom(scene, spec, game, {
     kind: 'clinic', label: 'Clinic',
     w: 13.2, d: 12, h: 3.2,
-    wall: 0xf4f6f4, floor: 0xd8dde0, floorRough: 0.35,
+    wall: 0xe9f1ed, floor: 0xd4dee1, floorRough: 0.3,
+    wallTex: 'tile', wallTile: 1.3, floorTex: 'tile', floorTexN: 3, floorTile: 2.4,
+    ceiling: 0xdae4e0,
     roof: 0x8c8f93, parapet: 0xd8d4c8,
     doorX: -4.2, doorW: 1.2, doorH: 2.3, doorColor: 0xdfe8ec, doorFrame: 0x8f9aa3, doorGlass: true,
     sign: { text: 'CITY CLINIC', bg: '#0b2a3a', fg: '#a0e8ff', w: 3.4, sub: 'DR. R. NAIR  ·  MBBS' },
@@ -13152,12 +13154,33 @@ function buildClinic(scene, spec, game) {
       { side: 'right', at: 2.0, w: 2.0, h: 1.2, y: 1.1 }
     ],
     fixtures: [[-3.4, 2.4, 1.2, 1.2], [1.6, 2.4, 1.2, 1.2], [3.4, -3.4, 1.0, 1.0]],
-    lights: [[-3.0, 2.4, 34, 15], [2.4, 2.4, 34, 15], [3.6, -3.6, 26, 13]],
-    lightColor: 0xf4fbff,
+    lights: [[-3.0, 2.3, 13, 13], [2.4, 2.3, 13, 13], [3.6, -3.6, 10, 11]],
+    lightColor: 0xeaf7ff,
     floorAccents: [{ x: -4.4, z: 3.6, w: 3.6, d: 3.0, color: 0xc8d4da, rough: 0.5 }]
   }, (R) => {
+    /* the things that say "clinic" from the doorway: a red cross on the wall,
+       an OPD board, a teal counter front and a curtained exam bay */
+    const crossX = -1.0, crossZ = R.d / 2 - 0.30;
+    R.box(crossX, 2.15, crossZ, 0.86, 0.86, 0.06, 0xf7f9f9);
+    R.box(crossX, 2.15, crossZ - 0.03, 0.2, 0.62, 0.05, 0xd0342c);
+    R.box(crossX, 2.15, crossZ - 0.03, 0.62, 0.2, 0.05, 0xd0342c);
+    R.board(ipBoardTexture(['#OPD', '9:00 - 13:00', '17:00 - 20:00', 'Walk-ins welcome'], '#0b2a3a', '#a0e8ff', {}),
+      4.2, 2.2, R.d / 2 - 0.30, 1.5, 0.9, Math.PI);
     /* reception counter facing the door */
     pCounter(R, 2.4, 3.4, Math.PI, 3.6, 0.9, 1.06, 0xe8ecee, 0xcfd8dc);
+    R.box(2.4, 0.6, 3.85, 3.4, 0.5, 0.06, 0x2f8f8a);     /* teal front panel */
+    /* water dispenser by the chairs */
+    R.box(-5.6, 0.55, 4.6, 0.4, 1.1, 0.4, 0xeceff0);
+    R.box(-5.6, 1.28, 4.6, 0.3, 0.34, 0.3, 0x9fd8ef);
+    /* first-aid cabinet on the right wall */
+    R.box(R.w / 2 - 0.30, 1.6, -0.6, 0.12, 0.5, 0.42, 0xf7f9f9);
+    R.box(R.w / 2 - 0.37, 1.6, -0.6, 0.03, 0.26, 0.09, 0xd0342c);
+    R.box(R.w / 2 - 0.37, 1.6, -0.6, 0.03, 0.09, 0.26, 0xd0342c);
+    /* curtain across the exam bay */
+    for (let i = 0; i < 9; i++) {
+      R.box(0.9 + i * 0.34, 1.35, -1.72, 0.3, 1.5, 0.05, i % 2 ? 0xbfd8e4 : 0xa9c8d8);
+    }
+    R.box(2.4, 2.14, -1.72, 3.2, 0.06, 0.08, 0x9aa3ab);
     R.box(2.4, 1.24, 3.4, 0.5, 0.36, 0.05, 0x1a1c20);
     R.box(2.4, 1.24, 3.36, 0.44, 0.3, 0.01, 0x2f6a8a);
     R.box(2.4, 1.1, 3.0, 0.42, 0.03, 0.15, 0x3a3f45);
