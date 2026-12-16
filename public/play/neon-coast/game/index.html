@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v161";</script>
+<script>window.NC_VERSION="v162";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -13372,7 +13372,10 @@ function buildGym(scene, spec, game) {
     sign: { text: 'IRON CLUB', bg: '#111318', fg: '#ff5fd2', w: 3.2, sub: 'GYM  ·  24 HRS' },
     windows: [{ side: 'back', at: -4.0, w: 2.6, h: 1.2, y: 1.5 }],
     fixtures: [[-4.4, 2.4, 1.4, 1.4], [-0.6, 2.4, 1.4, 1.4], [3.2, 2.4, 1.4, 1.4], [-4.4, -2.4, 1.4, 1.4]],
-    lights: [[-3.4, 2.9, 21, 21], [2.4, 2.9, 21, 21], [-3.4, -3.0, 18, 19]],
+    /* intensity 21 in a 3.8 m room blew the near walls out to white: a wall
+       1.5 m from a 21-intensity point light with decay 2 receives ~9x, so it
+       clipped. These rooms are small; the lights stay low. */
+    lights: [[-3.4, 2.9, 8.5, 9], [2.4, 2.9, 8.5, 9], [-3.4, -3.0, 7.0, 8]],
     lightColor: 0xf6f2ea,
     floorAccents: [{ x: 2.6, z: 1.2, w: 9.0, d: 3.4, color: 0x2c3034, rough: 0.98 }]
   }, (R) => {
@@ -13392,9 +13395,11 @@ function buildGym(scene, spec, game) {
     R.box(-4.0, 0.95, 0.4, 0.1, 1.1, 0.1, 0x555b61);
     R.box(-4.0, 0.95, 2.0, 0.1, 1.1, 0.1, 0x555b61);
     R.box(-4.0, 1.5, 1.2, 0.12, 0.12, 1.7, 0x9aa3ab);
+    /* plates on the bar: real radius (0.24 m against a 0.06 m bar), three a side */
     for (const s of [-1, 1]) {
-      R.cyl(-4.0, 1.4, 1.2 + s * 0.62, 0.22, 0.06, 0x14161a, 10);
-      R.cyl(-4.0, 1.4, 1.2 + s * 0.5, 0.17, 0.05, 0x1f2a33, 10);
+      R.cyl(-4.0, 1.5, 1.2 + s * 0.70, 0.25, 0.055, 0x14161a, 12);
+      R.cyl(-4.0, 1.5, 1.2 + s * 0.62, 0.25, 0.055, 0x1f2a33, 12);
+      R.cyl(-4.0, 1.5, 1.2 + s * 0.54, 0.18, 0.05, 0x14161a, 12);
       R.cyl(-4.0, 1.4, 1.2 + s * 0.72, 0.14, 0.05, 0x1f2a33, 10);
     }
     R.block(-4.0, 1.2, 0.8, 2.0, 1.0);
