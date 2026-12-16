@@ -1,4 +1,4 @@
-/* Project Eternity v0.22.1 build kheti */
+/* Project Eternity v0.23.1 build mandi-ka-bhaav */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -3741,6 +3741,8 @@ window.PE = window.PE || {};
       if (PE.Drift) PE.Drift.onNewDay(this.clock.day);
       // Din 21: bimar ho to aaram se theek, warna sehat thodi wapas
       if (PE.Health) PE.Health.tick();
+      // Din 23: sadne wala saaman din badalne par sadta hai
+      if (PE.Mandi) PE.Mandi.tick();
       this.agents.forEach(function (a) {
         a.talkedToday = false;
         // consolidate strong memories into long term, then let weak ones fade
@@ -4187,6 +4189,7 @@ window.PE = window.PE || {};
       if (PE.Standing) PE.Standing.note('buys');
       shop.stock[itemId] -= 1;
       g.player.inventory[itemId] = (g.player.inventory[itemId] || 0) + 1;
+      if (PE.Mandi && PE.Mandi.markFresh) PE.Mandi.markFresh(itemId);
       // Din 21: dawa kharidte hi kaam aati hai
       var dawaUse = false;
       if (itemId === 'dawa' && PE.Health) {
@@ -4617,7 +4620,11 @@ window.PE = window.PE || {};
         '<div class="sub">' + U.esc(spot.desc) + '<br>' + (sickW ? '<b class="warn">Tum bimar ho - kaam nahi kar sakte. Dawa lo (Kirana Store) ya ek din aaram karo.</b>' :
           (doneToday ? '<b>Aaj yahan kaam ho gaya</b> - kal aana.' :
           ('45 minute lagega, ' + (noWork ? 'paisa nahi milega' : (lo + '-' + hi + ' rupaye milenge')) +
-           (!noWork && wtag ? ' · <b style="color:#58c8a0">' + U.esc(wtag) + '</b>' : '')))) +
+           (!noWork && wtag ? ' · <b style="color:#58c8a0">' + U.esc(wtag) + '</b>' : '') +
+           // Din 23: sehat ki keemat saaf dikhe
+           (PE.Health ? '<br><b style="color:' + (PE.Health.hp() < 35 ? '#e2604d' : '#9fb0c8') + '">Sehat ' + PE.Health.hp() +
+             '/100 · is kaam se -' + PE.Health.WORK_COST + '</b>' +
+             (PE.Health.hp() < 35 ? ' · <b class="warn">dawa lo (Kirana, ₹30) warna bimar pad jaoge</b>' : '') : '')))) +
         ((doneToday || sickW) ? '' : '<br><b style="color:' + (wbhav.honest ? '#58c8a0' : (wkKnown ? '#58c8a0' : '#e8b04b')) + '">' + U.esc(wbhavLine) + '</b>' +
           (heardLineW ? '<br><b style="color:' + (hwW.kind === 'sach' ? '#58c8a0' : '#e8b04b') + '">' +
             U.esc(heardLineW) + '</b>' : '')) + '</div>';
@@ -5867,6 +5874,220 @@ window.PE = window.PE || {};
   PE.Spread = Spread;
 })(window.PE);
 
+/* ===== mandi.js ===== */
+/* Project Eternity - mandi.js
+ * Din 23: mandi ka bhaav. Kasbe me har saaman ka roz ka bhaav hota hai - thoda
+ * upar, thoda neeche. Ek hi din me bahut zyada becho to bhaav girta hai, aur
+ * tamatar jaisi cheez do din me sad jati hai. Isliye "aaj bechu ya kal" ka
+ * faisla asli hota hai, aur kheti me sabzi (tez, sadne wali) aur gehu (dheema,
+ * tikne wala) me asli farak padta hai.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var U = PE.util;
+
+  // jo cheez jaldi sadti hai
+  var PERISHABLE = { tamatar: 2, samosa: 2, jalebi: 2, laddu: 3 };
+
+  // mandi board par yahi dikhte hain: kheti aur khane-peene ka saaman.
+  // (socket, taar, engine oil jaise saaman ka bhaav roz nahi ghoomta - wo base daam par.)
+  var FARM = ['tamatar', 'gehu', 'aata', 'samosa', 'jalebi', 'laddu', 'chai', 'paratha'];
+
+  var Mandi = {
+    SPREAD: 0.25,          // bhaav ±25% tak ghoomta hai
+    DUMP_STEP: 0.06,       // ek din me zyada becho to har extra unit par 6% kam
+    DUMP_MAX: 0.30,
+
+    state: null,
+    FARM: FARM,
+
+    reset: function () {
+      this.state = { soldToday: {}, day: 0 };
+      return this;
+    },
+
+    clock: function () {
+      return (PE.Sim && PE.Sim.clock) ? PE.Sim.clock : { day: 1, minuteOfDay: 0 };
+    },
+
+    items: function () {
+      var out = {};
+      (PE.DATA && PE.DATA.SHOPS ? PE.DATA.SHOPS : []).forEach(function (sh) {
+        sh.items.forEach(function (it) { if (!out[it.id]) out[it.id] = { id: it.id, name: it.name, base: it.price }; });
+      });
+      return out;
+    },
+
+    itemName: function (id) {
+      var it = this.items()[id];
+      return it ? it.name : id;
+    },
+
+    // roz ka bhaav: base par ±SPREAD ke andar, din ke saath dheere badalta hai
+    factor: function (itemId, day) {
+      var items = this.items();
+      var ids = Object.keys(items);
+      var idx = ids.indexOf(itemId);
+      if (idx < 0) return 1;
+      var d = (typeof day === 'number') ? day : this.clock().day;
+      var rnd = U.mulberry32(((PE.Sim ? PE.Sim.seed : 1) + d * 7919 + idx * 131) >>> 0);
+      var a = rnd(), b = rnd();
+      // din-dar-din bada jhatka nahi: pichhle din ke aas-paas
+      var prevRnd = U.mulberry32(((PE.Sim ? PE.Sim.seed : 1) + (d - 1) * 7919 + idx * 131) >>> 0);
+      var prev = prevRnd();
+      var mix = prev * 0.6 + a * 0.4;
+      var swing = (mix - 0.5) * 2;                  // -1 .. 1
+      var f = 1 + swing * this.SPREAD;
+      // mela ke din thoda mehnga
+      if (PE.Events && PE.Events.isMela && PE.Events.isMela()) f *= 1.1;
+      return Math.max(0.7, Math.min(1.3, f));
+    },
+
+    // aaj ka bhaav (rupaye)
+    priceOf: function (itemId) {
+      var items = this.items();
+      var it = items[itemId];
+      if (!it) return 0;
+      return Math.max(1, Math.round(it.base * this.factor(itemId)));
+    },
+
+    // kal se upar ya neeche
+    trend: function (itemId) {
+      var now = this.factor(itemId, this.clock().day);
+      var yest = this.factor(itemId, this.clock().day - 1);
+      var diff = Math.round((now - yest) * 100);
+      return { diff: diff, dir: diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat' };
+    },
+
+    // aaj is item ki kitni bikri ho chuki hai
+    soldToday: function (itemId) {
+      var c = this.clock();
+      if (this.state.day !== c.day) { this.state.day = c.day; this.state.soldToday = {}; }
+      return this.state.soldToday[itemId] || 0;
+    },
+
+    // bahut becho to bhaav girta hai
+    dumpMul: function (itemId) {
+      var n = this.soldToday(itemId);
+      if (n <= 0) return 1;
+      return Math.max(1 - this.DUMP_MAX, 1 - this.DUMP_STEP * n);
+    },
+
+    // grahak is bhaav par khareedta hai
+    askPrice: function (itemId) {
+      return Math.max(1, Math.round(this.priceOf(itemId) * this.dumpMul(itemId)));
+    },
+
+    noteSale: function (itemId, qty) {
+      var c = this.clock();
+      if (this.state.day !== c.day) { this.state.day = c.day; this.state.soldToday = {}; }
+      this.state.soldToday[itemId] = (this.state.soldToday[itemId] || 0) + (qty || 1);
+    },
+
+    // sadna: purane perishable saaman ki unit kam ho jati hai
+    // naya maal aaya - aaj ka stamp
+    markFresh: function (itemId) {
+      var g = PE.Game;
+      if (!g || !g.player || !itemId) return;
+      if (!g.player.freshDay) g.player.freshDay = {};
+      g.player.freshDay[itemId] = this.clock().day;
+    },
+
+    isPerishable: function (itemId) { return !!PERISHABLE[itemId]; },
+    lifeDays: function (itemId) { return PERISHABLE[itemId] || 0; },
+
+    // inventory me har item ki "freshDay" - kis din ka maal hai
+    stampInventory: function () {
+      var g = PE.Game;
+      if (!g || !g.player) return;
+      var c = this.clock();
+      if (!g.player.freshDay) g.player.freshDay = {};
+      var inv = g.player.inventory || {};
+      Object.keys(inv).forEach(function (id) {
+        if (!inv[id] || inv[id] <= 0) { delete g.player.freshDay[id]; return; }
+        if (!g.player.freshDay[id]) g.player.freshDay[id] = c.day;
+      });
+    },
+
+    // din badalne par: sad chuki units hatao
+    tick: function (quiet) {
+      var g = PE.Game;
+      if (!g || !g.player) return null;
+      var c = this.clock();
+      this.stampInventory();
+      var spoiled = [];
+      Object.keys(g.player.inventory || {}).forEach(function (id) {
+        var life = PERISHABLE[id];
+        if (!life) return;
+        var qty = g.player.inventory[id] || 0;
+        if (qty <= 0) return;
+        var fresh = g.player.freshDay[id] || c.day;
+        var age = c.day - fresh;
+        if (age >= life) {
+          var lost = Math.max(1, Math.ceil(qty * 0.5));
+          g.player.inventory[id] = Math.max(0, qty - lost);
+          spoiled.push({ id: id, name: Mandi.itemName(id), lost: lost });
+          if (g.player.inventory[id] <= 0) {
+            delete g.player.inventory[id];
+            delete g.player.freshDay[id];
+          } else {
+            g.player.freshDay[id] = c.day;
+          }
+        }
+      });
+      if (spoiled.length && !quiet) {
+        spoiled.forEach(function (s) {
+          if (PE.Drift) {
+            PE.Drift.add('Tumhara ' + s.lost + ' ' + s.name + ' sad gaya - do din se zyada pada tha', 'aam', null, c.minuteOfDay);
+          }
+        });
+        if (PE.Sim) PE.Sim.pushEvent({ kind: 'khabar', text: 'Saaman sad gaya: ' + spoiled.map(function (s) { return s.lost + ' ' + s.name; }).join(', '), icon: 'news' });
+      }
+      return spoiled.length ? spoiled : null;
+    },
+
+    // mandi board: har item ka aaj ka bhaav
+    board: function () {
+      var self = this;
+      var items = this.items();
+      return Object.keys(items).map(function (id) {
+        var tr = self.trend(id);
+        return {
+          id: id,
+          name: items[id].name,
+          base: items[id].base,
+          today: self.priceOf(id),
+          ask: self.askPrice(id),
+          trend: tr.dir,
+          diff: tr.diff,
+          perishable: self.isPerishable(id),
+          life: self.lifeDays(id),
+          soldToday: self.soldToday(id),
+          have: (PE.Game && PE.Game.player && PE.Game.player.inventory) ? (PE.Game.player.inventory[id] || 0) : 0
+        };
+      });
+    },
+
+    serialize: function () {
+      return { soldToday: JSON.parse(JSON.stringify(this.state.soldToday || {})), day: this.state.day || 0 };
+    },
+
+    // purane save me mandi hoti hi nahi - khaali se shuru
+    apply: function (data) {
+      this.reset();
+      if (!data || typeof data !== 'object') return this;
+      if (data.soldToday && typeof data.soldToday === 'object') this.state.soldToday = data.soldToday;
+      this.state.day = data.day || 0;
+      return this;
+    }
+  };
+
+  Mandi.reset();
+  PE.Mandi = Mandi;
+})(window.PE);
+
 /* ===== stall.js ===== */
 /* Project Eternity - stall.js
  * Din 20: apni dukaan. Player bazaar me apni chhoti dukaan (stall) khol sakta hai:
@@ -5921,6 +6142,8 @@ window.PE = window.PE || {};
 
     // kasbe me us cheez ka theek daam (mela ke din mehnga)
     fairPrice: function (itemId) {
+      // Din 23: kasbe ka aaj ka bhaav mandi se aata hai (roz thoda upar-neeche)
+      if (PE.Mandi && PE.Mandi.priceOf) return PE.Mandi.priceOf(itemId);
       var it = baseItems()[itemId];
       if (!it) return 0;
       var mul = (PE.Events && PE.Events.priceMul) ? PE.Events.priceMul() : 1;
@@ -6053,6 +6276,7 @@ window.PE = window.PE || {};
           buyer.relShift('player', 0.8);
           buyer.remember('Tumhari dukaan se ' + pick.name + ' liya (' + ask + ' rupaye)', 'player', 1, 2, c);
         }
+        if (PE.Mandi) PE.Mandi.noteSale(pick.id, 1);
         this.state.lastCustomer = { day: c.day, name: name, item: pick.name, price: ask, bought: true };
         if (!quiet) {
           PE.UI.refreshMoney();
@@ -6168,7 +6392,7 @@ window.PE = window.PE || {};
 
   var Health = {
     MAX: 100,
-    WORK_COST: 14,        // ek kaam se sehat kitni girti hai
+    WORK_COST: 12,        // ek kaam se sehat kitni girti hai
     SICK_AT: 25,          // isse neeche kaam karo to bimar
     CURE_HP: 60,
 
@@ -6315,8 +6539,8 @@ window.PE = window.PE || {};
   'use strict';
 
   var CROPS = {
-    sabzi: { id: 'sabzi', name: 'Sabzi', days: 2, seed: 10, yield: 3, item: 'tamatar', itemName: 'Tamatar (1 kg)' },
-    gehu: { id: 'gehu', name: 'Gehu', days: 3, seed: 15, yield: 4, item: 'aata', itemName: 'Aata (5 kg)' }
+    sabzi: { id: 'sabzi', name: 'Sabzi', days: 2, seed: 12, yield: 3, item: 'tamatar', itemName: 'Tamatar (1 kg)' },
+    gehu: { id: 'gehu', name: 'Gehu', days: 4, seed: 30, yield: 4, item: 'aata', itemName: 'Aata (5 kg)' }
   };
 
   var PLOT_IDS = ['k1', 'k2', 'k3'];
@@ -6406,6 +6630,7 @@ window.PE = window.PE || {};
         return { ok: false, msg: c.name + ' taiyar nahi - ' + (p.readyDay - this.clock().day) + ' din baaki' };
       }
       g.player.inventory[c.item] = (g.player.inventory[c.item] || 0) + c.yield;
+      if (PE.Mandi && PE.Mandi.markFresh) PE.Mandi.markFresh(c.item);
       p.crop = null;
       p.plantedDay = 0;
       p.readyDay = 0;
@@ -6488,7 +6713,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.22.1';
+  var VERSION = '0.23.1';
 
   var Save = {
     KEY: 'slot1',
@@ -6517,6 +6742,7 @@ window.PE = window.PE || {};
           supported: game.player.supported || null,
           debt: game.player.debt || 0,
           lastMelaMeet: game.player.lastMelaMeet || 0,
+          freshDay: game.player.freshDay || {},
           // Din 16: kis dukaan/kaam ka sach pata hai (ye ab save me bachta hai)
           knownBhav: game.player.knownBhav || {}
         },
@@ -6527,6 +6753,7 @@ window.PE = window.PE || {};
         stall: (PE.Stall ? PE.Stall.serialize() : null),
         health: (PE.Health ? PE.Health.serialize() : null),
         farm: (PE.Farm ? PE.Farm.serialize() : null),
+        mandi: (PE.Mandi ? PE.Mandi.serialize() : null),
         gone: (PE.Sim.gone || {}),
         events: (PE.Events ? JSON.parse(JSON.stringify(PE.Events.state)) : null),
         agents: sim.agents.map(function (a) {
@@ -6615,6 +6842,7 @@ window.PE = window.PE || {};
         game.player.lastMelaMeet = typeof data.player.lastMelaMeet === 'number' ? data.player.lastMelaMeet : 0;
         // Din 16 ka block purane save me nahi hota -> khaali se shuru
         game.player.knownBhav = (data.player.knownBhav && typeof data.player.knownBhav === 'object') ? data.player.knownBhav : {};
+        game.player.freshDay = (data.player.freshDay && typeof data.player.freshDay === 'object') ? data.player.freshDay : {};
       }
       // older saves (v0.2 / v0.3) have no events block: start clean instead of crashing
       if (PE.Events) {
@@ -6654,6 +6882,8 @@ window.PE = window.PE || {};
       if (PE.Health) PE.Health.apply(data.health || null);
       // Din 22: kheti; purane save me khet nahi hota to khaali kiyariyan
       if (PE.Farm) PE.Farm.apply(data.farm || null);
+      // Din 23: mandi ka aaj ka hisaab; purane save me khaali
+      if (PE.Mandi) PE.Mandi.apply(data.mandi || null);
       PE.Sim.gone = (data.gone && typeof data.gone === 'object') ? data.gone : {};
       // jo chala gaya wo boot par bane agents me se hat jaye
       Object.keys(PE.Sim.gone).forEach(function (gid) {
@@ -7337,6 +7567,7 @@ window.PE = window.PE || {};
           ['Khabar (kasba ki charcha)', function () { self.openPanel('khabar'); }],
           ['Apni dukaan (bazaar)', function () { self.openPanel('stall'); }],
           ['Khet (kheti)', function () { self.openPanel('farm'); }],
+          ['Mandi ka bhaav', function () { self.openPanel('mandi'); }],
           ['Paisa aur saaman', function () { self.openPanel('money'); }],
           ['Save / Export / Import', function () { self.openPanel('save'); }],
           ['Settings', function () { self.openPanel('settings'); }],
@@ -7738,6 +7969,48 @@ window.PE = window.PE || {};
           'aur bimar ho to din yun hi nikal jate hain.'));
       }
 
+      if (which === 'mandi') {
+        // Din 23/24: mandi board - apna maal detail me, kheti ka bhaav chips me.
+        // Poori list chhoti (landscape) screen par bhi bina cut dikhni chahiye.
+        title.textContent = 'Mandi ka bhaav';
+        var M24 = PE.Mandi;
+        var board = M24.board();
+        var nowDay = PE.Sim.clock.day;
+        var trendOf = function (it) {
+          return it.trend === 'up' ? '<b style="color:#58c8a0">↑' + it.diff + '%</b>'
+            : it.trend === 'down' ? '<b style="color:#e2604d">↓' + Math.abs(it.diff) + '%</b>'
+            : '<b class="muted">—</b>';
+        };
+        var wrap = el('div', 'card');
+        wrap.innerHTML = '<div class="muted">Bhaav roz badalta hai · zyada becho to girta hai · sadne wala samay par becho</div>';
+        body.appendChild(wrap);
+
+        var mine = board.filter(function (b) { return b.have > 0; });
+        mine.forEach(function (it) {
+          var row = el('div', 'card');
+          row.style.marginTop = '6px';
+          row.style.padding = '7px 10px';
+          var fresh = (PE.Game.player.freshDay && PE.Game.player.freshDay[it.id]) ? PE.Game.player.freshDay[it.id] : nowDay;
+          var left = it.perishable ? Math.max(0, it.life - (nowDay - fresh)) : null;
+          row.innerHTML = '<div class="row" style="gap:8px">' +
+            '<div class="grow" style="min-width:0"><b>' + U.esc(it.name) + '</b> <span class="muted">· tumhare paas ' + it.have + '</span>' +
+            (it.perishable ? ' <b style="color:' + (left <= 1 ? '#e2604d' : '#e8b04b') + '">· ' + left + ' din me sad jayega</b>' : '') + '</div>' +
+            '<div style="white-space:nowrap"><b>₹' + it.today + '</b> ' + trendOf(it) + '</div></div>';
+          body.appendChild(row);
+        });
+
+        var farm = board.filter(function (b) { return M24.FARM.indexOf(b.id) >= 0 && b.have <= 0; });
+        var gc = el('div', 'card');
+        gc.style.marginTop = '6px';
+        gc.innerHTML = '<b>Kheti ka bhaav</b><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">' +
+          farm.map(function (it) {
+            return '<span class="tag" style="font-size:11.5px;padding:4px 8px">' + U.esc(it.name.replace(/\s*\(.*\)/, '')) +
+              ' <b>₹' + it.today + '</b> ' + trendOf(it) + '</span>';
+          }).join('') + '</div>';
+        body.appendChild(gc);
+        body.appendChild(el('p', 'muted', 'Dukaan par grahak yahi bhaav dekhta hai.'));
+      }
+
       if (which === 'money') {
         title.textContent = 'Paisa aur saaman';
         var mc = el('div', 'card');
@@ -7900,6 +8173,7 @@ window.PE = window.PE || {};
           '<div class="kv"><span>Apni dukaan</span><b>bazaar me, daam tumhara</b></div>' +
           '<div class="kv"><span>Sehat</span><b>kaam se girti, bimar par kaam band</b></div>' +
           '<div class="kv"><span>Khet</span><b>3 kiyariyan, 2 fasal</b></div>' +
+          '<div class="kv"><span>Mandi</span><b>roz ka bhaav, sadne ka time</b></div>' +
           '<div class="kv"><span>Save</span><b>' +
             (PE.store.mode === 'idb' ? 'IndexedDB' : PE.store.mode === 'local' ? 'localStorage' : 'memory only') +
           '</b></div>';
@@ -7934,7 +8208,8 @@ window.PE = window.PE || {};
           'Din 19: kasba faisla - 3 ya zyada log tumhare baare me afwah maan lein to dukaanein kharid band kar deti hain ("pehle baat saaf karo"), khabar panel me "Kasba ki jaanch" card ginti dikhata hai, aur baat saaf hone par dukaan phir khul jati hai. Kaam par rok nahi.<br>' +
           'Din 20: apni dukaan - bazaar me apni dukaan kholo, jo saaman tumhare paas hai uska daam khud lagao, aur grahak har ghante khud aate hain. Izzat zyada ho to zyada grahak, afwah failne par kam; kiraya ₹15/din.<br>' +
           'Din 21: sehat aur bimari - kaam karne se sehat girti hai, sehat khatam ho to bimar pad jate ho aur kaam band. Dawa Kirana Store se (₹30), ya dost khud le kar aata hai (rishta theek ho to); afwah faili ho to koi nahi aata. Ek din aaram se bhi theek.<br>' +
-          'Din 22 (ab): kheti - khet me teen kiyariyan, beej boyo, roz paani do (ek din pehle taiyar), fasal kaato aur apni dukaan par becho.</p>';
+          'Din 22: kheti - khet me teen kiyariyan, beej boyo, roz paani do (ek din pehle taiyar), fasal kaato aur apni dukaan par becho.<br>' +
+          'Din 23 (ab): mandi ka bhaav - har saaman ka roz ka bhaav (upar-neeche), ek din me bahut becho to bhaav girta hai, aur tamatar jaisi cheez 2 din me sad jati hai. Kaam ki sehat keemat bhi ab button par likhi hai.</p>';
         body.appendChild(p);
         var lim = el('div', 'card');
         lim.innerHTML = '<b>Jo abhi nahi hai</b><p class="muted">' +
@@ -7945,8 +8220,11 @@ window.PE = window.PE || {};
       }
       // neeche aur content hai to halka fade - line kata hua na lage
       // neeche aur content hai to saaf hint (parent ne landscape me maanga)
+      var oldHint = document.querySelector('#panel .scrollhint');
+      if (oldHint) oldHint.remove();
+      // hint panel ke bottom edge par (content ke upar nahi) - parent ne kaha chip beech me na baithe
       var hint = el('div', 'scrollhint', '↓ neeche aur hai');
-      body.appendChild(hint);
+      $('panel').appendChild(hint);
       var markFade = function () {
         var scrollable = body.scrollHeight > body.clientHeight + 4;
         body.classList.toggle('scrollfade', scrollable);
@@ -8893,7 +9171,11 @@ window.PE = window.PE || {};
       shop8.closedUntil = PE.Sim.clock.day;
       D8.lastDay = 0;
       D8.onNewDay(PE.Sim.clock.day);
-      check('band dukaan wapas khulti hai', !shop8.closedUntil && D8.khabar.some(function (k) { return /khul/.test(k.text); }), shop8.closedUntil);
+      // drift usi din koi doosri (ya wahi) dukaan dobara band kar sakta hai - isliye khabar par check,
+      // aur closedUntil ho to wo aaj hi set hua naya band hona chahiye
+      var reopened8 = D8.khabar.some(function (k) { return /phir khul/.test(k.text) && k.agentId === shop8.owner; });
+      var freshClose8 = shop8.closedUntil === PE.Sim.clock.day + 2;
+      check('band dukaan wapas khulti hai', reopened8 && (!shop8.closedUntil || freshClose8), 'kb ' + reopened8 + ' closedUntil ' + shop8.closedUntil);
       for (var z8 = 0; z8 < 60; z8++) D8.add('parakh ' + z8, 'test');
       check('khabar ki hadd 40 hai', D8.khabar.length <= D8.MAX, D8.khabar.length);
       var snap8 = PE.Save.serialize(this);
@@ -9511,7 +9793,7 @@ window.PE = window.PE || {};
       Sa20.reset();
       this.player.inventory = {};
       this.player.money = 500;
-      check('dukaan ka theek daam kasbe se aata hai', Sa20.fairPrice('jalebi') === Math.round(20 * (PE.Events ? PE.Events.priceMul() : 1)), Sa20.fairPrice('jalebi'));
+      check('dukaan ka theek daam mandi se aata hai', Sa20.fairPrice('jalebi') === PE.Mandi.priceOf('jalebi'), Sa20.fairPrice('jalebi') + ' vs mandi ' + PE.Mandi.priceOf('jalebi'));
       check('daam hadd me rehta hai', Sa20.setPrice('jalebi', 0) === 1 && Sa20.setPrice('jalebi', 5000) === 999, Sa20.state.price.jalebi);
       var noStock20 = Sa20.open(true);
       check('saaman na ho to dukaan nahi khulti', !noStock20.ok, noStock20.msg);
@@ -9664,14 +9946,15 @@ window.PE = window.PE || {};
       this.player.money = 200; this.player.debt = 0;
       check('khet me teen kiyariyan hain', Fa22.PLOTS.length === 3 && Fa22.status().every(function (p) { return !p.crop; }), Fa22.PLOTS.length);
       var moneyB22 = this.player.money;
+      var sabziSeed22 = Fa22.CROPS.sabzi.seed, sabziDays22 = Fa22.CROPS.sabzi.days;
       var pl22 = Fa22.plant('k1', 'sabzi', true);
-      check('beej boya jaata hai aur paisa katta hai', pl22.ok && this.player.money === moneyB22 - 10 && Fa22.plot('k1').readyDay === 26, this.player.money + ' ready ' + Fa22.plot('k1').readyDay);
+      check('beej boya jaata hai aur paisa katta hai', pl22.ok && this.player.money === moneyB22 - sabziSeed22 && Fa22.plot('k1').readyDay === 24 + sabziDays22, this.player.money + ' ready ' + Fa22.plot('k1').readyDay);
       var w22 = Fa22.water('k1', true);
-      check('paani se fasal ek din pehle taiyar', w22.ok && Fa22.plot('k1').readyDay === 25, Fa22.plot('k1').readyDay);
+      check('paani se fasal ek din pehle taiyar', w22.ok && Fa22.plot('k1').readyDay === 24 + sabziDays22 - 1, Fa22.plot('k1').readyDay);
       check('ek din me ek hi baar paani', Fa22.water('k1', true).ok === false, 'dusri baar');
       var early22 = Fa22.harvest('k1', true);
       check('taiyar se pehle fasal nahi milti', !early22.ok, early22.msg);
-      PE.Sim.clock.day = 25;
+      PE.Sim.clock.day = 24 + sabziDays22 - 1;
       var harv22 = Fa22.harvest('k1', true);
       check('taiyar hone par fasal milti hai', harv22.ok && this.player.inventory.tamatar === 3, JSON.stringify(this.player.inventory));
       check('khet khaali ho jata hai', !Fa22.plot('k1').crop && Fa22.state.harvests === 1, Fa22.state.harvests);
@@ -9683,11 +9966,12 @@ window.PE = window.PE || {};
       var sale22 = Sa22.sellOne(true);
       check('khet ki fasal dukaan par bikti hai', open22.ok && !!sale22 && sale22.bought === true && sale22.item.indexOf('Tamatar') !== -1, sale22 && sale22.item);
       // save: khet bachta hai
+      var gehuDays22 = Fa22.CROPS.gehu.days;
       Fa22.plant('k2', 'gehu', true);
       var ser22 = PE.Save.serialize(this);
       check('save me khet jata hai', !!ser22.farm && !!ser22.farm.plots.k2.crop, JSON.stringify(ser22.farm && ser22.farm.plots.k2));
       var round22 = PE.Farm.apply(ser22.farm);
-      check('save se khet wapas aata hai', round22.plot('k2').crop === 'gehu' && round22.plot('k2').readyDay === 28, round22.plot('k2').readyDay);
+      check('save se khet wapas aata hai', round22.plot('k2').crop === 'gehu' && round22.plot('k2').readyDay === PE.Sim.clock.day + gehuDays22, round22.plot('k2').readyDay);
       // wapas
       this.player.money = moneySnap22; this.player.debt = debtSnap22;
       this.player.inventory = invSnap22;
@@ -9697,6 +9981,68 @@ window.PE = window.PE || {};
       PE.Sim.clock.minuteOfDay = minSnap22;
       PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap22[i] || 0; a.heard = heardSnap22[i] || null; });
       St22.state = stSnap22;
+
+      // ---- Din 23: mandi ka bhaav aur sadna ----
+      var M23 = PE.Mandi, Fa23 = PE.Farm, Sa23 = PE.Stall, St23 = PE.Standing;
+      var daySnap23 = PE.Sim.clock.day, minSnap23 = PE.Sim.clock.minuteOfDay;
+      var moneySnap23 = this.player.money, invSnap23 = JSON.parse(JSON.stringify(this.player.inventory));
+      var freshSnap23 = JSON.parse(JSON.stringify(this.player.freshDay || {}));
+      var mandiSnap23 = JSON.parse(JSON.stringify(M23.serialize()));
+      var farmSnap23 = JSON.parse(JSON.stringify(Fa23.serialize()));
+      var stallSnap23 = JSON.parse(JSON.stringify(Sa23.serialize()));
+      var relSnap23 = PE.Sim.agents.map(function (a) { return a.rel.player; });
+      PE.Sim.clock.day = 30;
+      PE.Sim.clock.minuteOfDay = 9 * 60;
+      M23.reset();
+      this.player.inventory = {}; this.player.freshDay = {}; this.player.money = 300;
+      // bhaav roz badalta hai par deterministic hai
+      var f30 = M23.factor('tamatar', 30), f31 = M23.factor('tamatar', 31), f30b = M23.factor('tamatar', 30);
+      PE.Sim.clock.day = 31;
+      var p31 = M23.priceOf('tamatar');
+      // round hone par do din ka rupaye same ho sakte hain, isliye asli factor dekho
+      check('mandi bhaav roz badalta hai', Math.abs(f30 - f30b) < 1e-9 && Math.abs(f30 - f31) > 0.001,
+        f30.toFixed(3) + ' -> ' + f31.toFixed(3));
+      check('mandi bhaav hadd me rehta hai', Math.abs(p31 - 20) <= 6, p31);
+      // zyada becho to bhaav girta hai
+      PE.Sim.clock.day = 32;
+      var ask1 = M23.askPrice('tamatar');
+      for (var q23 = 0; q23 < 5; q23++) M23.noteSale('tamatar', 1);
+      var ask6 = M23.askPrice('tamatar');
+      check('ek din me bahut bechne par bhaav girta hai', ask6 < ask1, ask1 + ' -> ' + ask6);
+      // sadna: tamatar 2 din me, aata nahi sadta
+      M23.reset();
+      PE.Sim.clock.day = 33;
+      this.player.inventory = { tamatar: 6, aata: 6 };
+      this.player.freshDay = {};
+      M23.markFresh('tamatar'); M23.markFresh('aata');
+      PE.Sim.clock.day = 35;
+      var spoiled = M23.tick(true);
+      check('tamatar sad jata hai', !!spoiled && this.player.inventory.tamatar < 6, JSON.stringify(this.player.inventory));
+      check('aata nahi sadta', this.player.inventory.aata === 6, this.player.inventory.aata);
+      // dukaan par grahak mandi bhaav dekhta hai
+      M23.reset();
+      PE.Sim.clock.day = 36;
+      Sa23.reset();
+      this.player.inventory = { tamatar: 3 }; this.player.money = 200;
+      this.player.freshDay = {}; M23.markFresh('tamatar');
+      PE.Sim.agents.forEach(function (a) { a.rel.player = 60; a.heard = null; });
+      St23.reset();
+      var open23 = Sa23.open(true);
+      var mandiNow = M23.askPrice('tamatar');
+      Sa23.setPrice('tamatar', mandiNow);
+      var sale23 = Sa23.sellOne(true);
+      check('mandi bhaav par bikri hoti hai', open23.ok && !!sale23 && sale23.bought === true && sale23.price === mandiNow, (sale23 && sale23.price) + ' vs ' + mandiNow);
+      // rebalance: sabzi tez, gehu dheemi par bhaari
+      check('sabzi tez aur gehu dheemi hai', Fa23.CROPS.sabzi.days < Fa23.CROPS.gehu.days, Fa23.CROPS.sabzi.days + ' vs ' + Fa23.CROPS.gehu.days);
+      check('sabzi sadti hai, gehu nahi', M23.isPerishable(Fa23.CROPS.sabzi.item) && !M23.isPerishable(Fa23.CROPS.gehu.item), Fa23.CROPS.sabzi.item + '/' + Fa23.CROPS.gehu.item);
+      // save: mandi ka hisaab aur fresh stamp
+      var ser23 = PE.Save.serialize(this);
+      check('save me mandi aur fresh stamp jata hai', !!ser23.mandi && !!ser23.player.freshDay, JSON.stringify(ser23.mandi && ser23.mandi.day));
+      // wapas
+      this.player.money = moneySnap23; this.player.inventory = invSnap23; this.player.freshDay = freshSnap23;
+      M23.apply(mandiSnap23); Fa23.apply(farmSnap23); Sa23.apply(stallSnap23);
+      PE.Sim.clock.day = daySnap23; PE.Sim.clock.minuteOfDay = minSnap23;
+      PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap23[i] || 0; });
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));
