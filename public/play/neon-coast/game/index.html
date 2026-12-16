@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v148";</script>
+<script>window.NC_VERSION="v152";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -13345,16 +13345,15 @@ function buildGym(scene, spec, game) {
   return makeRoom(scene, spec, game, {
     kind: 'gym', label: 'Gym',
     w: 15.4, d: 13, h: 3.8,
-    wall: 0x585f66, floor: 0x3c4045, floorRough: 0.8,
+    wall: 0x585f66, floor: 0x3c4045, floorRough: 0.97,
     roof: 0x2a2f34, parapet: 0x2a2d31, cornice: 0x3a4046,
     doorX: -5.6, doorW: 1.4, doorH: 2.5, doorColor: 0x1f2a33, doorFrame: 0x14161a, doorGlass: true,
     sign: { text: 'IRON CLUB', bg: '#111318', fg: '#ff5fd2', w: 3.2, sub: 'GYM  ·  24 HRS' },
     windows: [{ side: 'back', at: -4.0, w: 2.6, h: 1.2, y: 1.5 }],
-    fixtures: [[-4.4, 2.4, 1.4, 1.4], [-0.6, 2.4, 1.4, 1.4], [3.2, 2.4, 1.4, 1.4], [-4.4, -2.4, 1.4, 1.4],
-      [3.2, -2.4, 1.4, 1.4], [6.4, 2.4, 1.2, 1.2]],
-    lights: [[-3.4, 2.6, 26, 20], [2.4, 2.6, 26, 20], [-3.4, -3.0, 24, 18], [3.4, -3.0, 22, 18], [6.0, 2.6, 20, 16]],
+    fixtures: [[-4.4, 2.4, 1.4, 1.4], [-0.6, 2.4, 1.4, 1.4], [3.2, 2.4, 1.4, 1.4], [-4.4, -2.4, 1.4, 1.4]],
+    lights: [[-3.4, 2.7, 18, 16], [2.4, 2.7, 18, 16], [-3.4, -3.0, 16, 14]],
     lightColor: 0xf6f2ea,
-    floorAccents: [{ x: 2.6, z: 1.2, w: 9.0, d: 3.4, color: 0x35383d, rough: 0.9 }]
+    floorAccents: [{ x: 2.6, z: 1.2, w: 9.0, d: 3.4, color: 0x35383d, rough: 0.97 }]
   }, (R) => {
     /* three treadmills in a row, all facing the mirror */
     const belts = [];
@@ -13414,16 +13413,23 @@ function buildGym(scene, spec, game) {
       -3.0, 2.0, 5.5, 1.7, 0.75, Math.PI);
     R.cyl(-2.1, 1.2, 5.8, 0.09, 0.06, 0xf0c94a, 8);
     R.cyl(-2.1, 1.26, 5.8, 0.05, 0.06, 0xd8b23a, 8);
-    for (let i = 0; i < 3; i++) R.box(-3.8, 1.22 + i * 0.14, 5.8, 0.4, 0.12, 0.28, 0xf2f6ff);
+    R.box(-3.8, 1.19, 5.8, 0.52, 0.05, 0.36, 0x3a3f45);      /* shelf */
+    for (let i = 0; i < 3; i++) {
+      R.box(-3.8, 1.25 + i * 0.075, 5.8, 0.42, 0.065, 0.3, i % 2 ? 0xe8eef4 : 0xf6fafd);
+      R.box(-3.8, 1.28 + i * 0.075, 5.8, 0.44, 0.012, 0.32, 0xc8d2da);
+    }
     R.block(-3.0, 5.85, 3.1, 0.8, 1.2);
 
     /* ---- lockers on the left wall, blue with handles ---- */
+    R.box(-7.5, 0.98, 4.44, 0.16, 1.96, 3.24, 0x161a1e);   /* carcass behind */
     for (let i = 0; i < 5; i++) {
       const lz = 3.2 + i * 0.62;
-      R.box(-7.35, 0.95, lz, 0.5, 1.9, 0.56, 0x2f6fd0);
-      R.box(-7.08, 0.95, lz, 0.05, 1.72, 0.48, 0x3a7fe0);
-      R.box(-7.04, 1.0, lz + 0.18, 0.05, 0.18, 0.06, 0xd8d2c0);
-      R.box(-7.35, 1.93, lz, 0.52, 0.05, 0.58, 0x9aa3ab);
+      R.box(-7.35, 0.95, lz, 0.46, 1.86, 0.54, 0x24466e);
+      R.box(-7.09, 0.95, lz, 0.05, 1.74, 0.48, 0x2f5c8f);   /* door face */
+      R.box(-7.06, 0.95, lz, 0.02, 1.74, 0.03, 0x14181c);   /* door gap */
+      R.box(-7.06, 1.62, lz + 0.17, 0.06, 0.05, 0.2, 0xd8d2c0); /* handle */
+      R.box(-7.06, 1.66, lz, 0.04, 0.16, 0.16, 0x9aa3ab);   /* number plate */
+      R.box(-7.35, 1.92, lz, 0.5, 0.06, 0.56, 0x9aa3ab);    /* top cap */
     }
     R.block(-7.35, 4.44, 0.6, 3.2, 2.0);
 
@@ -14496,6 +14502,8 @@ function pickEnterableKind(bx, bz, edge, i, info) {
     if (!def) return null;
     /* the lot must be wide enough for the room; it may be a little
        shallower, the room then reaches further into the block */
+    /* the room may be a little deeper than the lot: the extra depth is pushed
+       into the block interior by the placement code, never out into the street */
     if (def.w + 0.6 > info.lw || def.d > info.depth + 2.2) return null;
     if (_planState.placed.indexOf(kind) >= 0) return null;
     _planState.placed.push(kind);
