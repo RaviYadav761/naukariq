@@ -31,7 +31,9 @@
   --color-errbg: #FBEAE6;
   --color-errfg: #A82A1B;
   --color-okbg: #EAF3EA;
-  --color-okfg: #2F7D32;
+  /* Darker than the old #2F7D32: the +17% / new figures on the home chart are 10px,
+     and green at that size on the paper canvas read as washed out. */
+  --color-okfg: #1F6B27;
 
   --font-sans: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;

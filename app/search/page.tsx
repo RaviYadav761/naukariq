@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { CATS, CATNAME, ORDER, ROWS, metricLabel } from '@/lib/data';
+import { CATS, CATNAME, ORDER, ROWS, metricLabel, rowLabel } from '@/lib/data';
 import { Crumbs, Eyebrow, H1, Lede, Shell } from '@/components/ui';
 import SearchClient, { type SearchRow } from '@/components/SearchClient';
 
@@ -12,7 +12,11 @@ export const metadata: Metadata = {
 export default function SearchPage() {
   const rows: SearchRow[] = ORDER.map((r) => ({
     slug: r.slug,
-    name: r.name,
+    // Two launches can share a name (open.bot and openbot.run are both "OpenBot"),
+    // which reads as a duplicate result. When a name is not unique, the domain is
+    // shown next to it so the two rows are tellable apart.
+    name: rowLabel(r).name,
+    domain: rowLabel(r).domain,
     category: r.category,
     catLabel: CATNAME[r.category] || 'Other',
     date: r.date,

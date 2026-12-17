@@ -140,10 +140,6 @@ export default function Home() {
               </Link>
             </div>
 
-            <p className="mt-5 text-[12px] text-dim">
-              Last checked {prettyDate(TODAY)} · <span className="num">{ROWS.length}</span> launches ·{' '}
-              <span className="num">{SOURCE_TALLY.length}</span> sources · updated every morning
-            </p>
           </div>
 
           {/* The board is a real slice of the site, over the 3D field of every launch. */}

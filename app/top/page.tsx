@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CATNAME, ORDER, ROWS, metricLabel } from '@/lib/data';
+import { CATNAME, ORDER, ROWS, metricLabel, rowLabel } from '@/lib/data';
 import { Crumbs, Eyebrow, H1, Lede, Note, Shell } from '@/components/ui';
 import { JsonLd, listLd } from '@/components/JsonLd';
 
@@ -31,7 +31,7 @@ export default function TopPage() {
         {ORDER.map((r) => (
           <div key={r.slug} className="grid grid-cols-[36px_1fr] items-baseline gap-x-3 gap-y-0.5 border-b border-line py-2.5 sm:grid-cols-[36px_1fr_auto]">
             <span className="text-[11px] tabular-nums text-dim">{r.trank}</span>
-            <Link href={`/site/${r.slug}/`} className="min-w-0 break-words text-[13.5px] font-semibold text-txt hover:text-accent">{r.name}</Link>
+            <Link href={`/site/${r.slug}/`} className="min-w-0 break-words text-[13.5px] font-semibold text-txt hover:text-accent">{r.name}{rowLabel(r).domain ? <span className="ml-1.5 font-normal text-[11px] text-dim">{rowLabel(r).domain}</span> : null}</Link>
             <span className="col-start-2 text-[11px] text-dim sm:col-start-3 sm:row-start-1 sm:whitespace-nowrap">Score {Math.floor(r.score || 0)}/100 · {metricLabel(r)} · {CATNAME[r.category] || 'Other'}</span>
           </div>
         ))}

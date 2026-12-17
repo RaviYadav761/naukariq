@@ -169,8 +169,7 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
                   </>
                 )}
               </Tag>
-              {cname !== 'Other' ? <Tag>{cname}</Tag> : null}
-              <Tag>{pricingLabel(r)}</Tag>
+
             </div>
 
             <div className="mt-5 flex flex-wrap gap-2">
