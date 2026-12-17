@@ -42,11 +42,21 @@ export default async function AiToolPage({ params }: { params: Promise<{ slug: s
     '@type': 'FAQPage',
     mainEntity: t.faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   };
+  const appLd = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: t.name,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web',
+    url: `https://naukriq.me/ai/${t.slug}/`,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  };
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appLd) }} />
       <Nav active="/ai" />
       <div className="mx-auto max-w-[1180px] px-5 pb-24 pt-8 sm:px-7 md:pb-16">
         <Crumbs items={[['/', 'NaukriQ'], ['/ai/', 'AI tools'], ['', t.name]]} />
@@ -63,6 +73,31 @@ export default async function AiToolPage({ params }: { params: Promise<{ slug: s
 
         <SectionTitle>What it is</SectionTitle>
         <p className="text-[13.5px] leading-relaxed text-mut">{t.what}</p>
+        {t.deep?.length ? (
+          <div className="mt-3 space-y-3">
+            {t.deep.map((p) => (
+              <p key={p.slice(0, 40)} className="text-[13.5px] leading-relaxed text-mut">{p}</p>
+            ))}
+          </div>
+        ) : null}
+
+        {t.fits?.length ? (
+          <>
+            <SectionTitle>Who it fits, and who it does not</SectionTitle>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {t.fits.map(([heading, items]) => (
+                <div key={heading} className="rounded-2xl border border-line bg-surf p-4">
+                  <p className="text-[12.5px] font-semibold text-txt">{heading}</p>
+                  <ul className="mt-2 list-disc space-y-1.5 pl-4">
+                    {items.map((item) => (
+                      <li key={item} className="text-[13px] leading-relaxed text-mut">{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : null}
 
         <SectionTitle>Free, and what you pay for</SectionTitle>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -77,6 +112,26 @@ export default async function AiToolPage({ params }: { params: Promise<{ slug: s
         </div>
         <div className="mt-3">
           <PlanTable plans={t.plans} />
+          {t.freeRows?.length ? (
+            <div className="mt-4 overflow-x-auto rounded-2xl border border-line">
+              <table className="w-full border-collapse text-left text-[12.5px]">
+                <thead>
+                  <tr className="bg-surf text-[11px] uppercase tracking-[0.06em] text-dim">
+                    <th className="px-3 py-2 font-semibold">What</th>
+                    <th className="px-3 py-2 font-semibold">Free plan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {t.freeRows.map(([what, val]) => (
+                    <tr key={what} className="border-t border-line">
+                      <td className="px-3 py-2 text-mut">{what}</td>
+                      <td className="px-3 py-2 text-mut">{val}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
           <p className="mt-2 text-[11px] text-dim">
             Source:{' '}
             <a href={t.plansSource} rel="nofollow noopener" target="_blank" className="underline decoration-line underline-offset-2">
@@ -87,11 +142,56 @@ export default async function AiToolPage({ params }: { params: Promise<{ slug: s
           </p>
         </div>
 
-        <SectionTitle>Price per million tokens, against the other big models</SectionTitle>
-        <PriceChart vendor={t.vendor} />
+        {t.alts?.length ? (
+          <>
+            <SectionTitle>Alternatives</SectionTitle>
+            <ul className="list-disc space-y-1.5 pl-4">
+              {t.alts.map(([name, note, href]) => (
+                <li key={name} className="text-[13px] leading-relaxed text-mut">
+                  <span className="font-semibold text-txt">{name}</span>: {note}
+                  {href ? (
+                    <>
+                      {' '}
+                      <Link href={href} className="underline decoration-line underline-offset-2 hover:text-txt">guide</Link>
+                    </>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            {t.compare?.length ? (
+              <div className="mt-3 overflow-x-auto rounded-2xl border border-line">
+                <table className="w-full border-collapse text-left text-[12.5px]">
+                  <thead>
+                    <tr className="bg-surf text-[11px] uppercase tracking-[0.06em] text-dim">
+                      {t.compare[0].map((h) => (
+                        <th key={h} className="px-3 py-2 font-semibold">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {t.compare.slice(1).map((row) => (
+                      <tr key={row.join('|')} className="border-t border-line">
+                        {row.map((cell) => (
+                          <td key={cell} className="px-3 py-2 align-top text-mut">{cell}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
+          </>
+        ) : null}
 
-        <SectionTitle>Which models are actually being used</SectionTitle>
-        <UsageChart vendor={t.vendor} />
+        {t.charts === false ? null : (
+          <>
+            <SectionTitle>Price per million tokens, against the other big models</SectionTitle>
+            <PriceChart vendor={t.vendor} />
+
+            <SectionTitle>Which models are actually being used</SectionTitle>
+            <UsageChart vendor={t.vendor} />
+          </>
+        )}
 
         <SectionTitle>How to use it, step by step</SectionTitle>
         <ol className="space-y-2.5">

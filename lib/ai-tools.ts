@@ -12,6 +12,13 @@ export type AiTool = {
   paid: string;
   steps: [string, string][];
   faqs: [string, string][];
+  // Deeper sections. Optional so the older guides keep rendering unchanged.
+  deep?: string[]; // extra paragraphs under "What it is"
+  fits?: [string, string[]][]; // ["Good fit", [...]], ["Poor fit", [...]]
+  freeRows?: [string, string][]; // free plan, line by line
+  alts?: [string, string, string?][]; // name, one line, optional internal href
+  compare?: string[][]; // first row is the header
+  charts?: boolean; // LLM token price/usage charts; only for model vendors
   official: string;
   docs?: string;
   checked: string;
@@ -40,6 +47,35 @@ export const AI_TOOLS: AiTool[] = [
       'Opening gemini.google.com and using it needs no card: you sign in with a Google account and start a chat. Google also sells higher-usage subscriptions; the current plans and their prices are on Google\'s own subscriptions page, which is the only place worth checking because they change.',
     paid:
       'Higher limits and extra features come with a Google subscription. Check the price on Google\'s page rather than a blog: this guide does not quote a number it cannot keep current.',
+    fits: [
+      ['Good fit', [
+        'People already living in Google apps who want an assistant in the same account.',
+        'Quick questions and drafts where opening a browser tab is the whole workflow.',
+        'Anyone testing an assistant before paying for one.',
+      ]],
+      ['Poor fit', [
+        'Work that needs a fixed, published price before you start. Google sells higher usage as a subscription and the price moves.',
+        'Anything that must stay off Google servers.',
+        'Teams that need admin controls and audit trails on the assistant itself.',
+      ]],
+    ],
+    freeRows: [
+      ['Chat in the browser and the app', 'included, sign in with a Google account'],
+      ['Working with files and images', 'included'],
+      ['Chat history against your account', 'included'],
+      ['Higher usage limits', 'paid Google subscription'],
+    ],
+    alts: [
+      ['ChatGPT', 'OpenAI assistant with published plan prices.', '/ai/chatgpt/'],
+      ['Claude', 'Anthropic assistant, strong on long documents.', '/ai/claude/'],
+      ['Perplexity', 'Answer engine that cites its sources.', '/ai/perplexity/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['Gemini', 'Free with a Google account', 'Work inside Google apps'],
+      ['ChatGPT', 'Unlimited text chats, limited uploads and research', 'General work and files'],
+      ['Claude', 'Free with limits every 5 hours and every week', 'Long documents and editing'],
+    ],
     steps: [
       ['Open gemini.google.com', 'Sign in with a Google account. The prompt box is the only thing you need at first.'],
       ['Type what you want, not a search query', 'Instead of "best laptops 2026", write "compare three laptops under 60k for video editing and tell me which one wins on battery".'],
@@ -62,20 +98,57 @@ export const AI_TOOLS: AiTool[] = [
     slug: 'chatgpt',
     vendor: 'OpenAI',
     plans: [
-      ['Free', '$0', 'Open chatgpt.com, sign in and chat.'],
-      ['Go', 'not listed here', 'Higher limits than Free. OpenAI lists the price on its pricing page.'],
-      ['Plus', 'not listed here', 'Advanced reasoning models with GPT-6.3, more messages, uploads and image creation.'],
-      ['Pro', 'not listed here', 'Pro reasoning on GPT-6 Astra, longer sessions, more deep research and image creation.'],
+      ['Free', '$0', 'Unlimited text chats. Uploads, image creation, voice, deep research and memory are limited.'],
+      ['Go', '$8/mo', 'More messages with tools, more uploads, more image creation, more voice chats, longer memory. OpenAI notes this plan may include ads.'],
+      ['Plus', '$20/mo', 'Advanced reasoning models, expanded uploads, image creation, deep research, memory and projects.'],
+      ['Pro', 'from $100/mo', 'The top individual tier: OpenAI lists it as the highest usage and access level for individuals.'],
     ],
-    plansSource: 'https://chatgpt.com/pricing',
+    plansSource: 'https://openai.com/chatgpt/pricing/',
     name: 'ChatGPT',
-    tagline: 'OpenAI\'s assistant, with a free tier and paid plans listed on its pricing page.',
+    tagline: 'OpenAI assistant: free tier with unlimited text chats, then Go, Plus and Pro.',
     what:
-      'ChatGPT is OpenAI\'s assistant, used in the browser at chatgpt.com and in its apps. It answers questions, writes and edits text, works with files, and can run longer research tasks. OpenAI publishes its plan list and what each plan includes on chatgpt.com/pricing.',
+      'ChatGPT is OpenAI assistant, used at chatgpt.com and in its desktop and mobile apps. You type a question or paste a document, it answers in text, and the conversation keeps its context so you can ask follow-up questions without repeating yourself.',
+    deep: [
+      'Out of the box it does four kinds of work: writing and editing text, answering questions against what it already knows, reading files you upload, and running longer research tasks that take several steps before answering. The desktop app adds Codex, which writes and runs code in a local project.',
+      'What separates the plans is not the chat window, it is how often you hit a limit. Every plan uses the same interface; the paid ones raise the message, upload, image and research limits and unlock the stronger reasoning models.',
+    ],
+    fits: [
+      ['Good fit', [
+        'Anyone who wants a general assistant for writing, summarising and quick research without a subscription.',
+        'People who upload a few files a week and want them summarised or rewritten.',
+        'Developers who want Codex on the desktop without paying for a separate coding tool.',
+      ]],
+      ['Poor fit', [
+        'Teams that need admin controls and shared workspaces: that is the Business and Enterprise tier, not the individual plans.',
+        'Anyone who needs a fixed, predictable monthly message count. OpenAI describes the free limits as limited, not numbered.',
+        'Work that must stay on your own hardware. The hosted product runs on OpenAI servers.',
+      ]],
+    ],
+    freeRows: [
+      ['Unlimited text chats', 'included on Free'],
+      ['Messages with uploads', 'limited on Free'],
+      ['Image creation', 'limited on Free'],
+      ['Voice chats', 'limited on Free'],
+      ['Deep research', 'limited on Free'],
+      ['Memory and context', 'limited on Free'],
+      ['Codex on desktop', 'limited access on Free'],
+    ],
+    alts: [
+      ['Claude', 'Anthropic assistant, strong on long documents and careful edits.', '/ai/claude/'],
+      ['Gemini', 'Google assistant, tied into Google own apps.', '/ai/gemini/'],
+      ['Perplexity', 'Answer engine with sources cited next to each claim.', '/ai/perplexity/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['ChatGPT', 'Unlimited text chats, limited uploads, images, voice, research', 'General work, files, a bit of everything'],
+      ['Claude', 'Free tier with usage limits every 5 hours and every week', 'Long documents and editing'],
+      ['Gemini', 'Free tier on Google models', 'Work inside Google apps'],
+      ['Perplexity', 'Free searches with cited sources', 'Research where you need the source'],
+    ],
     free:
-      'There is a free way in: open chatgpt.com, sign in and start a chat. The paid tiers add more messages, more uploads, image creation and the stronger reasoning models; OpenAI lists which model each plan gets on its pricing page.',
+      'The Free plan costs $0 a month and gives unlimited text chats. Uploads, image creation, voice, deep research and memory are limited on that plan, not unlimited.',
     paid:
-      'At the time of checking, OpenAI listed Go, Plus and Pro tiers for individuals, with the advanced reasoning model GPT-6.3 on Plus and Pro reasoning on GPT-6 Astra. Prices are on the vendor page and change, so read them there.',
+      'At the time of checking, OpenAI listed Go at $8 a month, Plus at $20 a month and Pro from $100 a month for individuals. Go raises the limits and may include ads; Plus adds the advanced reasoning models.',
     steps: [
       ['Open chatgpt.com and sign in', 'A free account is enough to start.'],
       ['Give it the shape of the answer you want', '"Three bullets, one line each, no preamble" gets a usable answer; "tell me about pricing" gets an essay.'],
@@ -84,15 +157,16 @@ export const AI_TOOLS: AiTool[] = [
       ['Move long work into one chat', 'Keeping one task in one chat keeps the context; starting a new chat resets it.'],
     ],
     faqs: [
-      ['Is ChatGPT free?', 'Yes, there is a free tier. Paid plans add higher limits, more uploads, image creation and stronger models; OpenAI lists them on chatgpt.com/pricing.'],
-      ['Which model am I talking to?', 'The model picker in the chat window names it. Free and paid plans get different models, and OpenAI\'s pricing page says which.'],
-      ['Can it browse the web?', 'It can search when the feature is switched on for your plan and in your region. Ask it to cite links and open them yourself.'],
-      ['Is my chat private?', 'OpenAI\'s privacy policy and the data controls in settings govern this, and they differ by plan. Read the settings page rather than a blog summary.'],
-      ['What is it worst at?', 'Recent facts, exact numbers and anything it cannot see. It will still answer, so verify before you publish.'],
+      ['Is ChatGPT free?', 'Yes. The Free plan costs $0 a month and gives unlimited text chats. Uploads, image creation, voice, deep research and memory are limited on that plan.'],
+      ['What is the difference between ChatGPT Free and Plus?', 'Plus costs $20 a month and adds the advanced reasoning models, higher upload and image limits, expanded deep research, memory and projects. Free keeps the same chat window with lower limits.'],
+      ['Does the free plan have ads?', 'OpenAI pricing page marks ads on the $8 Go plan, not on Free. Read the vendor page before relying on that, since it is a pricing detail that changes.'],
+      ['Can I use ChatGPT without an account?', 'You need to sign in to use chatgpt.com, so an account is required even on the free plan.'],
+      ['Is ChatGPT good enough without paying?', 'For everyday writing and questions, yes: the chat itself is unlimited on Free. You start needing Plus when you hit the upload, image or research limits often enough to interrupt your work.'],
+      ['What can I use instead of ChatGPT for free?', 'Claude, Gemini and Perplexity all have free tiers. Claude tends to suit long documents, Gemini suits work inside Google apps, and Perplexity suits research where you want the source shown.'],
     ],
     official: 'https://chatgpt.com/',
     docs: 'https://help.openai.com/',
-    checked: AI_CHECKED,
+    checked: '17 December 2026',
   },
   {
     slug: 'claude',
@@ -100,7 +174,7 @@ export const AI_TOOLS: AiTool[] = [
     plans: [
       ['Free', '$0', 'Chat on web, desktop and mobile, web search, file creation, code running, memory, Artifacts. Usage limits every 5 hours and every week.'],
       ['Pro', '$17/mo annual ($200 up front), $20 monthly', 'More usage, Claude Code, Projects, more models, Claude in Chrome and Microsoft 365.'],
-      ['Max', '$100/mo', '5x Pro usage, Fable included up to half the weekly limit, $100 a month in API credits.'],
+      ['Max', '$100/mo', '5x Pro usage, one model paid with usage credits, $100 a month in API credits.'],
       ['Ultra', '$200/mo', 'No 5-hour limit and 10x usage over Max, for the longest tasks.'],
     ],
     plansSource: 'https://claude.com/pricing',
@@ -112,6 +186,36 @@ export const AI_TOOLS: AiTool[] = [
       'The Free plan costs $0 and includes web, desktop and mobile chat, web search, file creation, code running, memory across conversations and Artifacts. Anthropic notes usage limits every 5 hours and every week on this plan.',
     paid:
       'At the time of checking, Anthropic listed Pro at $17 per month on annual billing ($200 up front) or $20 month to month, Max at $100, and Ultra at $200, each adding usage and features over the one below.',
+    fits: [
+      ['Good fit', [
+        'People working with long documents: contracts, transcripts, research papers.',
+        'Writers who want careful line edits rather than a rewrite in someone else style.',
+        'Developers who want Claude Code inside the same subscription as the chat.',
+      ]],
+      ['Poor fit', [
+        'Anyone who needs unlimited messages on a free plan: Anthropic applies usage limits every 5 hours and every week.',
+        'Work that needs image generation. Claude works with documents and code, not image creation.',
+        'Teams that need admin controls and shared billing, which sit on the business plans.',
+      ]],
+    ],
+    freeRows: [
+      ['Chat on web, desktop and mobile', 'included on Free'],
+      ['Web search', 'included on Free'],
+      ['File creation and code running', 'included on Free'],
+      ['Memory across conversations', 'included on Free'],
+      ['Usage limits', 'every 5 hours and every week on Free'],
+    ],
+    alts: [
+      ['ChatGPT', 'OpenAI assistant with a free tier and Codex on the desktop.', '/ai/chatgpt/'],
+      ['Gemini', 'Google assistant inside Google apps.', '/ai/gemini/'],
+      ['Perplexity', 'Answer engine with sources cited beside each claim.', '/ai/perplexity/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['Claude', 'Free with limits every 5 hours and every week', 'Long documents and careful edits'],
+      ['ChatGPT', 'Unlimited text chats, limited uploads and research', 'General work and files'],
+      ['Gemini', 'Free tier on Google models', 'Work inside Google apps'],
+    ],
     steps: [
       ['Open claude.com and sign in', 'The free plan is enough to test it properly.'],
       ['Start with the document, not the question', 'Paste the draft, the data or the code first, then say what you want done with it.'],
@@ -148,6 +252,35 @@ export const AI_TOOLS: AiTool[] = [
       'Open perplexity.ai and ask. The pricing page does not print a price or a question limit for the free plan; it describes Pro as "Everything in Free and:", which makes free the base plan.',
     paid:
       'Pro adds model choice, deep research, Computer and higher limits. Max adds maximum Computer usage, 10,000 monthly credits and frontier models. Both are printed as annual-billing prices, so this page quotes them that way and does not print a monthly figure the vendor page does not show.',
+    fits: [
+      ['Good fit', [
+        'Research where you need the source next to the claim, not a confident paragraph.',
+        'Fact-checking a number or a date someone sent you.',
+        'Anyone who wants to compare how different top models answer the same question.',
+      ]],
+      ['Poor fit', [
+        'Long-form drafting. Perplexity is built to answer and cite, not to write your report.',
+        'Work that needs a fixed published price per month: the pricing page prints annual-billing figures.',
+        'Anything where a wrong citation would be costly without you opening the link.',
+      ]],
+    ],
+    freeRows: [
+      ['Ask questions at perplexity.ai', 'included, no price printed for Free'],
+      ['Sources listed with each answer', 'included'],
+      ['Choosing between top models', 'Pro feature'],
+      ['Deep research and Computer', 'Pro and Max'],
+    ],
+    alts: [
+      ['ChatGPT', 'General assistant with a free tier and web search.', '/ai/chatgpt/'],
+      ['Claude', 'Strong on long documents and careful edits.', '/ai/claude/'],
+      ['Gemini', 'Google assistant inside Google apps.', '/ai/gemini/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['Perplexity', 'Free to ask, sources with every answer', 'Research where the source matters'],
+      ['ChatGPT', 'Unlimited text chats, limited uploads and research', 'General work and files'],
+      ['Claude', 'Free with limits every 5 hours and every week', 'Long documents and editing'],
+    ],
     steps: [
       ['Open perplexity.ai', 'Type a question the way you would ask a person. You can do this before you sign up.'],
       ['Read the answer, then the sources', 'Every answer lists the pages it used. Click a source before you trust a number or a date.'],
@@ -182,6 +315,36 @@ export const AI_TOOLS: AiTool[] = [
       'The API is not free: DeepSeek bills per token, starting at $0.15 per 1M input tokens for deepseek-flash at the off-peak rate. The chat app is a separate product with its own sign-up, and this page does not quote a price for it because the app does not print one before login.',
     paid:
       'Per-token API pricing in two tiers: deepseek-flash at $0.15 input and $0.60 output per 1M tokens off-peak, deepseek-v4-pro at $0.66 and $1.98, with peak rates exactly double. Cache-hit input is priced lower than cache-miss input.',
+    fits: [
+      ['Good fit', [
+        'Developers already using the OpenAI or Anthropic SDK who want a cheaper endpoint.',
+        'Batch jobs that can run outside the peak window, where the price halves.',
+        'Projects that need a long context: both models list a 1M-token context.',
+      ]],
+      ['Poor fit', [
+        'Anyone who wants a free chat product with a published price. The API is billed per token.',
+        'Work that needs image input on the pro model: vision is listed on flash only.',
+        'Teams that need a vendor contract and support SLA rather than a self-serve API key.',
+      ]],
+    ],
+    freeRows: [
+      ['API access', 'billed per token, not free'],
+      ['deepseek-flash input (off-peak)', '$0.15 per 1M tokens'],
+      ['deepseek-v4-pro input (off-peak)', '$0.66 per 1M tokens'],
+      ['Peak pricing', 'exactly double the off-peak rate'],
+      ['Cache-hit input', 'priced lower than cache-miss'],
+    ],
+    alts: [
+      ['ChatGPT', 'A hosted assistant with a free tier.', '/ai/chatgpt/'],
+      ['Claude', 'Anthropic models, also reachable through an API.', '/ai/claude/'],
+      ['Gemini', 'Google models and a free chat tier.', '/ai/gemini/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['DeepSeek', 'No free API; per-token billing', 'Cheap API calls, long context'],
+      ['ChatGPT', 'Unlimited text chats, limited uploads and research', 'General work and files'],
+      ['Claude', 'Free with limits every 5 hours and every week', 'Long documents and editing'],
+    ],
     steps: [
       ['Make an API key', 'Sign in on DeepSeek\'s platform and create a key. Treat it like a password: it is billed per token.'],
       ['Point your existing SDK at DeepSeek', 'Use base_url https://api.deepseek.com with the OpenAI SDK, or https://api.deepseek.com/anthropic with the Anthropic SDK. No rewrite needed.'],
@@ -190,7 +353,7 @@ export const AI_TOOLS: AiTool[] = [
     ],
     faqs: [
       ['Is the DeepSeek API free?', 'No. DeepSeek bills per token: the prices on its API docs page start at $0.15 per 1M input tokens (cache miss, off-peak, flash model).'],
-      ['What are the two DeepSeek models?', 'deepseek-flash, served by DeepSeek-V4.1-Flash-1017, and deepseek-v4-pro, served by DeepSeek-V4-Pro-0813. Both take a 1M-token context and return up to 384K tokens.'],
+      ['What are the two DeepSeek models?', 'The API takes two model names, deepseek-flash and deepseek-v4-pro. Both list a 1M-token context and return up to 384K tokens; the flash model is the cheaper one.'],
       ['When is DeepSeek cheaper?', 'Off-peak prices are half the peak price. Peak is 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday, excluding Chinese public holidays. In India that is 06:30-09:30 and 11:30-15:30 IST.'],
       ['Can I use the OpenAI SDK with DeepSeek?', 'Yes. DeepSeek\'s docs give an OpenAI-format base URL (https://api.deepseek.com) and an Anthropic-format one (https://api.deepseek.com/anthropic), so the OpenAI or Anthropic SDK works after you change the base URL, key and model name.'],
       ['Which model can read images?', 'The flash model lists vision support; the pro model lists vision as not supported.'],
@@ -199,6 +362,564 @@ export const AI_TOOLS: AiTool[] = [
     official: 'https://www.deepseek.com/',
     docs: 'https://api-docs.deepseek.com/',
     checked: AI_CHECKED,
+  },
+  {
+    slug: 'canva',
+    vendor: 'Canva',
+    charts: false,
+    plans: [
+      ['Free', 'US$0/mo', '1.6M+ templates, 4.7M+ elements, 1000+ design types, one Brand Kit with 3 colours, limited AI allowance.'],
+      ['Pro', 'US$18/mo', '3.6M+ templates, 141M+ elements, premium AI tools, 5 Brand Kits, high AI allowance, social scheduling.'],
+      ['Business', 'US$25/mo per person', 'Everything in Pro plus 100 Brand Kits, approvals and on-brand AI.'],
+      ['Enterprise', 'quoted', 'Canva lists it separately for larger organisations.'],
+    ],
+    plansSource: 'https://www.canva.com/pricing/',
+    name: 'Canva',
+    tagline: 'Browser design tool: a free plan with 1.6M+ templates, then Pro at US$18 a month.',
+    what:
+      'Canva is a browser design tool. You pick a template, drag text and images into it, and export a PNG, PDF or video. Nothing is installed, and the file lives in Canva cloud until you download it.',
+    deep: [
+      'The free plan is genuinely usable for one-off work: Canva lists 1.6 million templates and 4.7 million elements on it, plus an editor with more than 1000 design types. For a poster, a thumbnail or a simple presentation, that is usually enough.',
+      'What the free plan restricts is the premium library and the AI allowance. Canva pricing page describes the free tier AI as limited and the Pro tier as high, with an AI Pass add-on available on Pro. It also limits the free Brand Kit to three colours.',
+    ],
+    fits: [
+      ['Good fit', [
+        'Someone who needs a poster, thumbnail or slide deck occasionally and does not want a design app.',
+        'Small teams that want one shared place for templates before paying for a full design tool.',
+        'People who already know Canva from school or work and just need the same thing at home.',
+      ]],
+      ['Poor fit', [
+        'Print work that needs CMYK, bleed control and exact colour matching. Canva is built for screens first.',
+        'Anyone whose brand has more than three colours and needs a proper Brand Kit: that starts on Pro at $18 a month.',
+        'Teams that need approval flows and many brand kits: that is Business at $25 per person per month.',
+      ]],
+    ],
+    freeRows: [
+      ['Templates and elements', '1.6M+ templates, 4.7M+ elements'],
+      ['Design types in the editor', '1000+'],
+      ['Brand Kit', '1 kit, maximum 3 colours'],
+      ['AI features', 'limited allowance'],
+      ['Ads with AI and creative insights', 'included'],
+    ],
+    alts: [
+      ['Figma', 'Interface and product design, strong on components and prototyping.'],
+      ['Adobe Express', 'Template-first design inside Adobe ecosystem.'],
+      ['Affinity', 'Canva own pro design apps, listed as included with Pro on Canva pricing page.'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['Canva', '1.6M+ templates, 4.7M+ elements, limited AI', 'Fast social and presentation design'],
+      ['Figma', 'Free plan for individuals', 'Product and interface design'],
+      ['Adobe Express', 'Free tier with Adobe fonts', 'Template-first design with Adobe assets'],
+    ],
+    free:
+      'The Free plan costs US$0 a month for one person and includes 1.6M+ templates, 4.7M+ elements, an editor with 1000+ design types, one Brand Kit with three colours and a limited AI allowance.',
+    paid:
+      'Pro costs US$18 a month and raises the library to 3.6M+ templates and 141M+ elements, adds premium AI tools, five Brand Kits and a high AI allowance. Business is US$25 per person a month with 100 Brand Kits and approvals.',
+    steps: [
+      ['Open canva.com and pick a format', 'Start from the format you need, not from a blank canvas: the templates are sorted that way.'],
+      ['Search templates in your own words', 'Type the occasion and the shape, such as "hiring poster A4", rather than browsing categories.'],
+      ['Check the element before you rely on it', 'Paid-only elements are marked in the editor. Swap them for free ones before you finish if you are on the free plan.'],
+      ['Keep the brand kit small', 'On the free plan you get one kit with three colours. Set those three properly and reuse them.'],
+      ['Export in the right format', 'PNG for screens, PDF for documents. For print work that needs CMYK, use a print-first tool.'],
+    ],
+    faqs: [
+      ['Is Canva free?', 'Yes. The Free plan costs $0 a month for one person and includes 1.6M+ templates, 4.7M+ elements and an editor with 1000+ design types.'],
+      ['What does Canva Pro add over Free?', 'Pro costs US$18 a month and raises the library to 3.6M+ templates and 141M+ elements, adds premium AI tools, five Brand Kits and a high AI allowance.'],
+      ['How many brand colours can I save for free?', 'One Brand Kit with a maximum of three colours. Pro raises this to five kits, Business to 100.'],
+      ['Does the free plan watermark my designs?', 'Canva pricing page lists templates and elements rather than watermarks. Paid-only elements are marked inside the editor, so check the element before you export.'],
+      ['Can I use Canva free for commercial work?', 'Canva own terms cover commercial use. Read their licence terms before selling a design, since the rules differ between free and premium elements.'],
+      ['Is Canva good for print?', 'It exports PDF, but it is built for screens. For CMYK print work with bleed control, use a print-first tool.'],
+    ],
+    official: 'https://www.canva.com/',
+    docs: 'https://www.canva.com/help/',
+    checked: '17 December 2026',
+  },
+  {
+    slug: 'notion-ai',
+    vendor: 'Notion',
+    charts: false,
+    plans: [
+      ['Free', '$0/seat', 'Pages and databases with limited storage, a trial of Notion AI, basic forms and sites, Notion Calendar.'],
+      ['Plus', '$10/seat/mo', 'Custom forms and sites, charts, collaborative blocks, file uploads. Still a trial of Notion AI.'],
+      ['Business', '$20/seat/mo', 'Includes 1,500 Standard and 500 Select AI credits per seat/month. Free and Plus list a Notion AI trial, not ongoing access.'],
+      ['Enterprise', 'quoted', 'Advanced controls for large organisations.'],
+    ],
+    plansSource: 'https://www.notion.com/pricing',
+    name: 'Notion AI',
+    tagline: 'AI inside a Notion workspace: a trial on Free, then the paid Notion tiers.',
+    what:
+      'Notion is a workspace: pages, databases and calendars in one place. Notion AI sits on top of that workspace, writing and summarising inside the page you are already in rather than in a separate chat window.',
+    deep: [
+      'The reason people care is context. Because the AI reads the page or database you point it at, it can summarise a meeting note you wrote last week, draft a doc from your own outline, or answer a question across your workspace.',
+      'The pricing detail that matters most: Notion Free plan lists a trial of Notion AI, not ongoing AI access. Plus lists the same trial. If AI is the reason you are choosing Notion, read the vendor page carefully before you commit to a tier.',
+    ],
+    fits: [
+      ['Good fit', [
+        'Individuals already keeping notes and tasks in Notion who want summaries inside the same page.',
+        'Small teams that want documents, databases and AI in one place instead of three tools.',
+        'People who prefer working inside documents rather than a separate chat app.',
+      ]],
+      ['Poor fit', [
+        'Anyone who wants unlimited AI on a free plan. Notion Free tier lists a trial, not ongoing access.',
+        'Heavy code or agent work: that is a different class of tool.',
+        'Teams needing enterprise admin controls: that is Notion Business and Enterprise tiers.',
+      ]],
+    ],
+    freeRows: [
+      ['Pages and databases', 'included, with limited storage'],
+      ['Notion AI', 'trial on Free'],
+      ['Forms and sites', 'basic'],
+      ['Notion Calendar', 'included'],
+      ['Databases with subtasks and dependencies', 'included'],
+    ],
+    alts: [
+      ['ChatGPT', 'A separate chat assistant, not tied to a workspace.', '/ai/chatgpt/'],
+      ['Claude', 'Anthropic assistant, strong on long documents.', '/ai/claude/'],
+      ['Gemini', 'Google assistant inside Google apps.', '/ai/gemini/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['Notion AI', 'Notion Free with an AI trial', 'AI inside your notes and databases'],
+      ['ChatGPT', 'Unlimited text chats, limited uploads and research', 'General assistant work'],
+      ['Claude', 'Free tier with usage limits every 5 hours and every week', 'Long documents and editing'],
+    ],
+    free:
+      'Free costs $0 per seat a month, but it does not include Notion AI: the plan lists a trial of it, not ongoing access. What Free does include is pages and databases with limited storage, basic forms and sites, Notion Calendar, and databases with subtasks and dependencies. If AI is the only reason you are paying attention to Notion, the free plan is not the plan that gives it to you.',
+    paid:
+      'Plus costs $10 per seat a month and adds custom forms and sites, charts, collaborative blocks and file uploads. It still lists a trial of Notion AI rather than ongoing AI access, so paying for Plus is not the same as paying for AI.',
+    steps: [
+      ['Start from the page you want help with', 'Open the note or database first, then ask. The AI works on what is in front of it.'],
+      ['Ask for a summary before you ask for a draft', 'Summarising an existing page shows you whether it is reading the right context.'],
+      ['Keep long work in one page', 'Splitting a task across pages loses the context the AI needs.'],
+      ['Check the trial status', 'Notion Free and Plus both list a trial of Notion AI. Know when yours ends before you build a habit on it.'],
+      ['Export anything you would hate to lose', 'Notion pages export to markdown and HTML. Keep a copy of the documents that matter.'],
+    ],
+    faqs: [
+      ['Is Notion AI free?', 'Notion Free plan lists a trial of Notion AI, not ongoing access. The Plus plan at $10 per seat per month lists the same trial.'],
+      ['What does Notion Free include?', 'Pages and databases with limited storage, basic forms and sites, Notion Calendar, and databases with subtasks, dependencies and custom properties.'],
+      ['How much is Notion Plus?', '$10 per seat per month, adding custom forms and sites, charts, collaborative blocks and file uploads.'],
+      ['Do I need Notion AI if I already use ChatGPT?', 'If your work lives in Notion, the advantage is context: the AI reads the page you are in. If you mostly want a general assistant, a standalone tool covers it.'],
+      ['Does Notion AI work on the free plan after the trial?', 'Notion pricing page lists a trial on Free, so plan for AI access to end when the trial does. Check the vendor page for the current terms.'],
+      ['What is the cheapest way to get AI inside a notes app?', 'Compare the trial terms across tools before paying. A free standalone assistant plus Notion Free covers a lot of the same ground.'],
+    ],
+    official: 'https://www.notion.com/',
+    docs: 'https://www.notion.com/help',
+    checked: '17 December 2026',
+  },
+  {
+    slug: 'grammarly',
+    vendor: 'Grammarly',
+    charts: false,
+    plans: [
+      ['Free', '$0', 'Spelling and grammar fixes, tone detection, 100 AI prompts.'],
+      ['Pro', '$12/mo', 'Full-sentence rewrites, tone adjustment, fluency, unlimited suggestions, plagiarism and AI detection, 2,000 AI prompts.'],
+      ['Enterprise', 'quoted', 'Grammarly lists it separately for organisations.'],
+    ],
+    plansSource: 'https://www.grammarly.com/plans',
+    name: 'Grammarly',
+    tagline: 'Writing checker with a free plan, then Pro at $12 a month.',
+    what:
+      'Grammarly checks writing as you type, in a browser extension, in its own editor and in desktop apps. It marks spelling and grammar mistakes inline and explains the fix, so you accept or reject each one rather than pasting text into a separate window.',
+    deep: [
+      'The free plan is a corrector: spelling, grammar and a read on tone. Pro is a rewriter: it rewrites whole sentences, adjusts tone, and adds plagiarism and AI-generated-text detection. That difference is the whole pricing decision.',
+      'The thing to watch is the trial. Grammarly Pro starts as a free trial that turns into a subscription, and the vendor page says it emails a reminder two days before the trial ends. If you only wanted one document checked, cancel before that email arrives.',
+    ],
+    fits: [
+      ['Good fit', [
+        'Anyone writing emails, applications or reports in English who wants mistakes caught as they type.',
+        'People whose first language is not English and who want sentence-level rewrites, not just corrections.',
+        'Teams that need a shared style and tone check across documents.',
+      ]],
+      ['Poor fit', [
+        'Writers who want a blank page drafted for them. Grammarly improves your text; it is not a ghostwriter.',
+        'Anyone who needs the free plan to rewrite sentences. Rewrites are the paid feature.',
+        'Work in languages other than English, where the checking is weaker than the vendor implies.',
+      ]],
+    ],
+    freeRows: [
+      ['Spelling and grammar', 'included on Free'],
+      ['Tone detection', 'included on Free'],
+      ['AI prompts', '100 on Free'],
+      ['Full-sentence rewrites', 'Pro only'],
+      ['Plagiarism and AI-text detection', 'Pro only'],
+      ['Unlimited suggestions', 'Pro only'],
+    ],
+    alts: [
+      ['ChatGPT', 'Paste a draft and ask for a rewrite in your own voice.', '/ai/chatgpt/'],
+      ['Claude', 'Strong on long documents and careful line edits.', '/ai/claude/'],
+      ['Gemini', 'Google assistant, useful if your writing already lives in Google Docs.', '/ai/gemini/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['Grammarly', 'Spelling, grammar, tone, 100 AI prompts', 'Catching mistakes while you type'],
+      ['ChatGPT', 'Unlimited text chats, limited uploads', 'Rewriting and drafting from a prompt'],
+      ['Claude', 'Free tier with usage limits', 'Long documents and structural edits'],
+    ],
+    free:
+      'Free costs $0 and covers spelling, grammar, tone detection and 100 AI prompts. It does not rewrite sentences and it does not include plagiarism or AI-text detection.',
+    paid:
+      'Pro costs $12 a month and adds full-sentence rewrites, tone adjustment, fluency rewrites, unlimited suggestions, plagiarism and AI-text detection, and 2,000 AI prompts. It starts as a trial that becomes a subscription, and Grammarly says it emails a reminder two days before the trial ends.',
+    steps: [
+      ['Install it where you write', 'The browser extension covers web forms and email; the desktop app covers local documents.'],
+      ['Fix the free mistakes first', 'Accept the spelling and grammar suggestions before you look at style.'],
+      ['Use tone detection before you send', 'It is the most useful free feature for email: it tells you how the message reads.'],
+      ['Keep the trial dates in view', 'Pro is a trial that converts. Note the end date the day you start it.'],
+      ['Do not accept every suggestion', 'A rewrite that changes your meaning is worse than a grammar slip. Read each one.'],
+    ],
+    faqs: [
+      ['Is Grammarly free?', 'Yes. The Free plan costs $0 and covers spelling, grammar, tone detection and 100 AI prompts.'],
+      ['What does Grammarly Pro add?', 'Pro costs $12 a month and adds full-sentence rewrites, tone adjustment, fluency rewrites, unlimited suggestions, plagiarism and AI-text detection, and 2,000 AI prompts.'],
+      ['Does the free plan rewrite sentences?', 'No. Sentence rewrites are a Pro feature; Free corrects mistakes and reports tone.'],
+      ['Is the Pro trial really free?', 'It starts at $0 and becomes a paid subscription. Grammarly says it emails a reminder two days before the trial ends, so cancel before that if you do not want it.'],
+      ['Does Grammarly store what I write?', 'Grammarly own privacy policy governs this, and it differs between the free and paid products. Read it before pasting anything confidential.'],
+      ['Is it worth paying if I already use ChatGPT?', 'If you want mistakes caught as you type, yes: that is a different job from asking a chat model to rewrite a draft.'],
+    ],
+    official: 'https://www.grammarly.com/',
+    docs: 'https://support.grammarly.com/',
+    checked: '17 December 2026',
+  },
+  {
+    slug: 'suno',
+    vendor: 'Suno',
+    charts: false,
+    plans: [
+      ['Free', '$0', 'Free models, 50 song credits a day, standard features, upload up to 8 minutes of audio. No downloads, no commercial rights.'],
+      ['Pro', '$8/mo billed yearly ($96/yr), $10 month to month', 'Best models, 2,500 credits a month, 20 downloads a month, commercial use rights, stem separation.'],
+    ],
+    plansSource: 'https://suno.com/pricing',
+    name: 'Suno',
+    tagline: 'Song generator: 50 free credits a day, commercial rights only on paid plans.',
+    what:
+      'Suno turns a text description into a song: vocals, instruments and structure. You write what you want, it generates a track, and you keep generating variations until one fits.',
+    deep: [
+      'The free plan is a real trial: 50 song credits a day, the free models, and uploads up to eight minutes of audio. What it withholds is the part people usually need next, which is downloads and commercial rights.',
+      'That is the decision in one line: free is for hearing what Suno can do, Pro is for using a song anywhere that matters. Suno states commercial use rights start on paid plans.',
+    ],
+    fits: [
+      ['Good fit', [
+        'Creators who need background music or a short jingle and can work from a prompt.',
+        'People experimenting with song ideas before taking them to a real producer.',
+        'Anyone who wants to hear an idea fast, before spending studio time on it.',
+      ]],
+      ['Poor fit', [
+        'Anyone who needs to publish or monetise the track on the free plan: downloads and commercial rights are paid features.',
+        'Work that needs a specific artist voice or an exact arrangement. Prompted music approximates.',
+        'Anyone who needs clean stems for a mixdown on Free: stem separation is a paid feature.',
+      ]],
+    ],
+    freeRows: [
+      ['Song credits', '50 per day'],
+      ['Models', 'free models only'],
+      ['Uploads', 'up to 8 minutes of audio'],
+      ['Downloads', 'not included'],
+      ['Commercial rights', 'not included'],
+      ['Stem separation', 'not included'],
+    ],
+    alts: [
+      ['ElevenLabs', 'Voice and audio generation rather than full songs.', '/ai/elevenlabs/'],
+      ['ChatGPT', 'Can write lyrics, but does not generate the track.', '/ai/chatgpt/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['Suno', '50 song credits a day, no downloads or commercial rights', 'Full songs from a text prompt'],
+      ['ElevenLabs', '10k credits a month', 'Voice, narration and audio'],
+    ],
+    free:
+      'Free costs $0 and gives 50 song credits a day on the free models, with uploads up to eight minutes of audio. It does not include downloads, commercial rights, add-on credit purchases or stem separation.',
+    paid:
+      'Pro is $8 a month when billed yearly ($96 up front) or $10 month to month. It unlocks the best models, 2,500 credits a month, 20 downloads a month, commercial use rights and stem separation.',
+    steps: [
+      ['Describe the song, not the genre', 'Mood, tempo and what it is for beats a list of genre words.'],
+      ['Generate several takes', 'The first result is rarely the one. Credits are the limit, so plan a few takes.'],
+      ['Check the lyrics it wrote', 'Generated lyrics often carry odd lines. Read them before you use the track.'],
+      ['Download only on a paid plan', 'Free cannot download, so decide before you build a project on a track.'],
+      ['Keep the rights in mind', 'Commercial use starts on paid plans, according to Suno pricing page.'],
+    ],
+    faqs: [
+      ['Is Suno free?', 'Yes. The Free plan costs $0 and gives 50 song credits a day on the free models, with uploads up to eight minutes of audio.'],
+      ['Can I use free Suno songs commercially?', 'No. Suno lists commercial use rights as a paid-plan feature, not a free one.'],
+      ['How much is Suno Pro?', '$8 a month billed yearly ($96 up front) or $10 month to month.'],
+      ['Can I download songs on the free plan?', 'No. Downloads are listed as a paid feature; free has no monthly song downloads.'],
+      ['What is a Suno credit?', 'Credits are what a generation costs. Free gives 50 a day, Pro gives 2,500 a month.'],
+      ['Does Suno give me separate stems?', 'Stem separation is listed on the paid plan, not on Free.'],
+    ],
+    official: 'https://suno.com/',
+    docs: 'https://help.suno.com/',
+    checked: '17 December 2026',
+  },
+  {
+    slug: 'elevenlabs',
+    vendor: 'ElevenLabs',
+    charts: false,
+    plans: [
+      ['Free', '$0', '10,000 credits a month, 3 projects in Studio.'],
+      ['Starter', '$6/mo billed yearly ($60/yr), $1 first month', '30,000 credits a month, 20 projects in Studio.'],
+      ['Creator', '$22/mo after the first month', 'Higher credit allowance and more projects; ElevenLabs lists the full feature set on its pricing page.'],
+    ],
+    plansSource: 'https://elevenlabs.io/pricing',
+    name: 'ElevenLabs',
+    tagline: 'Voice generation: 10,000 free credits a month, then Starter at $6.',
+    what:
+      'ElevenLabs generates speech from text and clones voices from samples. You paste text, pick a voice, and get an audio file; the same account also handles dubbing and longer studio projects.',
+    deep: [
+      'The free plan is a monthly allowance rather than a daily one: 10,000 credits a month and three projects in the Studio. For short narration that is enough to test the quality properly before paying.',
+      'The paid tiers mostly buy credits. Starter is $6 a month billed yearly ($60 up front) with 30,000 credits, and it is advertised with a $1 first month. Creator is $22 a month after its own first month. If your use is a few minutes of audio a month, the free allowance usually covers it.',
+    ],
+    fits: [
+      ['Good fit', [
+        'Creators who need narration for a video, a course or a podcast intro.',
+        'Developers who want an API that turns text into audio.',
+        'Anyone testing voice quality before committing to a paid tier.',
+      ]],
+      ['Poor fit', [
+        'Anyone who needs unlimited audio on a free plan: credits are capped monthly.',
+        'Work where a cloned voice must be legally cleared. Get permission from the person whose voice you clone.',
+        'Languages and accents outside what the vendor supports well. Test one clip before you build on it.',
+      ]],
+    ],
+    freeRows: [
+      ['Credits', '10,000 per month'],
+      ['Studio projects', '3'],
+      ['Voice generation', 'included'],
+    ],
+    alts: [
+      ['Suno', 'Generates full songs rather than speech.', '/ai/suno/'],
+      ['ChatGPT', 'Writes the script, not the audio.', '/ai/chatgpt/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['ElevenLabs', '10,000 credits a month, 3 Studio projects', 'Speech and voice cloning'],
+      ['Suno', '50 song credits a day, no downloads', 'Songs from a text prompt'],
+    ],
+    free:
+      'Free costs $0 and gives 10,000 credits a month with three projects in Studio. There is no card needed to test the voice quality.',
+    paid:
+      'Starter is $6 a month billed yearly ($60 up front) with a $1 first month and 30,000 credits. Creator is $22 a month after its first month, with a higher allowance.',
+    steps: [
+      ['Start with one short paragraph', 'A single paragraph tells you whether the voice suits your material.'],
+      ['Pick the voice before the text', 'The same script reads very differently across voices; choose first, then paste.'],
+      ['Check the pronunciation of names', 'Names and numbers are where generated speech slips. Listen for them.'],
+      ['Keep an eye on credits', 'Credits are spent per generation, not per download. Regenerating costs again.'],
+      ['Clear rights before cloning a voice', 'A cloned voice needs the speaker permission. Get it in writing.'],
+    ],
+    faqs: [
+      ['Is ElevenLabs free?', 'Yes. The Free plan gives 10,000 credits a month and three Studio projects at $0.'],
+      ['How much does ElevenLabs cost after free?', 'Starter is $6 a month billed yearly ($60 up front) with 30,000 credits, and Creator is $22 a month after its first month.'],
+      ['What is a credit?', 'Credits are what a generation costs. The free plan refills 10,000 a month.'],
+      ['Can I clone my own voice?', 'Voice cloning is part of the product; the vendor terms require the speaker permission. Read them before cloning anyone.'],
+      ['Does it work for long narration?', 'It can, but credits decide how much you can generate each month. Estimate minutes before committing.'],
+      ['What is the difference between Starter and Creator?', 'Mostly credits and project limits. ElevenLabs lists both on its pricing page, which is the only place worth checking for the current numbers.'],
+    ],
+    official: 'https://elevenlabs.io/',
+    docs: 'https://elevenlabs.io/docs',
+    checked: '17 December 2026',
+  },
+  {
+    slug: 'gamma',
+    vendor: 'Gamma',
+    charts: false,
+    plans: [
+      ['Free', '$0', '400 credits at signup, then the free feature set Gamma lists on its pricing page.'],
+      ['Plus', '$9/mo billed annually ($108/yr)', '1,500 monthly credits.'],
+      ['Pro', '$18/mo billed annually ($216/yr)', '4,000 monthly credits.'],
+      ['Business', '$90/mo billed annually ($1,080/yr)', '20,000 monthly credits.'],
+    ],
+    plansSource: 'https://gamma.app/pricing',
+    name: 'Gamma',
+    tagline: 'Presentations and documents from a prompt: 400 free credits, then $9 a month.',
+    what:
+      'Gamma builds a presentation, document or webpage from a prompt or an uploaded file. You describe the deck, it produces slides with layouts and text, and you edit them in the browser rather than in PowerPoint.',
+    deep: [
+      'The free plan is a starter allowance rather than a monthly one: 400 credits at signup, and Gamma does not print a monthly refill for it. Everything above that is a monthly credit allowance, from 1,500 on Plus to 20,000 on Business.',
+      'Gamma says a credit does not map to one action: how many credits a generation costs depends on what you are doing, which model is used, and how long the output is. That means you cannot convert credits into a slide count before you start, so test on the free allowance first.',
+    ],
+    fits: [
+      ['Good fit', [
+        'Anyone who needs a decent deck in a hurry and will edit rather than design from scratch.',
+        'Turning a document or notes into slides without rebuilding the layout by hand.',
+        'People who present in a browser and do not want a desktop app.',
+      ]],
+      ['Poor fit', [
+        'Design work that needs pixel control. Gamma picks the layout; you adjust within it.',
+        'Offline presenting or a strict corporate template that must be followed exactly.',
+        'Anyone who needs a predictable credits-per-slide figure before buying. Gamma does not publish one.',
+      ]],
+    ],
+    freeRows: [
+      ['Credits at signup', '400'],
+      ['Monthly credit refill on Free', 'not listed on the pricing page'],
+      ['Presentations, documents, webpages', 'included'],
+      ['Monthly credits on paid plans', '1,500 / 4,000 / 20,000'],
+    ],
+    alts: [
+      ['Canva', 'Template-first design with a free plan and a large template library.', '/ai/canva/'],
+      ['ChatGPT', 'Can write the outline, but does not lay out slides.', '/ai/chatgpt/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['Gamma', '400 credits at signup', 'Deck from a prompt, edited in the browser'],
+      ['Canva', '1.6M+ templates, 4.7M+ elements, limited AI', 'Design control with templates'],
+    ],
+    free:
+      'Free costs $0 and includes 400 credits at signup. Gamma does not print a monthly credit refill for the free plan on its pricing page, so treat it as a starter allowance.',
+    paid:
+      'Plus is $9 a month billed annually ($108 up front) with 1,500 monthly credits, Pro is $18 a month billed annually ($216) with 4,000, and Business is $90 a month billed annually ($1,080) with 20,000.',
+    steps: [
+      ['Start from the prompt, not a blank deck', 'Give the topic, the audience and the number of slides in one line.'],
+      ['Upload the source document', 'If you already have notes, upload them so Gamma works from your material instead of inventing it.'],
+      ['Fix the structure before the styling', 'Reorder and cut slides first; restyling later is cheap, restructuring after styling is not.'],
+      ['Watch the credits', 'Gamma says cost per generation varies, so a few big runs can spend more than many small ones.'],
+      ['Export when the deck is final', 'Export to PowerPoint or PDF only once the content is settled.'],
+    ],
+    faqs: [
+      ['Is Gamma free?', 'Yes. The Free plan costs $0 and gives 400 credits at signup.'],
+      ['How much is Gamma after free?', 'Plus is $9 a month billed annually ($108 a year), Pro $18 a month ($216), Business $90 a month ($1,080).'],
+      ['What is a Gamma credit?', 'Credits pay for AI features. Gamma says the number an action uses varies with the task, the model and the length of the output, so there is no fixed credits-per-slide number.'],
+      ['Do free credits refill monthly?', 'Gamma pricing page lists 400 credits at signup for Free and monthly allowances only on the paid plans. Do not assume a monthly refill.'],
+      ['Can I export to PowerPoint?', 'Yes, Gamma exports decks; the pricing page lists export among the plan features.'],
+      ['Is Gamma good for a strict brand template?', 'Only if you can rebuild the template inside Gamma. For exact brand control, a design tool with a fixed template is a better fit.'],
+    ],
+    official: 'https://gamma.app/',
+    docs: 'https://help.gamma.app/',
+    checked: '17 December 2026',
+  },
+  {
+    slug: 'runway',
+    vendor: 'Runway',
+    charts: false,
+    plans: [
+      ['Free', '$0', '125 one-time credits to explore the AI tools.'],
+      ['Standard', '$12/mo billed annually', '625 credits a month, which Runway converts to roughly 52 to 104 seconds of video depending on the model, or about 78 images at 1080p.'],
+      ['Pro', '$28/mo billed annually', '2,250 credits a month, with top-up credits available.'],
+    ],
+    plansSource: 'https://runwayml.com/pricing',
+    name: 'Runway',
+    tagline: 'AI video generation: 125 free one-time credits, then $12 a month.',
+    what:
+      'Runway generates and edits video with AI models. You prompt a shot or bring footage in, and the tools handle generation, inpainting, background removal and similar edits without a traditional timeline.',
+    deep: [
+      'Runway prices in credits and publishes the conversion, which is unusually useful: 625 credits a month equals roughly 52 to 104 seconds of video depending on the model, or about 78 images at 1080p. That is enough to plan a project before you pay.',
+      'The free plan is a one-time allowance, not a monthly one: 125 credits to try the tools. If you are testing whether AI video suits your work, that is the budget, and it does not refill.',
+    ],
+    fits: [
+      ['Good fit', [
+        'Creators who need short AI-generated shots rather than a full edit suite.',
+        'People testing AI video before committing to a monthly plan: the credit conversion makes the maths visible.',
+        'Editors who want to fix one shot (remove an object, extend a frame) without reshooting.',
+      ]],
+      ['Poor fit', [
+        'Long-form video. Credits convert to seconds, and the seconds add up fast.',
+        'Anyone who needs a free monthly allowance: the free credits are one-time.',
+        'Work that needs frame-accurate traditional editing as the primary tool.',
+      ]],
+    ],
+    freeRows: [
+      ['Credits', '125 one-time'],
+      ['Monthly refill on Free', 'none listed'],
+      ['Video per 625 credits', 'about 52 to 104 seconds, depending on the model'],
+      ['Images per 625 credits', 'about 78 at 1080p'],
+    ],
+    alts: [
+      ['Descript', 'Editing and transcription for video you already shot.'],
+      ['Canva', 'Simple video assembly with templates.', '/ai/canva/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['Runway', '125 one-time credits', 'AI-generated and repaired shots'],
+      ['Descript', 'Free to start, paid from $16/mo', 'Editing footage you already have'],
+      ['Canva', 'Free templates and elements', 'Simple social video from templates'],
+    ],
+    free:
+      'Free costs $0 and gives 125 one-time credits to explore the tools. There is no monthly refill on the free plan.',
+    paid:
+      'Standard is $12 a month billed annually with 625 credits a month, and Pro is $28 a month billed annually with 2,250 credits. Runway publishes the conversion: 625 credits is roughly 52 to 104 seconds of video depending on the model.',
+    steps: [
+      ['Convert credits to seconds first', 'Decide how many seconds of video you need, then check what that costs in credits before you generate.'],
+      ['Test on the free 125 credits', 'One short shot tells you whether the model suits your footage.'],
+      ['Generate short, then extend', 'Short generations are cheaper to throw away than long ones.'],
+      ['Use it for repairs, not whole edits', 'Removing an object or extending a frame is where AI video earns its place in a normal edit.'],
+      ['Top up only when you know the rate', 'Top-up credits exist on paid plans; buy them after you know your credits-per-second rate.'],
+    ],
+    faqs: [
+      ['Is Runway free?', 'Yes, there is a free plan with 125 one-time credits to explore the tools.'],
+      ['How much is Runway after free?', 'Standard is $12 a month billed annually with 625 credits, Pro is $28 a month billed annually with 2,250 credits.'],
+      ['How many seconds of video do I get?', 'Runway publishes the conversion: 625 credits is roughly 52 to 104 seconds of video depending on the model, or about 78 images at 1080p.'],
+      ['Do the free credits refill?', 'No. The free plan lists 125 one-time credits, not a monthly allowance.'],
+      ['Can I buy more credits?', 'Top-up credits are listed on the paid plans.'],
+      ['Is it good for a full video edit?', 'It is built around AI generation and repair of shots. For editing footage you already have, a normal editor is the better tool.'],
+    ],
+    official: 'https://runwayml.com/',
+    docs: 'https://help.runwayml.com/',
+    checked: '17 December 2026',
+  },
+  {
+    slug: 'lovable',
+    vendor: 'Lovable',
+    charts: false,
+    plans: [
+      ['Free', '$0', 'Free grants of credits, no credit card needed.'],
+      ['Pro', '$25/mo', '100 monthly Pro credits plus everything in Free.'],
+      ['Business', '$50/mo', '100 Business credits plus everything in Free.'],
+    ],
+    plansSource: 'https://lovable.dev/pricing',
+    name: 'Lovable',
+    tagline: 'Build apps from a prompt: free credits to start, Pro at $25 a month.',
+    what:
+      'Lovable builds a working web app from a description. You describe what you want, it generates the app and the database, and you keep changing it by talking to it rather than by editing files.',
+    deep: [
+      'Lovable prices in credits, and its pricing page is unusually honest about what that means: a credit is not worth the same on every plan, and how fast an action spends credits depends on the plan and the feature. So there is no clean credits-to-apps conversion to plan with.',
+      'The free plan gives you credits to build with and asks for no card. Pro is $25 a month with 100 Pro credits, Business is $50 a month with 100 Business credits.',
+    ],
+    fits: [
+      ['Good fit', [
+        'People with an app idea who do not want to set up a project, a database and a deploy pipeline by hand.',
+        'Prototyping an internal tool fast, then deciding whether to rebuild it properly.',
+        'Founders who need something clickable to show before hiring a developer.',
+      ]],
+      ['Poor fit', [
+        'Production systems with strict uptime, audit or data-residency requirements.',
+        'Anyone who needs a predictable cost per app: credits do not convert to a fixed number of builds.',
+        'Teams that need to own and review every line of code in a normal repository workflow.',
+      ]],
+    ],
+    freeRows: [
+      ['Price', '$0, no credit card'],
+      ['Credits', 'free grants at signup'],
+      ['Building apps', 'included on Free'],
+      ['Monthly credits on paid plans', '100 on Pro and 100 on Business'],
+    ],
+    alts: [
+      ['Gamma', 'Documents and decks from a prompt, not apps.', '/ai/gamma/'],
+      ['ChatGPT', 'Writes code you then run yourself.', '/ai/chatgpt/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['Lovable', 'Free credits, no card', 'A working app from a description'],
+      ['Gamma', '400 credits at signup', 'Decks and documents from a prompt'],
+    ],
+    free:
+      'Free costs $0 and needs no credit card. Lovable gives free grants of credits to build with.',
+    paid:
+      'Pro is $25 a month with 100 Pro credits and Business is $50 a month with 100 Business credits. Lovable notes that a credit is not worth the same across plans and that consumption varies by feature.',
+    steps: [
+      ['Describe the app in one paragraph', 'Who uses it, what it does, and the one thing it must get right.'],
+      ['Get it running before adding features', 'A working first version is easier to steer than a perfect plan.'],
+      ['Add the database when you need it', 'Start without one if the app can; add it when the first real record has to persist.'],
+      ['Watch credits, not features', 'Credits are the limit. Lovable says consumption depends on the plan and the feature, so check the balance as you build.'],
+      ['Export before you depend on it', 'Keep a copy of the code so a plan change cannot strand the project.'],
+    ],
+    faqs: [
+      ['Is Lovable free?', 'Yes. The Free plan costs $0 and needs no credit card; it gives free grants of credits.'],
+      ['How much is Lovable Pro?', '$25 a month with 100 Pro credits.'],
+      ['What does a credit buy?', 'Credits measure usage across the workspace: building apps, running deployed apps and AI features. Lovable says a credit is not necessarily worth the same on different plans.'],
+      ['Can I deploy what I build?', 'Lovable lists deployed apps among what credits pay for, so running an app is part of the usage model rather than free hosting.'],
+      ['Is it good for production apps?', 'It is strongest for prototypes and internal tools. For production, plan for a proper repository, tests and monitoring.'],
+      ['Do I own the code?', 'Check Lovable terms for ownership and export. The pricing page does not settle it, so read the terms before you build something you need to keep.'],
+    ],
+    official: 'https://lovable.dev/',
+    docs: 'https://docs.lovable.dev/',
+    checked: '17 December 2026',
   },
 ];
 
