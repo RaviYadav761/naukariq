@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v219";</script>
+<script>window.NC_VERSION="v316";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -28,6 +28,28 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
    NEON VICE - utility layer
    ============================================================ */
 const T = THREE;
+/* a soft contact shadow: an elliptical dark decal under a person or a car.
+   The directional shadow map cannot resolve a 0.2 m wide figure at street
+   distance, so every body also gets one of these - it is what stops people
+   reading as paper cut-outs lying on the road. */
+const BlobShadow = (() => {
+  const geo = new T.CircleGeometry(1, 16);
+  const mat = new T.MeshBasicMaterial({
+    color: 0x0d1014, transparent: true, opacity: 0.42,
+    depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2
+  });
+  return {
+    make(sx, sz, y) {
+      const m = new T.Mesh(geo, mat);
+      m.rotation.x = -Math.PI / 2;
+      m.scale.set(sx, sz, 1);
+      m.position.y = y;
+      m.renderOrder = 2;
+      return m;
+    }
+  };
+})();
+
 const TAU = Math.PI * 2;
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -134,7 +156,7 @@ class Input {
   _queue(name) { this._queued[name] = true; }
   _queueKey(code) {
     const map = {
-      KeyE: 'enterExit', KeyF: 'enterExit', Enter: 'enterExit',
+      KeyE: 'enterExit', Enter: 'enterExit',
       Space: 'jump', KeyC: 'customize', Tab: 'map', KeyP: 'pause', Escape: 'pause',
       KeyB: 'radio', KeyN: 'station',
       KeyM: 'mute', KeyB: 'radio', KeyN: 'station', KeyX: 'sit', KeyZ: 'pickup',
@@ -367,11 +389,15 @@ function buildSurfaces() {
   surfaceTex('asphalt', (x, s) => {
     x.fillStyle = '#2b3035';
     x.fillRect(0, 0, s, s);
-    for (let i = 0; i < 5200; i++) {
-      const g = 24 + Math.random() * 46;
-      x.fillStyle = `rgba(${g},${g + 3},${g + 6},${0.25 + Math.random() * 0.5})`;
-      const r = 0.6 + Math.random() * 1.7;
-      x.fillRect(Math.random() * s, Math.random() * s, r, r);
+    /* 5200 one-pixel speckles aliased into TV static at a grazing angle: fewer,
+       bigger, softer grains read as asphalt instead */
+    for (let i = 0; i < 1500; i++) {
+      const g = 30 + Math.random() * 34;
+      x.fillStyle = `rgba(${g},${g + 3},${g + 6},${0.10 + Math.random() * 0.18})`;
+      const r = 1.4 + Math.random() * 2.6;
+      x.beginPath();
+      x.arc(Math.random() * s, Math.random() * s, r, 0, Math.PI * 2);
+      x.fill();
     }
     for (let i = 0; i < 26; i++) {
       x.strokeStyle = `rgba(18,20,24,${0.12 + Math.random() * 0.2})`;
@@ -616,24 +642,57 @@ function dressStreet(scene, city, game) {
   scene.add(group);
   const CX = -18, CZ = 44, R = 150;
 
+  /* four painted hoardings on one texture */
+  let hoardIdx = 0;
+  const hoardTex = (() => {
+    const { c, x } = makeCanvas(1024, 512);
+    const names = [
+      ['KIRANA STORE', '#123a22', '#ffe9a0'], ['SHARMA SWEETS', '#3a1a05', '#ffd34d'],
+      ['CITY MEDICAL', '#0b2a4a', '#a8e0ff'], ['MOBILE POINT', '#1a0b2a', '#c8a0ff']
+    ];
+    for (let i = 0; i < 4; i++) {
+      const cx2 = (i % 2) * 512, cy2 = Math.floor(i / 2) * 256;
+      const [name, bg, fg] = names[i];
+      x.fillStyle = bg; x.fillRect(cx2, cy2, 512, 256);
+      x.strokeStyle = fg; x.lineWidth = 9; x.strokeRect(cx2 + 12, cy2 + 12, 512 - 24, 256 - 24);
+      x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
+      const words = name.split(' ');
+      x.font = '900 62px system-ui, Arial, sans-serif';
+      if (words.length > 1) {
+        x.fillText(words[0], cx2 + 256, cy2 + 96);
+        x.fillText(words.slice(1).join(' '), cx2 + 256, cy2 + 168);
+      } else {
+        x.fillText(name, cx2 + 256, cy2 + 128);
+      }
+    }
+    const tx = canvasTexture(c); tx.flipY = false;
+    return tx;
+  })();
+
+
   /* road surface: the real ambientCG asphalt if the build has it */
-  const roadMap = realTex('asphalt', 'map', 220);
-  const roadN = realTex('asphalt', 'normalMap', 220);
-  const roadR = realTex('asphalt', 'roughnessMap', 220);
+  /* repeat 220 put the asphalt grain below a pixel at street level, which is
+     what made the road shimmer; 90 keeps the grain readable and calm */
+  const roadMap = realTex('asphalt', 'map', 90);
+  const roadN = realTex('asphalt', 'normalMap', 90);
+  const roadR = realTex('asphalt', 'roughnessMap', 90);
   if (city.groundMat && roadMap) {
     city.groundMat.map = roadMap;
     city.groundMat.normalMap = roadN;
     city.groundMat.roughnessMap = roadR;
-    city.groundMat.normalScale.set(0.55, 0.55);
-    city.groundMat.color.setHex(0xbfc4c9);
+    city.groundMat.normalScale.set(0.22, 0.22);
+    city.groundMat.color.setHex(0xa9aeb4);
     city.groundMat.roughness = 1.0;
     city.groundMat.metalness = 0.02;
     city.groundMat.needsUpdate = true;
   } else if (city.groundMat) {
     city.groundMat.map = Surf.asphalt;
-    city.groundMat.color.setHex(0xffffff);
-    city.groundMat.roughness = 0.86;
-    city.groundMat.metalness = 0.04;
+    /* the real ambientCG map is not in this build, so the procedural one is what
+       the road actually shows: at full white it blew up into speckle */
+    city.groundMat.color.setHex(0x8d9298);
+    city.groundMat.roughness = 0.95;
+    city.groundMat.metalness = 0.02;
+    if (Surf.asphalt && Surf.asphalt.repeat) Surf.asphalt.repeat.set(60, 60);
     city.groundMat.needsUpdate = true;
     city.roadDry = new T.Color(0x8f959c);
   }
@@ -661,7 +720,7 @@ function dressStreet(scene, city, game) {
 
   let done = 0;
   const seen = [];
-  const trim = [], dark = [], acs = [];
+  const trim = [], dark = [], acs = [], lit = [], win = [];
   const unit = new T.BoxGeometry(1, 1, 1);
   const near = [];
   for (const b of city.colliders) {
@@ -717,6 +776,99 @@ function dressStreet(scene, city, game) {
         dark.push({ geo: unit, sx: 1.0, sy: 2.0, sz: 0.12, x: bx, y: by + 1.0, z: fz + dir * 0.02 });
       }
     }
+    /* a facade with no windows at all read as a beige box. Lay a window grid on
+       both long faces: most panes dark glass, a few lit warm, and a shutter or
+       door at street level so the ground floor is not a blank slab. */
+    const cols = Math.max(2, Math.min(6, Math.floor((w - 2.4) / 2.3)));
+    const rows = Math.max(1, floors - 1);
+    const colStep = (w - 3.0) / Math.max(1, cols - 1);
+    const rowStep = (b.tall - 1.2) / Math.max(1, rows);
+    for (const fz of faceZ) {
+      const dir = Math.sign(fz - cz) || 1;
+      for (let f = 0; f < rows; f++) {
+        for (let c = 0; c < cols; c++) {
+          const wx = cx - (w - 3.0) / 2 + c * colStep;
+          const wy = 1.9 + f * rowStep + 0.55;
+          if (wy > b.tall - 1.0) continue;
+          const pane = { geo: unit, sx: 1.05, sy: 1.15, sz: 0.06, x: wx, y: wy, z: fz + dir * 0.035 };
+          (Math.random() < 0.22 ? lit : win).push(pane);
+          trim.push({ geo: unit, sx: 1.25, sy: 0.09, sz: 0.10, x: wx, y: wy - 0.66, z: fz + dir * 0.07 });
+        }
+      }
+      /* street level: a shop front. A ground floor with only windows above it
+         is what made the street read as a row of flat boxes; the awning, the
+         sign board and the lit glass are what make it a city street. */
+      if (Math.random() < 0.78) {
+        const sw = Math.min(w - 2.0, rnd(3.4, 5.4));
+        const sxp = cx + rnd(-w / 2 + sw / 2 + 0.5, w / 2 - sw / 2 - 0.5);
+        const zi = fz + dir * 0.045, zo = fz + dir * 0.10;
+        lit.push({ geo: unit, sx: sw, sy: 1.9, sz: 0.05, x: sxp, y: 1.42, z: zi });
+        for (const k of [-1, 0, 1]) trim.push({ geo: unit, sx: 0.09, sy: 1.9, sz: 0.10, x: sxp + k * sw * 0.33, y: 1.42, z: zo });
+        trim.push({ geo: unit, sx: sw + 0.34, sy: 0.16, sz: 0.18, x: sxp, y: 2.45, z: zo });
+        trim.push({ geo: unit, sx: sw + 0.34, sy: 0.12, sz: 0.18, x: sxp, y: 0.46, z: zo });
+        trim.push({ geo: unit, sx: 0.14, sy: 2.1, sz: 0.16, x: sxp - sw / 2 - 0.08, y: 1.42, z: zo });
+        trim.push({ geo: unit, sx: 0.14, sy: 2.1, sz: 0.16, x: sxp + sw / 2 + 0.08, y: 1.42, z: zo });
+        /* sign board over the glass, with a frame round it */
+        dark.push({ geo: unit, sx: sw + 0.5, sy: 0.66, sz: 0.14, x: sxp, y: 2.92, z: zo });
+        trim.push({ geo: unit, sx: sw + 0.66, sy: 0.10, sz: 0.20, x: sxp, y: 3.28, z: zo });
+        /* awning: canvas slab plus its front valance */
+        trim.push({ geo: unit, sx: sw + 0.7, sy: 0.09, sz: 1.05, x: sxp, y: 3.44, z: fz + dir * 0.55 });
+        trim.push({ geo: unit, sx: sw + 0.7, sy: 0.30, sz: 0.09, x: sxp, y: 3.28, z: fz + dir * 1.05 });
+        /* a lit strip inside, so the glass has depth rather than a flat panel */
+        lit.push({ geo: unit, sx: sw * 0.86, sy: 0.34, sz: 0.05, x: sxp, y: 0.95, z: fz - dir * 0.35 });
+      }
+      /* street level: a rolling shutter or a doorway */
+      const sx0 = cx + rnd(-w / 4, w / 4);
+      if (Math.random() < 0.55) {
+        dark.push({ geo: unit, sx: 2.6, sy: 2.2, sz: 0.10, x: sx0, y: 1.15, z: fz + dir * 0.05 });
+        trim.push({ geo: unit, sx: 2.8, sy: 0.14, sz: 0.14, x: sx0, y: 2.3, z: fz + dir * 0.08 });
+      } else {
+        dark.push({ geo: unit, sx: 1.2, sy: 2.3, sz: 0.10, x: sx0, y: 1.15, z: fz + dir * 0.05 });
+        trim.push({ geo: unit, sx: 1.5, sy: 0.14, sz: 0.14, x: sx0, y: 2.35, z: fz + dir * 0.08 });
+      }
+    }
+
+    /* the side faces need the same treatment: the wall a player stands next to
+       is usually an x face, and it stayed a blank beige slab */
+    const colsX = Math.max(2, Math.min(6, Math.floor((d - 2.4) / 2.3)));
+    const colStepX = (d - 3.0) / Math.max(1, colsX - 1);
+    for (const fx of [cx + w / 2, cx - w / 2]) {
+      const dir = Math.sign(fx - cx) || 1;
+      for (let f = 0; f < rows; f++) {
+        for (let c = 0; c < colsX; c++) {
+          const wz = cz - (d - 3.0) / 2 + c * colStepX;
+          const wy = 1.9 + f * rowStep + 0.55;
+          if (wy > b.tall - 1.0) continue;
+          const pane = { geo: unit, sx: 0.06, sy: 1.15, sz: 1.05, x: fx + dir * 0.035, y: wy, z: wz };
+          (Math.random() < 0.22 ? lit : win).push(pane);
+          trim.push({ geo: unit, sx: 0.10, sy: 0.09, sz: 1.25, x: fx + dir * 0.07, y: wy - 0.66, z: wz });
+        }
+      }
+      /* the same shop front on the side faces */
+      if (Math.random() < 0.7) {
+        const sw = Math.min(d - 2.0, rnd(3.4, 5.4));
+        const szp = cz + rnd(-d / 2 + sw / 2 + 0.5, d / 2 - sw / 2 - 0.5);
+        const xi = fx + dir * 0.045, xo = fx + dir * 0.10;
+        lit.push({ geo: unit, sx: 0.05, sy: 1.9, sz: sw, x: xi, y: 1.42, z: szp });
+        for (const k of [-1, 0, 1]) trim.push({ geo: unit, sx: 0.10, sy: 1.9, sz: 0.09, x: xo, y: 1.42, z: szp + k * sw * 0.33 });
+        trim.push({ geo: unit, sx: 0.18, sy: 0.16, sz: sw + 0.34, x: xo, y: 2.45, z: szp });
+        trim.push({ geo: unit, sx: 0.18, sy: 0.12, sz: sw + 0.34, x: xo, y: 0.46, z: szp });
+        dark.push({ geo: unit, sx: 0.14, sy: 0.66, sz: sw + 0.5, x: xo, y: 2.92, z: szp });
+        trim.push({ geo: unit, sx: 0.20, sy: 0.10, sz: sw + 0.66, x: xo, y: 3.28, z: szp });
+        trim.push({ geo: unit, sx: 1.05, sy: 0.09, sz: sw + 0.7, x: fx + dir * 0.55, y: 3.44, z: szp });
+        trim.push({ geo: unit, sx: 0.09, sy: 0.30, sz: sw + 0.7, x: fx + dir * 1.05, y: 3.28, z: szp });
+        lit.push({ geo: unit, sx: 0.05, sy: 0.34, sz: sw * 0.86, x: fx - dir * 0.35, y: 0.95, z: szp });
+      }
+      const sz0 = cz + rnd(-d / 4, d / 4);
+      if (Math.random() < 0.55) {
+        dark.push({ geo: unit, sx: 0.10, sy: 2.2, sz: 2.6, x: fx + dir * 0.05, y: 1.15, z: sz0 });
+        trim.push({ geo: unit, sx: 0.14, sy: 0.14, sz: 2.8, x: fx + dir * 0.08, y: 2.3, z: sz0 });
+      } else {
+        dark.push({ geo: unit, sx: 0.10, sy: 2.3, sz: 1.2, x: fx + dir * 0.05, y: 1.15, z: sz0 });
+        trim.push({ geo: unit, sx: 0.14, sy: 0.14, sz: 1.5, x: fx + dir * 0.08, y: 2.35, z: sz0 });
+      }
+    }
+
     /* break up a blank wall: concrete panel grooves + a hoarding */
     const faceZ2 = cz + d / 2;
     const grooves = 3 + Math.floor(Math.random() * 3);
@@ -727,10 +879,35 @@ function dressStreet(scene, city, game) {
     }
     if (Math.random() < 0.7) {
       const hw = Math.min(w * 0.6, 5.5), hh = hw * 0.42;
-      const hx = cx + rnd(-w / 2 + hw / 2 + 0.5, w / 2 - hw / 2 - 0.5);
+      let hx = cx + rnd(-w / 2 + hw / 2 + 0.5, w / 2 - hw / 2 - 0.5);
+      /* a street lamp standing in front of the board is what a real street does,
+         but from the pavement it cuts the sign in half. Slide the board along
+         the wall until no lamp spot sits in front of it. */
+      {
+        const lamps = (city && city.lampSpots) || [];
+        const lo = cx - w / 2 + hw / 2 + 0.4, hi = cx + w / 2 - hw / 2 - 0.4;
+        for (let k = 0; k < 3; k++) {
+          const clash = lamps.some((l) => Math.abs(l.x - hx) < 2.6 && Math.abs(l.z - faceZ2) < 7.5);
+          if (!clash) break;
+          const next = hx + (hx >= cx ? -1 : 1) * 2.9;
+          if (next < lo || next > hi) break;
+          hx = next;
+        }
+      }
       const hy = Math.min(b.tall - 2, 5.4 + Math.random() * 4);
       trim.push({ geo: unit, sx: hw, sy: hh, sz: 0.18, x: hx, y: hy, z: faceZ2 + 0.14 });
-      dark.push({ geo: unit, sx: hw - 0.3, sy: hh - 0.3, sz: 0.06, x: hx, y: hy, z: faceZ2 + 0.25 });
+      /* a hoarding with nothing painted on it is a grey rectangle, and a grey
+         rectangle on a wall is what made the facades look unfinished: paint a
+         shop name on it from a four-cell canvas atlas */
+      const cell = (hoardIdx++) % 4;
+      const hg = new T.PlaneGeometry(hw - 0.32, hh - 0.32);
+      const huv = hg.attributes.uv;
+      const u0 = (cell % 2) * 0.5, v0 = 1 - (Math.floor(cell / 2) + 1) * 0.5;
+      /* the canvas texture is stored unflipped, so both axes are mirrored */
+      for (let i = 0; i < huv.count; i++) huv.setXY(i, u0 + huv.getX(i) * 0.5, v0 + (1 - huv.getY(i)) * 0.5);
+      const hm = new T.Mesh(hg, new T.MeshBasicMaterial({ map: hoardTex }));
+      hm.position.set(hx, hy, faceZ2 + 0.26);
+      group.add(hm);
     }
 
     /* roof: a cylindrical water tank on legs, plus condenser boxes */
@@ -791,7 +968,9 @@ function dressStreet(scene, city, game) {
     seen.push(b);
     done++;
   }
-  for (const [list, mat] of [[trim, trimMat], [dark, darkMat], [acs, trimMat]]) {
+  const litMat = new T.MeshBasicMaterial({ color: 0xffd9a0 });
+  const winMat = Cache.matStd(0x2a3038, { roughness: 0.25, metalness: 0.45 });
+  for (const [list, mat] of [[trim, trimMat], [dark, darkMat], [acs, trimMat], [lit, litMat], [win, winMat]]) {
     if (!list.length) continue;
     const mesh = new T.Mesh(mergeBoxes(list), mat);
     mesh.receiveShadow = true;
@@ -833,19 +1012,40 @@ function dressStreet(scene, city, game) {
     }
     return g;
   };
+  /* street clutter belongs on the paved footpath ring, not on the grass strip
+     beside a building: the ring is the outer SIDEWALK metres of each block, so
+     28.4 m from the block centre is dead centre of the pavement */
   const spots = [];
-  for (const b of seen) {
-    const w = b.maxX - b.minX, d = b.maxZ - b.minZ;
-    const cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
-    spots.push({ x: cx + rnd(-w / 2 + 1.5, w / 2 - 1.5), z: cz + d / 2 + 1.5 });
-    spots.push({ x: cx + rnd(-w / 2 + 1.5, w / 2 - 1.5), z: cz - d / 2 - 1.5 });
+  const ring = CITY.BLOCK / 2 - CITY.SIDEWALK / 2 - 0.1;
+  for (const bx of (city.blockCenters || [])) {
+    for (const bz of (city.blockCenters || [])) {
+      if (Math.hypot(bx - CX, bz - CZ) > R + 50) continue;
+      for (const [fx, fz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+        const n = Math.random() < 0.45 ? 2 : 1;
+        for (let i = 0; i < n; i++) {
+          const along = rnd(-25, 25);
+          spots.push({
+            x: bx + fx * ring + (fx === 0 ? along : 0),
+            z: bz + fz * ring + (fz === 0 ? along : 0),
+            /* the bench seat runs along local x, so a yaw of 0 faces +z: turn the
+               prop to look out at the road it stands beside */
+            yaw: fx !== 0 ? (fx > 0 ? Math.PI / 2 : -Math.PI / 2) : (fz > 0 ? 0 : Math.PI)
+          });
+        }
+      }
+    }
   }
-  spots.slice(0, phone ? 12 : 26).forEach((s, i) => {
+  spots.slice(0, phone ? 12 : 44).forEach((s, i) => {
     const kind = i % 5;
     const obj = kind === 0 ? bin() : kind === 1 ? hydrant() : kind === 2 ? bench() : kind === 3 ? bin() : hydrant();
     obj.position.set(s.x, 0.19, s.z);
-    obj.rotation.y = rnd(0, Math.PI * 2);
+    obj.rotation.y = s.yaw + rnd(-0.12, 0.12);
     group.add(obj);
+    /* benches are recorded here and given a seated NPC after the game boots:
+       Character is not defined yet while the city is being built */
+    if (kind === 2) {
+      (city.benchSpots = city.benchSpots || []).push({ x: s.x, z: s.z, yaw: obj.rotation.y, obj });
+    }
   });
 
   /* the footpath ring gets real paving stones: four strips per block */
@@ -864,12 +1064,17 @@ function dressStreet(scene, city, game) {
     for (const bx of city.blockCenters) {
       for (const bz of city.blockCenters) {
         if (Math.hypot(bx - CX, bz - CZ) > R + 40) continue;
-        const inner = CITY.BLOCK / 2, outer = inner + CITY.SIDEWALK;
-        const w = outer * 2;
-        strips.push({ x: bx, z: bz - (inner + CITY.SIDEWALK / 2), w, d: CITY.SIDEWALK, u: rep(w), v: rep(CITY.SIDEWALK) });
-        strips.push({ x: bx, z: bz + (inner + CITY.SIDEWALK / 2), w, d: CITY.SIDEWALK, u: rep(w), v: rep(CITY.SIDEWALK) });
-        strips.push({ x: bx - (inner + CITY.SIDEWALK / 2), z: bz, w: CITY.SIDEWALK, d: inner * 2, u: rep(CITY.SIDEWALK), v: rep(inner * 2) });
-        strips.push({ x: bx + (inner + CITY.SIDEWALK / 2), z: bz, w: CITY.SIDEWALK, d: inner * 2, u: rep(CITY.SIDEWALK), v: rep(inner * 2) });
+        /* the footpath ring is the outer SIDEWALK metres of the block: 26..31 m
+           from the centre. The old centre (inner + SIDEWALK/2 = 33.5) laid the
+           paving 5 m OUTSIDE the block, on top of the road, which is why parked
+           and queued cars stood on paving stones. */
+        const half = CITY.BLOCK / 2;
+        const mid = half - CITY.SIDEWALK / 2;
+        const w = CITY.BLOCK;
+        strips.push({ x: bx, z: bz - mid, w, d: CITY.SIDEWALK, u: rep(w), v: rep(CITY.SIDEWALK) });
+        strips.push({ x: bx, z: bz + mid, w, d: CITY.SIDEWALK, u: rep(w), v: rep(CITY.SIDEWALK) });
+        strips.push({ x: bx - mid, z: bz, w: CITY.SIDEWALK, d: CITY.BLOCK, u: rep(CITY.SIDEWALK), v: rep(CITY.BLOCK) });
+        strips.push({ x: bx + mid, z: bz, w: CITY.SIDEWALK, d: CITY.BLOCK, u: rep(CITY.SIDEWALK), v: rep(CITY.BLOCK) });
       }
     }
     for (const st of strips) {
@@ -6068,7 +6273,14 @@ window.SkeletonClone = clone;
           if (hue < 0) hue += 360;
           let nr = r, ng = g, nb = b;
           const skin = hue >= 8 && hue <= 45 && l > 0.52 && sat < 0.55;
-          if (!skin && sat > 0.11) {
+          if (skin) {
+            /* skin was left as the model's own demo UV, which is a noisy
+               bark-like texture: hands, forearms and the face read as wood.
+               Paint it a flat skin tone with a little shading from the
+               original luminance instead. */
+            const t = 0.82 + l * 0.18;
+            nr = 0.93 * t; ng = 0.74 * t; nb = 0.58 * t;
+          } else if (sat > 0.11) {
             /* any dyed fabric (camo khaki, brown kit) becomes plain city cloth:
                darker areas read as trousers, lighter as a shirt */
             if (l < 0.34) { nr = l * 0.55 + 0.05; ng = l * 0.62 + 0.07; nb = l * 0.9 + 0.12; }
@@ -8349,7 +8561,11 @@ const CharMats = new Map();
 function charMat(color, rough = 0.8) {
   const k = color + '_' + rough;
   let m = CharMats.get(k);
-  if (!m) { m = new T.MeshStandardMaterial({ color, roughness: rough }); CharMats.set(k, m); }
+  /* __skipTex: the global material proxy in 05_geo.js gives every standard
+     material a plaster/fabric albedo + normal + roughness set, which turned the
+     character's skin into bark and the hands into wood. Characters keep a flat
+     colour. */
+  if (!m) { m = new T.MeshStandardMaterial({ color, roughness: rough, __skipTex: true }); CharMats.set(k, m); }
   return m;
 }
 
@@ -8374,10 +8590,26 @@ class Character {
     this.build();
   }
 
+  /* a static seated pose for street NPCs: hips forward, knees down, pelvis on
+     the bench seat. Nobody calls update() on these, so the pose holds. */
+  sitDown(seatY) {
+    const P = this.parts;
+    if (!P.legL || !P.legR) return this;
+    for (const leg of [P.legL, P.legR]) {
+      if (leg.hip) leg.hip.rotation.x = -1.45;
+      if (leg.knee) leg.knee.rotation.x = -1.4;
+    }
+    if (P.torso) P.torso.rotation.x = 0.10;
+    if (P.armL && P.armL.hip) P.armL.hip.rotation.x = -0.35;
+    if (P.armR && P.armR.hip) P.armR.hip.rotation.x = -0.35;
+    this.root.position.y = (seatY ?? 0.64) - 0.90;
+    return this;
+  }
+
   build() {
     const root = this.root;
     const P = this.parts;
-    const skin = charMat(this.colors.skin, 0.9);
+    const skin = charMat(this.colors.skin, 0.72);
     const shirt = charMat(this.colors.shirt, 0.85);
     const pants = charMat(this.colors.pants, 0.9);
     const shoes = charMat(this.colors.shoes, 0.6);
@@ -8407,8 +8639,9 @@ class Character {
     torso.add(waist);
     /* shoulders */
     if (!this.lowDetail) {
-      const shL = new T.Mesh(Cache.geoBox(0.10, 0.12, 0.24), shirt);
-      shL.position.set(-0.27, 0.44, 0); torso.add(shL);
+      const shL = new T.Mesh(new T.SphereGeometry(0.5, 10, 8), shirt);
+      shL.scale.set(0.22, 0.26, 0.44);
+      shL.position.set(-0.25, 0.44, 0); torso.add(shL);
       const shR = shL.clone(); shR.position.x = 0.27; torso.add(shR);
     }
     /* collar */
@@ -8424,7 +8657,11 @@ class Character {
     head.position.y = 0.60;
     torso.add(head);
     P.head = head;
-    const skull = new T.Mesh(Cache.geoBox(0.32, 0.34, 0.30), skin);
+    /* a hard cube for a head reads as a cardboard box up close; a low-poly
+       ellipsoid keeps the style but softens the silhouette */
+    const skullGeo = new T.SphereGeometry(0.5, 12, 9);
+    const skull = new T.Mesh(skullGeo, skin);
+    skull.scale.set(0.33, 0.35, 0.31);
     skull.position.y = 0.18;
     head.add(skull);
     /* jaw + ears + nose give the silhouette a face */
@@ -8478,10 +8715,34 @@ class Character {
       const fore = new T.Mesh(Cache.geoBox(0.115, 0.26, 0.135), skin);
       fore.position.y = -0.13;
       elbow.add(fore);
-      const hand = new T.Mesh(Cache.geoBox(0.11, 0.10, 0.13), skin);
+      const hand = new T.Mesh(Cache.geoBox(0.10, 0.085, 0.12), skin);
       hand.position.y = -0.30;
       elbow.add(hand);
-      return { shoulder, elbow, upper, fore, hand };
+      /* four fingers and a thumb: one solid box read as a paddle, especially on
+         the idle pose where the hand hangs beside the hip */
+      const fingers = new T.Group();
+      fingers.position.set(0, -0.345, 0.005);
+      elbow.add(fingers);
+      for (let i = 0; i < 4; i++) {
+        /* a real gap between fingers: at 0.021 wide on 0.022 centres they
+           merged into one paddle */
+        /* tapered finger: a thicker base segment and a thinner tip, so it reads
+           as a finger instead of a frayed slat */
+        const baseW = 0.019 - Math.abs(i - 1.5) * 0.0015;
+        const fg = new T.Mesh(Cache.geoBox(baseW, 0.052, 0.028), skin);
+        fg.position.set(-0.033 + i * 0.0235, -0.032, 0);
+        fingers.add(fg);
+        const tip = new T.Mesh(Cache.geoBox(baseW * 0.84, 0.046 - Math.abs(i - 1) * 0.008, 0.026), skin);
+        tip.position.set(-0.033 + i * 0.0235, -0.076, 0.001);
+        fingers.add(tip);
+      }
+      const thumb = new T.Mesh(Cache.geoBox(0.030, 0.062, 0.036), skin);
+      /* forward and out, so the thumb shows from the front as well as the side */
+      thumb.position.set(side * 0.058, -0.275, 0.048);
+      thumb.rotation.z = side * 0.62;
+      thumb.rotation.x = -0.35;
+      elbow.add(thumb);
+      return { shoulder, elbow, upper, fore, hand, fingers, thumb };
     };
     P.armL = mkArm(-1);
     P.armR = mkArm(1);
@@ -8598,10 +8859,10 @@ class Character {
     const armSwing = s * 0.62 * amp;
     P.armL.shoulder.rotation.x = -armSwing * A + this.airTime * -0.9;
     P.armR.shoulder.rotation.x = armSwing * A + this.airTime * -0.9;
-    P.armL.shoulder.rotation.z = -0.06 - amp * 0.06;
-    P.armR.shoulder.rotation.z = 0.06 + amp * 0.06;
-    P.armL.elbow.rotation.x = -(0.18 + Math.max(0, s) * 0.9 * amp) * A - this.airTime * 0.5;
-    P.armR.elbow.rotation.x = -(0.18 + Math.max(0, -s) * 0.9 * amp) * A - this.airTime * 0.5;
+    P.armL.shoulder.rotation.z = -0.10 - amp * 0.06;
+    P.armR.shoulder.rotation.z = 0.10 + amp * 0.06;
+    P.armL.elbow.rotation.x = -(0.34 + Math.max(0, s) * 0.9 * amp) * A - this.airTime * 0.5;
+    P.armR.elbow.rotation.x = -(0.34 + Math.max(0, -s) * 0.9 * amp) * A - this.airTime * 0.5;
 
     /* torso lean, bob and counter-rotation */
     const targetLean = -0.03 - amp * 0.16;
@@ -8619,6 +8880,11 @@ class Character {
       P.hips.position.y += b * 0.006;
       P.armL.shoulder.rotation.x += b * 0.02;
       P.armR.shoulder.rotation.x += b * 0.02;
+      /* hands hang a little away from the hips and the elbows breathe */
+      P.armL.elbow.rotation.x -= 0.05 + b * 0.03;
+      P.armR.elbow.rotation.x -= 0.05 - b * 0.03;
+      P.armL.fingers.rotation.x = -0.12 + b * 0.04;
+      P.armR.fingers.rotation.x = -0.12 - b * 0.04;
     }
   }
 
@@ -8667,7 +8933,7 @@ function buildCarMesh(type, colorOverride, opts) {
   /* one merged body geometry (vertex colours) so detail costs no draw calls */
   const B = new MergeBuilder();
   const G = new MergeBuilder();
-  const trim = 0x24262a, chrome = 0xb9c3c8;
+  const trim = 0x24262a, chrome = 0xb9c3c8, chrome2 = 0x7b858a;
 
   const L = spec.len, W = spec.wid, H = spec.hgt;
   /* new models reuse one of the four body shapes, so a Coupe GT is built on the
@@ -8677,7 +8943,7 @@ function buildCarMesh(type, colorOverride, opts) {
   const isPickup = shape === 'pickup';
   const isSports = shape === 'sports';
   const isSuv = shape === 'suv';
-  const bodyY = 0.42 + (isSuv || isPickup ? 0.16 : 0);
+  const bodyY = 0.40 + (isSuv || isPickup ? 0.18 : 0) - (isSports ? 0.05 : 0);
 
   /* The body is built in two bands so the wheels sit in real, open arches. The
      old single box wrapped the whole side in bodywork: the tyre was buried and the
@@ -8685,7 +8951,11 @@ function buildCarMesh(type, colorOverride, opts) {
   /* one rule for every wheel on the car: arch radius, detailed wheel and shell
      wheel must agree or the tyre pokes out of its arch */
   const bigWheel = isSuv || isPickup || isVan;
-  const wheelR0 = bigWheel ? 0.40 : 0.34;
+  /* the wheels read small against the body: a sedan now carries a 0.37 m wheel
+     and sits 2 cm lower, which is what gives it the planted stance */
+  /* wheels scale with the body: a 5.2 m van on 0.44 m wheels looked like a
+     stretched estate on toys. Height above the sedan's 1.34 m adds radius. */
+  const wheelR0 = isVan ? 0.52 : isPickup ? 0.50 : isSuv ? 0.47 : 0.40;
   const wheelTop = wheelR0 * 2;
   const wz0 = L * 0.32;
   const wellHalf = wheelR0 + 0.05;
@@ -8693,9 +8963,12 @@ function buildCarMesh(type, colorOverride, opts) {
   const bodyTop = bodyY + H * 0.40;
   const upperY0 = Math.max(wheelTop, bodyY + 0.02);
   /* deck splits sit just outside the cabin footprint (cabin is 0.5 L long, centred) */
-  const zFront = L * 0.26, zRear = -L * 0.26;
-  const bonnetTop = bodyTop - (isSuv ? 0.16 : isVan ? 0.26 : 0.07);
-  const deckTop = bodyTop + 0.02;
+  const zFront = L * (isSports ? 0.36 : 0.22), zRear = -L * 0.26;
+  /* the bonnet used to sit only 7 cm under the beltline, so the front of the car
+     read as one flat slab running into the cabin. Lower and longer now. */
+  const cabinZPickup = L * 0.10;
+  const bonnetTop = bodyTop - (isSuv ? 0.16 : isVan ? 0.26 : isSports ? 0.11 : 0.13);
+  const deckTop = bodyTop - (isSports ? 0.0 : 0.015);
   const band = (z0, z1, top) => {
     if (top - upperY0 < 0.05) return;
     B.box(0, (upperY0 + top) / 2, (z0 + z1) / 2, Wb, top - upperY0, Math.max(0.10, z1 - z0), color);
@@ -8708,7 +8981,22 @@ function buildCarMesh(type, colorOverride, opts) {
     band(-L / 2, zSplit, bodyTop);
     band(zSplit, L / 2, bonnetTop);
   } else if (isPickup) {
-    band(-L / 2, L / 2, bodyTop);
+    /* a pickup is a cab and then an OPEN bed: the old full-length band made it a
+       long sedan. Bonnet low, cab belt in the middle, then low bed walls. */
+    const zCabRear = cabinZPickup - L * 0.17 - 0.02;
+    band(zFront, L / 2, bonnetTop);
+    band(zCabRear, zFront, bodyTop);
+    const bedFloor = Math.max(wheelTop + 0.03, bodyY + H * 0.14);
+    const bedTop = bodyTop - 0.02;
+    const bedLen = zCabRear + L / 2;
+    /* bed floor and the two side walls */
+    B.box(0, bedFloor, (-L / 2 + zCabRear) / 2, Wb * 0.92, 0.05, bedLen, color);
+    for (const sx of [-1, 1]) {
+      B.box(sx * (Wb / 2 - 0.05), (bedFloor + bedTop) / 2, (-L / 2 + zCabRear) / 2, 0.09, bedTop - bedFloor, bedLen, color);
+    }
+    /* tailgate */
+    B.box(0, (bedFloor + bedTop) / 2, -L / 2 + 0.06, Wb * 0.92, bedTop - bedFloor, 0.09, color);
+    B.box(0, bedTop + 0.02, (-L / 2 + zCabRear) / 2, Wb * 0.92, 0.03, bedLen, trim);
   } else {
     /* three levels: bonnet lowest, cabin highest, boot deck a touch above the bonnet */
     band(-L / 2, zRear, deckTop);
@@ -8726,21 +9014,55 @@ function buildCarMesh(type, colorOverride, opts) {
       B.box(0, bodyY + H * 0.03, zc, Wb * 0.99, H * 0.10, zl * 0.98, trim);
     }
   }
-  const cabinH = isVan ? H * 0.58 : isPickup ? H * 0.40 : isSuv ? H * 0.54 : H * 0.46;
+  const cabinH = isVan ? H * 0.58 : isPickup ? H * 0.42 : isSuv ? H * 0.54 : isSports ? H * 0.34 : H * 0.44;
   const cabinW = isSuv ? W * 0.84 : W * 0.92;
   /* SUV and van cabins run back to the tailgate; a half-length cabin on an SUV reads as a pickup bed */
   const cabinL = isVan ? L * 0.74 : isPickup ? L * 0.34 : isSuv ? L * 0.74 : L * 0.50;
-  const cabinZ = isPickup ? -0.18 : isVan ? -L * 0.10 : isSuv ? -L * 0.10 : 0.04;
-  const cabinY = bodyY + H * 0.40 + cabinH / 2 - 0.02;
+  const cabinZ = isPickup ? L * 0.10 : isVan ? -L * 0.10 : isSuv ? -L * 0.10 : 0.04;
+  /* the cabin used to start from bodyY + 0.40 H, which floated it above the belt
+     line and pushed the total height past the spec. It sits on the body now. */
+  const cabinY = bodyTop + cabinH / 2 - 0.03;
   /* the cabin is a tapered prism: the bottom runs the full cabin length while
      the roof is shorter, so the windscreen and backlight are properly raked */
   /* a van's tailgate is nearly vertical and its windscreen is steep; the sedan
      rake (roof ending 0.33 L forward of the base) turned the van into an estate */
   const roofRear = isVan ? -cabinL * 0.46 : -cabinL * 0.40;
   const roofFront = isVan ? cabinL * 0.34 : cabinL * 0.28;
+  /* ---- waistline crease: a shallow darker strip down each flank at the belt
+     line, so the side is not one flat slab ---- */
+  if (!isVan) {
+    const cLine = new T.Color(color).multiplyScalar(0.72).getHex();
+    const wy = bodyTop - 0.085;
+    for (const sx of [-1, 1]) {
+      B.box(sx * (Wb / 2 + 0.006), wy, (zRear + zFront) / 2 + L * 0.02, 0.035, 0.055, (zFront - zRear) + L * 0.06, cLine);
+    }
+  }
+  /* ---- bumpers in their own colour, front and rear ---- */
+  {
+    const bumpCol = 0x2b2e33;
+    /* flush with the bodywork, not sticking out past it */
+    B.box(0, bodyY + H * 0.07, L / 2 - 0.085, Wb * 0.995, H * 0.10, 0.12, bumpCol);
+    B.box(0, bodyY + H * 0.07, -L / 2 + 0.085, Wb * 0.995, H * 0.10, 0.12, bumpCol);
+    /* a rubbing strip along the lower door line */
+    for (const sx of [-1, 1]) {
+      B.box(sx * (Wb / 2 + 0.004), bodyY + H * 0.12, (zRear + zFront) / 2, 0.03, 0.05, (zFront - zRear) * 0.86, bumpCol);
+    }
+  }
+  /* ---- a dark recess inside each arch so the wheel is not glued to the body.
+     It has to sit INBOARD of the side plane: at Wb/2 - 0.045 it covered the wheel
+     from outside and every wheel wore a black square. ---- */
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      /* the recess has to match the tyre, not sit inside it: 1.9 x 1.75 x the
+         wheel radius, and dark enough to read as a hollow arch */
+      B.box(sx * (Wb / 2 - 0.15), wheelR0 * 0.88, sz * wz0, 0.07, wheelR0 * 1.75, wheelR0 * 1.95, 0x121518);
+    }
+  }
   B.trap(0, cabinY - cabinH / 2, cabinZ, cabinW, cabinH,
     -cabinL / 2, cabinL / 2, roofRear, roofFront, color);
-  B.box(0, cabinY + cabinH / 2 - 0.02, cabinZ - cabinL * 0.02, cabinW * 0.94, 0.03, cabinL * 0.58, trim);
+  /* the roof plate was dark trim and narrower than the cabin, so the roof read
+     as a different panel bolted on. Body colour, full cabin width. */
+  B.box(0, cabinY + cabinH / 2 - 0.02, cabinZ - cabinL * 0.02, cabinW, 0.03, cabinL * 0.62, color);
   /* the roof was one dead flat plate with a hard edge line. A 30 mm crown makes
      the two halves catch the sun differently and gives the roof a silhouette. */
   {
@@ -8877,7 +9199,7 @@ function buildCarMesh(type, colorOverride, opts) {
   }
   B.box(0, bodyY + H * 0.05, L * 0.5 - 0.05, W * 0.99, 0.16, 0.10, trim);
   B.box(0, bodyY + H * 0.05, -L * 0.5 + 0.05, W * 0.99, 0.16, 0.10, trim);
-  B.box(0, bodyY + H * 0.26, 0, W + 0.02, 0.05, L * 0.9, chrome);
+  B.box(0, bodyY + H * 0.26, 0, W + 0.008, 0.026, L * 0.9, chrome2);
   for (const sx of [-1, 1]) {
     B.box(sx * (W / 2 + 0.005), bodyY + H * 0.2, L * 0.06, 0.01, H * 0.34, 0.02, trim);
     B.box(sx * (W / 2 + 0.005), bodyY + H * 0.2, -L * 0.2, 0.01, H * 0.34, 0.02, trim);
@@ -8887,9 +9209,12 @@ function buildCarMesh(type, colorOverride, opts) {
   }
   B.box(-W * 0.3, bodyY - 0.02, -L * 0.5, 0.1, 0.1, 0.12, chrome);
   if (isSports) {
-    B.box(0, cabinY + cabinH / 2 + 0.12, -L * 0.44, W * 0.8, 0.06, 0.3, trim);
-    B.box(-W * 0.35, cabinY + cabinH / 2 + 0.02, -L * 0.44, 0.08, 0.2, 0.2, trim);
-    B.box(W * 0.35, cabinY + cabinH / 2 + 0.02, -L * 0.44, 0.08, 0.2, 0.2, trim);
+    /* a rear wing you can see from the front three-quarter: blade proud of the
+       deck on two short stalks */
+    B.box(0, cabinY + cabinH / 2 + 0.14, -L * 0.46, W * 0.82, 0.055, 0.26, trim);
+    for (const sx of [-1, 1]) {
+      B.box(sx * W * 0.32, cabinY + cabinH / 2 + 0.05, -L * 0.46, 0.07, 0.18, 0.16, trim);
+    }
   }
   if (isSuv) {
     for (const sx of [-1, 1]) B.box(sx * W * 0.36, cabinY + cabinH / 2 + 0.08, cabinZ, 0.06, 0.06, cabinL * 0.8, trim);
@@ -8906,8 +9231,8 @@ function buildCarMesh(type, colorOverride, opts) {
        top edge above the bonnet's front lip: that is the ledge on the nose.
        Now it is narrower, lower, and fully inside the nose face. */
     B.box(0, bodyY + H * 0.26, noseZ - 0.014, W * 0.42, H * 0.12, 0.020, trim);
-    for (let i = -2; i <= 2; i++) {
-      B.box(i * W * 0.075, bodyY + H * 0.26, noseZ - 0.002, W * 0.020, H * 0.10, 0.008, chrome);
+    for (let i = -1; i <= 1; i++) {
+      B.box(i * W * 0.10, bodyY + H * 0.26, noseZ - 0.004, W * 0.016, H * 0.085, 0.008, chrome2);
     }
     for (const sx of [-1, 1]) {
       B.box(sx * W * 0.30, hy, noseZ - 0.005, 0.34, 0.17, 0.020, trim);
@@ -8949,17 +9274,34 @@ function buildCarMesh(type, colorOverride, opts) {
   }
 
   const bodyMat = new T.MeshPhysicalMaterial({
-    vertexColors: true, roughness: 0.30, metalness: 0.35,
-    clearcoat: 0.85, clearcoatRoughness: 0.10, envMapIntensity: 1.25
+    /* a red car showed a pale mauve roof: the flat top panel took the whole sky
+       as a clearcoat reflection and washed out. Less coat, more roughness and a
+       dimmer env map keeps the body colour on every panel. */
+    vertexColors: true, roughness: 0.44, metalness: 0.22,
+    clearcoat: 0.42, clearcoatRoughness: 0.22, envMapIntensity: 0.75
   });
   const bodyMesh = B.build(bodyMat);
   bodyMesh.castShadow = true;
   detail.add(bodyMesh);
 
 
-  G.trap(0, cabinY - cabinH * 0.42, cabinZ, W * 0.94, cabinH * 0.80,
-    -cabinL * 0.47, cabinL * 0.47, roofRear * 0.97, roofFront * 0.97, 0x2a4455, true);
-  const glassMat = new T.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.06, metalness: 0.5, transparent: true, opacity: 0.55 });
+  /* The greenhouse was a translucent trap INSIDE the cabin, so the body covered
+     it and no side window ever showed: every car had a solid body-coloured
+     cabin. It is opaque dark glass now, a hair wider than the cabin, so the
+     greenhouse reads from every angle, with body-coloured pillars on top. */
+  const gzF = isVan ? cabinL * 0.50 : cabinL * 0.46;
+  G.trap(0, cabinY - cabinH * 0.40, cabinZ, cabinW * 1.03, cabinH * 0.74,
+    -cabinL * 0.46, gzF, roofRear * 0.97, roofFront * 0.97, 0x24343f, true);
+  const glassMat = new T.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.10, metalness: 0.55 });
+  {
+    /* pillars: A at the windscreen foot, B at mid-cabin, C at the backlight */
+    const py0 = cabinY - cabinH * 0.40, ph = cabinH * 0.74;
+    for (const sx of [-1, 1]) {
+      for (const [pz, pw] of [[cabinZ + cabinL * 0.44, 0.09], [cabinZ - cabinL * 0.02, 0.08], [cabinZ - cabinL * 0.44, 0.10]]) {
+        B.box(sx * (cabinW / 2 + 0.004), py0 + ph / 2, pz, 0.045, ph, pw, color);
+      }
+    }
+  }
   const glassMesh = G.build(glassMat);
   detail.add(glassMesh);
 
@@ -8991,8 +9333,8 @@ function buildCarMesh(type, colorOverride, opts) {
     b.cylX(x, y, z, wheelR, 0.24, 0x141414, wheelSides);           /* tyre */
     /* the rim face stands 5 mm proud of the tyre on both sides, so the side view
        reads as: black tyre ring, light rim inside it, hub in the middle */
-    b.cylX(x, y, z, wheelR * 0.62, 0.25, 0xc8d0d4, wheelSides);    /* rim face */
-    b.cylX(x, y, z, wheelR * 0.24, 0.262, 0xb9c3c8, 12);           /* hub cap */
+    b.cylX(x, y, z, wheelR * 0.52, 0.25, 0x9aa4ab, wheelSides);    /* rim face */
+    b.cylX(x, y, z, wheelR * 0.20, 0.262, 0xb9c3c8, 12);           /* hub cap */
     /* five dark slots cut into the rim face on BOTH sides, so the wheel reads
        as a spoked rim from either flank of the car instead of a plain light
        coin (the old lug-nut boxes only poked out of the +X face, so the left
@@ -9540,14 +9882,14 @@ class MergeBuilder {
 function buildSignAtlas() {
   const { c, x } = makeCanvas(1024, 1024);
   const names = [
-    ['24/7 MART', '#0b2a4a', '#39e0ff'], ['TACO LOCO', '#3a0b0b', '#ffd34d'],
-    ['NEON COAST', '#160b2a', '#ff5fd2'], ['PAWN & GOLD', '#2a1a05', '#ffb340'],
-    ['CLUB VICE', '#0a1a12', '#4dffb0'], ['GARAGE', '#111318', '#ffffff'],
-    ['PIZZA SLICE', '#2a0b0b', '#ff8a4d'], ['LIQUOR', '#140b2a', '#c08aff'],
+    ['KIRANA STORE', '#123a22', '#ffe9a0'], ['SHARMA SWEETS', '#3a1a05', '#ffd34d'],
+    ['CITY MEDICAL', '#0b2a4a', '#a8e0ff'], ['MOBILE POINT', '#1a0b2a', '#c8a0ff'],
+    ['TEA STALL', '#2a1405', '#ffcf5a'], ['HARDWARE', '#111318', '#e8e8e8'],
+    ['24/7 MART', '#0b2a4a', '#39e0ff'], ['PAWN & GOLD', '#2a1a05', '#ffb340'],
     ['BARBER', '#0b2222', '#6ff0e0'], ['CAR WASH', '#0a1a3a', '#8ad6ff'],
-    ['HOTEL DIXON', '#1a1030', '#ffd9a0'], ['SEA VIEW', '#08243a', '#a0e0ff'],
-    ['BURGER BAY', '#2a1405', '#ffcf5a'], ['SURF SHACK', '#052030', '#5ae0c0'],
-    ['PHARMACY', '#0b2a18', '#a0ffa0'], ['GUN SHOP', '#1a0b0b', '#ff6a6a']
+    ['HOTEL DIXON', '#1a1030', '#ffd9a0'], ['CYCLE WORKS', '#0a1a12', '#4dffb0'],
+    ['PIZZA SLICE', '#2a0b0b', '#ff8a4d'], ['LIQUOR', '#140b2a', '#c08aff'],
+    ['PHARMACY', '#0b2a18', '#a0ffa0'], ['CHAI CORNER', '#2a1005', '#ffb070']
   ];
   const cell = 256;
   for (let i = 0; i < 16; i++) {
@@ -9622,15 +9964,82 @@ function buildCity(scene) {
   ground.receiveShadow = true;
   group.add(ground);
 
-  /* lane markings */
-  for (const rc of S.roadCenters) {
-    const nearCross = (v) => S.roadCenters.some((c) => Math.abs(c - v) < 13);
-    for (let z = -HALF; z < HALF; z += 9) { if (!nearCross(z + 2)) solid.plane(rc, 0.03, z + 2, 0.26, 3.8, PAL.line); }
-    for (let x = -HALF; x < HALF; x += 9) { if (!nearCross(x + 2)) solid.plane(x + 2, 0.03, rc, 3.8, 0.26, PAL.line); }
-    /* edge lines */
-    for (const s of [-1, 1]) {
-      solid.plane(rc + s * (S.ROAD_W / 2 - 0.55), 0.028, 0, 0.14, HALF * 2, 0xd8d2c0);
-      solid.plane(0, 0.028, rc + s * (S.ROAD_W / 2 - 0.55), HALF * 2, 0.14, 0xd8d2c0);
+  /* ---- the road surface itself ----
+     the lane lines used to be separate coplanar quads sitting 3 cm over a 718 m
+     ground plane, and they disappeared into the depth buffer: the edge lines
+     showed at distance, the centre dashes did not. The road is now its own plane
+     per street with the lines painted into a repeating texture, so there is no
+     overlay left to z-fight with, and one texture serves every street. */
+  {
+    const { c, x } = makeCanvas(512, 1024);
+    /* asphalt base + grain */
+    x.fillStyle = '#5d636a'; x.fillRect(0, 0, 512, 1024);
+    /* twice the resolution and three grain sizes: at 256x512 the asphalt went
+       soft under the player's feet, which is the closest the camera ever gets */
+    for (let i = 0; i < 26000; i++) {
+      const v = 0.35 + Math.random() * 0.75;
+      x.fillStyle = 'rgba(' + Math.floor(96 * v) + ',' + Math.floor(102 * v) + ',' + Math.floor(108 * v) + ',0.55)';
+      x.fillRect(Math.random() * 512, Math.random() * 1024, 2, 2);
+    }
+    for (let i = 0; i < 2600; i++) {
+      const v = 0.3 + Math.random() * 0.9;
+      x.fillStyle = 'rgba(' + Math.floor(110 * v) + ',' + Math.floor(116 * v) + ',' + Math.floor(122 * v) + ',0.7)';
+      x.fillRect(Math.random() * 512, Math.random() * 1024, 4, 3);
+    }
+    /* tonal variation first: real asphalt differs by tone, not by cracks. Soft
+       blotches of darker and lighter patch, low contrast. */
+    for (let i = 0; i < 90; i++) {
+      const bx2 = Math.random() * 512, by2 = Math.random() * 1024, br = 40 + Math.random() * 130;
+      const dark = Math.random() < 0.55;
+      const gr = x.createRadialGradient(bx2, by2, 0, bx2, by2, br);
+      gr.addColorStop(0, dark ? 'rgba(52,57,63,0.22)' : 'rgba(128,134,140,0.16)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = gr;
+      x.fillRect(bx2 - br, by2 - br, br * 2, br * 2);
+    }
+    /* repaired patches were tried here and pulled straight back out: the tile
+       repeats every 9 m, so two hard-edged rectangles read as a regular stripe
+       down every street. Patches need a second texture variant per street, not
+       a mark in the tiling one. */
+    /* a handful of hairline cracks, not a web */
+    for (let i = 0; i < 16; i++) {
+      x.strokeStyle = 'rgba(58,62,68,0.28)';
+      x.lineWidth = 1.4;
+      x.beginPath();
+      let cxp = Math.random() * 512, cyp = Math.random() * 1024;
+      x.moveTo(cxp, cyp);
+      for (let k = 0; k < 4; k++) { cxp += (Math.random() - 0.5) * 55; cyp += (Math.random() - 0.5) * 85; x.lineTo(cxp, cyp); }
+      x.stroke();
+    }
+    /* edge lines: 0.14 m of an 18 m width */
+    /* gutter channel along both kerbs: darker, and continuous by nature, so it
+       is the one marking that belongs in a repeating strip */
+    x.fillStyle = '#4a4f56';
+    x.fillRect(0, 0, 22, 1024);
+    x.fillRect(490, 0, 22, 1024);
+    x.fillStyle = '#3d424a';
+    x.fillRect(18, 0, 4, 1024);
+    x.fillRect(490, 0, 4, 1024);
+    /* bright and a touch wider: at 20 m the old 2 px lines read grey */
+    x.fillStyle = '#f8f8f3';
+    x.fillRect(28, 0, 6, 1024);
+    x.fillRect(478, 0, 6, 1024);
+    /* centre dash: 0.26 m wide, 3.8 m of a 9 m tile */
+    x.fillRect(250, 40, 12, 440);
+    const rTex = canvasTexture(c);
+    rTex.wrapS = T.RepeatWrapping; rTex.wrapT = T.RepeatWrapping;
+    rTex.repeat.set(1, (HALF * 2) / 9);
+    const rMat = new T.MeshStandardMaterial({ map: rTex, roughness: 0.96, metalness: 0.02 });
+    for (const rc of S.roadCenters) {
+      for (const axis of ['x', 'z']) {
+        const g2 = new T.PlaneGeometry(S.ROAD_W, HALF * 2);
+        g2.rotateX(-Math.PI / 2);
+        if (axis === 'x') g2.rotateY(Math.PI / 2);
+        const m = new T.Mesh(g2, rMat);
+        m.position.set(axis === 'x' ? 0 : rc, 0.045, axis === 'x' ? rc : 0);
+        m.receiveShadow = true;
+        group.add(m);
+      }
     }
   }
 
@@ -9640,8 +10049,10 @@ function buildCity(scene) {
       for (const dir of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         for (let k = -3; k <= 3; k++) {
           const off = k * 2.2;
-          if (dir[0] !== 0) solid.plane(rx + dir[0] * (S.ROAD_W / 2 - 2.4), 0.035, rz + off, 2.6, 1.1, PAL.line);
-          else solid.plane(rx + off, 0.035, rz + dir[1] * (S.ROAD_W / 2 - 2.4), 1.1, 2.6, PAL.line);
+          /* the bars sat at 0.035 while the road plane is at 0.045, so they read
+             grey. Above the road now, and brighter, so they show from 20 m. */
+          if (dir[0] !== 0) solid.plane(rx + dir[0] * (S.ROAD_W / 2 - 2.4), 0.056, rz + off, 2.6, 1.1, 0xf7f7f2);
+          else solid.plane(rx + off, 0.056, rz + dir[1] * (S.ROAD_W / 2 - 2.4), 1.1, 2.6, 0xf7f7f2);
         }
       }
       S.signalNodes.push({ x: rx, z: rz });
@@ -9706,6 +10117,27 @@ function buildCity(scene) {
       /* raised block with a kerb, then the lot surface inside the sidewalk ring */
       solid.box(cx, 0.09, cz, S.BLOCK, 0.18, S.BLOCK, PAL.sidewalk);
       solid.box(cx, 0.185, cz, S.BLOCK, 0.01, S.BLOCK, PAL.sidewalk2);
+      /* a raised, darker kerb lip around the block: without it the pavement top
+         and the road meet in one flat plane and the two surfaces read as one */
+      const KW = 0.55, KEDGE = halfBlock - KW / 2;
+      for (const [kx, kz, kw, kd] of [
+        [cx, cz - KEDGE, S.BLOCK, KW], [cx, cz + KEDGE, S.BLOCK, KW],
+        [cx - KEDGE, cz, KW, S.BLOCK], [cx + KEDGE, cz, KW, S.BLOCK]
+      ]) {
+        /* a kerb is stone, not a grey band: a darker body, a lighter capping
+           course and a joint groove every 2.4 m. Seen from the road the plain
+           strip filled the bottom of every street frame with flat grey. */
+        solid.box(kx, 0.205, kz, kw, 0.05, kd, 0x9a9488);
+        solid.box(kx, 0.233, kz, kw, 0.012, kd, 0xc8c2b4);
+        const alongX = kw > kd;
+        const span = alongX ? kw : kd;
+        const n = Math.max(2, Math.round(span / 2.4));
+        for (let i = 1; i < n; i++) {
+          const u = -span / 2 + (span / n) * i;
+          solid.box(kx + (alongX ? u : 0), 0.206, kz + (alongX ? 0 : u),
+            alongX ? 0.045 : kw * 1.01, 0.055, alongX ? kd * 1.01 : 0.045, 0x6f6a60);
+        }
+      }
       const lotW = S.BLOCK - S.SIDEWALK * 2;
       const downtown = cz < -60;
       const residential = bz >= 3;
@@ -9745,8 +10177,14 @@ function buildCity(scene) {
 
           const style = downtown ? 'tower' : (residential ? 'house' : 'block');
           let h = downtown ? R(24, 70) : (residential ? R(3.6, 7.2) : R(7.4, 18));
+          /* every mid-rise was the same height, so the skyline was one flat line.
+             About one lot in six is a head taller than its neighbours. */
+          if (!downtown && rng() < 0.17) h = residential ? R(9.5, 12.5) : R(21, 33);
           const face = e.axis === 'z' ? (e.side > 0 ? 0 : 1) : (e.side > 0 ? 2 : 3);
-          const shop = !downtown && !residential && rng() < 0.82;
+          /* shops belong on almost every street-facing ground floor, not only in
+             the mid-town blocks: the residential rows were the ones that read as
+             flat boxes with windows, and they are the ones around the spawn */
+          const shop = !downtown && rng() < (residential ? 0.55 : 0.85);
           /* two lots are left empty here and built as enterable interiors later */
           const fixed = (bx === 2 && bz === 3 && e.axis === 'z' && e.side === -1 && i === 0) ? 'house'
             : (bx === 2 && bz === 2 && e.axis === 'z' && e.side === 1 && i === 0) ? 'shop' : null;
@@ -9782,9 +10220,17 @@ function buildCity(scene) {
           }
           pending.push({
             x: px, z: pz, w, d, h, style, face, shop,
-            wallColor: residential ? pick([PAL.quartz, PAL.pink, PAL.mint, PAL.sand2, PAL.white])
-              : pick([PAL.quartz, PAL.quartz2, PAL.white, PAL.sand2, PAL.mint]),
-            awning: pick([PAL.teal, PAL.pink, PAL.neonAmber, PAL.mint, 0xd94f4f])
+            /* more colour: the old pools were white / cream / pink / mint, so the
+               whole city read as one pastel wash. Terracotta, sage, sand and a
+               blue-grey join them. */
+            wallColor: residential
+              ? pick([PAL.quartz, PAL.pink, PAL.mint, PAL.sand2, PAL.white, 0xd9a06a, 0xc8b48a, 0xa8b8c8])
+              : pick([PAL.quartz, PAL.quartz2, PAL.white, PAL.sand2, PAL.mint, 0xe0d0b8, 0x9aa89a, 0xc8b48a]),
+            /* awning canvas, not neon: the old pool had PAL.pink and PAL.mint in
+               it, and under this sky they came out magenta on the shopfronts.
+               Canvas colours a real street would use, all mid-dark so the
+               signage above them stays the brightest thing on the facade. */
+            awning: pick([0x2f6b4a, 0x7a2f34, 0xd8c9a8, 0x27374f, 0x2f8f8a, 0xb8402f, 0x3a4a3f])
           });
           cursor += lw + gap;
         }
@@ -9826,8 +10272,22 @@ function buildCity(scene) {
         for (let i = 0; i < 3; i++) palm(cx + R(-lx, lx), cz + R(-lx, lx));
       } else {
         for (let i = 0; i < 4; i++) palm(cx + R(-lx, lx), cz + R(-lx, lx));
-        for (let i = 0; i < 2; i++) bench(cx + R(-lx, lx), cz + R(-lx, lx), rng() * TAU);
         solid.box(cx, 0.55, cz, 2.2, 0.9, 2.2, 0x6b4a2b);   /* planter */
+        /* a bare concrete square reads as unfinished: dress its edge with
+           benches facing the middle, bins and planters between them */
+        const edge = lx * 0.98;
+        for (const [ex, ez, rot] of [
+          [0, -edge, 0], [0, edge, Math.PI], [-edge, 0, Math.PI / 2], [edge, 0, -Math.PI / 2]
+        ]) {
+          for (let k = -2; k <= 2; k++) {
+            const px = cx + ex + (ez === 0 ? 0 : k * 8.5);
+            const pz = cz + ez + (ex === 0 ? k * 8.5 : 0);
+            if (k === 0) bench(px, pz, rot);
+            else if (Math.abs(k) === 2) palm(px, pz);
+            else if (k < 0) bin(px, pz);
+            else planter(px, pz);
+          }
+        }
       }
 
       /* sidewalk props */
@@ -9919,17 +10379,53 @@ function buildCity(scene) {
   group.add(ocean);
 
   /* ---------- props ---------- */
+  /* a leaf blob: sphere with a different radius on every axis, so a bush or a
+     crown has volume instead of reading as a flattened disc */
+  function foliage(x, y, z, r, seed) {
+    if (!foliage.geo) {
+      foliage.geo = new T.SphereGeometry(1, 9, 7);
+      foliage.mats = [0x2f7a3c, 0x3f8a4a, 0x357a3f, 0x4a9a52, 0x2c6b36].map((c) => Cache.matStd(c, { roughness: 0.92 }));
+    }
+    const m = new T.Mesh(foliage.geo, foliage.mats[Math.abs(seed) % foliage.mats.length]);
+    const j = (k) => 0.78 + ((Math.sin(seed * 12.9 + k * 7.3) + 1) / 2) * 0.55;
+    m.position.set(x, y, z);
+    m.scale.set(r * j(1), r * j(2) * 0.9, r * j(3));
+    m.rotation.y = seed * 1.7;
+    m.castShadow = true;
+    group.add(m);
+    return m;
+  }
   function palm(x, z) {
+    /* built lazily: palm() is called before this point in the file, and a const
+       here would still be in its temporal dead zone (boot crash in v259) */
+    if (!palm.frondGeo) {
+      palm.frondGeo = new T.SphereGeometry(1, 8, 6);
+      palm.matA = Cache.matStd(0x3f8a4a, { roughness: 0.9 });
+      palm.matB = Cache.matStd(0x357a3f, { roughness: 0.9 });
+    }
+    const frondGeo = palm.frondGeo, palmMat = palm.matA, palmMat2 = palm.matB;
     const h = R(5.5, 9.5);
     solid.prism(x, 0.12, z, 0.30, h, 0x7a5a3a, 6, 0.2);
     const top = h + 0.12;
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * TAU + R(-0.2, 0.2);
-      const fx = Math.cos(a), fz = Math.sin(a);
-      solid.box(x + fx * 1.25, top + R(-0.2, 0.1), z + fz * 1.25, 2.8, 0.16, 0.62, 0x3f8a4a);
-      solid.box(x + fx * 2.1, top - 0.45, z + fz * 2.1, 1.3, 0.13, 0.45, 0x357a3f);
+    /* crown: four overlapping blobs and drooping fronds. The old flat boxes
+       read as a green cross from the pavement. */
+    /* six blobs of different size on every axis: one flattened sphere on top of
+       a column reads as a green disc from the pavement */
+    const blobs = [[0, 0.62, 0, 1.45], [0.8, 0.2, 0.5, 1.1], [-0.75, 0.3, -0.5, 1.15],
+      [0.2, 0.05, -0.9, 1.0], [-0.25, 0.15, 0.95, 1.05], [0.55, 0.75, -0.35, 0.85]];
+    let bi = 0;
+    for (const [ox, oy, oz, r] of blobs) foliage(x + ox, top + oy, z + oz, r, bi++);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * TAU + R(-0.18, 0.18);
+      const len = R(1.7, 2.5);
+      const f = new T.Mesh(frondGeo, i % 2 ? palmMat2 : palmMat);
+      f.position.set(x + Math.cos(a) * len * 0.72, top - 0.18 - R(0, 0.25), z + Math.sin(a) * len * 0.72);
+      f.scale.set(len, 0.16, 0.44);
+      f.rotation.y = -a;
+      f.rotation.z = R(0.18, 0.34);
+      f.castShadow = true;
+      group.add(f);
     }
-    solid.box(x, top + 0.3, z, 0.8, 0.5, 0.8, 0x2f6a38);
     addCollider(x - 0.4, x + 0.4, z - 0.4, z + 0.4, 9, 'thin');
   }
   function streetLamp(x, z, e) {
@@ -9948,13 +10444,44 @@ function buildCity(scene) {
        benches that face down a north-south street, which put 2 m of plank under
        the thighs) and it is thinner with a shorter front edge, so the lap reads
        as a lap. Seat top stays at 0.65: the sit height depends on it. */
-    solid.box(x, 0.61, z, 2.0, 0.08, 0.50, PAL.wood, rot);
-    solid.box(x - s * 0.28, 0.95, z - c * 0.28, 2.0, 0.5, 0.12, PAL.wood, rot);
-    solid.box(x - c * 0.8, 0.34, z + s * 0.8, 0.12, 0.62, 0.12, 0x3a3a3a, rot);
-    solid.box(x + c * 0.8, 0.34, z - s * 0.8, 0.12, 0.62, 0.12, 0x3a3a3a, rot);
+    /* local (dx, dz) -> world (x + dx*c + dz*s, z - dx*s + dz*c), the same
+       mapping box(..., rot) uses */
+    const W = (dx, dz) => [x + dx * c + dz * s, z - dx * s + dz * c];
+    /* seat: three boards with gaps, not one plank */
+    for (let i = -1; i <= 1; i++) {
+      const [px, pz] = W(0, i * 0.16);
+      solid.box(px, 0.61, pz, 2.0, 0.07, 0.13, PAL.wood, rot);
+    }
+    /* backrest: two boards on two uprights */
+    for (const yy of [0.84, 1.00]) {
+      const [px, pz] = W(0, -0.25);
+      solid.box(px, yy, pz, 2.0, 0.13, 0.08, PAL.wood, rot);
+    }
+    /* four cast-iron legs and a stretcher: the old two thin posts disappeared at
+       street distance and the bench read as a slab hovering over one foot */
+    for (const ax of [-0.86, 0.86]) {
+      for (const az of [-0.17, 0.17]) {
+        const [px, pz] = W(ax, az);
+        solid.box(px, 0.30, pz, 0.09, 0.60, 0.09, 0x33383c, rot);
+      }
+      const [bx, bz] = W(ax, 0);
+      solid.box(bx, 0.14, bz, 0.07, 0.07, 0.42, 0x33383c, rot);
+      const [ux, uz] = W(ax, -0.25);
+      solid.box(ux, 0.92, uz, 0.08, 0.62, 0.08, 0x33383c, rot);
+    }
   }
   function bin(x, z) {
-    solid.prism(x, 0.18, z, 0.32, 1.0, 0x2f6a4a, 8);
+    /* a plain green cylinder read as a painted post. A real bin has a kick
+       band at the bottom, a body that tapers in, a steel rim, a domed lid and
+       a slot on each side, plus a contact shadow so it sits on the paving. */
+    solid.prism(x, 0.30, z, 0.30, 0.72, 0x2f6a4a, 10, 0.33);
+    solid.prism(x, 0.16, z, 0.26, 0.16, 0x1d3f2c, 10, 0.29);
+    solid.prism(x, 0.98, z, 0.335, 0.07, 0x9aa0a6, 10);
+    solid.prism(x, 1.04, z, 0.32, 0.10, 0x26543a, 10, 0.22);
+    for (const s of [-1, 1]) {
+      solid.box(x + s * 0.30, 0.80, z, 0.05, 0.16, 0.30, 0x14301f);
+    }
+    solid.prism(x, 0.152, z, 0.40, 0.012, 0x1a1f1a, 10);
     addCollider(x - 0.3, x + 0.3, z - 0.3, z + 0.3, 1.2);
   }
   function hydrant(x, z) {
@@ -9963,7 +10490,12 @@ function buildCity(scene) {
   }
   function planter(x, z) {
     solid.box(x, 0.42, z, 1.2, 0.5, 1.2, 0x9a8f7a);
-    solid.box(x, 0.78, z, 1.0, 0.4, 1.0, 0x3f8a4a);
+    /* soil, then real foliage: the flat green box read as an untextured cube */
+    solid.box(x, 0.70, z, 1.02, 0.10, 1.02, 0x4a3a2a);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * TAU + R(-0.4, 0.4), rr = R(0.16, 0.30);
+      foliage(x + Math.cos(a) * R(0, 0.34), 0.80 + R(0, 0.22), z + Math.sin(a) * R(0, 0.34), rr, i);
+    }
   }
 
   /* ---------- merge into meshes ---------- */
@@ -10150,31 +10682,28 @@ function windowGrid(glow, solid, f, opts) {
       if (i === stairAt) continue;
       const u = start + i * (ww + gap);
       const scaleW = (smallUp && fl > 0) ? 0.82 : 1;
-      /* frame proud of the wall so it throws a shadow line */
-      facePanel(solid, f, u, y, ww * scaleW + 0.20, floorH * 0.52 + 0.20, 0.10, frameCol, 0.03);
-      /* glass */
-      const off = Math.random() < 0.18;
+      /* The old window was a solid frame panel with the glass drawn 5 cm BEHIND
+         it, inside the wall, so the pane never showed at all: every window was a
+         flat filled rectangle. The pane now sits just proud of the wall and the
+         frame is four bars around it, which is what makes a window read. */
+      const gw = ww * scaleW, gh = floorH * 0.52;
+      const off = Math.random() < 0.15;
       tmpC.copy(base);
       if (!off) {
         const warmPane = Math.random() < 0.38;
         tmpC.offsetHSL(warmPane ? 0.09 : -0.02, 0.05, (Math.random() - 0.45) * 0.16);
         if (warmPane) tmpC.lerp(new T.Color(0xffd9a0), 0.45);
       } else {
-        tmpC.multiplyScalar(0.35);
+        tmpC.multiplyScalar(0.45);
       }
-      /* the pane sits back inside the reveal instead of flush with the wall */
-      facePanel(glow, f, u, y, ww * scaleW, floorH * 0.52, 0.05, tmpC.getHex(), -0.05);
-      /* a blind or curtain behind some panes so no two windows look the same */
-      if (Math.random() < 0.35) {
-        const bc = Math.random() < 0.5 ? 0xe8e2d4 : 0xcdd6dc;
-        facePanel(solid, f, u, y + floorH * 0.10, ww * scaleW * 0.92, floorH * 0.24, 0.03, bc, -0.07);
-      }
-      /* mullion */
-      facePanel(solid, f, u, y, 0.07, floorH * 0.52 * scaleW, 0.10, 0xf7f5ee, -0.05);
-      /* sill */
-      facePanel(solid, f, u, y - floorH * 0.28, ww * scaleW + 0.34, 0.10, 0.20, sillCol, 0.04);
-      /* lintel over the opening */
-      facePanel(solid, f, u, y + floorH * 0.28, ww * scaleW + 0.34, 0.09, 0.16, sillCol, 0.035);
+      facePanel(glow, f, u, y, gw, gh, 0.03, tmpC.getHex(), 0.014);
+      facePanel(solid, f, u - gw / 2 - 0.09, y, 0.18, gh + 0.24, 0.09, frameCol, 0.008);
+      facePanel(solid, f, u + gw / 2 + 0.09, y, 0.18, gh + 0.24, 0.09, frameCol, 0.008);
+      facePanel(solid, f, u, y + gh / 2 + 0.06, gw + 0.36, 0.12, 0.09, frameCol, 0.008);
+      facePanel(solid, f, u, y - gh / 2 - 0.06, gw + 0.36, 0.11, 0.09, sillCol, 0.008);
+      /* mullion + transom so a big pane is not one flat sheet */
+      facePanel(solid, f, u, y, 0.07, gh, 0.07, frameCol, 0.028);
+      facePanel(solid, f, u, y + gh * 0.22, gw, 0.06, 0.07, frameCol, 0.028);
       /* ---- per-building window dressing ---- */
       if (style === 1) {
         /* shutters folded flat against the wall on both sides */
@@ -10186,19 +10715,32 @@ function windowGrid(glow, solid, f, opts) {
       } else if (style === 2) {
         /* chhajja: a slab over the opening with two small brackets under it */
         outBox(u, y + floorH * 0.335, ww * scaleW + 0.78, 0.11, 0.58, slabCol, 0.02);
+        /* a lip on the front edge so the slab has thickness against the sky */
+        outBox(u, y + floorH * 0.335 - 0.09, ww * scaleW + 0.84, 0.09, 0.13, slabCol, 0.50);
         for (const sgn of [-1, 1]) {
           outBox(u + sgn * (ww * scaleW * 0.5 + 0.10), y + floorH * 0.245, 0.09, 0.10, 0.34, sillCol, 0.02);
         }
       } else if (style === 3 && fl > 0) {
-        /* a small balcony: slab, two side rails and a top rail */
-        const bw2 = Math.min(f.width * 0.5, ww * scaleW + 1.35);
-        outBox(u, y - floorH * 0.285, bw2, 0.13, 0.95, slabCol, 0.02);
-        outBox(u, y - floorH * 0.285 + 0.58, bw2, 0.07, 0.07, 0x2a2d31, 0.90);
-        for (let k = -2; k <= 2; k++) {
-          outBox(u + k * bw2 * 0.235, y - floorH * 0.285 + 0.30, 0.05, 0.56, 0.05, 0x2a2d31, 0.90);
-        }
+        /* a balcony you can actually see from the street: a deep slab, a solid
+           parapet across the front, two side walls, and a chhajja over the door.
+           The old thin-railed version disappeared against the wall. */
+        const bw2 = Math.min(f.width * 0.30, ww * scaleW + 1.05);
+        const by0 = y - floorH * 0.285;
+        outBox(u, by0, bw2, 0.16, 1.20, slabCol, 0.02);
+        /* a dark soffit under the slab: without it the balcony has no shadow and
+           reads as a grey panel pasted on the wall */
+        outBox(u, by0 - 0.11, bw2 * 0.99, 0.07, 1.16, 0x5c5a55, 0.03);
+        /* front parapet: solid, chest high, with a capping course */
+        outBox(u, by0 + 0.38, bw2, 0.62, 0.11, slabCol, 1.16);
+        outBox(u, by0 + 0.70, bw2 + 0.06, 0.06, 0.15, 0xcfc9bd, 1.14);
+        /* side returns so the balcony reads as a box, not a shelf */
         for (const sgn of [-1, 1]) {
-          outBox(u + sgn * bw2 * 0.47, y - floorH * 0.285 + 0.30, 0.05, 0.56, 0.90, 0x2a2d31, 0.02);
+          outBox(u + sgn * (bw2 / 2 - 0.06), by0 + 0.38, 0.11, 0.62, 1.16, slabCol, 0.02);
+        }
+        /* chhajja over the balcony door */
+        outBox(u, by0 + 1.72, bw2 * 0.86, 0.09, 0.62, slabCol, 0.04);
+        for (const sgn of [-1, 1]) {
+          outBox(u + sgn * bw2 * 0.36, by0 + 1.60, 0.07, 0.18, 0.10, sillCol, 0.30);
         }
       }
       if (warm && fl === 0 && Math.random() < 0.25) {
@@ -10210,6 +10752,44 @@ function windowGrid(glow, solid, f, opts) {
 }
 
 /* shopfront: glass, door, awning, sign, kerb-side props */
+/* ---- what you see through a shop window ---- */
+const SHOP_GOODS = [0xd94f3a, 0xe8a33d, 0x4f9a3a, 0x3f6fb0, 0xcfd8dc, 0xb8452f, 0xe0d6b8, 0x8a5cc0];
+function shopInterior(ctx, f, sw, glassH, gy, seed) {
+  const { solid, glow } = ctx;
+  const y0 = gy - glassH / 2;
+  /* a box INSIDE the shop, behind the glass. The goods were flat panels on the
+     glass plane, so from an angle the window had no depth at all. */
+  const inBox = (u, y, wAlong, h, depth, out, color, lit) => {
+    const px = f.px + f.nx * out + f.tx * u;
+    const pz = f.pz + f.nz * out + f.tz * u;
+    const bw = Math.abs(f.tx) > 0.5 ? wAlong : depth;
+    const bd = Math.abs(f.tz) > 0.5 ? wAlong : depth;
+    /* goods use the glow builder: as plain solid boxes they sat in the shop's
+       own shadow and the window read as a dark hole again */
+    (lit ? glow : solid).box(px, y, pz, bw, h, bd, color);
+  };
+  /* warm back wall, then a ceiling strip that lights it */
+  facePanel(glow, f, 0, gy, sw, glassH, 0.020, 0x33261b, 0.020);
+  facePanel(glow, f, 0, y0 + glassH - 0.16, sw * 0.94, 0.16, 0.014, 0xffe3b4, 0.026);
+  /* three shelf rows, each carrying a run of goods of mixed size and colour */
+  for (let r = 0; r < 3; r++) {
+    const sy = y0 + 0.62 + r * 0.62;
+    facePanel(glow, f, 0, sy, sw * 0.92, 0.055, 0.018, 0x8a6c48, 0.030);
+    const n = Math.max(4, Math.round(sw / 1.05));
+    for (let i = 0; i < n; i++) {
+      const u = -sw * 0.42 + (sw * 0.84) * (i + 0.5) / n;
+      const h1 = Math.abs(Math.sin(seed * 12.9 + r * 7.3 + i * 2.1));
+      const w = 0.15 + h1 * 0.13, hh = 0.20 + h1 * 0.26;
+      const c = SHOP_GOODS[Math.floor(h1 * 7.99) % SHOP_GOODS.length];
+      /* goods stand 0.2-0.6 m behind the glass, so walking past them shows parallax */
+      inBox(u, sy + 0.03 + hh / 2, w, hh, 0.26 + h1 * 0.14, -0.20 - h1 * 0.34, c, true);
+    }
+  }
+  /* counter across the left half, with a lighter top, standing in the room */
+  inBox(-sw * 0.16, y0 + 0.42, sw * 0.5, 0.84, 0.55, -0.40, 0x4a3a2a);
+  inBox(-sw * 0.16, y0 + 0.88, sw * 0.52, 0.06, 0.60, -0.40, 0x9a7c56, true);
+}
+
 function shopFront(ctx, o, f) {
   const { solid, glow, signs, atlas } = ctx;
   const { baseY, wallH } = o;
@@ -10219,16 +10799,27 @@ function shopFront(ctx, o, f) {
   const gy = baseY + glassH / 2 + 0.15;
   /* bulkhead + glass + mullions */
   facePanel(solid, f, 0, baseY + 0.22, sw, 0.44, 0.12, 0x2a2d31, 0.02);
-  facePanel(glow, f, 0, gy, sw, glassH, 0.06, 0x1e3646, 0.02);
+  /* the glass used to be one dark panel, which read as a black hole in the
+     wall. Every shop now shows a lit interior behind it: a warm back wall,
+     three shelf rows with goods on them, a counter and a ceiling strip. */
+  shopInterior(ctx, f, sw, glassH, gy, Math.abs(Math.round(f.px * 3 + f.pz * 5)));
   const panes = Math.max(2, Math.round(sw / 1.9));
   for (let i = 0; i <= panes; i++) {
     const u = -sw / 2 + (sw / panes) * i;
     facePanel(solid, f, u, gy, 0.10, glassH, 0.10, 0x1c1c1e, 0.05);
   }
-  /* door on one side */
+  /* door on one side. It used to be one dark block, which read as another hole
+     in the wall: now a glazed door with its own frame, mid rail, kick plate,
+     handle and the shop's light showing through the glass. */
   const du = sw / 2 - 0.7;
-  facePanel(solid, f, du, baseY + 1.15, 1.1, 2.3, 0.10, 0x14161a, 0.06);
-  facePanel(glow, f, du, baseY + 1.35, 0.8, 1.7, 0.05, 0xffd9a0, 0.09);
+  const dh = 2.3, dyc = baseY + 0.15 + dh / 2;
+  facePanel(glow, f, du, dyc - 0.02, 0.94, dh - 0.20, 0.020, 0x8a6f4e, 0.075);
+  facePanel(glow, f, du - 0.33, dyc + 0.05, 0.11, dh - 0.34, 0.018, 0xffe8c4, 0.082);
+  for (const su of [-0.49, 0.49]) facePanel(solid, f, du + su, dyc, 0.10, dh, 0.08, 0x1c1c1e, 0.055);
+  facePanel(solid, f, du, baseY + 0.15 + dh - 0.05, 1.08, 0.10, 0.08, 0x1c1c1e, 0.055);
+  facePanel(solid, f, du, dyc - 0.40, 0.96, 0.07, 0.05, 0x1c1c1e, 0.086);
+  facePanel(solid, f, du, baseY + 0.40, 0.96, 0.34, 0.05, 0x8a9096, 0.086);
+  facePanel(solid, f, du + 0.34, dyc - 0.03, 0.05, 0.36, 0.05, 0xc8d0d4, 0.096);
   /* awning */
   const aw = sw + 0.8;
   const ay = baseY + glassH + 0.42;
@@ -10236,7 +10827,42 @@ function shopFront(ctx, o, f) {
   const pz = f.pz + f.nz * 0.85;
   const bw = Math.abs(f.tx) > 0.5 ? aw : 1.7;
   const bd = Math.abs(f.tz) > 0.5 ? aw : 1.7;
-  solid.box(px, ay, pz, bw, 0.12, bd, o.awning || 0x2f8f8a);
+  /* the awning was one flat slab hanging in the air. Two halves that step down
+     as they come out, plus a flap at each end, read as stretched canvas. */
+  {
+    const awn = o.awning || 0x2f8f8a;
+    const halfD = 0.85;
+    for (let k = 0; k < 2; k++) {
+      const oo = 0.85 - halfD / 2 + k * halfD;
+      const qx = f.px + f.nx * oo, qz = f.pz + f.nz * oo;
+      const hw = Math.abs(f.tx) > 0.5 ? aw : halfD + 0.02;
+      const hd = Math.abs(f.tz) > 0.5 ? aw : halfD + 0.02;
+      solid.box(qx, ay - k * 0.14, qz, hw, 0.09, hd, awn);
+    }
+    for (const sg of [-1, 1]) {
+      const fx2 = f.px + f.tx * sg * (aw / 2 - 0.03) + f.nx * 0.85;
+      const fz2 = f.pz + f.tz * sg * (aw / 2 - 0.03) + f.nz * 0.85;
+      solid.box(fx2, ay - 0.24, fz2,
+        Math.abs(f.tx) > 0.5 ? 0.07 : 1.72, 0.40, Math.abs(f.tz) > 0.5 ? 0.07 : 1.72, awn);
+    }
+    /* front-edge valance: a hanging strip along the outer edge, cut into
+       segments with alternate drops so the canvas reads as cloth. Without it the
+       awning ended in a hard horizontal line in mid-air. */
+    const outEdge = 1.60;
+    const vseg = Math.max(3, Math.round(aw / 0.42));
+    const segW = aw / vseg;
+    for (let i = 0; i < vseg; i++) {
+      const u = -aw / 2 + (i + 0.5) * segW;
+      const vx = f.px + f.tx * u + f.nx * outEdge;
+      const vz = f.pz + f.tz * u + f.nz * outEdge;
+      const drop = i % 2 ? 0.30 : 0.22;
+      const w = Math.abs(f.tx) > 0.5 ? segW * 0.96 : 0.06;
+      const d = Math.abs(f.tz) > 0.5 ? segW * 0.96 : 0.06;
+      solid.box(vx, ay - 0.14 - drop / 2, vz, w, drop, d, awn);
+      /* a paler tip on every other panel: the classic striped valance */
+      solid.box(vx, ay - 0.14 - drop + 0.02, vz, w * 1.01, 0.05, d * 1.01, 0xf2f0e6);
+    }
+  }
   /* fascia + sign */
   facePanel(solid, f, 0, ay + 0.30, aw, 0.55, 0.10, 0x14161a, 0.02);
   const uv = atlas.uvFor(o.signIdx % 16);
@@ -10302,7 +10928,17 @@ function shopFront(ctx, o, f) {
 }
 
 /* roof clutter so rooftops are not empty slabs */
-function roofDetail(solid, glow, cx, cz, w, d, topY, kind) {
+/* a parapet is four thin walls around the roof edge; two slabs was what made
+   every roof read as a cut slab from one side */
+function parapetRing(solid, cx, cz, w, d, y, h, color) {
+  const t = 0.18;
+  solid.box(cx, y + h / 2, cz - d / 2 + t / 2, w, h, t, color);
+  solid.box(cx, y + h / 2, cz + d / 2 - t / 2, w, h, t, color);
+  solid.box(cx - w / 2 + t / 2, y + h / 2, cz, t, h, d, color);
+  solid.box(cx + w / 2 - t / 2, y + h / 2, cz, t, h, d, color);
+}
+
+function roofDetail(solid, glow, cx, cz, w, d, topY, kind, seed = 0) {
   const r = Math.random;
   if (kind === 'tower') {
     solid.box(cx + (r() - 0.5) * w * 0.4, topY + 0.9, cz + (r() - 0.5) * d * 0.4, 3.2, 1.8, 3.2, 0x8c8f93);
@@ -10315,14 +10951,54 @@ function roofDetail(solid, glow, cx, cz, w, d, topY, kind) {
       glow.box(cx, topY + 8.6, cz, 0.22, 0.22, 0.22, 0xff3a2a);
     }
   } else if (kind === 'block') {
-    /* water tank + AC units + stair hut */
-    if (r() < 0.6) {
+    /* every mid-rise used to carry the same water tank + stair hut + two AC
+       boxes, which is why the skyline read as one building repeated. Four roof
+       kits now, picked from the building's own position so a reload keeps it. */
+    const ax = cx - w * 0.2, az = cz + d * 0.1;
+    if (seed === 0) {
+      /* water tank on a stand + AC units */
       solid.box(cx + w * 0.2, topY + 1.4, cz - d * 0.15, 2.2, 2.4, 2.2, 0xd9c48a);
-      solid.box(cx + w * 0.2, topY + 2.7, cz - d * 0.15, 2.4, 0.25, 2.4, 0x8a8478);
-    }
-    solid.box(cx - w * 0.2, topY + 0.9, cz + d * 0.1, 2.4, 1.6, 2.0, 0xb0a892);
-    for (let i = 0; i < 2; i++) {
-      solid.box(cx + (r() - 0.5) * w * 0.5, topY + 0.35, cz + (r() - 0.5) * d * 0.5, 1.0, 0.7, 0.8, 0x9a9a9a);
+      solid.box(cx + w * 0.2, topY + 2.72, cz - d * 0.15, 2.4, 0.25, 2.4, 0x8a8478);
+      solid.box(cx + w * 0.2, topY + 0.25, cz - d * 0.15, 1.6, 0.5, 1.6, 0x6e7278);
+      for (let i = 0; i < 2; i++) {
+        solid.box(ax + i * 1.4, topY + 0.35, az, 1.0, 0.7, 0.8, 0x9a9a9a);
+      }
+    } else if (seed === 1) {
+      /* stair head: a small room with a door, a railing and a vent pipe */
+      solid.box(cx - w * 0.18, topY + 1.15, cz - d * 0.1, 2.8, 2.3, 2.4, 0xcfc9ba);
+      solid.box(cx - w * 0.18, topY + 2.4, cz - d * 0.1, 3.1, 0.22, 2.7, 0x8a8478);
+      solid.box(cx - w * 0.18, topY + 0.95, cz - d * 0.1 + 1.21, 0.9, 1.9, 0.08, 0x6a655c);
+      for (let i = 0; i < 4; i++) {
+        solid.box(cx + w * 0.3, topY + 0.55, cz + d * 0.25 + i * 0.9, 0.07, 1.1, 0.07, 0x6e7278);
+      }
+      solid.box(cx + w * 0.3, topY + 1.1, cz + d * 0.25 + 1.35, 0.07, 0.07, 2.7, 0x6e7278);
+      solid.prism(cx + w * 0.32, topY, cz - d * 0.3, 0.14, 2.2, 0x8f9aa0, 6);
+    } else if (seed === 2) {
+      /* a lean-to shed roof over half the roof, plus vent pipes */
+      /* the shed used to be 1.5 m tall with its roof well above the parapet and
+         its walls hidden behind it, so from the street it read as a plate hanging
+         in the air. 1.15 m tall, roof just clear of the parapet, walls visible. */
+      solid.box(cx + w * 0.1, topY + 1.15, cz + d * 0.15, w * 0.62, 0.14, d * 0.5, 0x9aa0a6);
+      solid.box(cx + w * 0.1, topY + 0.58, cz + d * 0.15, w * 0.6, 1.15, 0.1, 0xb8b2a0);
+      solid.box(cx + w * 0.1, topY + 0.58, cz + d * 0.15 - d * 0.24, w * 0.6, 1.15, 0.1, 0xb8b2a0);
+      for (const sgn of [-1, 1]) {
+        solid.box(cx + w * 0.1 + sgn * w * 0.3, topY + 0.58, cz + d * 0.15, 0.1, 1.15, d * 0.48, 0xb8b2a0);
+      }
+      for (let i = 0; i < 3; i++) {
+        solid.prism(cx - w * 0.25 + i * 0.7, topY, cz - d * 0.2, 0.13, 1.6 + i * 0.35, 0x8f9aa0, 6);
+      }
+    } else {
+      /* roof garden: planters, a water tank and a solar panel row */
+      for (let i = 0; i < 3; i++) {
+        solid.box(cx - w * 0.28 + i * 1.5, topY + 0.3, cz - d * 0.28, 1.3, 0.6, 1.3, 0x8a8478);
+        solid.box(cx - w * 0.28 + i * 1.5, topY + 0.72, cz - d * 0.28, 1.15, 0.28, 1.15, 0x3f7a46);
+      }
+      for (let i = 0; i < 3; i++) {
+        solid.box(cx - w * 0.2 + i * 1.7, topY + 0.9, cz + d * 0.22, 1.5, 0.08, 1.1, 0x2a3a4a);
+        solid.box(cx - w * 0.2 + i * 1.7, topY + 0.45, cz + d * 0.22, 0.1, 0.9, 0.1, 0x6e7278);
+      }
+      solid.box(cx + w * 0.28, topY + 1.1, cz - d * 0.05, 1.6, 1.8, 1.6, 0xd9c48a);
+      solid.box(cx + w * 0.28, topY + 2.05, cz - d * 0.05, 1.8, 0.2, 1.8, 0x8a8478);
     }
   } else {
     /* house roof: chimney + vent */
@@ -10371,10 +11047,10 @@ function makeBuilding(ctx, o) {
         }
       }
     }
-    /* parapet + roof plant */
+    /* parapet + roof plant. The parapet used to be two slabs on two sides, so
+       the other two edges were a bare cut slab: it is a full ring now. */
     solid.box(x, baseY + 0.4 + h, z, w + 0.6, 0.36, d + 0.6, 0xe8e4d8);
-    solid.box(x, baseY + 0.4 + h + 0.5, z, w + 0.6, 0.6, 0.34, 0xd8d4c8);
-    solid.box(x, baseY + 0.4 + h + 0.5, z, 0.34, 0.6, d + 0.6, 0xd8d4c8);
+    parapetRing(solid, x, z, w + 0.6, d + 0.6, baseY + 0.4 + h + 0.18, 0.62, 0xd8d4c8);
     roofDetail(solid, glow, x, z, w, d, baseY + 0.4 + h, 'tower');
     /* a crown sign on some towers */
     if (Math.random() < 0.3) {
@@ -10401,18 +11077,40 @@ function makeBuilding(ctx, o) {
     /* windows on every face: a blank side wall is what looks like a box */
     const glass = pick([0x24404f, 0x2a4a5e, 0x35596b]);
     const faces = LOW ? [o.face, (o.face + 2) % 4] : [0, 1, 2, 3];
+    /* a one-storey shop building used to get zero window rows on every face
+       (floors - 1 = 0), which left the whole block as a blank white box. The
+       shop face keeps its glazing at ground level; every other face gets at
+       least one row of high windows and a plinth line. */
+    const upper = Math.max(0, floors - (o.shop ? 1 : 0));
     for (const fc of faces) {
       const f = faceFrame(x, z, w, d, fc);
-      windowGrid(glow, solid, f, {
-        floors: Math.max(0, floors - (o.shop ? 1 : 0)), floorH: fh, baseY: baseY + 0.4 + (o.shop ? fh : 0),
-        color: glass, warm: true, winW: 1.3, gap: 1.0
-      });
+      /* a narrow facade skips shopFront entirely (sw < 2.5), so treating it as
+         a shop face left it with neither glazing nor windows: the blank white
+         box in the frame. Only call it a shop face when the shop will draw. */
+      const shopFace = fc === o.face && (f.width - 1.6) >= 2.5;
+      const rows = shopFace ? upper : Math.max(1, upper);
+      if (rows > 0) {
+        windowGrid(glow, solid, f, {
+          floors: rows, floorH: fh, baseY: baseY + 0.4 + (shopFace ? fh : 0),
+          color: glass, warm: true, winW: 1.3, gap: 1.0
+        });
+      }
+      if (!shopFace) {
+        /* plinth + a service door with a shutter so the flank is not bare */
+        solid.box(f.px + f.nx * 0.06, baseY + 0.55, f.pz + f.nz * 0.06,
+          Math.abs(f.tx) > 0.5 ? f.width : 0.12, 0.30, Math.abs(f.tz) > 0.5 ? f.width : 0.12, 0xd6d2c6);
+        facePanel(solid, f, f.width * 0.22, baseY + 1.42, 1.0, 2.2, 0.10, 0x6f747a, 0.03);
+        facePanel(solid, f, f.width * 0.22, baseY + 1.42, 0.90, 2.10, 0.06, 0x4a4e54, 0.06);
+        facePanel(glow, f, f.width * 0.22, baseY + 2.72, 0.34, 0.16, 0.06, 0xffd9a0, 0.09);
+      }
     }
-    /* roof */
+    /* roof: slab, then a parapet all the way round so the edge is not a cut.
+       The slab used to be the same cream as the walls, so a roof read as more
+       wall. A roof deck is darker, dustier concrete than the facade. */
     solid.box(x, baseY + 0.4 + hh, z, w + 0.6, 0.4, d + 0.6, 0xe8e4d8);
-    solid.box(x, baseY + 0.4 + hh + 0.55, z, w + 0.6, 0.7, 0.34, 0xd8d4c8);
-    solid.box(x, baseY + 0.4 + hh + 0.55, z, 0.34, 0.7, d + 0.6, 0xd8d4c8);
-    roofDetail(solid, glow, x, z, w, d, baseY + 0.4 + hh, 'block');
+    solid.box(x, baseY + 0.4 + hh + 0.21, z, w + 0.24, 0.04, d + 0.24, 0x9a9a96);
+    parapetRing(solid, x, z, w + 0.6, d + 0.6, baseY + 0.4 + hh + 0.2, 0.66, 0xd8d4c8);
+    roofDetail(solid, glow, x, z, w, d, baseY + 0.4 + hh, 'block', Math.abs(Math.round(x * 7 + z * 13)) % 4);
     if (o.shop) shopFront(ctx, Object.assign({}, o, { baseY: baseY + 0.4, wallH: hh }), faceFrame(x, z, w, d, o.face));
     return;
   }
@@ -10635,6 +11333,105 @@ function cylMesh(ctx, x, y, z, r, h, color, opts = {}) {
 /* ============================================================
    House interior
    ============================================================ */
+/* ---------- exterior dressing ----------
+   these rooms are built from the inside out: the outer walls are solid except
+   for the door gap, so from the street a lot read as a blank white box. This
+   puts back what a real wall carries - a plinth, framed windows wherever there
+   is wall to hold one, and on the wall with the most free space a roller
+   shutter, a sign band, an AC outdoor unit, vents and a drainpipe. */
+function dressExterior(ctx, o) {
+  const W = o.W, D = o.D, H = o.H;
+  const gaps = o.gaps || {};
+  const extra = o.extra || {};
+  const sideOut = new T.MeshStandardMaterial({ color: 0x24303a, roughness: 0.30, metalness: 0.08 });
+  const trimOut = new T.MeshStandardMaterial({ color: 0xcfcabc, roughness: 0.90 });
+  const shutOut = new T.MeshStandardMaterial({ color: 0xb9b6ad, roughness: 0.88 });
+  const darkOut = new T.MeshStandardMaterial({ color: 0x2a2d31, roughness: 0.80 });
+  const metalOut = new T.MeshStandardMaterial({ color: 0x9aa4ab, roughness: 0.50, metalness: 0.35 });
+  const acOut = new T.MeshStandardMaterial({ color: 0xd8d6cf, roughness: 0.85 });
+  const put = (mat, mat2, x, y, z, w, h, d) => {
+    const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.castShadow = true; m.receiveShadow = true;
+    ctx.group.add(m);
+    return m;
+  };
+  const SIDES = [
+    { id: 'front', along: 'x', len: W, fixed: D / 2, sign: 1 },
+    { id: 'back', along: 'x', len: W, fixed: -D / 2, sign: -1 },
+    { id: 'left', along: 'z', len: D, fixed: -W / 2, sign: -1 },
+    { id: 'right', along: 'z', len: D, fixed: W / 2, sign: 1 }
+  ];
+  /* a point on a side, u along the wall and dd outward from the wall face */
+  const pos = (sd, u, dd) => (sd.along === 'x'
+    ? { x: u, z: sd.fixed + sd.sign * dd }
+    : { x: sd.fixed + sd.sign * dd, z: u });
+  const dims = (sd, wAlong, h, d) => (sd.along === 'x'
+    ? { w: wAlong, h, d }
+    : { w: d, h, d: wAlong });
+  const place = (sd, mat, u, y, wAlong, h, dd, d = 0.10) => {
+    const q = pos(sd, u, dd + d / 2);
+    const dm = dims(sd, wAlong, h, d);
+    return put(mat, mat, q.x, y, q.z, dm.w, dm.h, dm.d);
+  };
+  const freeIntervals = (sd) => {
+    const blocked = (gaps[sd.id] || []).concat(extra[sd.id] || [])
+      .map((g) => [g.at - g.w / 2, g.at + g.w / 2]).sort((a, b) => a[0] - b[0]);
+    const out = [];
+    let cur = -sd.len / 2 + 0.25;
+    for (const [b0, b1] of blocked) {
+      if (b0 - cur > 0.6) out.push([cur, Math.min(b0, sd.len / 2 - 0.25)]);
+      cur = Math.max(cur, b1);
+    }
+    if (sd.len / 2 - 0.25 - cur > 0.6) out.push([cur, sd.len / 2 - 0.25]);
+    return out.filter(([a, b]) => b - a > 0.6);
+  };
+  /* pick the service wall: the side with the longest single free run */
+  let service = null, bestRun = 0;
+  const frees = {};
+  for (const sd of SIDES) {
+    frees[sd.id] = freeIntervals(sd);
+    for (const [a, b] of frees[sd.id]) if (b - a > bestRun) { bestRun = b - a; service = sd; }
+  }
+  for (const sd of SIDES) {
+    /* plinth along the base of every side */
+    place(sd, trimOut, 0, 0.17, sd.len, 0.34, 0.02, 0.09);
+    if (sd === service) continue;
+    /* framed windows centred in each free run, one per 2.6 m of wall */
+    for (const [a, b] of frees[sd.id]) {
+      const runLen = b - a;
+      const n = Math.max(1, Math.min(3, Math.floor(runLen / 2.6)));
+      for (let i = 0; i < n; i++) {
+        const u = n === 1 ? (a + b) / 2 : a + (runLen * (i + 0.5)) / n;
+        if (runLen < 1.5) break;
+        place(sd, trimOut, u, 1.62, 1.16, 1.26, 0.02, 0.09);
+        place(sd, sideOut, u, 1.62, 0.94, 1.04, 0.06, 0.05);
+        place(sd, trimOut, u, 0.97, 1.22, 0.08, 0.03, 0.10);
+      }
+    }
+  }
+  /* the service wall: shutter, sign band, AC unit, vents, drainpipe */
+  if (service) {
+    const runs = frees[service.id];
+    if (runs.length) {
+      runs.sort((p1, p2) => (p2[1] - p2[0]) - (p1[1] - p1[0]));
+      const [a, b] = runs[0];
+      const c = (a + b) / 2;
+      place(service, shutOut, c, 0.98, 1.55, 1.95, 0.02, 0.10);
+      for (let k = 0; k < 5; k++) place(service, darkOut, c, 0.30 + k * 0.36, 1.50, 0.05, 0.05, 0.12);
+      place(service, darkOut, c, 2.24, 1.72, 0.42, 0.02, 0.12);
+      if (b - a > 3.2) {
+        place(service, acOut, c + 1.35, 1.15, 0.72, 0.52, 0.02, 0.36);
+        place(service, metalOut, c + 1.35, 1.15, 0.58, 0.38, 0.06, 0.40);
+      }
+      place(service, darkOut, c - 1.20, 1.62, 0.42, 0.30, 0.02, 0.09);
+      place(service, darkOut, c - 1.20, 1.12, 0.42, 0.30, 0.02, 0.09);
+      /* drainpipe up a corner of the same wall */
+      place(service, metalOut, -service.len / 2 + 0.30, H / 2, 0.11, H - 0.1, 0.02, 0.11);
+    }
+  }
+}
+
 function buildHouseInterior(scene, spec, game) {
   const W = spec.w, D = spec.d;
   const group = new T.Group();
@@ -10678,6 +11475,16 @@ function buildHouseInterior(scene, spec, game) {
   buildWall(ctx, { cx: 0, cz: -D / 2 + TH / 2, len: W, along: 'x', thick: TH, h: H, color: wallColor, gaps: [{ at: -W * 0.2, w: 1.9, h: 1.3, y: 1.1 }] });
   buildWall(ctx, { cx: -W / 2 + TH / 2, cz: 0, len: D, along: 'z', thick: TH, h: H, color: wallColor, gaps: [{ at: 0.4, w: 1.9, h: 1.3, y: 1.1 }] });
   buildWall(ctx, { cx: W / 2 - TH / 2, cz: 0, len: D, along: 'z', thick: TH, h: H, color: wallColor, gaps: [{ at: -1.2, w: 1.9, h: 1.3, y: 1.1 }] });
+  /* the walls a passer-by actually sees */
+  dressExterior(ctx, {
+    W, D, H,
+    gaps: {
+      front: [{ at: -1.0, w: 1.6 }],
+      back: [{ at: -W * 0.2, w: 1.9 }],
+      left: [{ at: 0.4, w: 1.9 }],
+      right: [{ at: -1.2, w: 1.9 }]
+    }
+  });
 
   /* interior partitions */
   /* living room / kitchen divider at z = 0.5 */
@@ -11020,10 +11827,28 @@ function buildShopInterior(scene, spec, game) {
   floor.receiveShadow = true;
   group.add(floor);
 
-  buildWall(ctx, { cx: 0, cz: D / 2 - TH / 2, len: W, along: 'x', thick: TH, h: H, color: wallColor, gaps: [{ at: W * 0.3, w: 1.8, h: 2.3 }] });
+  /* the display window needs a real opening: the glass pane used to hang in
+     front of a SOLID wall, so from the street the shop was a white slab with a
+     sheet of glass on it and nothing behind. Floor-to-head glazing now, with a
+     collider so nobody walks in through the shopfront. */
+  const dispAt = -W * 0.12, dispW = W * 0.6;
+  buildWall(ctx, { cx: 0, cz: D / 2 - TH / 2, len: W, along: 'x', thick: TH, h: H, color: wallColor,
+    gaps: [{ at: W * 0.3, w: 1.8, h: 2.3 }, { at: dispAt, w: dispW, h: 2.35 }] });
   buildWall(ctx, { cx: 0, cz: -D / 2 + TH / 2, len: W, along: 'x', thick: TH, h: H, color: wallColor, gaps: [] });
   buildWall(ctx, { cx: -W / 2 + TH / 2, cz: 0, len: D, along: 'z', thick: TH, h: H, color: wallColor, gaps: [] });
   buildWall(ctx, { cx: W / 2 - TH / 2, cz: 0, len: D, along: 'z', thick: TH, h: H, color: wallColor, gaps: [] });
+  ctx.colliders.push({
+    minX: dispAt - dispW / 2, maxX: dispAt + dispW / 2,
+    minZ: D / 2 - TH, maxZ: D / 2, tall: 2.35, tag: 'glass'
+  });
+  /* the shop is the building that read as a blank white box from the street:
+     its front is one big display window plus the door, and the other three
+     walls were solid white. */
+  dressExterior(ctx, {
+    W, D, H,
+    gaps: { front: [{ at: W * 0.3, w: 1.8 }], back: [], left: [], right: [] },
+    extra: { front: [{ at: -W * 0.12, w: W * 0.6 }] }
+  });
 
   const ceil = new T.Mesh(new T.PlaneGeometry(W, D),
     new T.MeshStandardMaterial({ color: 0xf4f1e8, roughness: 0.95, side: T.DoubleSide }));
@@ -11037,9 +11862,18 @@ function buildShopInterior(scene, spec, game) {
 
   /* front glass window */
   const glassMat = new T.MeshStandardMaterial({ color: 0xbfe8ff, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.28 });
-  const frontGlass = new T.Mesh(new T.BoxGeometry(W * 0.6, 2.0, 0.06), glassMat);
-  frontGlass.position.set(-W * 0.12, 1.5, D / 2 - TH / 2);
+  const frontGlass = new T.Mesh(new T.BoxGeometry(W * 0.6 - 0.1, 2.3, 0.06), glassMat);
+  frontGlass.position.set(-W * 0.12, 1.2, D / 2 - TH / 2);
   group.add(frontGlass);
+  /* mullions across the display window so it is not one sheet of glass */
+  for (const k of [-0.3, 0, 0.3]) {
+    const mull = new T.Mesh(new T.BoxGeometry(0.10, 2.3, 0.12), new T.MeshStandardMaterial({ color: 0x2a2f34, roughness: 0.7 }));
+    mull.position.set(-W * 0.12 + k * W * 0.6, 1.2, D / 2 - TH / 2 + 0.02);
+    group.add(mull);
+  }
+  const dispHead = new T.Mesh(new T.BoxGeometry(W * 0.6 + 0.2, 0.16, 0.16), new T.MeshStandardMaterial({ color: 0xcfcabc, roughness: 0.9 }));
+  dispHead.position.set(-W * 0.12, 2.44, D / 2 - TH / 2);
+  group.add(dispHead);
 
   /* shelves: three aisles of stock */
   const stockColors = [0xe8402c, 0xf0c94a, 0x35b58a, 0xff7a3d, 0x9b59b6, 0x39e0ff, 0xf2f2ee, 0x2f6fd0];
@@ -11687,6 +12521,93 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
   buildWall(ctx, { cx: 0, cz: -d / 2 + TH / 2, len: w, along: 'x', thick: TH, h: H, color: cfg.wall, gaps: gaps.back, tex: wallTex, texTile: wallTile });
   buildWall(ctx, { cx: -w / 2 + TH / 2, cz: 0, len: d, along: 'z', thick: TH, h: H, color: cfg.wall, gaps: gaps.left, tex: wallTex, texTile: wallTile });
   buildWall(ctx, { cx: w / 2 - TH / 2, cz: 0, len: d, along: 'z', thick: TH, h: H, color: cfg.wall, gaps: gaps.right, tex: wallTex, texTile: wallTile });
+
+  /* ---- exterior dressing on the sides that have no openings ----
+     a room is a plain box from the street: its front has a door and its
+     windows are only wherever cfg.windows put one, so the long flank came out
+     as a blank white slab. Every dressed side now gets a plinth line and a row
+     of blind windows with a frame, which is what a real side wall looks like. */
+  {
+    const sideOut = new T.MeshStandardMaterial({ color: 0x24303a, roughness: 0.30, metalness: 0.08 });
+    const trimOut = new T.MeshStandardMaterial({ color: 0xcfcabc, roughness: 0.9 });
+    const shutOut = new T.MeshStandardMaterial({ color: 0xb9b6ad, roughness: 0.88 });
+    const darkOut = new T.MeshStandardMaterial({ color: 0x2a2d31, roughness: 0.8 });
+    const metalOut = new T.MeshStandardMaterial({ color: 0x9aa4ab, roughness: 0.5, metalness: 0.35 });
+    const acOut = new T.MeshStandardMaterial({ color: 0xd8d6cf, roughness: 0.85 });
+    for (const sd of ['back', 'left', 'right', 'front']) {
+      const along = (sd === 'back' || sd === 'front') ? 'x' : 'z';
+      const open = gaps[sd] || [];
+      const len = along === 'x' ? w : d;
+      let px = 0, pz = 0;
+      if (sd === 'back') pz = -d / 2 - 0.03;
+      else if (sd === 'left') px = -w / 2 - 0.03;
+      else px = w / 2 + 0.03;
+      /* plinth band along the base */
+      const pl = new T.Mesh(new T.BoxGeometry(along === 'x' ? len : 0.09, 0.34, along === 'x' ? 0.09 : len), trimOut);
+      pl.position.set(px, 0.17, pz);
+      pl.castShadow = true; pl.receiveShadow = true;
+      group.add(pl);
+      /* blind windows, framed, spaced along the wall - and skipped where the
+         wall already has a door or a real window, so a front wall with one
+         opening in the middle still gets panes either side of it instead of
+         staying blank */
+      const nWin = Math.max(2, Math.min(6, Math.floor(len / 2.4)));
+      const span = len - 1.9;
+      const cand = [];
+      for (let i = 0; i < nWin; i++) {
+        const at = -span / 2 + (span * i) / (nWin - 1);
+        if (open.some((g) => Math.abs(g.at - at) < g.w / 2 + 0.55)) continue;
+        cand.push(at);
+      }
+      /* a room whose whole front is one shop window leaves no wall for a pane.
+         Rather than a blank slab, that wall gets a service panel and a lamp. */
+      if (!cand.length) {
+        /* no wall left for a pane: dress it as a working wall instead - roller
+           shutter, sign band, AC outdoor unit, vents and a drainpipe. A real
+           street has no blank slab, and windows here would be a lie. */
+        let best = 0, bestFree = -1;
+        for (let i = 0; i < 12; i++) {
+          const at = -span / 2 + (span * i) / 11;
+          const free = Math.min(...(open.length ? open.map((g) => Math.abs(g.at - at) - g.w / 2) : [99]));
+          if (free > bestFree) { bestFree = free; best = at; }
+        }
+        if (bestFree > 0.35) {
+          const put = (at, y, wA, h, dep, mat) => {
+            const cx3 = along === 'x' ? at : px;
+            const cz3 = along === 'x' ? pz : at;
+            const m = new T.Mesh(new T.BoxGeometry(along === 'x' ? wA : dep, h, along === 'x' ? dep : wA), mat);
+            m.position.set(cx3, y, cz3);
+            m.castShadow = true; m.receiveShadow = true;
+            group.add(m);
+          };
+          put(best, 0.98, 1.55, 1.95, 0.10, shutOut);
+          for (let k = 0; k < 5; k++) put(best, 0.30 + k * 0.36, 1.50, 0.05, 0.12, darkOut);
+          put(best, 2.24, 1.70, 0.42, 0.12, darkOut);
+          put(best + 1.25, 1.15, 0.72, 0.52, 0.36, acOut);
+          put(best + 1.25, 1.15, 0.58, 0.38, 0.40, metalOut);
+          put(best - 1.15, 1.62, 0.42, 0.30, 0.09, darkOut);
+          put(best - 1.15, 1.12, 0.42, 0.30, 0.09, darkOut);
+          put(-span / 2 - 0.12, H / 2, 0.11, H - 0.1, 0.11, metalOut);
+        }
+      }
+      for (const at of cand) {
+        const cx2 = along === 'x' ? at : px;
+        const cz2 = along === 'x' ? pz : at;
+        const fr = new T.Mesh(new T.BoxGeometry(along === 'x' ? 1.16 : 0.10, 1.26, along === 'x' ? 0.10 : 1.16), trimOut);
+        fr.position.set(cx2, 1.62, cz2);
+        fr.castShadow = true;
+        group.add(fr);
+        const gl = new T.Mesh(new T.BoxGeometry(along === 'x' ? 0.94 : 0.055, 1.04, along === 'x' ? 0.055 : 0.94), sideOut);
+        gl.position.set(cx2, 1.62, cz2);
+        group.add(gl);
+        /* a sill under it so the window sits in the wall instead of on it */
+        const si = new T.Mesh(new T.BoxGeometry(along === 'x' ? 1.20 : 0.07, 0.08, along === 'x' ? 0.07 : 1.20), trimOut);
+        si.position.set(cx2, 0.97, cz2);
+        si.castShadow = true;
+        group.add(si);
+      }
+    }
+  }
 
   /* window glass, sill below it, frame bars */
   /* dark frame + tinted glass. A white frame with pale glass read as a flat
@@ -12565,18 +13486,23 @@ function pPlant(R, x, z, s = 1) {
   R.cyl(x, 0, z, 0.24 * s, 0.44 * s, 0xa85a3c, 10);
   R.cyl(x, 0.44 * s, z, 0.27 * s, 0.06 * s, 0x8a4a30, 10);
   R.cyl(x, 0.42 * s, z, 0.21 * s, 0.03 * s, 0x3a2a1c, 10);
-  R.box(x, 0.62 * s, z, 0.1 * s, 0.4 * s, 0.1 * s, 0x3f6a3a);
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 + 0.35;
-    const len = (0.42 + (i % 3) * 0.11) * s;
-    const yl = (0.66 + (i % 4) * 0.15) * s;
-    const col = [0x3f8a4a, 0x4f9a52, 0x357a44][i % 3];
-    R.frame(x, z, a, () => {
-      R.box(0.14 * s + len / 2, yl, 0, len, 0.028 * s, 0.19 * s, col);
-      R.box(0.1 * s + len * 0.5, yl - 0.02 * s, 0, len * 0.6, 0.02 * s, 0.13 * s, 0x2f6a3a);
-    });
+  /* three rings of leaves instead of eight loose blades at random heights: the
+     loose version read as a green scribble in the frames */
+  R.box(x, 0.62 * s, z, 0.09 * s, 0.36 * s, 0.09 * s, 0x3f6a3a);
+  const tiers = [
+    { y: 0.58, n: 6, len: 0.34, w: 0.13, col: 0x2f6a3a },
+    { y: 0.78, n: 6, len: 0.26, w: 0.11, col: 0x3f8a4a },
+    { y: 0.96, n: 5, len: 0.18, w: 0.09, col: 0x4f9a52 }
+  ];
+  for (const t of tiers) {
+    for (let i = 0; i < t.n; i++) {
+      const a = (i / t.n) * Math.PI * 2 + t.y * 3.1;
+      R.frame(x, z, a, () => {
+        R.box(0.1 * s + (t.len * s) / 2, t.y * s, 0, t.len * s, 0.035 * s, t.w * s, t.col);
+      });
+    }
   }
-  R.box(x, 1.22 * s, z, 0.2 * s, 0.16 * s, 0.2 * s, 0x4f9a52);
+  R.box(x, 1.06 * s, z, 0.13 * s, 0.12 * s, 0.13 * s, 0x4f9a52);
   R.block(x, z, 0.55 * s, 0.55 * s, 0.6);
 }
 
@@ -12591,9 +13517,9 @@ function pPendant(R, x, z, yTop, drop, col = 0xffe0a0) {
   R.cyl(x, yTop - drop, z, 0.022, drop, 0x232327, 6);
   R.cyl(x, yTop - drop - 0.04, z, 0.045, 0.04, 0x2a2a2e, 8);
   /* bell: a wide brim over a narrower body */
-  R.cyl(x, yTop - drop - 0.30, z, 0.10, 0.26, col, 12);
-  R.cyl(x, yTop - drop - 0.34, z, 0.19, 0.05, col, 12);
-  R.glow(x, yTop - drop - 0.35, z, 0.16, 0.03, 0.16, 0xfff2d0);
+  R.cyl(x, yTop - drop - 0.26, z, 0.085, 0.22, col, 12);
+  R.cyl(x, yTop - drop - 0.30, z, 0.16, 0.045, col, 12);
+  R.glow(x, yTop - drop - 0.31, z, 0.14, 0.03, 0.14, 0xfff2d0);
 }
 
 /* swing a two-door cabinet open or shut */
@@ -12702,8 +13628,19 @@ function pBarberChair(R, x, z, rot, uph) {
   const U = uph || 0x2a2a2e;
   const st = { reclined: false, amt: 0 };
   R.frame(x, z, rot, () => {
-    R.cyl(0, 0, 0, 0.36, 0.1, 0x8f9aa3, 12);
-    R.cyl(0, 0.1, 0, 0.12, 0.42, 0xb9c3c8, 10);
+    /* a chair needs a floor base: the old version was a pale disc on a pale
+       post, which read as a white stump with no legs */
+    R.cyl(0, 0, 0, 0.30, 0.05, 0x2a2d31, 14);
+    R.cyl(0, 0.05, 0, 0.22, 0.05, 0x3a3f45, 12);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      R.box(Math.cos(a) * 0.26, 0.035, Math.sin(a) * 0.26, 0.1, 0.07, 0.34, 0x232327);
+    }
+    R.mcyl(0, 0.10, 0, 0.075, 0.36, 0x9aa3ab, 10);
+    /* footrest: a bar off the pedestal, with a step */
+    R.box(0, 0.44, 0.34, 0.40, 0.05, 0.10, 0x2a2d31);
+    R.box(0, 0.40, 0.30, 0.34, 0.04, 0.05, 0x9aa3ab);
+    R.cyl(0, 0.10, 0, 0.12, 0.42, 0x3a3f45, 10);
     R.box(0, 0.58, 0, 0.64, 0.16, 0.66, U);
     R.box(0, 0.7, 0.32, 0.5, 0.06, 0.16, 0x3a3f45);
     for (const s of [-1, 1]) R.box(s * 0.36, 0.74, 0, 0.08, 0.1, 0.5, 0x3a3f45);
@@ -13176,7 +14113,7 @@ function buildCafe(scene, spec, game) {
     w: 14.6, d: 12, h: 3.3,
     /* warm dark wood, matte: the old floor carried a stone map with a tight
        repeat, which read as wet cobblestone under the lamps */
-    wall: 0x4f4a41, floor: 0x4a2f1c, floorRough: 0.96, fillBase: 42, ceiling: 0x3a3a3c,
+    wall: 0x4f4a41, floor: 0x4a2f1c, floorRough: 0.96, fillBase: 42, ceiling: 0xe8e8ea,
     floorTex: 'wood', floorTile: 1.9, floorTint: 0x6e5030,
     roof: 0x6e7278, parapet: 0xd8d4c8,
     doorX: -4.8, doorW: 1.2, doorH: 2.35, doorColor: 0x2f3a3a, doorGlass: true, doorFrame: 0x1a1c20,
@@ -13352,7 +14289,11 @@ function buildRestaurant(scene, spec, game) {
   return makeRoom(scene, spec, game, {
     kind: 'restaurant', label: 'Restaurant',
     w: 15.2, d: 13, h: 3.5,
-    wall: 0xf0e6d6, floor: 0x8a6440, floorRough: 0.5,
+    /* cream walls at 0xf0e6d6 blew out white and the floor had no map at 0.5
+       roughness. Same template as the other rooms, a shade darker than the first
+       attempt because that frame still carried a 150-luma wall. */
+    wall: 0x7a7264, floor: 0x5e4028, floorRough: 0.9, ceiling: 0x5f5b51, fillBase: 34,
+    floorTex: 'wood', floorTile: 2.2, floorTint: 0x5e4028,
     roof: 0x6e7278, parapet: 0xd8d4c8,
     doorX: -5.2, doorW: 1.2, doorH: 2.35, doorColor: 0x4a2a1c, doorFrame: 0x1a1c20, doorGlass: true,
     sign: { text: 'SPICE ROUTE', bg: '#2a0b0b', fg: '#ffb340', w: 3.6, sub: 'INDIAN KITCHEN' },
@@ -13363,12 +14304,12 @@ function buildRestaurant(scene, spec, game) {
     ],
     fixtures: [[-6.4, 2.4, 1.2, 1.2], [-3.2, 2.4, 1.2, 1.2], [0.4, 2.4, 1.2, 1.2],
       [-6.4, 4.8, 1.0, 1.0], [-3.2, 4.8, 1.0, 1.0], [0.4, 4.8, 1.0, 1.0], [-3.0, -4.4, 1.0, 1.0]],
-    lights: [[-3.2, 3.4, 40, 19], [2.4, 3.4, 38, 19], [-3.0, -4.6, 30, 16]],
-    floorAccents: [{ x: -3.2, z: 2.6, w: 9.0, d: 0.5, color: 0x8a2f2f, rough: 0.9 }]
+    lights: [[-3.2, 3.4, 32, 19], [2.4, 3.4, 30, 19], [-3.0, -4.6, 26, 16]],
+    floorAccents: [{ x: -3.2, z: 2.6, w: 9.0, d: 1.2, color: 0x6e3a2c, rough: 0.96 }]
   }, (R) => {
     /* half wall between the dining room and the kitchen, with a doorway */
     const hw = 0.98;
-    R.box(-3.3, hw / 2, -2.4, 8.6, hw, 0.24, 0xe8dfd0);
+    R.box(-3.3, hw / 2, -2.4, 8.6, hw, 0.24, 0xb2a894);
     R.box(-3.3, hw + 0.04, -2.4, 8.8, 0.08, 0.4, 0x8a6a4a);
     R.block(-3.3, -2.4, 8.6, 0.24, hw + 0.1);
     /* kitchen behind it */
@@ -13402,12 +14343,66 @@ function buildRestaurant(scene, spec, game) {
       pTable(R, tx, tz, 0, 0.9, 0.9, 0.74, 0xc79a68, 0x3a2a1c);
       pChair(R, tx - 0.78, tz, Math.PI / 2, 0x4a2a1c);
       pChair(R, tx + 0.78, tz, -Math.PI / 2, 0x4a2a1c);
-      pPendant(R, tx, tz, 3.5, 1.05, 0xffcf8a);
+      pPendant(R, tx, tz, 3.5, 0.72, 0xffcf8a);
+      /* a laid table reads as a restaurant; a bare top reads as a game level */
+      for (const sg of [-1, 1]) {
+        R.cyl(tx + sg * 0.22, 0.75, tz, 0.11, 0.02, 0xf4f1e8, 12);
+        R.cyl(tx + sg * 0.22, 0.77, tz - 0.02, 0.045, 0.10, 0xdfe8ee, 8);
+        R.box(tx + sg * 0.22, 0.76, tz + 0.14, 0.12, 0.01, 0.09, 0xd94f4f);
+      }
+      R.cyl(tx, 0.78, tz + 0.18, 0.04, 0.12, 0xf0e6d0, 8);
+      R.glow(tx, 0.85, tz + 0.18, 0.05, 0.05, 0.05, 0xffb347);
     }
+    /* the right half of the room was bare floor: three more laid tables and a
+       waiting bench by the door fill it */
+    for (const [tx2, tz2] of [[2.6, 3.1], [5.0, 4.4], [2.6, 5.3]]) {
+      pTable(R, tx2, tz2, 0, 0.9, 0.9, 0.74, 0xc79a68, 0x3a2a1c);
+      pChair(R, tx2 - 0.78, tz2, Math.PI / 2, 0x4a2a1c);
+      pChair(R, tx2 + 0.78, tz2, -Math.PI / 2, 0x4a2a1c);
+      pPendant(R, tx2, tz2, 3.5, 0.72, 0xffcf8a);
+      for (const sg of [-1, 1]) {
+        R.cyl(tx2 + sg * 0.22, 0.75, tz2, 0.11, 0.02, 0xf4f1e8, 12);
+        R.cyl(tx2 + sg * 0.22, 0.77, tz2 - 0.02, 0.045, 0.10, 0xdfe8ee, 8);
+        R.box(tx2 + sg * 0.22, 0.76, tz2 + 0.14, 0.12, 0.01, 0.09, 0xd94f4f);
+      }
+      R.cyl(tx2, 0.78, tz2 + 0.18, 0.04, 0.12, 0xf0e6d0, 8);
+      R.glow(tx2, 0.85, tz2 + 0.18, 0.05, 0.05, 0.05, 0xffb347);
+    }
+    /* waiting bench and planters by the door */
+    R.box(-1.2, 0.42, 6.0, 2.2, 0.12, 0.55, 0x6b4a2b);
+    for (const bx of [-2.1, -0.3]) R.box(bx, 0.2, 6.0, 0.12, 0.4, 0.5, 0x3a2a1c);
+    R.box(-1.2, 0.62, 6.22, 2.2, 0.3, 0.1, 0x6b4a2b);
+    pPlant(R, 6.4, 6.0, 1.1);
+    pPlant(R, 1.4, -0.6, 1.0);
     /* bar along the right wall with stools */
     pCounter(R, 7.0, 2.4, Math.PI / 2, 6.0, 0.7, 1.06, 0x4a2a1c, 0xd8d4c8);
     for (let i = 0; i < 4; i++) pStool(R, 6.15, -0.2 + i * 1.7, 0x2a2d31, 0.74);
+    /* back bar: shelves of bottles and glasses behind the counter */
+    /* the right wall's inner face is at w/2 - 0.22 = 7.38, so shelves at 7.55
+       were buried inside the wall and never showed in a frame */
+    for (let l = 0; l < 2; l++) {
+      R.box(7.30, 1.55 + l * 0.55, 2.4, 0.24, 0.05, 5.6, 0x3a2a1c);
+      for (let i = 0; i < 11; i++) {
+        R.cyl(7.27, 1.58 + l * 0.55, -0.2 + i * 0.5, 0.06, 0.28,
+          [0x9a5a2a, 0x6a8a3a, 0xc8a23a, 0xf2f2ee, 0x8a3a4a][(i + l) % 5], 8);
+      }
+    }
+    R.glow(7.24, 2.45, 2.4, 0.06, 0.05, 5.4, 0xffb347);
+    /* framed art on the long left wall */
+    const artTex = ipBoardTexture(['SPICE ROUTE', 'since 1987', '', 'Butter chicken', 'Dal makhani', 'Garlic naan', 'Masala chai'],
+      '#20100c', '#ffcf8a', { frame: true });
+    R.board(artTex, -7.34, 2.0, -1.2, 1.6, 1.1, Math.PI / 2);
+    R.board(artTex, -7.34, 2.0, 3.7, 1.6, 1.1, Math.PI / 2);
+    for (const az of [-1.2, 4.4]) {
+      const sc = new T.PointLight(0xffcf96, 9, 6.5, 2);
+      sc.userData.base = 9;
+      sc.position.set(-7.0, 2.6, az);
+      R.group.add(sc);
+    }
     /* till by the door */
+    /* the till used to float at 1.12 with nothing under it: it needs a stand */
+    R.box(4.6, 0.5, 5.6, 0.56, 1.0, 0.48, 0x3a2a1c);
+    R.box(4.6, 1.02, 5.6, 0.62, 0.05, 0.54, 0x6b4a2b);
     R.box(4.6, 1.12, 5.6, 0.5, 0.34, 0.42, 0x2a2d31);
     R.box(4.6, 1.3, 5.56, 0.34, 0.16, 0.03, 0x39e0ff);
     const tillDrawer = new T.Mesh(new T.BoxGeometry(0.46, 0.1, 0.36), new T.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.6 }));
@@ -14392,7 +15387,7 @@ function buildClassroom(scene, spec, game) {
   return makeRoom(scene, spec, game, {
     kind: 'classroom', label: 'Classroom',
     w: 14.2, d: 12.2, h: 3.4,
-    wall: 0x4e4a41, floor: 0x6a4c30, floorRough: 0.9, ceiling: 0x46443f, fillBase: 14,
+    wall: 0x4e4a41, floor: 0x6a4c30, floorRough: 0.9, ceiling: 0xe8e8ea, fillBase: 26,
     floorTex: 'wood', floorTile: 2.4, floorTint: 0x9a7a58,
     roof: 0x8c8f93, parapet: 0xd8d4c8,
     doorX: 4.6, doorW: 1.2, doorH: 2.3, doorColor: 0x8a5a34, doorFrame: 0x5a4028,
@@ -14407,6 +15402,11 @@ function buildClassroom(scene, spec, game) {
     lightColor: 0xfff4e0,
     floorAccents: [{ x: 0, z: 1.6, w: 10.0, d: 5.0, color: 0xc9a97e, rough: 0.92, tex: true }]
   }, (R) => {
+    /* skirting, same as the salon: the wall otherwise runs straight into the floor */
+    R.box(-6.98, 0.06, 0, 0.07, 0.12, 11.7, 0xd9d9dd);
+    R.box(6.98, 0.06, 0, 0.07, 0.12, 11.7, 0xd9d9dd);
+    R.box(0, 0.06, -5.98, 13.8, 0.12, 0.07, 0xd9d9dd);
+    R.box(0, 0.06, 5.98, 13.8, 0.12, 0.07, 0xd9d9dd);
     /* blackboard on the back wall with chalk writing */
     const chalk = ipBoardTexture(['#CLASS 6B', 'Maths - fractions', ' 1/2 + 1/4 = 3/4', 'Science - water cycle', 'Homework: page 42'],
       '#20302a', '#e8f4e0', { frame: true });
@@ -14582,7 +15582,7 @@ function buildSalon(scene, spec, game) {
     /* the room was dark purple on a 0.35-roughness floor, which read as a wet
        purple mirror. Same template as the cafe and classroom: matte tiled
        floor, per-room fill, unlit ceiling. */
-    wall: 0x54505f, floor: 0x6a6470, floorRough: 0.88, ceiling: 0x33313a, fillBase: 44,
+    wall: 0x54505f, floor: 0x6a6470, floorRough: 0.88, ceiling: 0xe8e8ea, fillBase: 44,
     floorTex: 'tile', floorTile: 1.7, floorTint: 0x403a4a,
     roof: 0x22262a, parapet: 0x2a2d31, cornice: 0x2a2d31,
     doorX: -4.2, doorW: 1.2, doorH: 2.3, doorColor: 0x1a1c20, doorFrame: 0x14161a, doorGlass: true,
@@ -14590,7 +15590,7 @@ function buildSalon(scene, spec, game) {
     awning: 0x8a3a7a,
     windows: [{ side: 'front', at: 1.6, w: 2.8, h: 1.4, y: 0.9 }],
     fixtures: [[-2.6, 2.2, 1.1, 1.1], [2.2, 2.2, 1.1, 1.1], [-2.6, -2.4, 1.1, 1.1], [2.2, -2.4, 1.1, 1.1]],
-    lights: [[-2.4, 2.3, 40, 15], [2.4, 2.3, 40, 15], [0.0, -3.0, 30, 13]],
+    lights: [[-2.4, 2.3, 40, 15], [2.4, 2.3, 40, 15], [0.0, -3.0, 26, 15], [0.0, -4.2, 15, 14]],
     lightColor: 0xffe8f4,
     floorAccents: [{ x: 1.0, z: 0.6, w: 6.0, d: 5.0, color: 0x4e4858, rough: 0.9, tex: true }]
   }, (R) => {
@@ -14645,6 +15645,8 @@ function buildSalon(scene, spec, game) {
     pTable(R, -5.0, 1.6, 0, 1.0, 0.6, 0.42, 0x3a2a44, 0x2a2a2e);
     for (let i = 0; i < 3; i++) R.box(-5.0, 0.46 + i * 0.03, 1.6, 0.3, 0.03, 0.22, [0xf2f2ee, 0x39e0ff, 0xff5fd2][i]);
     pPlant(R, -6.2, -0.6, 1.0);
+    /* the corner left of the framed picture was bare wall all the way down */
+    pPlant(R, -5.7, 5.0, 1.0);
     R.mbox(1.2, 1.45, -5.3, 1.7, 0.04, 0.04);
     for (let i = 0; i < 3; i++) {
       R.box(0.6 + i * 0.6, 1.05, -5.3, 0.34, 0.55, 0.08, [0xf2f2ee, 0xffd9e8, 0xdff2ff][i]);
@@ -14663,7 +15665,11 @@ function buildSalon(scene, spec, game) {
     water.visible = false;
     R.mesh(water);
     R.block(-0.6, -5.2, 2.5, 0.7, 1.1);
-    R.box(-0.6, 1.4, -5.0, 0.9, 0.8, 0.08, 0xbfe8ff);
+    /* this was a pale blue panel that blew out white - it is a mirror over the
+       basin, so it gets dark glass and a soft sky tint instead of a lightbox */
+    R.mbox(-0.6, 1.45, -5.02, 1.0, 0.92, 0.06);
+    R.box(-0.6, 1.45, -5.0, 0.86, 0.78, 0.03, 0x2b3138);
+    R.box(-0.6, 1.45, -4.985, 0.80, 0.72, 0.02, 0x39434c);
     /* waiting bench + shelf of bottles + till */
     pTable(R, -6.0, 3.6, Math.PI / 2, 2.6, 0.6, 0.48, 0x3a3a44, 0x2a2a2e);
     R.box(-6.4, 0.75, 3.6, 0.5, 0.06, 2.4, 0x6a4a5a);
@@ -14683,21 +15689,35 @@ function buildSalon(scene, spec, game) {
       }
     }
     /* warm sconces on the long walls */
-    for (const [sx, sz2] of [[-6.35, -1.6], [-6.35, 1.4], [3.0, -5.55]]) {
-      R.mbox(sx, 2.2, sz2, 0.14, 0.26, 0.14);
-      R.glow(sx + (sx < 0 ? 0.13 : 0), 2.12, sz2, 0.16, 0.14, 0.32, 0xffe2b8);
-      const sc = new T.PointLight(0xffcf96, 11, 7.5, 2);
+    for (const [sx, sz2] of [[-6.35, -1.6], [-6.35, -3.6], [3.0, -5.55]]) {
+      /* a wall light has to show where the light comes from: backplate, arm and
+         a shade, or the glow just floats on the plaster with no fixture */
+      const sgn = sx < 0 ? 1 : -1;
+      R.mbox(sx, 2.18, sz2, 0.06, 0.42, 0.26);                      /* backplate */
+      R.mbox(sx + sgn * 0.12, 2.24, sz2, 0.20, 0.06, 0.06);         /* arm */
+      R.mbox(sx + sgn * 0.24, 2.16, sz2, 0.17, 0.16, 0.30);         /* shade */
+      R.glow(sx + sgn * 0.25, 2.08, sz2, 0.10, 0.04, 0.16, 0xffe2b8);
+      const sc = new T.PointLight(0xffcf96, 6.5, 11, 1.6);
       /* userData.base is what the room's lamp pass (and the probe) restores, so a
          sconce must not be left to default to the ceiling lamp intensity */
-      sc.userData.base = 11;
+      sc.userData.base = 6.5;
       sc.position.set(sx + (sx < 0 ? 0.35 : 0), 2.1, sz2);
       R.group.add(sc);
     }
+    /* skirting: without it the lavender wall runs straight into the floor */
+    R.box(-6.45, 0.06, 0, 0.07, 0.12, 11.0, 0xd9d9dd);
+    R.box(6.45, 0.06, 0, 0.07, 0.12, 11.0, 0xd9d9dd);
+    R.box(0, 0.06, -5.60, 12.8, 0.12, 0.07, 0xd9d9dd);
+    R.box(0, 0.06, 5.60, 12.8, 0.12, 0.07, 0xd9d9dd);
     /* neon strip + poster */
     R.glow(0, 2.85, -5.6, 4.4, 0.08, 0.05, 0xff5fd2);
     const priceTex = ipBoardTexture(['#PRICES', 'Haircut      200', 'Shave        120', 'Colour       600', 'Beard trim    90'],
       '#1a1024', '#ffb0e0', {});
     R.board(priceTex, -6.4, 1.8, -1.6, 1.4, 1.0, Math.PI / 2);
+    /* the extra point light over the reception put a bare blown blob on this
+       wall, so the wall gets a framed picture there instead of a bulb */
+    R.board(ipBoardTexture(['#NEON COAST', 'hair studio', 'walk-ins 10-8'],
+      '#2b1a2e', '#ffd9f0', { frame: true }), -6.40, 1.85, 2.5, 1.7, 1.1, Math.PI / 2);
 
     /* interactions */
     const chairP = R.world(2.2, -0.9);
@@ -14972,7 +15992,10 @@ class WeatherSystem {
     this.audioClock = 0;
     this.baseFog = game.sky && game.sky.fog ? game.sky.fog.density : 0.0028;
     this.baseFogColor = new T.Color(0xbcd8e8);
-    this.roadDry = new T.Color(0xffffff);
+    /* this tint is the LAST writer of the road colour every frame, so it - not
+       the material setup - decides what the asphalt looks like. White blew the
+       procedural grain up into TV static. */
+    this.roadDry = new T.Color(0x8d9298);
     this.roadWet = new T.Color(0x6b7178);
     this.fogWet = new T.Color(0x8c9aa6);
     this.buildRain();
@@ -15487,8 +16510,8 @@ const SKY_KEYS = [
   { h: 6.2,  zen: 0x3a5a8a, hor: 0xe8a06a, sun: 0xffb070, sunI: 0.85, amb: 0.55, fog: 0xd8a080 },
   { h: 8.0,  zen: 0x4a90d9, hor: 0xbcd8e8, sun: 0xfff2d0, sunI: 1.75, amb: 0.75, fog: 0xc8dcea },
   { h: 12.0, zen: 0x2f7fd0, hor: 0xa8d0e8, sun: 0xffffff, sunI: 2.35, amb: 0.85, fog: 0xbcd8e8 },
-  { h: 16.5, zen: 0x3a7fc8, hor: 0xd8c8a8, sun: 0xffe8b8, sunI: 2.05, amb: 0.80, fog: 0xd8cbb0 },
-  { h: 18.4, zen: 0x2a3a72, hor: 0xff8a5a, sun: 0xff9a5a, sunI: 1.35, amb: 0.62, fog: 0xff9a70 },
+  { h: 16.5, zen: 0x2f7fd0, hor: 0xbcd8e8, sun: 0xffe8b8, sunI: 2.05, amb: 0.80, fog: 0xcfe0ee },
+  { h: 18.4, zen: 0x2b4f9e, hor: 0xffa060, sun: 0xff9a5a, sunI: 1.35, amb: 0.62, fog: 0xe8a884 },
   { h: 19.6, zen: 0x1a1f52, hor: 0xd8506a, sun: 0xc04a70, sunI: 0.45, amb: 0.45, fog: 0x8a3a5a },
   { h: 21.0, zen: 0x0c1238, hor: 0x3a2a58, sun: 0x4a3a80, sunI: 0.14, amb: 0.42, fog: 0x1a1e3a },
   { h: 24.0, zen: 0x0a1230, hor: 0x1c2450, sun: 0x3a4a80, sunI: 0.08, amb: 0.36, fog: 0x141c34 }
@@ -15497,7 +16520,7 @@ const SKY_KEYS = [
 class SkySystem {
   constructor(scene, renderer) {
     this.scene = scene;
-    this.hour = 17.6;
+    this.hour = 15.2;
     this.speed = 24 / (7 * 60);         // full day in 7 minutes
     this.night = 0;
 
@@ -15520,7 +16543,7 @@ class SkySystem {
         varying vec3 vDir;
         void main(){
           float h = clamp(vDir.y*1.05 + 0.02, 0.0, 1.0);
-          vec3 col = mix(uHorizon, uZenith, pow(h, 0.62));
+          vec3 col = mix(uHorizon, uZenith, pow(h, 0.42));   // blue reaches lower, so the sky is not one flat band
           float sd = max(dot(normalize(vDir), normalize(uSunDir)), 0.0);
           col += uSunColor * pow(sd, 1400.0) * 2.2;            // sun disk
           col += uSunColor * pow(sd, 12.0) * 0.14;             // glow
@@ -15682,6 +16705,16 @@ class TrafficSystem {
     this.night = 0;
   }
 
+  /* block centres within `r` of a point, for spawning a crowd around the player */
+  blocksNear(x, z, r = 110) {
+    const S = CITY;
+    const out = [];
+    for (const b of S.blockCenters) {
+      if (Math.abs(b - x) <= r && Math.abs(b - z) <= r) out.push(b);
+    }
+    return out.length >= 4 ? out : S.blockCenters;
+  }
+
   signalState(axis) {
     /* axis 'ns' or 'ew' -> 'green' | 'amber' | 'red' */
     const p = this.signalPhase;
@@ -15694,9 +16727,36 @@ class TrafficSystem {
     v.aiDriver = true;
     v.reset(x, z, yaw);
     v.mesh.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
+    /* contact shadow, sized to the car and glued to it so it follows the body */
+    try {
+      const b = BlobShadow.make(v.spec.len * 0.52, v.spec.wid * 0.62, 0.03);
+      b.position.set(0, 0.03, 0);
+      v.mesh.add(b);
+    } catch (e) {}
     this.group.add(v.mesh);
     this.cars.push(v);
     return v;
+  }
+
+  /* a standing queue at the light nearest the player: traffic that never
+     queues is the single biggest thing that makes a street feel switched off */
+  seedQueue(n = 6) {
+    try {
+      const rc = CITY.roadCenters;
+      let best = null;
+      for (const x of rc) for (const z of rc) {
+        const d = Math.hypot(x - (this.anchorX ?? 2), z - (this.anchorZ ?? 47));
+        if (!best || d < best.d) best = { x, z, d };
+      }
+      if (!best) return 0;
+      for (let i = 0; i < n; i++) {
+        const v = this.spawnCar(undefined, 0, 0, 0);
+        this.placeOnLane(v, 'z', 1, best.x, best.z - 16 - i * 7.4);
+        v.ai.speed = 0;
+        v.setHeadlights(true);
+      }
+      return n;
+    } catch (e) { return 0; }
   }
 
   /* place a car on a lane heading to the next intersection */
@@ -15710,15 +16770,19 @@ class TrafficSystem {
   init(count = 22, pedCount = 34) {
     const S = CITY;
     const roads = S.roadCenters;
+    /* most traffic belongs on the roads around the player: spread over the
+       whole 5x5 grid, 62 cars put two per junction and no queue ever formed */
+    const nearRoads = roads.filter((r) => Math.abs(r - (this.anchorZ ?? 47)) < 170 || Math.abs(r - (this.anchorX ?? 2)) < 170);
     for (let i = 0; i < count; i++) {
       const axis = Math.random() < 0.5 ? 'z' : 'x';
-      const road = pick(roads);
+      const road = Math.random() < 0.72 && nearRoads.length ? pick(nearRoads) : pick(roads);
       const dir = Math.random() < 0.5 ? 1 : -1;
-      const along = pick(roads) + rand(-20, 20);
+      const along = pick(Math.random() < 0.72 && nearRoads.length ? nearRoads : roads) + rand(-20, 20);
       const v = this.spawnCar(undefined, 0, 0, 0);
       this.placeOnLane(v, axis, dir, road, along);
       v.setHeadlights(true);
     }
+    this.seedQueue(6);
     /* pedestrians */
     for (let i = 0; i < pedCount; i++) {
       /* every pedestrian gets their own build: height, width, skin, clothes, hair */
@@ -15733,23 +16797,99 @@ class TrafficSystem {
       const hScale = 0.92 + Math.random() * 0.18;          /* 1.55 m - 1.90 m people */
       const wScale = 0.90 + Math.random() * 0.22;
       ch.root.scale.set(wScale, hScale, wScale);
-      const bx = pick(S.blockCenters), bz = pick(S.blockCenters);
+      /* the crowd used to be scattered over every block in the city, which is
+         why the street you stand on had nobody on it. Pick a block near the
+         player instead, so the pavement around them is populated. */
+      const near = this.nearBlocks || (this.nearBlocks = this.blocksNear(this.anchorX ?? 2, this.anchorZ ?? 47, 62));
+      const bx = pick(near), bz = pick(near);
       /* the sidewalk band sits INSIDE the block edge (block half = 31, road
          starts at 31), so the walking line is 28.5 m out, not 33.5: the old
          value put every pedestrian in the roadway */
       const t = S.BLOCK / 2 - S.SIDEWALK * 0.5;
       const perim = 4 * (S.BLOCK - S.SIDEWALK);
       const who = PED_WHO[Math.floor(Math.random() * PED_WHO.length)];
+      /* people walk in twos and threes, not single file: a group shares a block,
+         a direction, a walking line and a speed, and each member is offset
+         sideways by a lane so they spread across the pavement */
+      if (!this.__grp || this.__grpLeft <= 0) {
+        const size = 1 + Math.floor(Math.random() * 4);      /* 1-4 */
+        this.__grp = { bx, bz, dir: Math.random() < 0.5 ? 1 : -1, s: rand(0, perim), speed: rand(0.9, 1.5), size };
+        this.__grpLeft = size;
+        this.__grpIdx = 0;
+      }
+      const G = this.__grp;
+      const lane = (this.__grpIdx - (G.size - 1) / 2) * 0.85;
+      this.__grpIdx++; this.__grpLeft--;
       const ped = {
         ch, bx, bz, t, perim,
-        s: rand(0, perim), speed: rand(0.9, 1.6), dir: Math.random() < 0.5 ? 1 : -1,
-        idleTimer: rand(0, 4),
+        bx: G.bx, bz: G.bz, lane,
+        s: G.s + rand(-0.35, 0.35), speed: G.speed * rand(0.97, 1.03), dir: G.dir,
+        idleTimer: rand(0, 3),
         name: who.name, job: who.job, home: who.home, worry: who.worry,
         said: 0, lastLine: ''
       };
+      /* one in five stands still at the kerb instead of walking: bus stop,
+         shop front, two people talking. Empty pavements read as a model set. */
+      if (Math.random() < 0.2) {
+        const halfK = CITY.BLOCK / 2 - CITY.SIDEWALK * 0.5;
+        const face = Math.floor(Math.random() * 4);
+        const along = rand(-24, 24), out = halfK + rand(0.6, 1.5);
+        const st = face === 0 ? { x: bx + along, z: bz + out, yaw: 0 }
+          : face === 1 ? { x: bx + along, z: bz - out, yaw: Math.PI }
+          : face === 2 ? { x: bx + out, z: bz + along, yaw: Math.PI / 2 }
+          : { x: bx - out, z: bz + along, yaw: -Math.PI / 2 };
+        /* pairs stand a step apart and face each other, like a conversation */
+        const mate = this.peds.length % 2 === 0;
+        ped.stand = { x: st.x + (mate ? 0.55 : -0.55), z: st.z, yaw: st.yaw + (mate ? 0.5 : -0.5) };
+      }
+      ped.shadow = BlobShadow.make(0.42, 0.30, 0.21);
+      this.group.add(ped.shadow);
       this.group.add(ch.root);
       this.peds.push(ped);
     }
+
+    /* people crossing at the lights: a junction where nobody walks across is a
+       dead crossroads. Each crosser walks the zebra, waits at the kerb while the
+       cars on the road it crosses have a green, and turns round at the far side. */
+    try {
+      const juncs = [];
+      const rc2 = S.roadCenters;
+      for (const jx of rc2) for (const jz of rc2) {
+        const d = Math.hypot(jx - (this.anchorX ?? 2), jz - (this.anchorZ ?? 47));
+        if (d < 130) juncs.push({ jx, jz, d });
+      }
+      juncs.sort((a, b) => a.d - b.d);
+      for (const j of juncs.slice(0, 2)) {
+        for (let k = 0; k < 12; k++) {
+          const ch = new Character({
+            lowDetail: true,
+            skin: PED_SKIN[Math.floor(Math.random() * PED_SKIN.length)],
+            shirt: PED_SHIRT[Math.floor(Math.random() * PED_SHIRT.length)],
+            pants: PED_PANTS[Math.floor(Math.random() * PED_PANTS.length)],
+            hair: PED_HAIR[Math.floor(Math.random() * PED_HAIR.length)],
+            hairStyle: Math.floor(Math.random() * 5)
+          });
+          const hs = 0.92 + Math.random() * 0.18;
+          ch.root.scale.set(0.92 + Math.random() * 0.2, hs, 0.92 + Math.random() * 0.2);
+          const alongX = k % 2 === 0;
+          const side = k < 6 ? 1 : -1;
+          const o = 10.6;
+          const A = alongX ? { x: j.jx - o, z: j.jz + side * o } : { x: j.jx + side * o, z: j.jz - o };
+          const B = alongX ? { x: j.jx + o, z: j.jz + side * o } : { x: j.jx + side * o, z: j.jz + o };
+          const who2 = PED_WHO[Math.floor(Math.random() * PED_WHO.length)];
+          const ped = {
+            ch, bx: 0, bz: 0, t: 0, perim: 1, lane: 0, s: 0, speed: 0, dir: 1,
+            idleTimer: 0, name: who2.name, job: who2.job, home: who2.home, worry: who2.worry,
+            said: 0, lastLine: '',
+            cross: { A, B, t: Math.random(), v: rand(0.9, 1.35), alongX, back: Math.random() < 0.5, wait: rand(0, 3) }
+          };
+          ped.shadow = BlobShadow.make(0.42, 0.30, 0.045);
+          this.group.add(ped.shadow);
+          this.group.add(ch.root);
+          this.peds.push(ped);
+        }
+      }
+    } catch (e) {}
   }
 
   /* ---- people with a story: each one answers in their own words ---- */
@@ -15802,13 +16942,20 @@ class TrafficSystem {
        corner and out into the road */
     const side = CITY.BLOCK - CITY.SIDEWALK;
     let s = ((ped.s % ped.perim) + ped.perim) % ped.perim;
-    if (s < side) return { x: ped.bx - half + s, z: ped.bz - half, yaw: Math.PI / 2 };
+    const lane = ped.lane || 0;
+    const off = (r) => {
+      /* sideways offset across the pavement, perpendicular to the walking line */
+      r.x += Math.cos(r.yaw) * lane;
+      r.z -= Math.sin(r.yaw) * lane;
+      return r;
+    };
+    if (s < side) return off({ x: ped.bx - half + s, z: ped.bz - half, yaw: Math.PI / 2 });
     s -= side;
-    if (s < side) return { x: ped.bx + half, z: ped.bz - half + s, yaw: 0 };
+    if (s < side) return off({ x: ped.bx + half, z: ped.bz - half + s, yaw: 0 });
     s -= side;
-    if (s < side) return { x: ped.bx + half - s, z: ped.bz + half, yaw: -Math.PI / 2 };
+    if (s < side) return off({ x: ped.bx + half - s, z: ped.bz + half, yaw: -Math.PI / 2 });
     s -= side;
-    return { x: ped.bx - half, z: ped.bz + half - s, yaw: Math.PI };
+    return off({ x: ped.bx - half, z: ped.bz + half - s, yaw: Math.PI });
   }
 
   update(dt, player, playerVehicle, nightFactor) {
@@ -15816,7 +16963,7 @@ class TrafficSystem {
 
     /* signals: 13s green, 3s amber each way */
     this.signalTimer += dt;
-    if (this.signalTimer > 16) { this.signalTimer = 0; this.signalPhase = (this.signalPhase + 1) % 4; }
+    if (this.signalTimer > 10) { this.signalTimer = 0; this.signalPhase = (this.signalPhase + 1) % 4; }
 
     for (let ci = 0; ci < this.cars.length; ci++) {
       const v = this.cars[ci];
@@ -15854,17 +17001,52 @@ class TrafficSystem {
     for (const p of this.peds) {
       if (p.hidden) continue;
       p.idleTimer -= dt;
-      let moving = 0;
-      if (p.idleTimer > 0) {
+      let moving = 0, pos;
+      if (p.cross) {
+        /* zebra crossers obey the light: they walk only while the road they are
+           crossing has a red for cars, otherwise they wait at the kerb */
+        const cr = p.cross;
+        const greenForCars = cr.alongX ? (this.signalPhase < 2) : (this.signalPhase >= 2);
+        const len = Math.hypot(cr.B.x - cr.A.x, cr.B.z - cr.A.z);
+        cr.waited = (cr.waited || 0) + dt;
+        if (cr.wait > 0) {
+          cr.wait -= dt;
+        } else if (!greenForCars || cr.waited > 7) {
+          /* after seven seconds of waiting people cross anyway, as they do */
+          cr.waited = 0;
+          const dir = cr.back ? -1 : 1;
+          cr.t += (dir * cr.v * dt) / len;
+          if (cr.t >= 1) { cr.t = 1; cr.back = true; cr.wait = rand(1.5, 5); }
+          if (cr.t <= 0) { cr.t = 0; cr.back = false; cr.wait = rand(1.5, 5); }
+          moving = cr.v;
+        }
+        pos = {
+          x: cr.A.x + (cr.B.x - cr.A.x) * cr.t,
+          z: cr.A.z + (cr.B.z - cr.A.z) * cr.t,
+          yaw: Math.atan2(cr.B.x - cr.A.x, cr.B.z - cr.A.z) + (cr.back ? Math.PI : 0)
+        };
+        p.ch.root.position.set(pos.x, 0.18, pos.z);
+        p.ch.root.rotation.y = pos.yaw;
+      } else if (p.stand) {
+        /* a loiterer: fixed spot at the kerb, weight shifting so it is not a statue */
+        p.t = (p.t || 0) + dt;
+        pos = { x: p.stand.x, z: p.stand.z, yaw: p.stand.yaw };
         moving = 0;
+        p.ch.root.position.set(pos.x, 0.18, pos.z);
+        p.ch.root.rotation.y = pos.yaw + Math.sin(p.t * 0.7 + p.stand.x) * 0.06;
       } else {
-        p.s += p.dir * p.speed * dt;
-        moving = p.speed;
-        if (Math.random() < 0.0008) { p.idleTimer = rand(1.5, 5); }
+        if (p.idleTimer > 0) {
+          moving = 0;
+        } else {
+          p.s += p.dir * p.speed * dt;
+          moving = p.speed;
+          if (Math.random() < 0.0008) { p.idleTimer = rand(1.5, 5); }
+        }
+        pos = this.pedPos(p);
+        p.ch.root.position.set(pos.x, 0.18, pos.z);
+        p.ch.root.rotation.y = pos.yaw + (p.dir > 0 ? 0 : Math.PI);
       }
-      const pos = this.pedPos(p);
-      p.ch.root.position.set(pos.x, 0.18, pos.z);
-      p.ch.root.rotation.y = pos.yaw + (p.dir > 0 ? 0 : Math.PI);
+      if (p.shadow) p.shadow.position.set(pos.x + 0.16, p.shadow.position.y, pos.z + 0.11);
       /* LOD: a pedestrian you cannot read is not worth skinning every frame.
          far: half rate. very far: frozen and hidden (fog covers the pop). */
       const px = player.pos.x, pz = player.pos.z;
@@ -18700,7 +19882,7 @@ class HUD {
 const QUALITY_PRESETS = {
   /* scale = pixel ratio, post = the glow pass, peds/cars = how many of the
      spawned crowd and traffic stay in play, shadow = shadow map on/off */
-  low:    { label: 'Low',      scale: 1.0,  shadow: 0,    shadowSize: 0,    mirror: 96,  post: false, peds: 12, cars: 14 },
+  low:    { label: 'Low',      scale: 1.0,  shadow: 0,    shadowSize: 0,    mirror: 96,  post: false, peds: 20, cars: 14 },
   medium: { label: 'Medium',   scale: 1.0,  shadow: 1024, shadowSize: 512,  mirror: 128, post: true,  peds: 30, cars: 24 },
   high:   { label: 'High',     scale: 1.25, shadow: 2048, shadowSize: 1024, mirror: 256, post: true,  peds: 50, cars: 36 },
   ultra:  { label: 'Ultra 4K', scale: 2.0,  shadow: 4096, shadowSize: 2048, mirror: 512, post: true,  peds: 72, cars: 44 }
@@ -20839,9 +22021,18 @@ class Game {
     this.initUI();
     /* frame-rate readout: a menu toggle, remembered between sessions.
        ?nofps=1 still forces it off for screenshots and trailers. */
-    this.fpsVisible = true;
+    /* the frame-rate readout is off by default: ?fps=1 turns it on for a
+       support call, F toggles it while playing, ?nofps=1 always wins */
+    this.fpsVisible = false;
     if (/[?&]nofps=1/.test(location.search)) this.setFpsVisible(false, true);
-    else this.setFpsVisible(localStorage.getItem('nc-fps') !== '0');
+    else if (/[?&]fps=1/.test(location.search)) this.setFpsVisible(true, true);
+    else this.setFpsVisible(localStorage.getItem('nc-fps') === '1', true);
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (e.code === 'KeyF') { this.setFpsVisible(!this.fpsVisible); }
+    });
     this.showPerfNotice();
     this.bindEvents();
     this.lastTime = performance.now();
@@ -20958,20 +22149,29 @@ class Game {
       const type = pick(CAR_TYPES).id;
       const v = new Vehicle(type, undefined, false, true);
       v.reset(s.x, s.z, s.yaw);
-      v.mesh.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+      this.shadowCasters(v.mesh);
       this.scene.add(v.mesh);
       this.vehicles.push(v);
     }
     /* one car parked right beside the spawn point */
     const spawnCar = new Vehicle('sports', 0xe8402c, false);
     spawnCar.reset(7, 42, Math.PI);
-    spawnCar.mesh.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    this.shadowCasters(spawnCar.mesh);
     this.scene.add(spawnCar.mesh);
     this.vehicles.push(spawnCar);
 
     this.traffic = new TrafficSystem(this.scene, this.city, this.collision);
-    this.traffic.init(this.isMobile ? 24 : 46, this.isMobile ? 34 : 78);
+    /* the crowd spawns on the blocks around the player, not across the whole city */
+    /* the player is built after the traffic, so fall back to the spawn point */
+    this.traffic.anchorX = this.player ? this.player.pos.x : 2;
+    this.traffic.anchorZ = this.player ? this.player.pos.z : 47;
+    this.traffic.init(this.isMobile ? 30 : 84, this.isMobile ? 54 : 130);
     for (const v of this.traffic.cars) this.vehicles.push(v);
+    /* bench sitters are OFF: two tries at seating a low-detail figure on the
+       bench still read as a body hovering over the slats with its feet in the
+       air. An empty bench looks better than a broken person, so the benches
+       stay empty (city.benchSpots is still collected if this is revisited). */
+    this.sitters = 0;
     /* wanted level and the cars that chase you */
     this.police = new Police(this);
     this.weapons = new Weapons(this);
@@ -20979,8 +22179,8 @@ class Game {
     this.animals = new AnimalSystem(this.scene, this.city, this.isMobile ? 5 : 9);
 
     /* player */
-    this.character = new Character({ hairStyle: 0, shirt: 0x2f6fd0, pants: 0x2a3550, skin: 0xe0ac69 });
-    this.character.root.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
+    this.character = new Character({ hairStyle: 0, shirt: 0x2f6fd0, pants: 0x2a3550, skin: 0xe8b98f });
+    this.shadowCasters(this.character.root, 0.12);
     this.scene.add(this.character.root);
     this.player = new Player(this.character, this.collision);
     this.player.pos.set(2, 0.0, 47);
@@ -21020,6 +22220,15 @@ class Game {
       else if (typeof buildExtraInterior === 'function') it = buildExtraInterior(this.scene, spec, this);
       if (!it) continue;
       this.interiors.push(it);
+      if (this.interiors.length === this.city.interiors.length) {
+        /* merge the static scenery first: tree canopies and similar repeat
+           props share one material each, so they collapse into one mesh */
+        const cityRoot = this.scene.getObjectByName('city') || this.city.group || null;
+        try {
+          this.__mergeInfo = cityRoot ? this.mergeStatic(cityRoot, (o) => o.geometry.type === 'SphereGeometry' || o.geometry.type === 'CylinderGeometry') : null;
+        } catch (e) { this.__mergeInfo = { err: String(e).slice(0, 120) }; }
+        this.trimShadowCasters();
+      }
       if (it.attach) it.attach(this.collision);
       else for (const c of it.colliders) this.collision.add(c.minX, c.maxX, c.minZ, c.maxZ, c.tall, c.tag);
     }
@@ -21890,6 +23099,36 @@ class Game {
     }
   }
 
+  /* the crowd is spread over the whole city, so showing the first N of them
+     left the street you spawn on empty. Show the N NEAREST the player instead,
+     and re-pick when they have moved far enough that the set goes stale. */
+  refreshPedVisibility() {
+    const q = this.quality || {};
+    const peds = (this.traffic && this.traffic.peds) || [];
+    if (!peds.length) return;
+    const max = q.peds || 6;
+    if (peds.length <= max) {
+      for (const p of peds) { p.hidden = false; if (p.ch && p.ch.root) p.ch.root.visible = true; }
+      return;
+    }
+    const me = this.player ? this.player.pos : { x: 0, z: 0 };
+    const order = [];
+    for (let i = 0; i < peds.length; i++) {
+      const r = peds[i].ch && peds[i].ch.root;
+      if (!r) continue;
+      order.push([i, (r.position.x - me.x) ** 2 + (r.position.z - me.z) ** 2]);
+    }
+    order.sort((a, b) => a[1] - b[1]);
+    const keep = new Set();
+    for (let i = 0; i < max && i < order.length; i++) keep.add(order[i][0]);
+    for (let i = 0; i < peds.length; i++) {
+      const p = peds[i];
+      p.hidden = !keep.has(i);
+      if (p.ch && p.ch.root) p.ch.root.visible = !p.hidden;
+    }
+    this.pedRefreshAt = { x: me.x, z: me.z };
+  }
+
   /* keep only the crowd and traffic the preset can afford; the rest stays
      parked out of sight and out of the simulation */
   applyDetail() {
@@ -21906,12 +23145,7 @@ class Game {
       v.hidden = i >= (q.cars || 8) && !keep;
       if (v.mesh) v.mesh.visible = !v.hidden;
     }
-    const peds = (this.traffic && this.traffic.peds) || [];
-    for (let i = 0; i < peds.length; i++) {
-      const p = peds[i];
-      p.hidden = i >= (q.peds || 6);
-      if (p.ch && p.ch.root) p.ch.root.visible = !p.hidden;
-    }
+    this.refreshPedVisibility();
   }
 
   talkToPed(ped) {
@@ -22273,6 +23507,9 @@ class Game {
 
   step(dt) {
     this.tutorialTick(dt);
+    /* walk far enough and the nearest-crowd set has to be re-picked */
+    const pr = this.pedRefreshAt;
+    if (pr && (Math.abs(pr.x - this.player.pos.x) > 30 || Math.abs(pr.z - this.player.pos.z) > 30)) this.refreshPedVisibility();
     /* the mix follows the simulation step, so it also runs in the scripted
        tests that drive step() directly */
     if (this.audio && this.audio.mixUpdate) this.audio.mixUpdate(dt, this.audioState());
@@ -22505,6 +23742,97 @@ class Game {
     if (!this.player.vehicle && this.player.pos.y < -5) this.player.pos.y = 0.2;
   }
 
+  /* SHADOW CALLS: every mesh of every car, ped and prop was a shadow caster, so
+     the shadow pass cost roughly as much as the main pass. Only meshes big
+     enough to read in a shadow (body panels, wheels, torsos) cast now. */
+  /* DRAW CALLS: the city is built from thousands of separate little meshes -
+     924 tree canopies alone, each its own draw call. Meshes that share a
+     material and a geometry type are static scenery, so their geometry is
+     merged into one mesh. No texture work, no visual change. */
+  mergeStatic(root, filter) {
+    if (!root) return { merged: 0, removed: 0 };
+    const groups = new Map();
+    root.traverse((o) => {
+      if (!o.isMesh || !o.geometry || Array.isArray(o.material)) return;
+      if (filter && !filter(o)) return;
+      const k = o.material.uuid + '|' + o.geometry.type;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(o);
+    });
+    let merged = 0, removed = 0;
+    const v = new T.Vector3(), nmat = new T.Matrix3();
+    for (const list of groups.values()) {
+      if (list.length < 8) continue;
+      let ok = true, total = 0;
+      for (const m of list) {
+        const g2 = m.geometry;
+        if (!g2.attributes.position || !g2.attributes.normal) { ok = false; break; }
+        total += g2.index ? g2.index.count : g2.attributes.position.count;
+      }
+      if (!ok || !total) continue;
+      const pos = new Float32Array(total * 3), nrm = new Float32Array(total * 3), uvs = new Float32Array(total * 2);
+      let k2 = 0;
+      for (const m of list) {
+        const g2 = m.geometry;
+        m.updateWorldMatrix(true, false);
+        nmat.getNormalMatrix(m.matrixWorld);
+        const P = g2.attributes.position, N = g2.attributes.normal, U = g2.attributes.uv;
+        const idx = g2.index;
+        const n = idx ? idx.count : P.count;
+        for (let i = 0; i < n; i++) {
+          const j = idx ? idx.getX(i) : i;
+          v.fromBufferAttribute(P, j).applyMatrix4(m.matrixWorld);
+          pos[k2 * 3] = v.x; pos[k2 * 3 + 1] = v.y; pos[k2 * 3 + 2] = v.z;
+          v.fromBufferAttribute(N, j).applyMatrix3(nmat).normalize();
+          nrm[k2 * 3] = v.x; nrm[k2 * 3 + 1] = v.y; nrm[k2 * 3 + 2] = v.z;
+          uvs[k2 * 2] = U ? U.getX(j) : 0; uvs[k2 * 2 + 1] = U ? U.getY(j) : 0;
+          k2++;
+        }
+      }
+      const geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+      geo.setAttribute('normal', new T.BufferAttribute(nrm, 3));
+      geo.setAttribute('uv', new T.BufferAttribute(uvs, 2));
+      geo.computeBoundingSphere();
+      const mesh = new T.Mesh(geo, list[0].material);
+      mesh.castShadow = list[0].castShadow;
+      mesh.receiveShadow = list[0].receiveShadow;
+      const parent = list[0].parent || root;
+      parent.add(mesh);
+      for (const m of list) { if (m.parent) m.parent.remove(m); removed++; }
+      merged++;
+    }
+    return { merged, removed };
+  }
+
+  /* Small street props (bins, hydrants, signs, bollards) were three quarters of
+     every shadow draw. Anything shorter than 1.2 m stops casting; lamp posts,
+     benches, bus stops, buildings and vehicles keep theirs. */
+  trimShadowCasters() {
+    const box = new T.Box3();
+    let off = 0;
+    this.scene.traverse((o) => {
+      if (!o.isMesh || !o.castShadow) return;
+      if (!o.geometry) return;
+      box.setFromObject(o);
+      if (!isFinite(box.max.y) || !isFinite(box.min.y)) return;
+      if (box.max.y - box.min.y < 1.2) { o.castShadow = false; off++; }
+    });
+    this.__castersOff = off;
+    return off;
+  }
+
+  shadowCasters(root, minR = 0.45) {
+    if (!root) return;
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      const g2 = o.geometry;
+      if (g2 && !g2.boundingSphere && g2.computeBoundingSphere) g2.computeBoundingSphere();
+      const r = g2 && g2.boundingSphere ? g2.boundingSphere.radius : 1;
+      o.castShadow = r >= minR;
+    });
+  }
+
   fadeWalls(dt) {
     if (!this.interiors) return;
     const cam = this.camera.position;
@@ -22515,6 +23843,10 @@ class Game {
       /* skip interiors that are nowhere near */
       const b = it.bounds;
       const near = (p.x > b.minX - 14 && p.x < b.maxX + 14 && p.z > b.minZ - 14 && p.z < b.maxZ + 14);
+      /* DRAW CALLS: all fifteen rooms were drawn every frame even while the
+         player stood on the street - 2,026 meshes of a 12,000-call frame. A room
+         group is only visible when the player is near it (or inside it). */
+      if (it.group) it.group.visible = near;
       for (const m of list) {
         let target = 1;
         if (near) {
@@ -22622,7 +23954,7 @@ class Game {
       if (probe.mesh && probe.mesh.parent) probe.mesh.parent.remove(probe.mesh);
     }
     if (!v) { v = new Vehicle(id, undefined, false); v.reset(x, z, Math.PI); }
-    v.mesh.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    this.shadowCasters(v.mesh);
     this.scene.add(v.mesh);
     this.vehicles.push(v);
     this.garageCar = v;
