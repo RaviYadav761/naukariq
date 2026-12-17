@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v329";</script>
+<script>window.NC_VERSION="v336";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -11914,6 +11914,10 @@ function buildHouseInterior(scene, spec, game) {
 
   return {
     kind: 'house',
+    /* the front wall's doorway (buildWall at line ~312 uses this gap); without it
+       anything that needs the door falls back to (0,0), the middle of the room */
+    doorX: -1.0,
+    doorZ: D / 2 - TH / 2,
     group, colliders, interactables, bounds, mirror, mirror2, wallMeshes: ctx.wallMeshes,
     update(dt) {
       /* fridge door swing */
@@ -22330,7 +22334,9 @@ const OfflineRender = (() => {
     const drawOverlay = () => {
       if (!capCtx) return null;
       capCtx.drawImage(cv, 0, 0, W, H);
-      const pad = Math.round(H * 0.06);
+      /* Shorts puts the phone's UI over the bottom ~15% and the top ~10%, so the
+         text sits above that band */
+      const pad = Math.round(H * 0.17);
       const big = Math.round(H * 0.062);
       const small = Math.round(H * 0.036);
       capCtx.textAlign = 'center';
@@ -22373,18 +22379,35 @@ const OfflineRender = (() => {
     };
 
     if (useWebCodecs) {
-      const codec = opts.codec || 'vp09.00.10.08';
+      /* MP4/H.264 is the default: it is what Instagram, WhatsApp and YouTube all
+         take. VP9/WebM stays as the fallback for browsers without an H.264
+         encoder, and opts.container can force either. */
+      let codec = opts.codec || 'avc1.42001E';
+      if (opts.container === 'webm') codec = opts.codec || 'vp09.00.10.08';
+      let avcC = null;
+      try {
+        const sup = await VideoEncoder.isConfigSupported({ codec, width: W, height: H, bitrate: opts.bitrate || 12000000, framerate: fps });
+        if (!sup.supported) codec = 'vp09.00.10.08';
+      } catch (e) { codec = 'vp09.00.10.08'; }
+      const isAvc = /^avc1/.test(codec);
       const chunks = [];
       let encErr = null;
       const encoder = new VideoEncoder({
-        output: (chunk) => {
+        output: (chunk, meta) => {
           const data = new Uint8Array(chunk.byteLength);
           chunk.copyTo(data);
+          if (!avcC && meta && meta.decoderConfig && meta.decoderConfig.description) {
+            const d = meta.decoderConfig.description;
+            avcC = d instanceof Uint8Array ? d : new Uint8Array(d);
+          }
           chunks.push({ data, key: chunk.type === 'key', ts: chunk.timestamp });
         },
         error: (e) => { encErr = e; }
       });
-      encoder.configure({ codec, width: W, height: H, bitrate: opts.bitrate || 12000000, framerate: fps });
+      const cfg = { codec, width: W, height: H, bitrate: opts.bitrate || 12000000, framerate: fps };
+      if (isAvc) cfg.avc = { format: 'avc' };      /* AVCC samples + avcC description */
+      encoder.configure(cfg);
+      const speedCurve = [], slipCurve = [];
       let segIdx = -1, segLeft = 0, done = 0;
       for (let i = 0; i < total; i++) {
         if (shouldStop()) { try { encoder.close(); } catch (e) {} restore(); return { cancelled: true, frames: i }; }
@@ -22400,6 +22423,11 @@ const OfflineRender = (() => {
         }
         segLeft--; done++;
         dir.frame(1 / fps);                       /* fixed step, never wall clock */
+        /* the ambience follows what the car is actually doing */
+        const tv = dir.target;
+        const top = tv && tv.spec && tv.spec.top ? tv.spec.top : 30;
+        speedCurve.push(tv && typeof tv.vF === 'number' ? Math.min(1, Math.abs(tv.vF) / top) : 0.45);
+        slipCurve.push(tv ? Math.min(1, (Math.abs(tv.vR || 0) / 6) + (tv.drift ? 0.35 : 0)) : 0);
         /* frame() only steps and aims the camera - the loop normally draws, so
            draw here through the same post pipeline the game uses */
         if (game.post && game.post.render) game.post.render(game.scene, game.camera, 1 / fps);
@@ -22415,8 +22443,45 @@ const OfflineRender = (() => {
       try { encoder.close(); } catch (e) {}
       restore();
       if (encErr || !chunks.length) return { failed: true, reason: encErr ? String(encErr) : 'no encoded frames', frames: 0 };
-      const codecId = /^vp09|^vp9/.test(codec) ? 'V_VP9' : (/^avc1/.test(codec) ? 'V_MPEG4/ISO/AVC' : 'V_VP8');
-      return { blob: muxWebM(chunks, W, H, fps, codecId), frames: chunks.length, mime: 'video/webm', mode: 'webcodecs' };
+      /* audio: procedural ambience, encoded to AAC and muxed into the same file */
+      let audio = null;
+      if (opts.audio !== false && typeof AudioEncoder !== 'undefined') {
+        try {
+          const pcm = ShotAudio.synth(total / fps, speedCurve, slipCurve);
+          const SR = ShotAudio.SR;
+          const aChunks = [];
+          let asc = null, aErr = null;
+          const aenc = new AudioEncoder({
+            output: (chunk, meta) => {
+              const d = new Uint8Array(chunk.byteLength);
+              chunk.copyTo(d);
+              if (!asc && meta && meta.decoderConfig && meta.decoderConfig.description) {
+                const dd = meta.decoderConfig.description;
+                asc = dd instanceof Uint8Array ? dd : new Uint8Array(dd);
+              }
+              aChunks.push(d);
+            },
+            error: (e) => { aErr = e; }
+          });
+          aenc.configure({ codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 1, bitrate: 96000 });
+          const STEP = 1024;
+          for (let off = 0; off < pcm.length; off += STEP) {
+            const slice = pcm.subarray(off, Math.min(pcm.length, off + STEP));
+            const ad = new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: slice.length,
+              numberOfChannels: 1, timestamp: Math.round((off / SR) * 1e6), data: slice.slice() });
+            aenc.encode(ad);
+            ad.close();
+          }
+          await aenc.flush();
+          try { aenc.close(); } catch (e) {}
+          if (!aErr && aChunks.length && asc) audio = { chunks: aChunks, sampleRate: SR, channels: 1, asc };
+        } catch (e) { /* a silent clip is better than a failed render */ }
+      }
+      if (isAvc && avcC) {
+        return { blob: Mp4Writer.mux(chunks, W, H, fps, avcC, audio), frames: chunks.length, mime: 'video/mp4', mode: 'webcodecs-mp4', codec, audio: !!audio };
+      }
+      const codecId = /^vp09|^vp9/.test(codec) ? 'V_VP9' : 'V_VP8';
+      return { blob: muxWebM(chunks, W, H, fps, codecId), frames: chunks.length, mime: 'video/webm', mode: 'webcodecs-webm', codec };
     }
 
     /* fallback: MediaRecorder on a manually driven capture stream */
@@ -22460,6 +22525,229 @@ const OfflineRender = (() => {
   }
 
   return { render, muxWebM };
+})();
+
+/* ===== 97b_mp4.js ===== */
+/* ============================================================
+   MP4 (ISO BMFF) writer - just enough for one H.264 video track.
+   WebCodecs hands back encoded samples; this puts them in a file Instagram,
+   WhatsApp and YouTube all accept. Samples are written as one chunk, which keeps
+   the sample tables tiny and is exactly what a short clip needs.
+   ============================================================ */
+const Mp4Writer = (() => {
+  const u8 = (n) => new Uint8Array([n & 0xff]);
+  const u16 = (n) => new Uint8Array([(n >>> 8) & 0xff, n & 0xff]);
+  const u24 = (n) => new Uint8Array([(n >>> 16) & 0xff, (n >>> 8) & 0xff, n & 0xff]);
+  const u32 = (n) => new Uint8Array([(n >>> 24) & 0xff, (n >>> 16) & 0xff, (n >>> 8) & 0xff, n & 0xff]);
+  const str = (s) => new Uint8Array([...s].map((c) => c.charCodeAt(0)));
+  const cat = (parts) => {
+    let n = 0; for (const p of parts) n += p.length;
+    const out = new Uint8Array(n); let o = 0;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  };
+  const box = (type, ...parts) => {
+    const body = cat(parts);
+    return cat([u32(body.length + 8), str(type), body]);
+  };
+  const fullBox = (type, version, flags, ...parts) => box(type, u8(version), u24(flags), ...parts);
+  const IDENTITY = cat([u32(0x00010000), u32(0), u32(0), u32(0), u32(0x00010000), u32(0), u32(0), u32(0), u32(0x40000000)]);
+
+  function avc1(w, h, avcC) {
+    return box('avc1',
+      new Uint8Array(6),                 /* reserved */
+      u16(1),                            /* data reference index */
+      new Uint8Array(16),                /* pre_defined + reserved */
+      u16(w), u16(h),
+      u32(0x00480000), u32(0x00480000),  /* 72 dpi */
+      u32(0), u16(1),                    /* reserved, frame count */
+      new Uint8Array(32),                /* compressor name */
+      u16(0x0018),                       /* depth */
+      u16(0xffff),                       /* pre_defined = -1 */
+      box('avcC', avcC)
+    );
+  }
+
+  /* ES descriptor for an AAC track: objectType 0x40 (MPEG-4 audio), streamType
+     0x05 (audio), plus the AudioSpecificConfig from the encoder */
+  function esds(asc) {
+    const dsi = cat([u8(0x05), u8(asc.length), asc]);
+    const dcd = cat([u8(0x04), u8(13 + dsi.length), u8(0x40), u8(0x15),
+      new Uint8Array(3), u32(128000), u32(96000), dsi]);
+    const sl = cat([u8(0x06), u8(1), u8(0x02)]);
+    const es = cat([u8(0x03), u8(3 + dcd.length + sl.length), u16(1), u8(0), dcd, sl]);
+    return fullBox('esds', 0, 0, es);
+  }
+
+  function mp4a(channels, sampleRate, asc) {
+    return box('mp4a',
+      new Uint8Array(6), u16(1),
+      new Uint8Array(8),                 /* reserved */
+      u16(channels), u16(16),            /* channel count, sample size */
+      u16(0), u16(0),                    /* pre_defined, reserved */
+      u32((sampleRate << 16) >>> 0),     /* 16.16 sample rate */
+      esds(asc));
+  }
+
+  function mux(samples, w, h, fps, avcC, audio) {
+    const n = samples.length;
+    /* timescale = fps * 1000 makes every sample exactly 1000 ticks, so the file's
+       duration is n/fps to the millisecond (a 1000 timescale rounds 33.33 to 33
+       and a 15 s clip came out 14.85 s) */
+    const timescale = Math.round(fps * 1000);
+    const perSample = 1000;
+    const dur = n * perSample;
+    const dataStart = 0;                /* patched after moov is built */
+    const sizes = samples.map((s) => s.data.length);
+    const totalBytes = sizes.reduce((a, b) => a + b, 0);
+
+    const ftyp = box('ftyp', str('isom'), u32(512), str('isom'), str('iso2'), str('avc1'), str('mp41'));
+    const mvhd = fullBox('mvhd', 0, 0, u32(0), u32(0), u32(timescale), u32(dur),
+      u32(0x00010000), u16(0x0100), u16(0), new Uint8Array(8), IDENTITY,
+      new Uint8Array(24), u32(2));
+    const tkhd = fullBox('tkhd', 0, 7, u32(0), u32(0), u32(1), u32(0), u32(dur),
+      new Uint8Array(8), u16(0), u16(0), u16(0), u16(0), IDENTITY, u32(w << 16), u32(h << 16));
+    const mdhd = fullBox('mdhd', 0, 0, u32(0), u32(0), u32(timescale), u32(dur), u16(0x55c4), u16(0));
+    const hdlr = fullBox('hdlr', 0, 0, u32(0), str('vide'), new Uint8Array(12), str('VideoHandler'), u8(0));
+    const vmhd = fullBox('vmhd', 0, 1, u16(0), u16(0), u16(0), u16(0));
+    const dref = fullBox('dref', 0, 0, u32(1), fullBox('url ', 0, 1));
+    const dinf = box('dinf', dref);
+    const stsd = fullBox('stsd', 0, 0, u32(1), avc1(w, h, avcC));
+    const stts = fullBox('stts', 0, 0, u32(1), u32(n), u32(perSample));
+    const keys = samples.map((s, i) => (s.key ? i + 1 : 0)).filter(Boolean);
+    const stss = fullBox('stss', 0, 0, u32(keys.length), ...keys.map((k) => u32(k)));
+    const stsc = fullBox('stsc', 0, 0, u32(1), u32(1), u32(n), u32(1));
+    const stsz = fullBox('stsz', 0, 0, u32(0), u32(n), ...sizes.map((s) => u32(s)));
+    const stco = fullBox('stco', 0, 0, u32(1), u32(0));      /* patched below */
+    const stbl = box('stbl', stsd, stts, stss, stsc, stsz, stco);
+    const minf = box('minf', vmhd, dinf, stbl);
+    const mdia = box('mdia', mdhd, hdlr, minf);
+    const trak = box('trak', tkhd, mdia);
+
+    /* optional AAC track: its samples sit in one chunk right after the video */
+    let atrak = null, audioBytes = 0, aCount = 0;
+    if (audio && audio.chunks && audio.chunks.length) {
+      const aSizes = audio.chunks.map((c) => c.length);
+      aCount = aSizes.length;
+      audioBytes = aSizes.reduce((a, b) => a + b, 0);
+      const aScale = audio.sampleRate;
+      const aDur = aCount * 1024;
+      const amdhd = fullBox('mdhd', 0, 0, u32(0), u32(0), u32(aScale), u32(aDur), u16(0x55c4), u16(0));
+      const ahdlr = fullBox('hdlr', 0, 0, u32(0), str('soun'), new Uint8Array(12), str('SoundHandler'), u8(0));
+      const asmhd = fullBox('smhd', 0, 0, u16(0), u16(0));
+      const astsd = fullBox('stsd', 0, 0, u32(1), mp4a(audio.channels || 1, aScale, audio.asc));
+      const astts = fullBox('stts', 0, 0, u32(1), u32(aCount), u32(1024));
+      const astsc = fullBox('stsc', 0, 0, u32(1), u32(1), u32(aCount), u32(1));
+      const astsz = fullBox('stsz', 0, 0, u32(0), u32(aCount), ...aSizes.map((x) => u32(x)));
+      const astco = fullBox('stco', 0, 0, u32(1), u32(0));       /* patched below */
+      const astbl = box('stbl', astsd, astts, astsc, astsz, astco);
+      const aminf = box('minf', asmhd, dinf, astbl);
+      const amdia = box('mdia', amdhd, ahdlr, aminf);
+      const atkhd = fullBox('tkhd', 0, 7, u32(0), u32(0), u32(2), u32(0), u32(dur),
+        new Uint8Array(8), u16(0), u16(0), u16(0x0100), u16(0), IDENTITY, u32(0), u32(0));
+      atrak = box('trak', atkhd, amdia);
+    }
+    const moov = box('moov', mvhd, trak, ...(atrak ? [atrak] : []));
+
+    const mdatHead = 8;
+    const offset = ftyp.length + moov.length + mdatHead;
+    const audioOffset = offset + totalBytes;
+    /* patch the single chunk offset inside stco: it sits at the end of stco's body */
+    const out = new Uint8Array(ftyp.length + moov.length + mdatHead + totalBytes + audioBytes);
+    let o = 0;
+    out.set(ftyp, o); o += ftyp.length;
+    const moovCopy = moov.slice();
+    /* find stco's last 4 bytes: chunk offset placeholder is the final u32 of moov */
+    const dv = new DataView(moovCopy.buffer);
+    dv.setUint32(moovCopy.length - 4, offset);
+    out.set(moovCopy, o); o += moovCopy.length;
+    out.set(u32(totalBytes + audioBytes + 8), o); o += 4;
+    out.set(str('mdat'), o); o += 4;
+    for (const s of samples) { out.set(s.data, o); o += s.data.length; }
+    if (audio && audio.chunks) {
+      /* the audio stco placeholder is the last u32 of the moov copy */
+      dv.setUint32(moovCopy.length - 4, audioOffset);
+      out.set(moovCopy, ftyp.length);
+      for (const c of audio.chunks) { out.set(c, o); o += c.length; }
+    }
+    return new Blob([out], { type: 'video/mp4' });
+  }
+  return { mux };
+})();
+
+/* ===== 97c_audio.js ===== */
+/* ============================================================
+   Procedural ambience for the offline render.
+   No files, no licensing: an engine hum that follows the car's speed, tyre hiss
+   that only comes up when the car is sliding or turning hard, wind that rises
+   with speed, and a low city drone under it all. Mixed to about -14 LUFS with
+   the peak under -1 dBFS, which is what a phone speaker wants.
+   ============================================================ */
+const ShotAudio = (() => {
+  const SR = 48000;
+
+  function noiseBuffer(n) {
+    const b = new Float32Array(n);
+    let s = 12345;
+    for (let i = 0; i < n; i++) { s = (s * 1664525 + 1013904223) >>> 0; b[i] = (s / 4294967296) * 2 - 1; }
+    return b;
+  }
+
+  /* speedCurve: 0..1 per video frame (fraction of top speed), slipCurve: 0..1 */
+  function synth(seconds, speedCurve, slipCurve, opts = {}) {
+    const n = Math.round(seconds * SR);
+    const out = new Float32Array(n);
+    const nz = noiseBuffer(n);
+    const nz2 = noiseBuffer(n);
+    let lp = 0, lp2 = 0, phase = 0, phase2 = 0;
+    const at = (arr, t) => {
+      if (!arr || !arr.length) return 0;
+      const x = Math.min(arr.length - 1, Math.max(0, t * (arr.length - 1)));
+      const i = Math.floor(x), f = x - i;
+      return (arr[i] || 0) * (1 - f) + (arr[Math.min(arr.length - 1, i + 1)] || 0) * f;
+    };
+    for (let i = 0; i < n; i++) {
+      const t = i / n;
+      const sp = Math.max(0, Math.min(1, at(speedCurve, t)));
+      const slip = Math.max(0, Math.min(1, at(slipCurve, t)));
+      /* engine: a low sawtooth whose pitch follows speed, plus a sub layer */
+      const f0 = 46 + sp * 118;
+      phase += (2 * Math.PI * f0) / SR;
+      if (phase > 2 * Math.PI) phase -= 2 * Math.PI;
+      const saw = (phase / Math.PI) - 1;
+      const sub = Math.sin(phase * 0.5);
+      const engine = (saw * 0.55 + sub * 0.45) * (0.16 + sp * 0.30);
+      /* wind: filtered noise, level with speed */
+      lp += (nz[i] - lp) * 0.06;
+      const wind = lp * (0.05 + sp * 0.22);
+      /* tyre hiss: filtered noise, only when sliding */
+      lp2 += (nz2[i] - lp2) * 0.35;
+      const hiss = lp2 * slip * 0.30;
+      /* city drone: very low filtered noise bed */
+      out[i] = engine + wind + hiss + (nz[i] - nz[i]) ;
+    }
+    /* low drone bed under everything */
+    let d = 0;
+    for (let i = 0; i < n; i++) { d += (nz[i] - d) * 0.002; out[i] += d * 0.9; }
+    /* loudness: bring RMS near -20 dBFS (a rough -14 LUFS for a mono bed) and
+       clamp the peak to -1 dBFS */
+    let sum = 0, peak = 0;
+    for (let i = 0; i < n; i++) { sum += out[i] * out[i]; const a = Math.abs(out[i]); if (a > peak) peak = a; }
+    const rms = Math.sqrt(sum / Math.max(1, n)) || 1e-6;
+    let gain = 0.1 / rms;
+    const peakCap = 0.891 / (peak * gain || 1);       /* -1 dBFS */
+    if (peakCap < 1) gain *= peakCap;
+    for (let i = 0; i < n; i++) {
+      const x = out[i] * gain;
+      out[i] = Math.max(-0.891, Math.min(0.891, x));
+    }
+    /* short fades so the clip does not click at either end */
+    const fade = Math.round(SR * 0.05);
+    for (let i = 0; i < fade && i < n; i++) { out[i] *= i / fade; out[n - 1 - i] *= i / fade; }
+    return out;
+  }
+
+  return { synth, SR };
 })();
 
 /* ===== 99_main.js ===== */
@@ -22680,6 +22968,60 @@ class Game {
       else if (spec.kind === 'shop') it = buildShopInterior(this.scene, spec, this);
       else if (typeof buildExtraInterior === 'function') it = buildExtraInterior(this.scene, spec, this);
       if (!it) continue;
+      /* Aim the door point at the real opening and make sure the doorway is not
+         sealed by a collider.
+         - If the builder gave a door (doorX), that is the truth: the mesh has an
+           opening there, so any front-wall collider covering it is cut open.
+         - If it did not, the opening is found from the front-wall colliders, with
+           overlapping boxes merged first (the raw gaps between unsorted boxes are
+           nonsense: the house reported a 6.29 m "gap" that does not exist). */
+      try {
+        it.group.updateMatrixWorld(true);
+        const bb = it.bounds;
+        const cols = (it.colliders || []).filter((c) => (c.tall ?? 1.2) >= 1.5 && c.tag !== 'door');
+        if (bb && cols.length) {
+          const inv = new THREE.Matrix4().copy(it.group.matrixWorld).invert();
+          const front = cols.filter((c) => Math.abs(c.maxZ - bb.maxZ) < 0.8 || Math.abs(c.minZ - bb.maxZ) < 0.8);
+          const hasBuilderDoor = it.doorX !== undefined;
+          if (hasBuilderDoor) {
+            const dw = new THREE.Vector3(it.doorX || 0, 0, it.doorZ || 0).applyMatrix4(it.group.matrixWorld);
+            const half = 0.8;
+            for (let i = front.length - 1; i >= 0; i--) {
+              const c = front[i];
+              if (dw.x <= c.minX + 0.05 || dw.x >= c.maxX - 0.05) continue;
+              const left = Object.assign({}, c, { maxX: dw.x - half });
+              const right = Object.assign({}, c, { minX: dw.x + half });
+              it.colliders.splice(it.colliders.indexOf(c), 1);
+              if (left.maxX > left.minX) it.colliders.push(left);
+              if (right.maxX > right.minX) it.colliders.push(right);
+              it.doorCut = true;
+              it.doorGap = half * 2;
+            }
+            const local = new THREE.Vector3(dw.x, 0, bb.maxZ - 0.05).applyMatrix4(inv);
+            it.doorX = +local.x.toFixed(3);
+            it.doorZ = +local.z.toFixed(3);
+          } else {
+            const spans = front.map((c) => [c.minX, c.maxX]).sort((a, b2) => a[0] - b2[0]);
+            const merged = [];
+            for (const sp of spans) {
+              const last = merged[merged.length - 1];
+              if (last && sp[0] <= last[1] + 0.01) last[1] = Math.max(last[1], sp[1]);
+              else merged.push([sp[0], sp[1]]);
+            }
+            let gap = null;
+            for (let i = 1; i < merged.length; i++) {
+              const w = merged[i][0] - merged[i - 1][1];
+              if (w > 0.5 && (!gap || w > gap.w)) gap = { w, x: (merged[i][0] + merged[i - 1][1]) / 2 };
+            }
+            if (gap) {
+              const local = new THREE.Vector3(gap.x, 0, bb.maxZ - 0.05).applyMatrix4(inv);
+              it.doorX = +local.x.toFixed(3);
+              it.doorZ = +local.z.toFixed(3);
+              it.doorGap = +gap.w.toFixed(2);
+            }
+          }
+        }
+      } catch (e) { /* a missing door point must never stop the city from building */ }
       this.interiors.push(it);
       if (this.interiors.length === this.city.interiors.length) {
         /* merge the static scenery first: tree canopies and similar repeat
@@ -24586,7 +24928,7 @@ if (location.protocol.startsWith('http')) {
   document.head.appendChild(mf);
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js?v=49', { updateViaCache: 'none' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=50', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 }
