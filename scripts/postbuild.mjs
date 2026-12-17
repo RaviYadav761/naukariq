@@ -31,6 +31,11 @@ const pages = files
   // noindex, no nav link, and never in the sitemap under any of its names.
   .filter((p) => !/^\/clips(-[^/]+)?\/$/.test(p))
   .filter((p) => !p.startsWith('/r/'))
+  // These four pages exist only to redirect: /new/ and /this-week/ and /this-month/
+  // forward to /latest/ (two of them with a range query), and /privacy/ forwards to
+  // /privacy-policy/. A sitemap entry that answers 301 tells Google nothing, and the
+  // destinations are already listed, so they stay out.
+  .filter((p) => !['/new/', '/privacy/', '/this-week/', '/this-month/'].includes(p))
   // tail launch pages are noindex, so they stay out of the sitemap too. The
   // /site/ hub and /site/page/<n>/ are not launch pages and always stay in.
   .filter((p) => {

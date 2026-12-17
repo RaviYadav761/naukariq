@@ -63,8 +63,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!/[.!?…]$/.test(first)) first = `${first}.`;
   const room = 158 - r.name.length - tail.length - 3;
   if (first.length > room) {
+    // Cut at a word boundary and mark the cut with an ellipsis. A full stop here
+    // would claim the sentence ended, which is how "you drag any part of an."
+    // ended up in a search result.
     first = first.slice(0, Math.max(40, room)).split(' ').slice(0, -1).join(' ').replace(/[,;:·-]+$/, '');
-    if (!/[.!?]$/.test(first)) first = `${first}.`;
+    first = `${first}…`;
   }
   return {
     title: `${shown} — ${cname} launch | NaukriQ`,
@@ -289,7 +292,7 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
             <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.15em] text-accent">Our read</p>
             <p className="mt-2 max-w-[78ch] text-[13px] leading-relaxed text-mut">{NOTES[r.slug].take}</p>
 
-            <p className="mt-4 text-[11px] text-dim">Checked against the launch&apos;s own page on {prettyDate(NOTES[r.slug].checked)}.</p>
+            <p className="mt-4 text-[11px] text-dim">Sources checked on {prettyDate(NOTES[r.slug].checked)}.</p>
           </section>
         ) : null}
 

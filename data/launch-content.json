@@ -2775,5 +2775,666 @@
   "who": "Teams shipping client-side code or model files who expect an agent to take them apart.",
   "take": "It names the threat precisely, AI reverse-engineering agents, and the benchmark and CrackMe pages exist so the protection claim can be tested rather than trusted. The listing reports 8,706 GitHub stars.",
   "checked": "2026-12-16"
+ },
+ "three-linux-vms-in-a-browser-tab-each-running-a-different": {
+  "what": "Three Linux virtual machines running inside one browser tab, each with a different browser in it, so the same URL can be opened in Firefox, Chromium and a third side by side.",
+  "maker": "michidk, published on GitHub Pages; the source is at github.com/michidk/sidebyside.",
+  "does": [
+   "Three separate Linux VMs in a single tab",
+   "A different browser in each VM",
+   "Built on the trynix and unkernel approach, per the author's own reply on Hacker News"
+  ],
+  "who": "Developers who need to see how a page behaves across browsers without three machines or a test grid.",
+  "take": "The project page is a JavaScript app and returned only its title, so this comes from the listing and the author's replies. He credits trynix and unkernel, both posted to Hacker News the same week. 155 points and 34 comments.",
+  "checked": "2026-12-17"
+ },
+ "jev-chat-jarvis": {
+  "what": "An open-source chat copilot that reads the conversation on your screen, rates how dangerous the incoming message is, and drafts replies you can paste without sending.",
+  "maker": "Jev (chatjevs.com), MIT licensed, for Android, Windows and macOS, with the source on GitHub.",
+  "does": [
+   "Reads the chat on screen and states what the other person probably means",
+   "Scores the danger, for example 8/9 very dangerous, with a confidence figure",
+   "Drafts ranked candidate replies and fills one into the input box",
+   "Never sends on its own, and never touches transfers, red packets or payments"
+  ],
+  "who": "People who freeze before answering a tense message and want a second read before they type.",
+  "take": "The restraint is the good part: it fills the box and leaves the send button to you, and the page says outright that it will not touch money. The interface is Chinese with an English toggle.",
+  "checked": "2026-12-17"
+ },
+ "jevbench-a-reproducible-benchmark-for-typed-decision-models": {
+  "what": "A reproducible benchmark and leaderboard for AI decision models, putting accuracy, cost and speed for many models into one comparable table.",
+  "maker": "Benchmark Heaven (benchmarkheaven.com), which runs several related benchmark pages.",
+  "does": [
+   "Leaderboard with a composite score plus a column per benchmark",
+   "Cost against capability charts",
+   "Provider and gateway views, with an EU and sovereign filter",
+   "Separate tabs for image and audio benchmarks",
+   "Anyone can submit a model for inclusion"
+  ],
+  "who": "People choosing a model for decisions where the cheapest or fastest is not automatically the right pick.",
+  "take": "It is labelled beta and work in progress, so treat the ranks as indicative; the useful part is that one scoring method is applied across providers instead of each vendor publishing its own.",
+  "checked": "2026-12-17"
+ },
+ "type-fighter-2": {
+  "what": "A free typing game that teaches touch typing: pick a fighter, type what is on screen to land hits, and work up through five leagues.",
+  "maker": "typefighter2.com. The page does not name an individual developer.",
+  "does": [
+   "Five leagues, from the home row up to numbers and symbols",
+   "A coach, Master Mavis, in a dojo setting",
+   "UK, US, French AZERTY and German QWERTZ layouts",
+   "Runs in the browser with nothing to install and no account",
+   "Progress saved on your own device"
+  ],
+  "who": "People learning to touch type who would rather play than drill.",
+  "take": "No account and no install is the practical bit: there is nothing to sign up for before the first lesson, and progress stays on the device. The listing gives it a Tranco rank of #3,827,930.",
+  "checked": "2026-12-17"
+ },
+ "huashu-art-motion": {
+  "what": "A skill that gets an agent to make art-style animation with code: it can rebuild an existing animation, animate a designed frame in a named style, or cut narration segments to the frame.",
+  "maker": "Huashu (Alchain), MIT licensed with exceptions listed in the FAQ; the page was checked by its author on 3 December 2026.",
+  "does": [
+   "Rebuilds an animation by first measuring its transitions, beat grid and a motion heatmap",
+   "Animates a designed frame in a named style, with 36 implemented styles in the repository plus research recipes not yet verified",
+   "Turns a narration script in JSON into a segment, cut to the frame, horizontal or vertical, with a transparent background",
+   "Single segments run to about 8 seconds; longer pieces are split into shots",
+   "8 of its 9 narration grammars render this way; the ninth, presenter style, does not"
+  ],
+  "who": "People making explainer or art videos who want animation generated from a script instead of hand-keyed.",
+  "take": "The limits are stated plainly: 36 styles are implemented and others are still research, and one of nine narration grammars cannot render yet. The page is Chinese with an English toggle.",
+  "checked": "2026-12-17"
+ },
+ "encarta-95-web": {
+  "what": "Microsoft Encarta 95, the 1990s CD-ROM encyclopaedia, running in a browser tab as a static site.",
+  "maker": "benwinding, published on GitHub Pages.",
+  "does": [
+   "Runs Encarta 95 in the browser",
+   "Served as a static site with no server behind it",
+   "Articles reachable by their own URL, such as the Art entry"
+  ],
+  "who": "People who remember the CD-ROM, and anyone curious what an encyclopaedia looked like before the web.",
+  "take": "The page is a JavaScript app that returned only its title and a transfer counter, so this rests on the listing and the URL structure rather than on readable text. 151 Hacker News points on 24 October.",
+  "checked": "2026-12-17"
+ },
+ "synth-patch-hero": {
+  "what": "A browser game about building synth patches by ear: each gig hands you a reference sound and you patch modules until yours matches.",
+  "maker": "swarkentin, published on GitHub Pages.",
+  "does": [
+   "Gigs arrive as oddly specific requests, each with a reference sound to match",
+   "Patch modules and twist knobs, matching by ear or with the scope",
+   "Every gig teaches one new piece of synthesis",
+   "A 90% match gets you paid, with a bonus for doing it by ear"
+  ],
+  "who": "People learning subtractive synthesis who want practice with an actual goal.",
+  "take": "The framing does the teaching: rent is due, the phone keeps ringing, and each job adds exactly one idea. Free, in the browser, nothing to install.",
+  "checked": "2026-12-17"
+ },
+ "qingjian": {
+  "what": "An open-source, cross-platform Chinese input method that runs its sentence model, its correction and its learning on your own device.",
+  "maker": "The qingjian team, open source at github.com/qingjian-team/qingjian, with a site at qingjian.app.",
+  "does": [
+   "A sentence-level model on the device, running offline",
+   "Corrects typos and offers the whole sentence: tain becomes tian and the full phrase follows",
+   "Full pinyin, nine double-pinyin schemes, Wubi 86 and custom shape codes in one engine",
+   "Double pinyin can be mixed with full pinyin in the same session",
+   "Personal learning and themes, with a dedicated privacy page",
+   "Interface in Chinese, Traditional Chinese, English, Japanese, Spanish, Vietnamese and German"
+  ],
+  "who": "Chinese typists who want smart input without their keystrokes going to a server.",
+  "take": "The demo is real engine output shown key by key rather than a screenshot, which is a stronger claim than most input methods make. Two on-device model routes, both offline, per the page.",
+  "checked": "2026-12-17"
+ },
+ "free-alternative-to-graphics-design-giants": {
+  "what": "A free vector and pixel graphics editor that runs entirely in the browser, with no install and no account.",
+  "maker": "Scissor (scissor.studio).",
+  "does": [
+   "Pen and shape tools, type, and painting on pixel layers",
+   "Traces images into vectors",
+   "Exports SVG, PDF, PNG, JPEG and WebP",
+   "Artwork is created, edited and saved on your own device and is not uploaded"
+  ],
+  "who": "People who need a vector or pixel editor now and then without another subscription.",
+  "take": "The privacy claim is specific rather than vague: files stay on your device. No account plus no install makes it usable for one-off jobs; collaboration is not claimed anywhere on the page.",
+  "checked": "2026-12-17"
+ },
+ "fast-deterministic-natural-language-search": {
+  "what": "A map search that takes a plain-language question, such as cafes by the Limmat 100 m from the lake in Zurich, and answers it over OpenStreetMap data.",
+  "maker": "hippomaps.ch. The page is JavaScript-only and returned nothing but its title.",
+  "does": [
+   "Plain-language spatial queries over OpenStreetMap data",
+   "Deterministic answers rather than a model's guess, as the listing puts it",
+   "Ships a worked example in its own URL: cafes by the Limmat 100 m from the lake in Zurich"
+  ],
+  "who": "People who want to ask a map a spatial question instead of stacking filters.",
+  "take": "The page could not be read as text, so this rests on the listing and on the query the site puts in its own URL. 143 Hacker News points on 19 November.",
+  "checked": "2026-12-17"
+ },
+ "corgi-a-helpful-agent-terminal-multiplexer": {
+  "what": "A terminal multiplexer built for people running coding agents: it shows what every agent is doing and which one is waiting for you.",
+  "maker": "Corgi (corgi.computer).",
+  "does": [
+   "One view of every agent, with working, needs you, finished and idle states",
+   "Works with Claude Code, Codex, Pi, OpenCode and others",
+   "Keys to jump into work, new or old, and F1 to catch up",
+   "Uses your existing accounts rather than new keys",
+   "A top-like view for token use",
+   "One curl command to install; macOS, Linux, WSL and Omarchy"
+  ],
+  "who": "Developers running several agents at once who keep losing track of which one is blocked.",
+  "take": "The problem it names is the real one: with three agents going, the hard part is noticing which one is waiting. Reusing existing accounts means nothing new to authorise.",
+  "checked": "2026-12-17"
+ },
+ "mygo": {
+  "what": "A Go framework for desktop apps, with either a native UI or a web frontend, building one small binary per platform.",
+  "maker": "egoist, open source at github.com/egoist/mygo, with a site at mygo.run.",
+  "does": [
+   "Native UI or a web frontend from the same framework",
+   "One binary for macOS, Windows and Linux",
+   "Typed IPC, installers and signed auto-updates built in",
+   "The same app on iOS and Android",
+   "Reported footprint: about 7 MB for the binary, about 44 MB of memory with the native UI, about 62 MB with the webview, 0% CPU at idle"
+  ],
+  "who": "Go developers who want to ship a desktop app without dragging in a JavaScript toolchain.",
+  "take": "The footprint is the argument: 7 MB and 0% idle CPU sits far below an Electron build. It is at version 1.0.0-beta.13, so pre-release.",
+  "checked": "2026-12-17"
+ },
+ "wispr-flow": {
+  "what": "Voice dictation that turns speech into edited text in whatever app you are in, plus a notetaker for meetings.",
+  "maker": "Wispr (wisprflow.ai). The site announces an $81M raise to build a Voice OS, which is the company's own announcement.",
+  "does": [
+   "Dictation into any app, with the transcript cleaned up rather than left raw",
+   "A notetaker for meetings",
+   "Now available on Linux as well as its other platforms",
+   "A business tier and a Lab section for experiments"
+  ],
+  "who": "People who would rather speak a draft than type it.",
+  "take": "The clean-up between speech and text is the actual product, since every desktop already does raw dictation. The funding figure is the company's own claim; pricing sits on its own page.",
+  "checked": "2026-12-17"
+ },
+ "openllm": {
+  "what": "A local routing layer that carries the AI subscriptions, API keys and local models you already have into any agent, app or machine.",
+  "maker": "OpenLLM (openllm.sh), with a CLI and an MCP server. The page warns it is not BentoML's unrelated project of the same name.",
+  "does": [
+   "Pools existing subscriptions, API keys and local models behind one router",
+   "Covers Claude, Codex, Cursor and Kimi among others, per the listing",
+   "A hosted gateway with included inference",
+   "A CLI and an MCP server for agents",
+   "Discovers the current providers and login methods instead of assuming a fixed catalogue"
+  ],
+  "who": "People paying for several AI subscriptions who want one endpoint their agents can use.",
+  "take": "The name warning is worth heeding before searching for docs, since BentoML's OpenLLM is an unrelated model server. The page also covers onboarding inside a sandbox, which is where these setups usually break.",
+  "checked": "2026-12-17"
+ },
+ "myclaw-3-0": {
+  "what": "A managed cloud platform for always-on AI teammates that sign in to your tools, use them the way you would, and come back with finished work.",
+  "maker": "MyClaw (myclaw.ai).",
+  "does": [
+   "Agent teams running on cloud computers that stay on",
+   "Agents sign in to your tools and use them rather than only advising",
+   "Pick the agent and the model per task instead of being tied to one provider",
+   "Supports OpenClaw, Hermes Agent, Pi, Claude Code, Codex and DeepSeek"
+  ],
+  "who": "Small teams that want agents working continuously without keeping a machine awake.",
+  "take": "Always-on is the difference from a local agent: work continues after your laptop closes. The listing gives it a 45/100 toolhype buzz score and a Tranco rank of #204,300; pricing is on the site.",
+  "checked": "2026-12-17"
+ },
+ "compute-polynomials-twice-as-fast": {
+  "what": "A tool and write-up for evaluating polynomials in roughly half the multiplications: preprocess the coefficients, then floor(n/2)+1 multiplications suffice for any monic polynomial.",
+  "maker": "Thomas Ahle, on his own site.",
+  "does": [
+   "Type a polynomial, pick a field, and the page preprocesses the coefficients",
+   "Shows the evaluation scheme through what it calls a chain compiler",
+   "Names where it pays: approximating exp, sin and cos, and work in cryptography, hashing and coding theory"
+  ],
+  "who": "People evaluating the same polynomial in hot code, who can afford to preprocess its coefficients once.",
+  "take": "The trade is stated up front: the saving comes from preprocessing, so it pays where one polynomial is evaluated many times. Horner's method needs n multiplications; this needs about half. 139 Hacker News points.",
+  "checked": "2026-12-17"
+ },
+ "an-agent-skill-that-optimizes-code-with-falsifiable": {
+  "what": "A skill for Claude Code and Codex that optimizes code like an algorithm engineer: a falsifiable hypothesis before each experiment, correctness checked after every change, one reviewable patch per accepted change.",
+  "maker": "The Algorithm Engineering Group at Heidelberg University; a paper is linked, dated DIMACS 2027.",
+  "does": [
+   "Requires a falsifiable hypothesis before each experiment",
+   "Checks correctness against the original output after every change",
+   "Produces one reviewable patch per accepted change",
+   "Writes a PDF report of the whole session",
+   "Lists results on established open-source codes, with the correctness check for each"
+  ],
+  "who": "People who want an agent to speed up code without quietly changing what it does.",
+  "take": "The discipline is the product: hypothesis, correctness check, reviewable patch. Naming the open-source codes it was run on means the speedups can be checked rather than taken on trust.",
+  "checked": "2026-12-17"
+ },
+ "open-higgsfield": {
+  "what": "An open-source studio for image and video generation: one prompt, a model picker, and finished runs kept in your own browser.",
+  "maker": "wide-trace, open source at github.com/wide-trace/open-higgsfield, hosted at openhiggsfield.ai.",
+  "does": [
+   "Text-to-video with a model picker, Seedance 2.5 shown on the page",
+   "Aspect ratio, duration, resolution and audio options",
+   "Image and video tabs with an assets view and favourites",
+   "Every finished run stays in the browser"
+  ],
+  "who": "People who want a generation studio they run themselves instead of another subscription.",
+  "take": "You add your own key, which is how it stays open source with no subscription attached. The example prompts are specific enough to judge a model by, which most demo pages are not.",
+  "checked": "2026-12-17"
+ },
+ "galaxium-an-experimental-webgpu-space-explorer": {
+  "what": "A WebGPU space explorer: fly from Earth out to planets, stars, nebulae and distant galaxies in the browser.",
+  "maker": "galaxium.app. The page titles itself Stellarium Universe.",
+  "does": [
+   "Fly from Earth to planets, stars, nebulae and galaxies in one continuous view",
+   "Runs on WebGPU in the browser with nothing to install",
+   "Named stops on the page: the Sun, Earth, the Moon, Mars, Jupiter and Saturn"
+  ],
+  "who": "People who want a space fly-through without installing a planetarium.",
+  "take": "WebGPU is both the point and the constraint: it needs a recent browser, and the listing calls the project experimental. 137 Hacker News points.",
+  "checked": "2026-12-17"
+ },
+ "thoughtdag": {
+  "what": "An open-source canvas where an AI conversation is a graph instead of a transcript, so the context is visible, editable and testable.",
+  "maker": "chenxiachan on GitHub, published as a project page with research notes, in Chinese and English.",
+  "does": [
+   "A wire between nodes is the context: connections define what the model sees",
+   "Run the same prompt against different contexts and compare the answers",
+   "Edit the context graph directly instead of editing chat history",
+   "A worked comparison across three research paths with 87 messages"
+  ],
+  "who": "People doing research with a model who need to see and change what is in context.",
+  "take": "The claim is precise: a chat hides context, a graph is the context. Making it editable and testable is what separates this from a chat interface that merely branches.",
+  "checked": "2026-12-17"
+ },
+ "floorplan": {
+  "what": "A tool that draws a map of how an app actually fits together, as an interactive plan you can explore from inside Claude Code or Codex.",
+  "maker": "haydenschmitty on GitHub, with a live demo of a sample coffee-shop app called Brewline.",
+  "does": [
+   "An interactive map of an app's health, screens and flows",
+   "Drag, zoom and open sections of the map",
+   "Runs in Claude Code and Codex",
+   "A live demo app to try the map on before pointing it at your own code"
+  ],
+  "who": "Developers who inherit a codebase and want its shape before its details.",
+  "take": "The map on the demo page is drawn by the tool itself rather than recorded in a video, so you can judge the output. The listing reports 8,025 GitHub stars.",
+  "checked": "2026-12-17"
+ },
+ "pelican-bicycle-alternatives": {
+  "what": "A gallery of SVG drawing tests: thirty prompts in the style of the pelican-on-a-bicycle test, given to language models in 2025 and 2026, with images shown exactly as returned.",
+  "maker": "Tom Gally paid for the site; the page states that Claude Fable 5.1 created it and wrote all the text apart from the quoted prompts.",
+  "does": [
+   "Thirty SVG drawing prompts, modelled on Simon Willison's pelican-on-a-bicycle test",
+   "Images shown exactly as the models returned them, with no cleanup",
+   "The 2026 run covers prompts 1 to 10 so far",
+   "Gallery views by prompt and by model"
+  ],
+  "who": "People judging how well models draw who want raw output instead of cherry-picked samples.",
+  "take": "Showing the untouched SVG and saying an AI wrote the page is unusually candid. The comparison stays fair only if you remember the 2026 run covers ten prompts, not thirty.",
+  "checked": "2026-12-17"
+ },
+ "dental-scope": {
+  "what": "A free interactive 3D model of dental anatomy, covering all 32 permanent teeth.",
+  "maker": "dental-scope.com. The page is JavaScript-only and returned no readable text.",
+  "does": [
+   "3D dental anatomy with all 32 permanent teeth",
+   "Interactive, in the browser",
+   "Free to use"
+  ],
+  "who": "Students and patients who would rather see tooth anatomy than read a description.",
+  "take": "The page could not be read, so this rests on the listing: 133 Hacker News points on 29 September, with the tooth count from the same listing.",
+  "checked": "2026-12-17"
+ },
+ "jbr-001": {
+  "what": "An open-source desktop companion robot built on an Arduino UNO Q, made as a way into robotics, computer vision, edge AI and physical AI.",
+  "maker": "syntheticaidata, published on the Arduino Project Hub and licensed CC0.",
+  "does": [
+   "A desktop companion robot on an Arduino UNO Q",
+   "Covers robotics, computer vision, edge AI and physical AI in one build",
+   "Open source under CC0, with the build documented on the project page",
+   "Over 100,000 views and 9 respects on the Arduino Project Hub"
+  ],
+  "who": "People who want a small physical project that touches vision and on-device AI.",
+  "take": "CC0 is unusually generous for a hardware project, since the design can be reused without conditions. The project page is dated July 2026 even though the listing shows a September launch.",
+  "checked": "2026-12-17"
+ },
+ "foolscap": {
+  "what": "A writing app that reads your manuscript as you write and picks out its structure: characters, ideas, threads, and what is left hanging. It never writes a word for you.",
+  "maker": "foolscap.works.",
+  "does": [
+   "Reads the manuscript as it is written and maps characters, ideas and threads",
+   "Points out what is left hanging",
+   "Never generates text",
+   "Works in any browser, with desktop and mobile apps",
+   "A privacy page, pricing, a help section and a forum"
+  ],
+  "who": "Novelists who want structural feedback without a co-writer taking the book over.",
+  "take": "Refusing to write is the design choice worth noticing: it strengthens the draft instead of replacing it, which is the opposite of most AI writing tools.",
+  "checked": "2026-12-17"
+ },
+ "drive-around-my-village-in-3d": {
+  "what": "A 3D map of an English village that you can drive around in the browser.",
+  "maker": "Cherwell Valley Motor Club (cherwellvalleymotorclub.app).",
+  "does": [
+   "A 3D map of a real English village",
+   "Drive around it in the browser",
+   "Not stated beyond that; the page loads a 3D app and returned only its name"
+  ],
+  "who": "People curious what a village looks like in 3D, and anyone who knows the area.",
+  "take": "In text terms the page is a loading screen, so this rests on the listing: 133 Hacker News points on 20 November and a Tranco rank of #3,933,692.",
+  "checked": "2026-12-17"
+ },
+ "a-map-of-where-your-savings-would-last-a-lifetime": {
+  "what": "Enter your savings, your age and the country you live in, and the site shows where in the world that money would last the rest of your life without working.",
+  "maker": "wheretoretire.app, which asks for donations to keep running.",
+  "does": [
+   "Inputs: savings in USD, EUR, GBP, CHF, CAD or AUD, your age, and your current country",
+   "Output: a map of countries where those savings could last a lifetime",
+   "Interface in English, German, French and Spanish"
+  ],
+  "who": "People weighing a move abroad on a fixed pot of savings.",
+  "take": "The input list is short and the site runs on donations. What the calculation assumes about returns, inflation and healthcare is not stated in the text read, so the map is a starting point rather than a plan.",
+  "checked": "2026-12-17"
+ },
+ "threeui": {
+  "what": "A catalogue of copy-ready Three.js components, templates, WebGL backgrounds and interactive shaders, each with a live demo.",
+  "maker": "MengTo on GitHub, open source, with a site at threeui.com.",
+  "does": [
+   "Copy-ready Three.js components and complete website templates",
+   "WebGL backgrounds, hero sections, UI effects and source-backed variants",
+   "Live interactive components grouped by landing pages, buttons, 3D assets, backgrounds, text animation and UI elements",
+   "An MCP interface and an installation guide"
+  ],
+  "who": "Front-end developers who want a 3D effect without writing the shader from scratch.",
+  "take": "Copy-ready with the source included is the useful part: you can read the shader instead of treating it as a black box. The listing reports 7,723 GitHub stars.",
+  "checked": "2026-12-17"
+ },
+ "risklytics-yc-s26": {
+  "what": "A commercial insurance broker for robotics, AI and software companies, with coverage lines aimed at those risks.",
+  "maker": "Risklytics, a Y Combinator S26 company (risklytics.com).",
+  "does": [
+   "Coverage lines including general liability, cyber, tech errors and omissions, directors and officers, commercial property, inland marine, workers' compensation and intellectual property",
+   "Space cover, drones and aircraft, commercial auto, and extra limits",
+   "By industry: robotics and physical AI, AI, software and agents, SaaS, hardware and deep tech, drones, autonomy, space, and defence with DoD and SBIR contracts"
+  ],
+  "who": "Founders of robotics or AI companies whose risks do not fit a standard software policy.",
+  "take": "The industry list is the signal: it names physical AI, autonomy and space, the areas standard brokers struggle with. Pricing, and whether it acts as a broker or an underwriter, is not stated in the text read.",
+  "checked": "2026-12-17"
+ },
+ "coverage-cat-yc-s22": {
+  "what": "An AI-native insurance broker for home and umbrella cover: it compares quotes and lets an AI agent shop on your behalf.",
+  "maker": "Coverage Cat, a Y Combinator S22 company (coveragecat.com).",
+  "does": [
+   "Compare home and umbrella insurance quotes",
+   "Homeowners quote requests are open again, with eligibility through a web form",
+   "Shopping through a supported AI agent",
+   "An MCP interface and a developer portal for agents",
+   "Reviews, calculators and a section for insurance agents"
+  ],
+  "who": "Homeowners who would rather compare policies in one place than call three brokers.",
+  "take": "Publishing an MCP interface and telling agents to use it instead of the web flow is unusual for an insurance broker, and the page says plainly that the web flow is optimised for humans.",
+  "checked": "2026-12-17"
+ },
+ "coucou": {
+  "what": "A tiny friend that lives in a Mac's notch: it watches your AI coding agents, lets you approve their requests from the notch, and follows you to the iPhone.",
+  "maker": "Louis-CFM on GitHub, open source, with a project page on GitHub Pages.",
+  "does": [
+   "Watches Claude Code, Codex, Cursor, Gemini CLI, Antigravity and Hermes",
+   "Approve Claude Code and Codex requests straight from the notch",
+   "Chat with Anthropic, Google AI or OpenAI models",
+   "Keeps an eye on Stripe, GitHub, Vercel and n8n",
+   "Remembers Claude sessions on the Mac, with small agents called Mochis working from them",
+   "Also on iPhone and Android"
+  ],
+  "who": "Developers running coding agents who want the approvals where their eyes already are.",
+  "take": "The notch is a genuinely good place for an approval prompt: it is always visible and never covered. The listing reports 7,658 GitHub stars.",
+  "checked": "2026-12-17"
+ },
+ "reef": {
+  "what": "Infrastructure for agents that keep improving themselves: a service layer for refining a coding harness from plain-language instructions, without a GPU.",
+  "maker": "Human-Agent-Society on GitHub (Human-Agent-Society/reef), open source under Apache-2.0, with a site at reefinfra.ai.",
+  "does": [
+   "Reefine refines a coding harness from plain-language instructions, with no GPU needed",
+   "reef serve starts inference without a YAML file",
+   "Coral test-time training ships as a beta recipe",
+   "Documentation covers core concepts, guides, deployment, reference and recipes"
+  ],
+  "who": "People building agents that are meant to get better over time rather than stay fixed.",
+  "take": "The releases are concrete and dated, and Apache-2.0 makes it usable commercially. The listing reports 7,567 GitHub stars; version 0.1.3 released 14 October.",
+  "checked": "2026-12-17"
+ },
+ "glassbox": {
+  "what": "A fingerprint bench that runs every measurement a website can take from your browser and shows each one back to you.",
+  "maker": "GlassBox (glassbox.codecanary.org), run client-side only.",
+  "does": [
+   "Probes audio, canvas, math, codecs and hardware signals",
+   "Groups them by what they can link: hardware and environment across engines, engine and hardware within one family, browser build",
+   "Resolves your IP as part of the run",
+   "Everything runs in your browser, nothing is sent to a server"
+  ],
+  "who": "People who want to see what tracking and anti-fraud scripts actually collect.",
+  "take": "Showing the same class of signals that anti-fraud scripts gather, rather than a curated subset, is what makes it useful; the page labels the fingerprint bench as client-side only.",
+  "checked": "2026-12-17"
+ },
+ "gully-cricket": {
+  "what": "Street and backyard cricket in the browser: pick a team, choose a location and difficulty, and chase a score.",
+  "maker": "Varun (varun.ca/gully-cricket/).",
+  "does": [
+   "Play starts a new match with a team, location and difficulty",
+   "A chill mode alongside the normal game",
+   "Sound toggle and an aerial view",
+   "Runs in the browser"
+  ],
+  "who": "People who grew up playing gully cricket and want a quick game in a tab.",
+  "take": "Gully cricket is a specific format, and the settings reflect it: location and difficulty rather than a full stadium sim. The listing gives it a Tranco rank of #2,233,371.",
+  "checked": "2026-12-17"
+ },
+ "certcheck-firefox-extension-to-quickly-identify-websites": {
+  "what": "A Firefox extension that identifies which website you are actually on by checking its certificate, specifically the ECC curve it uses.",
+  "maker": "Published on the Mozilla add-ons site as CertChecker.",
+  "does": [
+   "Reads a site's certificate to identify it",
+   "Looks at the ECC P-curve in use",
+   "Runs as a Firefox add-on"
+  ],
+  "who": "People who want a certificate-level check of a site rather than trusting the address bar.",
+  "take": "The add-ons page could not be read (Mozilla served a client challenge), so this rests on the listing: 4 Lobsters score on 10 December. The exact curve names come from the listing's truncated description and are not verified further.",
+  "checked": "2026-12-17"
+ },
+ "krea-3": {
+  "what": "An image editing model built for production use: it changes only what you ask for, finishes an edit in under 8 seconds and costs $0.06 an image.",
+  "maker": "Krea (krea.ai). The page compares itself with Nano Banana Pro and GPT Image 2.",
+  "does": [
+   "Edits only the part you ask for rather than redrawing the image",
+   "Under 8 seconds per edit, per the page",
+   "$0.06 per image",
+   "Claimed 4x faster than Nano Banana Pro and 10x faster and 3x cheaper than GPT Image 2",
+   "A technical report is linked"
+  ],
+  "who": "Teams generating images at volume who care about cost and edit time more than novelty.",
+  "take": "The price and time are the pitch, and they are specific enough to check against the comparison table on the page. Those speed and price comparisons are Krea's own numbers.",
+  "checked": "2026-12-17"
+ },
+ "papertrade": {
+  "what": "A synthetic perpetual futures exchange that runs fully onchain on Hyperliquid, with no market impact on the trades it takes.",
+  "maker": "Papertrade (papertrade.xyz).",
+  "does": [
+   "Synthetic perpetual futures, fully onchain on Hyperliquid",
+   "Leverage advertised up to 1000x",
+   "No market impact claimed",
+   "100% user owned, per the page",
+   "A mobile app listed as coming soon"
+  ],
+  "who": "Traders already on Hyperliquid who want leverage without moving the order book.",
+  "take": "1000x leverage with no market impact is a synthetic market by design, which means the counterparty risk sits with the protocol rather than an order book. The listing gives it a 44/100 toolhype buzz score and a Tranco rank of #228,648.",
+  "checked": "2026-12-17"
+ },
+ "nod-n8n-io": {
+  "what": "An open-source personal agent with its own computer: it finds leads, drafts posts and reads reports, on your machine and with your approval.",
+  "maker": "n8n (nod.n8n.io), open source under Apache 2.0, with the code at github.com/n8n-io/nod.",
+  "does": [
+   "Runs on your own machine, with approval before it acts",
+   "An inbox with the agent's work: drafts, briefs, reports and artifacts",
+   "Channels and apps, with settings and a studio view",
+   "Installers for the usual platforms, free to download"
+  ],
+  "who": "People who want a general agent that keeps their data local rather than on a vendor's servers.",
+  "take": "It is labelled a research preview, and the Apache 2.0 licence plus local running are the honest parts. The listing reports 7,436 GitHub stars, while the site shows 7,634, so the two counts are from different days.",
+  "checked": "2026-12-17"
+ },
+ "olumino-a-markdown-notes-and-spaced-repetition-app": {
+  "what": "A notes and flashcard app that pairs Markdown notes with spaced repetition, using the FSRS-7 scheduling algorithm.",
+  "maker": "Olumino (olumino.app).",
+  "does": [
+   "Spaced repetition with FSRS-7",
+   "Markdown notes alongside flashcards",
+   "Free decks for medicine and languages",
+   "Classes: one link for students, with a view of who is keeping up",
+   "LaTeX maths, highlighted code and pictures",
+   "Imports and exports Anki, spreadsheets, Quizlet, Markdown and PDF"
+  ],
+  "who": "Students who keep notes and flashcards in separate apps and want them in one place.",
+  "take": "Naming the scheduling algorithm matters: FSRS-7 is a specific, published method rather than a vague claim of smart repetition. The Anki import keeps existing decks usable.",
+  "checked": "2026-12-17"
+ },
+ "uncracked-city-detective-game-where-you-question-llm": {
+  "what": "A detective game set in real cities where you search places, question suspects and catch the lie, with a new case every day.",
+  "maker": "Uncracked City (uncracked.city).",
+  "does": [
+   "A new case daily, plus a weekly cold case nobody has cracked yet",
+   "Suspects are language models that can lie",
+   "Search places, question suspects, write the report",
+   "Plays in the browser on phone or computer, with apps on the App Store and Google Play",
+   "Free with no download for the browser version",
+   "Interface in English, French, Spanish, German, Italian and Portuguese"
+  ],
+  "who": "People who like deduction games and want a short daily one.",
+  "take": "A daily case plus a weekly one nobody has solved gives both a habit and a challenge. Suspects that can lie is the mechanic everything else rests on.",
+  "checked": "2026-12-17"
+ },
+ "analysis-of-hacker-news-predictions-since-2008": {
+  "what": "A ledger of what Hacker News predicted would happen since 2008, and what actually did, graded against public sources.",
+  "maker": "HN Predictions (hnpredictions.com), last updated 13 December 2026.",
+  "does": [
+   "674 prediction threads archived",
+   "14,252 measurable forecasts extracted",
+   "5,843 matured claims graded against public sources",
+   "41.2% came true cleanly",
+   "686 recurring topic clusters, with a leaderboard, decades and categories"
+  ],
+  "who": "People who want to check whether the tech consensus was right, with the receipts.",
+  "take": "The numbers are the product and they are stated precisely, including the unflattering one: 41.2% came true cleanly. The pending page separates what has not matured yet from what failed.",
+  "checked": "2026-12-17"
+ },
+ "fast-anything": {
+  "what": "A performance command line tool that profiles the run, tests fixes in a private copy, and shows the diff, the time saved and the memory cost.",
+  "maker": "EL4CTEO on GitHub, with a site at fastanything.com.",
+  "does": [
+   "Takes the command that feels slow and profiles the run",
+   "Fixes the slow part, described as the 5% that matters, rather than rewriting the app",
+   "Tests each fix in a private copy before showing it",
+   "Reports the diff, time saved and memory cost",
+   "Lets you keep your language or compare a port",
+   "Installs with npm"
+  ],
+  "who": "Developers told to rewrite a service in Rust who would rather fix the slow part.",
+  "take": "The pitch is aimed straight at the rewrite instinct, and testing in a private copy with a measured diff is the right way to make that argument checkable. The listing reports 7,297 GitHub stars.",
+  "checked": "2026-12-17"
+ },
+ "understanding-fat16": {
+  "what": "An interactive explainer for FAT16 that borrows the look of a Windows 95 disk defragmenter, so the filesystem is taught through a cluster map you watch work.",
+  "maker": "Published at fat16.asciitweezers.com by Ascii Tweezers.",
+  "does": [
+   "Frames the lesson as the Defrag Drive C: screen, with a cluster map, legend and status line",
+   "Walks through FAT16 mechanics step by step",
+   "Keyboard driven: press any key to continue, Esc to stop",
+   "Built so a screen reader meets the title, the line under it and the button"
+  ],
+  "who": "People who learn better from a working picture than from a specification.",
+  "take": "The defragmenter is a good teaching device because the cluster map is exactly what FAT16 is. The accessibility work in the markup is a detail most explainers skip.",
+  "checked": "2026-12-17"
+ },
+ "unkernel": {
+  "what": "A real Linux kernel compiled to WebAssembly, so it runs inside the browser.",
+  "maker": "unkernel.dev; the code is open source and the listing reports 7,279 GitHub stars.",
+  "does": [
+   "A Linux kernel compiled to WebAssembly",
+   "Runs in the browser",
+   "Not stated further; the page is JavaScript-only and returned only its boot text"
+  ],
+  "who": "People interested in running systems software in a browser tab.",
+  "take": "The page could not be read as text, so this rests on the listing: 127 Hacker News points on 12 November and a Tranco rank of #1,764,345. Boot time and what you can actually do inside it are not verified.",
+  "checked": "2026-12-17"
+ },
+ "uberblok": {
+  "what": "An interactive museum of ZFS, room by room: each room takes one idea, shows it in a figure you can operate, and quotes the OpenZFS code that implements it.",
+  "maker": "Uberblok (uberblok.storagebits.workers.dev), with the source on GitHub and the page in English, French and Spanish.",
+  "does": [
+   "Rooms that each take one idea about how ZFS survives crashes, failing disks and interrupted writes",
+   "Operable figures rather than static diagrams",
+   "Quotes the OpenZFS source implementing each idea",
+   "A history section and a section on why it was built"
+  ],
+  "who": "People who run ZFS and want the guarantees rather than a list of commands.",
+  "take": "Pairing every figure with the exact source excerpt is what makes it checkable rather than another blog post about ZFS.",
+  "checked": "2026-12-17"
+ },
+ "hn-match-maker": {
+  "what": "AI matching between Hacker News Who is Hiring posts and Who Wants to Be Hired candidates, with every match pre-scored and broken down by signal.",
+  "maker": "HN Match (hnmatchmaker.com).",
+  "does": [
+   "Matches job postings against candidates from the monthly Hacker News threads",
+   "Pre-scores every match and breaks it down by signal",
+   "Separate browse views for jobs and candidates",
+   "A method page explaining how scoring works",
+   "September 2026 data: 151 jobs and 540 candidates"
+  ],
+  "who": "Candidates and hiring teams who already use the Hacker News threads and want them ranked.",
+  "take": "Publishing the counts and a method page is the honest way to present a matching tool; the scores are its own, not an outside benchmark.",
+  "checked": "2026-12-17"
+ },
+ "laya-mlx": {
+  "what": "A native MLX runtime for Laya typed decision models, reported at 7 to 14 milliseconds on short runs.",
+  "maker": "Published on PyPI as laya-mlx; the listing reports 7,155 GitHub stars.",
+  "does": [
+   "An MLX runtime for Laya typed decision models",
+   "Built for Apple silicon through MLX",
+   "Short-run latency of 7 to 14 ms, per the listing"
+  ],
+  "who": "Developers running typed decision models locally on a Mac.",
+  "take": "The PyPI page could not be read because of a client challenge, so the latency figure comes from the listing and is not independently verified. The scope is narrow, MLX only, which is worth knowing before adopting.",
+  "checked": "2026-12-17"
+ },
+ "wonderhop": {
+  "what": "A free daily survey game: four games a day of seven questions each, where you guess the most common answer, or the rarest.",
+  "maker": "Wonderhop (wonderhop.io), served in several languages.",
+  "does": [
+   "Four games a day, seven questions each, 30 to 40 seconds a question",
+   "Four modes: most common answer, rarest, oldest and most recent",
+   "No account needed"
+  ],
+  "who": "People who want a short daily game without signing up.",
+  "take": "Getting four different questions out of one survey dataset, most common, rarest, oldest and newest, is a neat way to make a small amount of data go further.",
+  "checked": "2026-12-17"
+ },
+ "mailaccess": {
+  "what": "An email OSINT tool: one address in, and it reports the person, the accounts behind it, breaches, DNS and open-web findings, showing how each one was found.",
+  "maker": "MailAccess (mailaccess.pro), open source under MIT with about 1.9k stars on GitHub.",
+  "does": [
+   "A full report on any email address, free and with no card",
+   "Breaches, social accounts, DNS and open-web findings",
+   "Shows how each finding was obtained",
+   "A pentest recon mode and a tier for agencies"
+  ],
+  "who": "Security researchers and agencies doing authorised reconnaissance.",
+  "take": "Showing the provenance of each finding is what makes an OSINT tool checkable instead of magic. Running it on addresses you have no permission to investigate is a legal question the tool does not address.",
+  "checked": "2026-12-17"
+ },
+ "proton-drive-for-linux": {
+  "what": "Mounts Proton Drive on Linux as a FUSE filesystem, so the files can be used like any other directory.",
+  "maker": "khaosdoctor, published as documentation for proton-drive-linux-fs.",
+  "does": [
+   "A FUSE filesystem for Proton Drive on Linux",
+   "A tray application and configuration",
+   "Documented install, usage, troubleshooting and FAQ",
+   "A status section saying what works"
+  ],
+  "who": "Linux users who pay for Proton Drive and want it in their file manager.",
+  "take": "FUSE is the pragmatic route for a service with no official Linux client, and the docs carry a status section, which is where to check before relying on it for real files.",
+  "checked": "2026-12-17"
  }
 }
