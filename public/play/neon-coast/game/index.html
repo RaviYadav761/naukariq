@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v316";</script>
+<script>window.NC_VERSION="v324";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -39,6 +39,7 @@ const BlobShadow = (() => {
     depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2
   });
   return {
+    geo, mat,
     make(sx, sz, y) {
       const m = new T.Mesh(geo, mat);
       m.rotation.x = -Math.PI / 2;
@@ -340,11 +341,23 @@ function superBoxGeo(w, h, d, n, seg) {
 /* every box in the game goes through Cache.geoBox, so rounding it here
    rounds the cars, the people, the furniture and the props in one go */
 const __plainBox = Cache.geoBox.bind(Cache);
+/* A BoxGeometry carries six material groups, one per face, so every box drawn
+   with a SINGLE material still costs six draw calls. Nothing in the game hands
+   a box a material array, so the six groups are pure overhead: collapse them
+   into one. This alone is worth thousands of draw calls across the city. */
+function __oneGroup(g) {
+  if (g.groups && g.groups.length > 1) {
+    const n = g.index ? g.index.count : g.attributes.position.count;
+    g.clearGroups();
+    g.addGroup(0, n, 0);
+  }
+  return g;
+}
 Cache.geoBox = function (w, h, d) {
   const lo = Math.min(w, h, d), hi = Math.max(w, h, d);
   /* thin slivers (glass, paint, wires) and huge slabs stay plain: rounding
      them costs triangles and shows nothing */
-  if (lo < 0.05 || hi > 9) return __plainBox(w, h, d);
+  if (lo < 0.05 || hi > 9) return __oneGroup(__plainBox(w, h, d));
   const seg = window.__LOW ? 5 : 6;
   const n = lo / hi > 0.55 ? 0.62 : 0.42;
   const k = `r${w.toFixed(3)}_${h.toFixed(3)}_${d.toFixed(3)}_${seg}_${n}`;
@@ -8569,8 +8582,105 @@ function charMat(color, rough = 0.8) {
   return m;
 }
 
+/* ---- part merge ----------------------------------------------------------
+   A pedestrian is built from ~45 little meshes (pelvis, chest, waist, neck,
+   head parts, two arms of five, two legs of three), and every one of them is a
+   draw call. The animation only ever rotates GROUPS (shoulder, elbow, fingers,
+   hip, knee), never the leaf meshes, so the leaves inside a group can be baked
+   into one vertex-coloured mesh without touching the rig.
+   Off by ?pedmerge=0 in the URL, so a bad bake can be switched off in the live
+   game without a rebuild. */
+const __PED_MERGE_OFF = (() => {
+  try { return /(?:^|[?&])pedmerge=0/.test(location.search); } catch (e) { return false; }
+})();
+const PedBakeMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, __skipTex: true });
+
+function bakeLeafMeshes(group) {
+  if (!group) return null;
+  const leaves = group.children.filter((c) => c.isMesh);
+  if (leaves.length < 2) return null;
+  const pos = [], nor = [], col = [];
+  const m = new T.Matrix4();
+  for (const leaf of leaves) {
+    const src = leaf.geometry.index ? leaf.geometry.toNonIndexed() : leaf.geometry.clone();
+    /* leaf -> group transform, composed from the local matrices */
+    m.identity();
+    const chain = [];
+    let o = leaf;
+    while (o && o !== group) { chain.push(o); o = o.parent; }
+    for (let i = chain.length - 1; i >= 0; i--) { chain[i].updateMatrix(); m.multiply(chain[i].matrix); }
+    src.applyMatrix4(m);
+    const p = src.attributes.position.array;
+    const n = src.attributes.normal ? src.attributes.normal.array : null;
+    const c = (leaf.material && leaf.material.color) ? leaf.material.color : { r: 1, g: 1, b: 1 };
+    for (let i = 0; i < p.length; i += 3) {
+      pos.push(p[i], p[i + 1], p[i + 2]);
+      if (n) nor.push(n[i], n[i + 1], n[i + 2]); else nor.push(0, 1, 0);
+      col.push(c.r, c.g, c.b);
+    }
+    src.dispose();
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+  geo.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  const mesh = new T.Mesh(geo, PedBakeMat);
+  mesh.castShadow = true;
+  for (const leaf of leaves) group.remove(leaf);
+  group.add(mesh);
+  group.userData.__bakedMesh = mesh;
+  group.userData.__bakedLeaves = leaves;
+  return mesh;
+}
+
+/* Bake the WHOLE standing rig into one vertex-coloured mesh: the far-distance
+   stand-in for a pedestrian. A ped beyond ~30 m is 19 draw calls of detail no
+   one can read; this is one. Same silhouette, same colours, no rig. */
+function bakeWholeRig(root) {
+  root.updateMatrixWorld(true);
+  const inv = new T.Matrix4().copy(root.matrixWorld).invert();
+  const m = new T.Matrix4();
+  const pos = [], nor = [], col = [];
+  root.traverse((o) => {
+    if (!o.isMesh || !o.visible) return;
+    const src = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    m.multiplyMatrices(inv, o.matrixWorld);
+    src.applyMatrix4(m);
+    const pa = src.attributes.position.array;
+    const na = src.attributes.normal ? src.attributes.normal.array : null;
+    const c = (o.material && o.material.color) ? o.material.color : { r: 1, g: 1, b: 1 };
+    for (let i = 0; i < pa.length; i += 3) {
+      pos.push(pa[i], pa[i + 1], pa[i + 2]);
+      if (na) nor.push(na[i], na[i + 1], na[i + 2]); else nor.push(0, 1, 0);
+      col.push(c.r, c.g, c.b);
+    }
+    src.dispose();
+  });
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+  geo.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  return geo;
+}
+
+/* Undo a bake so the leaves can be re-baked with new colours. The leaf meshes
+   are never disposed - only their merged copy is - so a wardrobe change can put
+   the rig back together. */
+function unbakeGroup(group) {
+  const mesh = group && group.userData && group.userData.__bakedMesh;
+  if (!mesh) return false;
+  group.remove(mesh);
+  if (mesh.geometry) mesh.geometry.dispose();
+  for (const leaf of group.userData.__bakedLeaves || []) group.add(leaf);
+  delete group.userData.__bakedMesh;
+  delete group.userData.__bakedLeaves;
+  return true;
+}
+
 class Character {
   constructor(opts = {}) {
+    this.mergeParts = !!opts.mergeParts && !__PED_MERGE_OFF;
+    this.farLod = !!opts.farLod;
     this.root = new T.Group();
     this.parts = {};
     this.colors = {
@@ -8582,6 +8692,10 @@ class Character {
     };
     this.hairStyle = opts.hairStyle ?? randi(0, 4);
     this.lowDetail = !!opts.lowDetail;
+    /* lowDetail peds skip shoulders, collar and the whole face; a pedestrian you
+       stand next to still needs eyes, and the part merge folds them into the
+       head cluster, so the face costs no extra draw call */
+    this.face = !!opts.face;
     this.phase = 0;
     this.time = 0;
     this.lean = 0;
@@ -8665,7 +8779,7 @@ class Character {
     skull.position.y = 0.18;
     head.add(skull);
     /* jaw + ears + nose give the silhouette a face */
-    if (!this.lowDetail) {
+    if (!this.lowDetail || this.face) {
       const jaw = new T.Mesh(Cache.geoBox(0.26, 0.07, 0.27), skin);
       jaw.position.set(0, 0.02, 0.005); head.add(jaw);
       const nose = new T.Mesh(Cache.geoBox(0.05, 0.06, 0.05), skin);
@@ -8769,6 +8883,23 @@ class Character {
     P.legL = mkLeg(-1);
     P.legR = mkLeg(1);
 
+    /* one baked mesh per animated cluster: torso, head, each forearm+hand,
+       each finger fan, each shin+foot. Same rig, ~3x fewer draw calls. */
+    if (this.mergeParts) {
+      bakeLeafMeshes(torso);
+      bakeLeafMeshes(head);
+      for (const a of [P.armL, P.armR]) { bakeLeafMeshes(a.elbow); bakeLeafMeshes(a.fingers); }
+      for (const l of [P.legL, P.legR]) { bakeLeafMeshes(l.knee); }
+    }
+
+    /* one-mesh stand-in for the distance: built from the finished standing rig */
+    if (this.farLod) {
+      this.lowMesh = new T.Mesh(bakeWholeRig(root), PedBakeMat);
+      this.lowMesh.castShadow = true;
+      this.lowMesh.visible = false;
+      root.add(this.lowMesh);
+    }
+
     /* shadow blob so the character never looks like it floats */
     if (!this.lowDetail) {
       const blob = new T.Mesh(new T.CircleGeometry(0.42, 12),
@@ -8778,6 +8909,25 @@ class Character {
       root.add(blob);
       P.blob = blob;
     }
+  }
+
+  /* re-bake the clusters after a colour change (the player can still be
+     recoloured through setColor/setHair) */
+  refreshBake() {
+    if (!this.mergeParts) return;
+    const P = this.parts;
+    const groups = [P.torso, P.head];
+    for (const a of [P.armL, P.armR]) if (a) { groups.push(a.elbow, a.fingers); }
+    for (const l of [P.legL, P.legR]) if (l) { groups.push(l.knee); }
+    for (const g of groups) if (g) unbakeGroup(g);
+    for (const g of groups) if (g) bakeLeafMeshes(g);
+  }
+
+  /* far = one baked mesh instead of the whole rig */
+  setFar(far) {
+    if (!this.lowMesh) return;
+    if (this.parts.hips) this.parts.hips.visible = !far;
+    this.lowMesh.visible = far;
   }
 
   applyHair() {
@@ -8801,6 +8951,7 @@ class Character {
         this.hairParts.afro, this.hairParts.tail].forEach((p) => { p.material = m; });
     }
     this.applyHair();
+    this.refreshBake();
   }
 
   setColor(key, color) {
@@ -16788,6 +16939,9 @@ class TrafficSystem {
       /* every pedestrian gets their own build: height, width, skin, clothes, hair */
       const ch = new Character({
         lowDetail: true,
+        mergeParts: true,
+        face: true,
+        farLod: true,
         skin: PED_SKIN[Math.floor(Math.random() * PED_SKIN.length)],
         shirt: PED_SHIRT[Math.floor(Math.random() * PED_SHIRT.length)],
         pants: PED_PANTS[Math.floor(Math.random() * PED_PANTS.length)],
@@ -16842,8 +16996,9 @@ class TrafficSystem {
         const mate = this.peds.length % 2 === 0;
         ped.stand = { x: st.x + (mate ? 0.55 : -0.55), z: st.z, yaw: st.yaw + (mate ? 0.5 : -0.5) };
       }
-      ped.shadow = BlobShadow.make(0.42, 0.30, 0.21);
-      this.group.add(ped.shadow);
+      /* the shadow blob is pooled: one InstancedMesh draws every pedestrian's
+         blob in a single call (was one draw each) */
+      ped.shadowY = 0.21;
       this.group.add(ch.root);
       this.peds.push(ped);
     }
@@ -16863,6 +17018,9 @@ class TrafficSystem {
         for (let k = 0; k < 12; k++) {
           const ch = new Character({
             lowDetail: true,
+            mergeParts: true,
+        face: true,
+        farLod: true,
             skin: PED_SKIN[Math.floor(Math.random() * PED_SKIN.length)],
             shirt: PED_SHIRT[Math.floor(Math.random() * PED_SHIRT.length)],
             pants: PED_PANTS[Math.floor(Math.random() * PED_PANTS.length)],
@@ -16883,13 +17041,13 @@ class TrafficSystem {
             said: 0, lastLine: '',
             cross: { A, B, t: Math.random(), v: rand(0.9, 1.35), alongX, back: Math.random() < 0.5, wait: rand(0, 3) }
           };
-          ped.shadow = BlobShadow.make(0.42, 0.30, 0.045);
-          this.group.add(ped.shadow);
+          ped.shadowY = 0.045;
           this.group.add(ch.root);
           this.peds.push(ped);
         }
       }
     } catch (e) {}
+    this.buildShadowPool();
   }
 
   /* ---- people with a story: each one answers in their own words ---- */
@@ -17046,17 +17204,38 @@ class TrafficSystem {
         p.ch.root.position.set(pos.x, 0.18, pos.z);
         p.ch.root.rotation.y = pos.yaw + (p.dir > 0 ? 0 : Math.PI);
       }
-      if (p.shadow) p.shadow.position.set(pos.x + 0.16, p.shadow.position.y, pos.z + 0.11);
+      if (this.shadowPool) {
+        const i = p.shadowIdx;
+        if (i !== undefined) {
+          this.__dummy = this.__dummy || new T.Object3D();
+          const d = this.__dummy;
+          d.position.set(pos.x + 0.16, p.shadowY || 0.21, pos.z + 0.11);
+          d.rotation.set(-Math.PI / 2, 0, 0);
+          d.scale.set(0.42, 0.30, 1);
+          d.updateMatrix();
+          this.shadowPool.setMatrixAt(i, d.matrix);
+          this.__shadowDirty = true;
+        }
+      }
       /* LOD: a pedestrian you cannot read is not worth skinning every frame.
          far: half rate. very far: frozen and hidden (fog covers the pop). */
       const px = player.pos.x, pz = player.pos.z;
       const d2 = (pos.x - px) * (pos.x - px) + (pos.z - pz) * (pos.z - pz);
       p.lodAcc = (p.lodAcc || 0) + dt;
-      if (d2 > 70 * 70) {
+      /* hide distance is tunable at runtime so the LOD cost can be measured
+         in one page: window.__PEDFAR (default 70 m) */
+      const farD = window.__PEDFAR || 70;
+      if (d2 > farD * farD) {
         if (p.ch.root.visible) p.ch.root.visible = false;
         continue;
       }
       if (!p.ch.root.visible) p.ch.root.visible = true;
+      /* mid-distance: one baked mesh instead of the 19-part rig (the detail is
+         not readable at that range, and it is ~18 draws per pedestrian) */
+      if (p.ch.setFar) {
+        const lod2 = window.__PEDLOD2 || 0;      /* 0 = off; ?pedlod=NN sets it */
+        p.ch.setFar(lod2 > 0 ? d2 > lod2 * lod2 : false);
+      }
       if (d2 > 38 * 38) {
         if (p.lodAcc < 0.1) continue;
         p.lodAcc = 0;
@@ -17065,6 +17244,10 @@ class TrafficSystem {
       }
       p.lodAcc = 0;
       p.ch.animate(dt, moving, 'ground');
+    }
+    if (this.shadowPool && this.__shadowDirty) {
+      this.shadowPool.instanceMatrix.needsUpdate = true;
+      this.__shadowDirty = false;
     }
   }
 
@@ -17102,6 +17285,26 @@ class TrafficSystem {
 
   /* shortest path across the intersection grid, as a list of node centres.
      36 nodes, so a plain BFS is free and it gives the cruiser real corners. */
+  /* one InstancedMesh for every pedestrian's contact shadow: 154 draws -> 1 */
+  buildShadowPool() {
+    const n = this.peds.length;
+    if (!n || !BlobShadow.geo) return;
+    const pool = new T.InstancedMesh(BlobShadow.geo, BlobShadow.mat, n);
+    pool.frustumCulled = false;
+    pool.renderOrder = 2;
+    pool.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    const d = new T.Object3D();
+    for (let i = 0; i < n; i++) {
+      this.peds[i].shadowIdx = i;
+      d.position.set(0, -50, 0);
+      d.updateMatrix();
+      pool.setMatrixAt(i, d.matrix);
+    }
+    pool.instanceMatrix.needsUpdate = true;
+    this.shadowPool = pool;
+    this.group.add(pool);
+  }
+
   pursuitRoute(fromX, fromZ, toX, toZ) {
     const RC = CITY.roadCenters;
     const n = RC.length;
@@ -17444,22 +17647,27 @@ class AnimalSystem {
     const mat = (c) => new T.MeshStandardMaterial({ color: c, roughness: 0.85 });
     const bodyMat = mat(kind.body), bellyMat = mat(kind.belly);
     const s = kind.size;
+    /* body, belly, snout and ears never move relative to the animal, so they go
+       into one baked vertex-coloured mesh (5 draw calls -> 1). Legs and tail keep
+       their own meshes because they swing. */
+    const stat = new T.Group();
+    root.add(stat);
     const body = new T.Mesh(new T.BoxGeometry(0.34 * s, 0.30 * s, 0.72 * s), bodyMat);
     body.position.y = 0.42 * s;
-    root.add(body);
+    stat.add(body);
     const belly = new T.Mesh(new T.BoxGeometry(0.28 * s, 0.10 * s, 0.60 * s), bellyMat);
     belly.position.y = 0.30 * s;
-    root.add(belly);
+    stat.add(belly);
     const head = new T.Mesh(new T.BoxGeometry(0.26 * s, 0.24 * s, 0.28 * s), bodyMat);
     head.position.set(0, 0.55 * s, 0.44 * s);
     root.add(head);
     const snout = new T.Mesh(new T.BoxGeometry(0.14 * s, 0.10 * s, 0.14 * s), bellyMat);
     snout.position.set(0, 0.50 * s, 0.60 * s);
-    root.add(snout);
+    stat.add(snout);
     for (const side of [-1, 1]) {
       const ear = new T.Mesh(new T.BoxGeometry(0.08 * s, 0.12 * s, 0.04 * s), bodyMat);
       ear.position.set(side * 0.08 * s, 0.68 * s, 0.42 * s);
-      root.add(ear);
+      stat.add(ear);
     }
     const legs = [];
     for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
@@ -17472,6 +17680,8 @@ class AnimalSystem {
     tail.position.set(0, 0.48 * s, -0.42 * s);
     tail.rotation.x = -0.5;
     root.add(tail);
+    /* one draw call for the whole static body */
+    if (typeof bakeLeafMeshes === 'function') bakeLeafMeshes(stat);
     root.userData.legs = legs;
     root.userData.tail = tail;
     root.userData.size = s;
@@ -22089,6 +22299,11 @@ class Game {
     this.renderer.toneMappingExposure = 1.05;
     /* count every pass of a frame, not just the last one */
     this.renderer.info.autoReset = false;
+    /* far-pedestrian LOD distance, opt-in: ?pedlod=30 */
+    try {
+      const m = /(?:^|[?&])pedlod=(\d+)/.exec(location.search);
+      if (m) window.__PEDLOD2 = +m[1];
+    } catch (e) {}
     this.renderer.shadowMap.enabled = this.quality.shadow > 0 && !this.isMobile;
     this.renderer.shadowMap.type = T.PCFSoftShadowMap;
     document.body.appendChild(this.renderer.domElement);
@@ -22179,7 +22394,7 @@ class Game {
     this.animals = new AnimalSystem(this.scene, this.city, this.isMobile ? 5 : 9);
 
     /* player */
-    this.character = new Character({ hairStyle: 0, shirt: 0x2f6fd0, pants: 0x2a3550, skin: 0xe8b98f });
+    this.character = new Character({ hairStyle: 0, shirt: 0x2f6fd0, pants: 0x2a3550, skin: 0xe8b98f, mergeParts: true });
     this.shadowCasters(this.character.root, 0.12);
     this.scene.add(this.character.root);
     this.player = new Player(this.character, this.collision);
