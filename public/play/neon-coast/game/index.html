@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v328";</script>
+<script>window.NC_VERSION="v329";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -22318,6 +22318,41 @@ const OfflineRender = (() => {
     const onProgress = opts.onProgress || (() => {});
     const shouldStop = opts.shouldStop || (() => false);
     const useWebCodecs = typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
+    /* optional burned-in text: the frame is copied into a 2D canvas first, the
+       text is drawn there, and the encoder reads that canvas */
+    const ov = opts.overlay && (opts.overlay.title || opts.overlay.subtitle) ? opts.overlay : null;
+    let cap2d = null, capCtx = null;
+    if (ov) {
+      cap2d = document.createElement('canvas');
+      cap2d.width = W; cap2d.height = H;
+      capCtx = cap2d.getContext('2d');
+    }
+    const drawOverlay = () => {
+      if (!capCtx) return null;
+      capCtx.drawImage(cv, 0, 0, W, H);
+      const pad = Math.round(H * 0.06);
+      const big = Math.round(H * 0.062);
+      const small = Math.round(H * 0.036);
+      capCtx.textAlign = 'center';
+      capCtx.textBaseline = 'alphabetic';
+      const cx = W / 2;
+      let y = H - pad;
+      if (ov.subtitle) {
+        capCtx.font = '600 ' + small + 'px system-ui, sans-serif';
+        capCtx.fillStyle = 'rgba(235,245,255,0.92)';
+        capCtx.shadowColor = 'rgba(0,0,0,0.85)'; capCtx.shadowBlur = small * 0.5;
+        capCtx.fillText(ov.subtitle, cx, y);
+        y -= Math.round(small * 1.5);
+      }
+      if (ov.title) {
+        capCtx.font = '800 ' + big + 'px system-ui, sans-serif';
+        capCtx.fillStyle = ov.color || '#ffffff';
+        capCtx.shadowColor = 'rgba(0,0,0,0.9)'; capCtx.shadowBlur = big * 0.5;
+        capCtx.fillText(ov.title, cx, y);
+      }
+      capCtx.shadowBlur = 0;
+      return cap2d;
+    };
     const r = game.renderer;
     const cv = r.domElement;
     const prevW = cv.width, prevH = cv.height;
@@ -22369,7 +22404,8 @@ const OfflineRender = (() => {
            draw here through the same post pipeline the game uses */
         if (game.post && game.post.render) game.post.render(game.scene, game.camera, 1 / fps);
         else r.render(game.scene, game.camera);
-        const frame = new VideoFrame(cv, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
+        const srcCanvas = ov ? drawOverlay() : cv;
+        const frame = new VideoFrame(srcCanvas, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
         encoder.encode(frame, { keyFrame: i % Math.max(1, fps * 2) === 0 });
         frame.close();
         if (i % 5 === 0) { await new Promise((res) => setTimeout(res, 0)); onProgress(i + 1, total); }
@@ -22820,6 +22856,14 @@ class Game {
      Every frame is stepped by a fixed 1/30 s and encoded straight from the
      canvas (WebCodecs, own WebM muxer), so the clip is smooth and exactly the
      requested length no matter how fast the device is. */
+  overlayFromUI() {
+    const t = document.getElementById('ovTitle');
+    const s = document.getElementById('ovSub');
+    const title = t && t.value ? t.value.trim() : '';
+    const subtitle = s && s.value ? s.value.trim() : '';
+    return (title || subtitle) ? { title, subtitle } : null;
+  }
+
   startOfflineRender(w, h, seconds, opts) {
     if (this.rendering) return;
     const key = this.selectedShot || 'streetfollow';
@@ -22828,6 +22872,7 @@ class Game {
     if (!base) return;
     const shot = Object.assign({}, base, { seconds: seconds || 15, fps: 30, w, h, designAspect: w / h });
     const target = (opts && opts.segments) ? opts.segments : shot;
+    const overlay = (opts && opts.overlay) || this.overlayFromUI();
     this.rendering = { cancel: false };
     const wasMuted = this.audio ? !!this.audio.muted : true;
     const inputWas = this.input ? this.input.enabled : true;
@@ -22851,6 +22896,7 @@ class Game {
       this.setPaused(true);
     };
     OfflineRender.render(this, target, {
+      overlay,
       onProgress: (i, n) => {
         const pct = Math.round((i / n) * 100);
         const lab = hud.querySelector('#rnPct'), bar = hud.querySelector('#rnBar');
@@ -22978,6 +23024,7 @@ class Game {
       <div class="row" style="margin-top:8px"><button class="mbtn" id="renderBtn">Render · exact 15 s</button><button class="mbtn" id="renderVertBtn">Render · 9:16</button></div>
       <div class="row" style="margin-top:6px"><span style="font:600 12px system-ui;color:#9fc4d8;align-self:center">Montage:</span><button class="mbtn" id="montBtn15">9:16 · 15 s</button><button class="mbtn" id="montBtn30">9:16 · 30 s</button><button class="mbtn" id="montBtn60">9:16 · 60 s</button></div>
       <p id="montInfo" style="font:600 12px system-ui;color:#9fc4d8;margin:4px 0 0">Press + on 2-3 shots to cut them together.</p>
+      <div class="row" style="margin-top:6px"><input id="ovTitle" placeholder="Title (optional)" style="flex:1;padding:7px 9px;border-radius:8px;border:1px solid #2a3b4d;background:#0d1622;color:#dff;font:600 12px system-ui"><input id="ovSub" placeholder="Subtitle (optional)" style="flex:1;padding:7px 9px;border-radius:8px;border:1px solid #2a3b4d;background:#0d1622;color:#dff;font:600 12px system-ui"></div>
       <p style="font:600 12px system-ui;color:#9fc4d8;margin:6px 0 0">Render writes every frame itself (fixed 30 fps, exact duration), so the file is smooth whatever the machine. How long it takes depends on the phone.</p>
       <h2>Controls</h2>
       <div class="keys">
@@ -24539,7 +24586,7 @@ if (location.protocol.startsWith('http')) {
   document.head.appendChild(mf);
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=49', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 }
