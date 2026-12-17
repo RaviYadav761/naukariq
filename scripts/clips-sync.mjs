@@ -21,6 +21,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { cleanTitle } from './clips-title.mjs';
+import { readFileSync } from 'node:fs';
 
 const ROOT = process.cwd();
 const CLIPS_PATH = path.join(ROOT, 'data', 'clips.json');
@@ -148,12 +150,46 @@ async function saveThumb(url, out) {
   }
 }
 
+// Two posts about the same moment ("Rajinikanth at Dakshineswar" from two accounts) must not
+// become two cards. Cheap token-overlap check, no model needed.
+function titleTokens(t) {
+  return new Set(
+    String(t || '')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length > 2),
+  );
+}
+
+function tooSimilar(a, b) {
+  const A = titleTokens(a);
+  const B = titleTokens(b);
+  if (!A.size || !B.size) return false;
+  let shared = 0;
+  for (const w of A) if (B.has(w)) shared += 1;
+  return shared / (A.size + B.size - shared) >= 0.6;
+}
+
 /* ------------------------------------------------------------------ main */
 
 async function main() {
   const clips = readJson(CLIPS_PATH, { updated: '', items: [] });
   clips.items = Array.isArray(clips.items) ? clips.items : [];
   const seen = new Set(clips.items.flatMap((c) => [c.id, c.source_url]));
+  // A build-time refresh starts from the committed feed, which lags behind what is actually live.
+  // The live page is the real memory of what was already published, so the build passes its URLs in.
+  if (process.env.CLIPS_SEEN_FILE) {
+    try {
+      const extra = JSON.parse(readFileSync(process.env.CLIPS_SEEN_FILE, 'utf8'));
+      if (Array.isArray(extra)) {
+        for (const u of extra) if (u) seen.add(u);
+        log(`seen: ${extra.length} urls from the live page`);
+      }
+    } catch (e) {
+      log(`seen: could not read ${process.env.CLIPS_SEEN_FILE} (${e.message})`);
+    }
+  }
 
   const queue = readJson(QUEUE_PATH, { queue: [] }).queue || [];
   const candidates = queue
@@ -193,6 +229,14 @@ async function main() {
     const youtubeRow = c.kind === 'youtube' || /youtube\.com|youtu\.be/i.test(c.url);
     if (!youtubeRow && (!m.duration || m.duration < MIN_SECONDS)) { log(`skipped (not a video): ${c.title}`); dead.add(c.url); continue; }
 
+    const title = cleanTitle(c.title || m.title);
+    const twin = [...clips.items, ...added].find((x) => tooSimilar(x.title, title));
+    if (twin) {
+      log(`skipped (same moment as "${String(twin.title).slice(0, 40)}")`);
+      dead.add(c.url);
+      continue;
+    }
+
     const base = `${istDate(c.published)}-${c.id}`;
     const thumbName = `${base}.jpg`;
     const thumbOut = path.join(THUMB_DIR, thumbName);
@@ -202,7 +246,7 @@ async function main() {
       id: c.id,
       date: istDate(c.published),
       // the queue's title is the curated Hinglish line; the post's own text is only a fallback
-      title: (c.title || m.title).replace(/\s*#shorts\s*$/i, '').trim().slice(0, 160),
+      title,
       source: c.source,
       source_url: c.url,
       duration: Math.round(m.duration || 0),

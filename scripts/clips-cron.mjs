@@ -371,7 +371,9 @@ function commitAndPush() {
 }
 
 async function main() {
-  if (!process.env.GITHUB_TOKEN) { log('no GITHUB_TOKEN, nothing to do'); return; }
+  // A build-time refresh (CLIPS_NO_PUSH=1) has no token and nothing to push: it writes the feed
+  // into the build tree only.
+  if (!process.env.GITHUB_TOKEN && process.env.CLIPS_NO_PUSH !== '1') { log('no GITHUB_TOKEN, nothing to do'); return; }
   const found = [
     ...(await fromNews()),
     ...(await fromX()),
