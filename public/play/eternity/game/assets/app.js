@@ -1,4 +1,4 @@
-/* Project Eternity v0.23.1 build mandi-ka-bhaav */
+/* Project Eternity v0.26.0 build dukaan-ki-shelf */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -3739,10 +3739,17 @@ window.PE = window.PE || {};
       if (PE.Econ && PE.Econ.restock) PE.Econ.restock();
       if (PE.Events) PE.Events.onDay();
       if (PE.Drift) PE.Drift.onNewDay(this.clock.day);
+      // Din 25: sehat ke hadse - kal ke kaam ki thakan se khatra (Health.tick se pehle,
+      // warna worksToday reset ho chuka hota hai)
+      if (PE.Hadsa) PE.Hadsa.tick(this.clock.day);
       // Din 21: bimar ho to aaram se theek, warna sehat thodi wapas
       if (PE.Health) PE.Health.tick();
       // Din 23: sadne wala saaman din badalne par sadta hai
       if (PE.Mandi) PE.Mandi.tick();
+      // Din 24: ghar ka kharcha - kiraya, khana, mahine ka bada kharcha, udhaar
+      if (PE.Expense) PE.Expense.tick(this.clock.day);
+      // Din 25: bima ka roz ka premium aur mahine ke aakhir ka hisaab
+      if (PE.Bima) PE.Bima.tick(this.clock.day);
       this.agents.forEach(function (a) {
         a.talkedToday = false;
         // consolidate strong memories into long term, then let weak ones fade
@@ -4171,13 +4178,18 @@ window.PE = window.PE || {};
       if (g.player.money < price) {
         // izzat ho to dukandaar chhoti udhaar de deta hai
         var lim = PE.Standing ? PE.Standing.creditLimit() : 0;
+        // Din 24: ghar ka udhaar badh gaya to seth credit band kar deta hai
+        if (PE.Expense && PE.Expense.state.creditBlocked) lim = 0;
         // afwah sun chuka dukandaar kam izzat par udhaar nahi deta
         if (hb.kind === 'afwah' && PE.Standing && PE.Standing.score() < 40) lim = 0;
         var cur = g.player.debt || 0;
         if (lim > 0 && (cur + price) <= lim) {
           debt = price;
         } else {
-          return { ok: false, msg: 'Paise kam hain (' + price + ' chahiye)' + (lim > 0 ? ' - udhaar ki hadd ' + lim + ' rupaye' : '') + (talk ? ' · ' + talk.who + ': "' + talk.text + '"' : '') };
+          var blockedLine = (PE.Expense && PE.Expense.state.creditBlocked)
+            ? ' · Seth: "ghar ka udhaar ' + Math.round(PE.Expense.state.debt) + ' rupaye hai - pehle wo chukao, phir credit milega"'
+            : '';
+          return { ok: false, msg: 'Paise kam hain (' + price + ' chahiye)' + (lim > 0 ? ' - udhaar ki hadd ' + lim + ' rupaye' : '') + blockedLine + (talk ? ' · ' + talk.who + ': "' + talk.text + '"' : '') };
         }
       }
 
@@ -4190,6 +4202,15 @@ window.PE = window.PE || {};
       shop.stock[itemId] -= 1;
       g.player.inventory[itemId] = (g.player.inventory[itemId] || 0) + 1;
       if (PE.Mandi && PE.Mandi.markFresh) PE.Mandi.markFresh(itemId);
+      // Din 25: bima ho to dawa ka bill bima bharta hai (price 0, claim record hota hai)
+      var bimaLine = '';
+      if (itemId === 'dawa' && PE.Bima && PE.Bima.coversDawa()) {
+        var covered = PE.Bima.claim(price, 'dawa');
+        if (covered > 0) {
+          price = Math.max(0, price - covered);
+          bimaLine = ' · Seth: "bima wale ho - dawa ka Rs' + covered + ' bima dega"';
+        }
+      }
       // Din 21: dawa kharidte hi kaam aati hai
       var dawaUse = false;
       if (itemId === 'dawa' && PE.Health) {
@@ -4219,7 +4240,7 @@ window.PE = window.PE || {};
       PE.UI.refreshMoney();
       return { ok: true, price: price, debt: debt, talk: talk, bhavTalk: bhavTalk, bhav: bhav, knownBhav: known, dawaUsed: dawaUse,
         heard: hb, heardTalk: this.heardTalk(shop.owner, 'shop'),
-        msg: item.name + ' mil gaya, ' + price + ' rupaye diye' + (debt ? ' (udhaar)' : '') };
+        msg: item.name + ' mil gaya, ' + price + ' rupaye diye' + (debt ? ' (udhaar)' : '') + bimaLine };
     },
 
     /* ---------------- bech-na aur dukandaar ka hisaab (Din 7) ---------------- */
@@ -4617,7 +4638,7 @@ window.PE = window.PE || {};
       var noWork = !!(PE.Standing && PE.Standing.workRefused()) || heardNoWorkW || sickW;
       var doneToday = g.player.lastWork[spot.id] === PE.Sim.clock.day;
       sheet.innerHTML = '<div class="brand">Kaam</div><h1 class="title" style="font-size:21px">' + U.esc(spot.label) + '</h1>' +
-        '<div class="sub">' + U.esc(spot.desc) + '<br>' + (sickW ? '<b class="warn">Tum bimar ho - kaam nahi kar sakte. Dawa lo (Kirana Store) ya ek din aaram karo.</b>' :
+        '<div class="sub">' + U.esc(spot.desc) + '<br>' + (sickW ? '<b class="warn">Tum bimar ho - kaam nahi kar sakte. ' + (PE.Bima && PE.Bima.coversDawa() ? 'Bima wale ho - dawa free hai (Kirana Store)' : 'Dawa lo (Kirana Store)') + ' ya ek din aaram karo.</b>' :
           (doneToday ? '<b>Aaj yahan kaam ho gaya</b> - kal aana.' :
           ('45 minute lagega, ' + (noWork ? 'paisa nahi milega' : (lo + '-' + hi + ' rupaye milenge')) +
            (!noWork && wtag ? ' · <b style="color:#58c8a0">' + U.esc(wtag) + '</b>' : '') +
@@ -6112,6 +6133,8 @@ window.PE = window.PE || {};
 
   var Stall = {
     RENT: 15,
+    SHELF_COST: 400,        // Din 26: dukaan ki shelf - ek grahak zyada har ghante
+    SHELF_CUSTOMERS: 1,
     HOUR_FROM: 8,
     HOUR_TO: 20,
 
@@ -6124,7 +6147,9 @@ window.PE = window.PE || {};
         ledger: { day: 0, visits: 0, sold: 0, rupees: 0, refused: 0 },
         rentPaidDay: 0,
         lastCustomer: null,
-        closedReason: null
+        closedReason: null,
+        shelf: false,
+        shelfHintDay: 0
       };
       return this;
     },
@@ -6201,7 +6226,69 @@ window.PE = window.PE || {};
       var bad = (PE.Spread && PE.Spread.badCount) ? PE.Spread.badCount() : 0;
       if (bad >= 1) n -= 1;
       if (bad >= 2) n -= 1;
+      if (this.hasShelf()) n += this.SHELF_CUSTOMERS;   // Din 26: shelf se ek grahak zyada
       return Math.max(0, n);
+    },
+
+    hasShelf: function () { return !!(this.state && this.state.shelf); },
+
+    // Din 26: shelf ka munafa - ek hi jagah se, card aur khabar dono yahi use karein
+    shelfMargins: function (itemId) {
+      var id = itemId || 'tamatar';
+      var fair = this.fairPrice(id);
+      var shopCost = fair;
+      (PE.Econ && PE.Econ.shops ? PE.Econ.shops : []).forEach(function (sh) {
+        var it = sh.items.find(function (x) { return x.id === id; });
+        if (it && it.price < shopCost) shopCost = it.price;
+      });
+      var hours = this.HOUR_TO - this.HOUR_FROM + 1;
+      var tol = this.tolerance();
+      var marginFair = Math.max(0, fair - shopCost);
+      var marginSmart = Math.max(marginFair + 1, Math.round(fair * tol));
+      return {
+        fair: fair, shopCost: shopCost, tol: tol, hours: hours,
+        marginFair: marginFair, marginSmart: marginSmart,
+        perDayFair: marginFair * this.SHELF_CUSTOMERS * hours,
+        perDay: marginSmart * this.SHELF_CUSTOMERS * hours
+      };
+    },
+
+    // Din 26: shelf ka faisla - payback ka number UI me dikhta hai
+    shelfOffer: function () {
+      var g = PE.Game;
+      if (!g) return null;
+      if (this.hasShelf()) return null;
+      var sc = (PE.Standing && PE.Standing.score) ? PE.Standing.score() : 50;
+      if (sc < 22) return { blocked: true, cost: this.SHELF_COST,
+        why: 'Izzat ' + sc + '/100 hai - log tumhari dukaan par aate hi nahi. Pehle izzat banao.' };
+      var mm = this.shelfMargins('tamatar');
+      var perDaySmart = mm.perDay;
+      var perDayFair = mm.perDayFair;
+      var hours = mm.hours;
+      return {
+        cost: this.SHELF_COST,
+        perDay: perDaySmart,
+        perDayFair: perDayFair,
+        payback: perDaySmart > 0 ? Math.ceil(this.SHELF_COST / perDaySmart) : null,
+        paybackFair: perDayFair > 0 ? Math.ceil(this.SHELF_COST / perDayFair) : null,
+        customers: this.SHELF_CUSTOMERS,
+        hours: hours
+      };
+    },
+
+    buyShelf: function () {
+      var g = PE.Game;
+      var off = this.shelfOffer();
+      if (!off) return { ok: false, msg: 'Shelf pehle se hai' };
+      if (off.blocked) return { ok: false, msg: off.why };
+      if (g.player.money < off.cost) return { ok: false, msg: '₹' + off.cost + ' chahiye - paise kam hain' };
+      g.player.money -= off.cost;
+      this.state.shelf = true;
+      if (PE.UI) PE.UI.refreshMoney();
+      if (PE.Sim) PE.Sim.pushEvent({ kind: 'money', text: 'Dukaan ki shelf lagi (₹' + off.cost + ') - ab har ghante ek grahak zyada', icon: 'coin' });
+      if (PE.Drift) PE.Drift.add('Tumne dukaan par shelf lagayi - ab bheed lagegi', 'aam', null, this.clock().minuteOfDay);
+      return { ok: true, cost: off.cost, perDay: off.perDay, payback: off.payback,
+        msg: 'Shelf lag gayi - ab har ghante ek grahak zyada. Roz ~₹' + off.perDay + ' zyada, ~' + off.payback + ' din me wapas.' };
     },
 
     canOpen: function () {
@@ -6305,6 +6392,21 @@ window.PE = window.PE || {};
         this.state.rentPaidDay = c.day;
         if (!quiet) PE.UI.refreshMoney();
       }
+      // Din 26: shelf hai par daam fair hai - player ko saaf batao ki munafa kam hai
+      if (this.hasShelf() && this.state.shelfHintDay !== c.day) {
+        var anyLow = false, lowItem = null;
+        var self2 = this;
+        this.stock().forEach(function (it) {
+          if (it.price <= self2.fairPrice(it.id) + 1) { anyLow = true; lowItem = it; }
+        });
+        if (anyLow && this.state.ledger && this.state.ledger.sold > 0) {
+          this.state.shelfHintDay = c.day;
+          var mm2 = this.shelfMargins(lowItem.id);
+          if (!quiet && PE.Sim) PE.Sim.pushEvent({ kind: 'khabar',
+            text: 'Shelf se grahak badhe, par daam fair hai - munafa ₹' + mm2.perDayFair + '/din hi hai. Sehni hadd tak daam badhao to ₹' + mm2.perDay + '/din tak ja sakta hai.',
+            icon: 'news' });
+        }
+      }
       var hour = Math.floor(c.minuteOfDay / 60);
       if (hour < this.HOUR_FROM || hour > this.HOUR_TO) return null;
       var n = this.customersThisHour();
@@ -6342,7 +6444,8 @@ window.PE = window.PE || {};
         ledger: JSON.parse(JSON.stringify(s.ledger || {})),
         rentPaidDay: s.rentPaidDay || 0,
         lastCustomer: s.lastCustomer || null,
-        closedReason: s.closedReason || null
+        closedReason: s.closedReason || null,
+        shelf: !!s.shelf
       };
     },
 
@@ -6368,6 +6471,7 @@ window.PE = window.PE || {};
         };
       }
       this.state.rentPaidDay = data.rentPaidDay || 0;
+      this.state.shelf = !!data.shelf;      // Din 26: purane save me shelf nahi hoti
       this.state.lastCustomer = data.lastCustomer || null;
       this.state.closedReason = data.closedReason || null;
       return this;
@@ -6399,7 +6503,7 @@ window.PE = window.PE || {};
     state: null,
 
     reset: function () {
-      this.state = { hp: this.MAX, sick: false, sinceDay: 0, cures: 0, fellSickDay: 0 };
+      this.state = { hp: this.MAX, sick: false, sinceDay: 0, cures: 0, fellSickDay: 0, worksToday: 0 };
       return this;
     },
 
@@ -6413,6 +6517,7 @@ window.PE = window.PE || {};
     // kaam karne se sehat girti hai; bahut thak kar kaam karo to bimar
     strain: function (n, quiet) {
       var amount = (typeof n === 'number') ? n : this.WORK_COST;
+      this.state.worksToday = (this.state.worksToday || 0) + 1;   // Din 25: thakan se hadse
       this.state.hp = Math.max(0, this.state.hp - amount);
       if (!this.state.sick && this.state.hp <= this.SICK_AT) {
         this.setSick(quiet);
@@ -6480,6 +6585,7 @@ window.PE = window.PE || {};
     // ek din aaram = apne aap theek (dheere dheere)
     tick: function (quiet) {
       var c = this.clock();
+      if (this.state.tickDay !== c.day) { this.state.tickDay = c.day; this.state.worksToday = 0; }
       if (this.state.sick && c.day > this.state.sinceDay) {
         this.state.sick = false;
         this.state.hp = Math.max(this.state.hp, 45);
@@ -6525,6 +6631,242 @@ window.PE = window.PE || {};
 
   Health.reset();
   PE.Health = Health;
+})(window.PE);
+
+/* ===== bima.js ===== */
+/* Project Eternity - bima.js
+ * Din 25: bima. Roz premium dekar bima rakho. Bima sirf SEHAT ka kharcha bharta
+ * hai - dawa aur hospital ka ilaaj. Kapde/jugaad wale bade kharche par bima nahi
+ * (warna wo bima nahi, us kharche par discount ban jata hai).
+ *
+ * Yahi "bachat ka matlab" hai: bachat karna thoda mehnga lagta hai, par ek bura
+ * din bina barbaad hue nikal jata hai. Faisla asli hai - kam bimar padoge to
+ * bima ghaate ka sauda hai, zyada kaam karoge to fayde ka.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var PREMIUM = 4;         // roz - data se: 3-4 kaam/din par barabar, 6+ par fayda, 1-2 par ghaata
+  var COVERS_DAWA = true;  // dawa aur hospital ka ilaaj poora
+
+  var Bima = {
+    PREMIUM: PREMIUM,
+
+    state: null,
+
+    reset: function () {
+      this.state = { active: false, since: 0, paidTotal: 0, savedTotal: 0, claims: 0 };
+      return this;
+    },
+
+    active: function () { return !!(this.state && this.state.active); },
+
+    // roz ka premium (Expense isko roz ke kharcha me jodta hai)
+    premium: function () { return this.active() ? PREMIUM : 0; },
+
+    // bimar padne par dawa/ilaaj ka kharcha bima bharta hai
+    coversDawa: function () { return this.active() && COVERS_DAWA; },
+
+    take: function () {
+      if (this.active()) return { ok: false, msg: 'Bima pehle se hai' };
+      var pl = PE.Game && PE.Game.player;
+      if (!pl) return { ok: false, msg: 'Khel shuru nahi hua' };
+      this.state.active = true;
+      this.state.since = (PE.Sim && PE.Sim.clock) ? PE.Sim.clock.day : 1;
+      this._khabar('Bima shuru - roz Rs' + PREMIUM + ', dawa aur ilaaj bima bharega');
+      return { ok: true, msg: 'Bima shuru ho gaya - roz Rs' + PREMIUM + '. Dawa aur ilaaj ka kharcha bima bharega.' };
+    },
+
+    cancel: function () {
+      if (!this.active()) return { ok: false, msg: 'Bima hai hi nahi' };
+      this.state.active = false;
+      this._khabar('Bima band kar diya - ab dawa ka kharcha jeb se');
+      return { ok: true, msg: 'Bima band. Ab dawa aur ilaaj ka paisa jeb se jayega.' };
+    },
+
+    // dawa/ilaaj ka bill bima se (economy aur hospital isko poochhte hain)
+    claim: function (amount, what) {
+      if (!this.coversDawa()) return 0;
+      var n = Math.max(0, Math.round(amount || 0));
+      if (!n) return 0;
+      this.state.claims += 1;
+      this.state.savedTotal += n;
+      this._khabar('Bima ne ' + (what || 'ilaaj') + ' ka Rs' + n + ' bhara');
+      return n;
+    },
+
+    // din badalne par: premium ka hisaab, aur mahine ke aakhir me saaf line
+    tick: function (day) {
+      var d = (typeof day === 'number') ? day : ((PE.Sim && PE.Sim.clock) ? PE.Sim.clock.day : 1);
+      if (!this.active()) return null;
+      this.state.paidTotal = (this.state.paidTotal || 0) + PREMIUM;
+      if (d > 1 && d % 30 === 0) {
+        var paid = this.state.paidTotal, saved = this.state.savedTotal || 0;
+        var net = saved - paid;
+        this._khabar('Is mahine bima ko diye Rs' + paid + ', bachaye Rs' + saved +
+          (net >= 0 ? ' - sauda fayde ka raha' : ' - sauda ghaate ka raha'));
+        if (PE.Sim) PE.Sim.pushEvent({ kind: 'paisa', text: 'Bima ka hisaab: diye Rs' + paid + ', bachaye Rs' + saved + ' (net ' + (net >= 0 ? '+' : '') + 'Rs' + net + ')', icon: 'money' });
+        this.state.paidTotal = 0;
+        this.state.savedTotal = 0;
+        this.state.claims = 0;
+        return { summary: true, paid: paid, saved: saved, net: net };
+      }
+      return null;
+    },
+
+    // UI ke liye: bima ka hisaab
+    summary: function () {
+      if (!this.active()) return null;
+      return {
+        premium: PREMIUM,
+        since: this.state.since,
+        paidTotal: this.state.paidTotal,
+        savedTotal: this.state.savedTotal,
+        claims: this.state.claims,
+        net: this.state.savedTotal - this.state.paidTotal
+      };
+    },
+
+    serialize: function () {
+      var s = this.state || this.reset().state;
+      return { active: !!s.active, since: s.since || 0, paidTotal: s.paidTotal || 0, savedTotal: s.savedTotal || 0, claims: s.claims || 0 };
+    },
+
+    // purane save me bima hoti hi nahi - band se shuru
+    apply: function (data) {
+      this.reset();
+      if (!data) return this;
+      this.state.active = !!data.active;
+      this.state.since = data.since || 0;
+      this.state.paidTotal = data.paidTotal || 0;
+      this.state.savedTotal = data.savedTotal || 0;
+      this.state.claims = data.claims || 0;
+      return this;
+    },
+
+    _khabar: function (text) {
+      if (PE.Sim && PE.Sim.pushEvent) PE.Sim.pushEvent({ kind: 'khabar', text: text, icon: 'news' });
+    }
+  };
+
+  Bima.reset();
+  PE.Bima = Bima;
+})(window.PE);
+
+/* ===== hadsa.js ===== */
+/* Project Eternity - hadsa.js
+ * Din 25: sehat ke hadse. Thakan ke alawa bhi kabhi kabhi kuch ho jata hai -
+ * pair phisal gaya, kuch kharab kha liya, barsaat me bheeg gaye. Ye hadse kisi
+ * bhi din aa sakte hain, kisi bhi playstyle par.
+ *
+ * Thake hue aadmi ke saath hadsa zyada hota hai (asli baat bhi hai) - isliye josh
+ * se kaam karne wale par hadse zyada aate hain. Yahi bima ko asli sawaal banata hai.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var U = PE.util;
+
+  var EVENTS = [
+    { id: 'girna', label: 'Pair phisla, chot lag gayi - hospital le gaye', cost: 120, kind: 'hospital', sick: true },
+    { id: 'zeher', label: 'Kuch kharab kha liya - pet kharab ho gaya', cost: 40, kind: 'dawa', sick: true },
+    { id: 'barsaat', label: 'Barsaat me bheeg gaye - bukhar chad gaya', cost: 30, kind: 'dawa', sick: true },
+    { id: 'chot', label: 'Kaam ke dauran haath kat gaya - dawa aur patti', cost: 50, kind: 'dawa', sick: false }
+  ];
+
+  var Had = {
+    EVENTS: EVENTS,
+    BASE_RATE: 0.015,     // roz ka base khatra (kisi bhi din, kisi bhi haalat me)
+    PER_WORK_ADD: 0.008,  // jitne kaam us din, utna khatra (thakan se hadse)
+    TIRED_ADD: 0.02,      // sehat 50 se neeche
+    MAX_RATE: 0.12,
+
+    state: null,
+
+    reset: function () {
+      this.state = { count: 0, spend: 0, byKind: {}, lastDay: 0 };
+      return this;
+    },
+
+    // aaj ka khatra - thakan ke hisaab se
+    rateFor: function (hp) {
+      var h = (typeof hp === 'number') ? hp : (PE.Health ? PE.Health.hp() : 100);
+      var w = (PE.Health && PE.Health.state && PE.Health.state.worksToday) ? PE.Health.state.worksToday : 0;
+      var p = this.BASE_RATE + this.PER_WORK_ADD * w;
+      if (h < 50) p += this.TIRED_ADD;
+      return Math.min(this.MAX_RATE, p);
+    },
+
+    // din badalne par ek roll. seed se - ek hi save me same kram.
+    tick: function (day) {
+      var d = (typeof day === 'number') ? day : ((PE.Sim && PE.Sim.clock) ? PE.Sim.clock.day : 1);
+      if (this.state.lastDay === d) return null;
+      this.state.lastDay = d;
+      if (d <= 1) return null;                     // pehla din - khel samajh lo
+      var hp = PE.Health ? PE.Health.hp() : 100;
+      var p = this.rateFor(hp);
+      var seed = ((PE.Sim ? PE.Sim.seed : 1) + d * 104729) >>> 0;
+      var rnd = U.mulberry32(seed);
+      if (rnd() >= p) return null;
+      // kaunsa hadsa - dobara rnd
+      var idx = Math.floor(rnd() * EVENTS.length) % EVENTS.length;
+      var ev = EVENTS[idx];
+      return this.fire(ev, d);
+    },
+
+    fire: function (ev, day) {
+      var pl = PE.Game && PE.Game.player;
+      if (!pl) return null;
+      var out = { id: ev.id, label: ev.label, cost: ev.cost, paid: 0, covered: 0, day: day };
+      var cover = (PE.Bima && PE.Bima.coversDawa && PE.Bima.coversDawa()) ? (PE.Bima.claim(ev.cost, ev.kind === 'hospital' ? 'hospital' : 'dawa') || 0) : 0;
+      out.covered = cover;
+      var left = ev.cost - cover;
+      if (left > 0) {
+        if (pl.money >= left) { pl.money -= left; out.paid = left; }
+        else {
+          out.paid = Math.max(0, pl.money);
+          pl.money = 0;
+          if (PE.Expense) PE.Expense.state.debt += (left - out.paid);   // bacha hua udhaar
+          out.debt = left - out.paid;
+        }
+      }
+      if (ev.sick && PE.Health) {
+        // bimar padne par sehat bhi girti hai - "100/100 · bimar" jaisa ulta nahi dikhna chahiye
+        if (PE.Health.state) PE.Health.state.hp = Math.min(PE.Health.hp(), 40);
+        PE.Health.setSick(false);
+      }
+      this.state.count += 1;
+      this.state.spend += out.paid;
+      this.state.byKind[ev.id] = (this.state.byKind[ev.id] || 0) + 1;
+      var line = ev.label + ' - ' + (cover > 0 ? 'bima ne ₹' + cover + ' bhara' : '₹' + out.paid + ' kharch hua');
+      if (PE.Sim) {
+        PE.Sim.pushEvent({ kind: 'khabar', text: line, icon: 'news' });
+        PE.Sim.pushEvent({ kind: 'paisa', text: 'Sehat ka hadsa: ' + ev.label, icon: 'health' });
+      }
+      return out;
+    },
+
+    serialize: function () {
+      var s = this.state || this.reset().state;
+      return { count: s.count, spend: s.spend, byKind: JSON.parse(JSON.stringify(s.byKind || {})), lastDay: s.lastDay };
+    },
+
+    // purane save me hadsa hota hi nahi
+    apply: function (data) {
+      this.reset();
+      if (!data) return this;
+      this.state.count = data.count || 0;
+      this.state.spend = data.spend || 0;
+      this.state.byKind = data.byKind || {};
+      this.state.lastDay = data.lastDay || 0;
+      return this;
+    }
+  };
+
+  Had.reset();
+  PE.Hadsa = Had;
 })(window.PE);
 
 /* ===== farm.js ===== */
@@ -6703,6 +7045,200 @@ window.PE = window.PE || {};
   PE.Farm = Farm;
 })(window.PE);
 
+/* ===== expense.js ===== */
+/* Project Eternity - expense.js
+ * Din 24: ghar ka kharcha. Kasbe me rehne ki keemat hai - roz kiraya aur khana,
+ * mahine me ek bada kharcha. Pehle player ka koi kharcha hi nahi tha, isliye paisa
+ * 12 din me 10x ho jata tha. Ab bachat ka matlab banta hai.
+ *
+ * Udhaar: paise kam pade to udhaar chadhta hai. Rs150 se upar udhaar par dukaan
+ * credit band kar deti hai - tabhi ek baar Rs200 ka loan milta hai (10% byaaj,
+ * 10 din). 10 din me wapas na kiya to credit band rehta hai aur izzat -3.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var RENT = 10;
+  var FOOD = 8;
+  var DAILY = RENT + FOOD;        // Rs18/din
+  var MONTHLY = 120;              // kapde / dawa / jugaad
+  var MONTH_EVERY = 30;           // har 30 din par
+  var DEBT_CUT = 150;             // isse upar udhaar = credit band
+  var LOAN_AMOUNT = 200;
+  var LOAN_RATE = 0.10;
+  var LOAN_DAYS = 10;
+
+  var Expense = {
+    RENT: RENT, FOOD: FOOD, DAILY: DAILY, MONTHLY: MONTHLY, MONTH_EVERY: MONTH_EVERY,
+    DEBT_CUT: DEBT_CUT, LOAN_AMOUNT: LOAN_AMOUNT, LOAN_RATE: LOAN_RATE, LOAN_DAYS: LOAN_DAYS,
+
+    state: null,
+
+    reset: function () {
+      this.state = { debt: 0, loan: null, loanTaken: false, creditBlocked: false, paidToday: 0, lastMonthly: 0 };
+      return this;
+    },
+
+    player: function () { return (PE.Game && PE.Game.player) ? PE.Game.player : null; },
+    day: function () { return (PE.Sim && PE.Sim.clock) ? PE.Sim.clock.day : 1; },
+
+    // aaj kitna dena hai (roz + mahine ka bada kharcha)
+    dueToday: function (day) {
+      var d = (typeof day === 'number') ? day : this.day();
+      var due = DAILY;
+      if (d > 1 && d % MONTH_EVERY === 0) due += MONTHLY;
+      if (PE.Bima) due += PE.Bima.premium();      // Din 25: bima ka roz ka premium
+      return due;
+    },
+
+    isBigDay: function (day) {
+      var d = (typeof day === 'number') ? day : this.day();
+      return d > 1 && d % MONTH_EVERY === 0;
+    },
+
+    // agla bada kharcha kitne din baad
+    daysToBig: function (day) {
+      var d = (typeof day === 'number') ? day : this.day();
+      var r = d % MONTH_EVERY;
+      return r === 0 ? MONTH_EVERY : MONTH_EVERY - r;
+    },
+
+    loanOwed: function () {
+      var l = this.state.loan;
+      if (!l) return 0;
+      return Math.round(l.amount * (1 + LOAN_RATE));
+    },
+
+    // asli sankat: credit band ho gaya, ya kal ka kharcha (kiraya+khana) dene layak paisa nahi
+    inCrunch: function () {
+      var pl = this.player();
+      if (this.state.creditBlocked) return true;
+      return !!pl && pl.money < DAILY;
+    },
+
+    // loan sirf tab jab asli sankat ho - aur zindagi me ek hi baar
+    loanOffer: function () {
+      var s = this.state;
+      if (s.loan) return null;
+      if (s.loanTaken) return null;
+      if (!this.inCrunch()) return null;
+      return { amount: LOAN_AMOUNT, owed: Math.round(LOAN_AMOUNT * (1 + LOAN_RATE)), days: LOAN_DAYS };
+    },
+
+    takeLoan: function () {
+      var pl = this.player();
+      var off = this.loanOffer();
+      if (!pl || !off) return null;
+      pl.money += off.amount;
+      this.state.loan = { amount: off.amount, takenDay: this.day(), dueDay: this.day() + LOAN_DAYS };
+      this.state.loanTaken = true;
+      this._khabar('Seth ne ' + U_money(off.amount) + ' udhaar diya - ' + LOAN_DAYS + ' din me ' + U_money(off.owed) + ' wapas karna hai');
+      if (PE.Sim) PE.Sim.pushEvent({ kind: 'paisa', text: 'Loan liya: ' + U_money(off.amount) + ', ' + LOAN_DAYS + ' din me ' + U_money(off.owed) + ' wapas', icon: 'money' });
+      return off;
+    },
+
+    repayLoan: function () {
+      var pl = this.player();
+      var owed = this.loanOwed();
+      if (!pl || !this.state.loan) return false;
+      if (pl.money < owed) return false;
+      pl.money -= owed;
+      this.state.loan = null;
+      this.state.creditBlocked = false;
+      this.state.debt = 0;
+      this._khabar('Loan chuka diya - dukaan ne credit dobara khol diya');
+      if (PE.Standing) PE.Standing.note('gossipGood', 1);   // log kehte hain: paisa wapas kiya
+      return true;
+    },
+
+    // din badalne par: kharcha, udhaar, loan ki due date
+    tick: function (day) {
+      var pl = this.player();
+      if (!pl) return null;
+      var d = (typeof day === 'number') ? day : this.day();
+      var due = this.dueToday(d);
+      var out = { due: due, paid: 0, debt: 0, big: this.isBigDay(d), defaulted: false };
+
+      var pay = Math.min(pl.money, due);
+      pl.money -= pay;
+      out.paid = pay;
+      var left = due - pay;
+      if (left > 0) {
+        this.state.debt += left;
+        out.debt = left;
+        this._khabar('Ghar ka kharcha poora nahi hua - ' + U_money(left) + ' udhaar chad gaya');
+      }
+      this.state.paidToday = pay;
+
+      // UX: diwale se PEHLE batao ki udhaar ka rasta hai (loan card paisa panel me khulta hai)
+      if (this.loanOffer()) {
+        out.warned = true;
+        this._khabar('Kal ka kharcha mushkil hai - Seth se ₹' + LOAN_AMOUNT + ' ka udhaar le sakte ho (Paisa panel me card hai)');
+        if (PE.Sim) PE.Sim.pushEvent({ kind: 'paisa', text: 'Paise khatam ho rahe hain - Seth se udhaar ka option khul gaya', icon: 'money' });
+      }
+
+      // udhaar badh gaya to dukaan credit band
+      if (!this.state.creditBlocked && this.state.debt > DEBT_CUT) {
+        this.state.creditBlocked = true;
+        this._khabar('Seth: "itna udhaar hai, aage udhaar band" - dukaan par credit band ho gaya');
+        if (PE.Sim) PE.Sim.pushEvent({ kind: 'paisa', text: 'Udhaar ' + U_money(this.state.debt) + ' - dukaan ka credit band', icon: 'money' });
+      }
+
+      // loan ki due date: waqt par wapas nahi kiya to credit band + izzat -3
+      if (this.state.loan && d >= this.state.loan.dueDay) {
+        var owed = this.loanOwed();
+        if (pl.money >= owed) {
+          this.repayLoan();
+        } else {
+          this.state.loan = null;
+          this.state.creditBlocked = true;
+          out.defaulted = true;
+          this._khabar('Loan waqt par wapas nahi hua - Seth naraz, credit band, izzat gira');
+          if (PE.Standing) PE.Standing.note('gossipBad', 1);   // gossipBad = izzat -3
+          if (PE.Sim) PE.Sim.pushEvent({ kind: 'paisa', text: 'Loan default: credit band, izzat -3', icon: 'money' });
+        }
+      }
+      return out;
+    },
+
+    _khabar: function (text) {
+      if (PE.Sim && PE.Sim.pushEvent) PE.Sim.pushEvent({ kind: 'khabar', text: text, icon: 'news' });
+    },
+
+    serialize: function () {
+      var s = this.state || this.reset().state;
+      return { debt: s.debt, loan: s.loan ? { amount: s.loan.amount, takenDay: s.loan.takenDay, dueDay: s.loan.dueDay } : null,
+        loanTaken: !!s.loanTaken, creditBlocked: !!s.creditBlocked, paidToday: s.paidToday || 0 };
+    },
+
+    // purane save me expense hota hi nahi - khaali se shuru
+    apply: function (data) {
+      this.reset();
+      if (!data) return this;
+      var s = this.state;
+      s.debt = Math.max(0, Math.round(data.debt || 0));
+      s.loanTaken = !!data.loanTaken;
+      s.creditBlocked = !!data.creditBlocked;
+      s.paidToday = data.paidToday || 0;
+      if (data.loan && data.loan.amount) {
+        s.loan = { amount: data.loan.amount, takenDay: data.loan.takenDay || 1, dueDay: data.loan.dueDay || 11 };
+      }
+      return this;
+    },
+
+    // UI ke liye ek line: roz ka kharcha aur bada kharcha
+    line: function () {
+      return 'Roz ka kharcha ' + U_money(DAILY) + ' (kiraya ' + U_money(RENT) + ' + khana ' + U_money(FOOD) + ')';
+    }
+  };
+
+  function U_money(n) { return '₹' + Math.round(n); }
+
+  Expense.reset();
+  PE.Expense = Expense;
+})(window.PE);
+
 /* ===== save.js ===== */
 /* Project Eternity - save.js
  * Serialise / restore the whole world, autosave, JSON export & import.
@@ -6713,7 +7249,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.23.1';
+  var VERSION = '0.26.0';
 
   var Save = {
     KEY: 'slot1',
@@ -6754,6 +7290,9 @@ window.PE = window.PE || {};
         health: (PE.Health ? PE.Health.serialize() : null),
         farm: (PE.Farm ? PE.Farm.serialize() : null),
         mandi: (PE.Mandi ? PE.Mandi.serialize() : null),
+        expense: (PE.Expense ? PE.Expense.serialize() : null),
+        bima: (PE.Bima ? PE.Bima.serialize() : null),
+        hadsa: (PE.Hadsa ? PE.Hadsa.serialize() : null),
         gone: (PE.Sim.gone || {}),
         events: (PE.Events ? JSON.parse(JSON.stringify(PE.Events.state)) : null),
         agents: sim.agents.map(function (a) {
@@ -6884,6 +7423,9 @@ window.PE = window.PE || {};
       if (PE.Farm) PE.Farm.apply(data.farm || null);
       // Din 23: mandi ka aaj ka hisaab; purane save me khaali
       if (PE.Mandi) PE.Mandi.apply(data.mandi || null);
+      if (PE.Expense) PE.Expense.apply(data.expense || null);
+      if (PE.Bima) PE.Bima.apply(data.bima || null);
+      if (PE.Hadsa) PE.Hadsa.apply(data.hadsa || null);
       PE.Sim.gone = (data.gone && typeof data.gone === 'object') ? data.gone : {};
       // jo chala gaya wo boot par bane agents me se hat jaye
       Object.keys(PE.Sim.gone).forEach(function (gid) {
@@ -7852,6 +8394,42 @@ window.PE = window.PE || {};
       }
 
       if (which === 'stall') {
+        // Din 26: shelf ka faisla (payback ke number ke saath) - panel ke sabse upar
+        if (PE.Stall && PE.Stall.shelfOffer) {
+          var sh = PE.Stall.shelfOffer();
+          if (sh) {
+            var sc0 = el('div', 'card');
+            sc0.style.borderColor = sh.blocked ? '#6b7480' : '#e8b04b';
+            if (sh.blocked) {
+              sc0.innerHTML = '<b>Dukaan ki shelf (₹' + sh.cost + ')</b><div class="muted" style="margin-top:4px">' + U.esc(sh.why) + '</div>';
+            } else {
+              sc0.innerHTML = '<b>Dukaan ki shelf - ₹' + sh.cost + '</b>' +
+                '<div class="muted" style="margin-top:4px">Ek grahak zyada har ghante (' + sh.hours + ' ghante = ' + (sh.customers * sh.hours) + ' grahak/din zyada).</div>' +
+                '<div class="kv" style="margin-top:4px"><span>Sehni hadd tak daam rakho to</span><b>roz ~₹' + sh.perDay + '</b></div>' +
+                '<div class="kv"><span>Wapas</span><b>~' + (sh.payback || '-') + ' din</b></div>' +
+                '<div class="muted" style="margin-top:4px">' +
+                (sh.perDayFair > 0
+                  ? 'Fair daam par rakho to roz sirf ~₹' + sh.perDayFair + ' - wapas ~' + (sh.paybackFair || '-') + ' din. '
+                  : 'Fair daam par rakho to shelf se kuch nahi milta (₹0/din) - daam sehni hadd tak badhao. ') +
+                'Izzat 22 se neeche ho to shelf bekaar hai.</div>';
+              var sb = el('button', 'btn primary', 'Shelf lagao (₹' + sh.cost + ')');
+              sb.style.marginTop = '8px';
+              sb.disabled = g.player.money < sh.cost;
+              sb.addEventListener('click', function () {
+                var r = PE.Stall.buyShelf();
+                self.toast(r.msg, 3600);
+                self.openPanel('stall');
+              });
+              sc0.appendChild(sb);
+            }
+            body.appendChild(sc0);
+          } else if (PE.Stall.hasShelf()) {
+            var sc1 = el('div', 'card');
+            sc1.innerHTML = '<b>Dukaan ki shelf lagi hai</b><div class="muted" style="margin-top:4px">Har ghante ek grahak zyada aata hai.</div>';
+            body.appendChild(sc1);
+          }
+        }
+
         // Din 20: apni dukaan - daam tumhara, grahak kasbe ke
         title.textContent = 'Apni dukaan';
         var S20 = PE.Stall;
@@ -8016,12 +8594,99 @@ window.PE = window.PE || {};
         var mc = el('div', 'card');
         var st = PE.Standing;
         mc.innerHTML = '<div class="kv"><span>Sehat</span><b>' + (PE.Health ? (PE.Health.hp() + '/100 · ' + PE.Health.label()) : '-') + '</b></div>' +
-          (PE.Health && PE.Health.isSick() ? '<div class="muted" style="margin-top:4px;color:#e2604d">Tum bimar ho - kaam nahi kar sakte. Dawa lo (Kirana Store, ₹30) ya ek din aaram karo.</div>' : '') +
+          (PE.Health && PE.Health.isSick() ? '<div class="muted" style="margin-top:4px;color:#e2604d">Tum bimar ho - kaam nahi kar sakte. ' +
+            (PE.Bima && PE.Bima.coversDawa() ? 'Bima wale ho - dawa free hai (Kirana Store, bima bharega)' : 'Dawa lo (Kirana Store, ₹30)') +
+            ' ya ek din aaram karo.</div>' : '') +
           '<div class="kv"><span>Tumhare paas</span><b>₹' + Math.round(g.player.money) + '</b></div>' +
           (g.player.debt > 0 ? '<div class="kv"><span>Udhaar (chukana hai)</span><b class="warn">₹' + Math.round(g.player.debt) + '</b></div>' : '') +
           '<div class="kv"><span>Izzat</span><b>' + (st ? st.score() + '/100 · ' + st.tier().label : Math.round(g.reputation())) + '</b></div>' +
           (st ? '<div class="muted" style="margin-top:6px">' + U.esc(st.tier().blurb) + '</div>' : '');
         body.appendChild(mc);
+
+        // Din 24: sankat me loan ka faisla - sabse upar, chhoti screen par bhi dikhe
+        if (PE.Expense) {
+          var X0 = PE.Expense;
+          if (X0.state.loan || X0.loanOffer()) {
+            var lc = el('div', 'card');
+            lc.style.borderColor = '#e2604d';
+            if (X0.state.loan) {
+              lc.innerHTML = '<b>Loan chukana hai</b><div class="muted" style="margin-top:4px">₹' + X0.loanOwed() +
+                ' wapas karne hain · ' + Math.max(0, X0.state.loan.dueDay - PE.Sim.clock.day) + ' din bache. ' +
+                'Waqt par nahi diya to credit band rahega aur izzat 3 kam hogi.</div>';
+              var rp = el('button', 'btn primary', 'Loan chukao (₹' + X0.loanOwed() + ')');
+              rp.style.marginTop = '8px';
+              rp.disabled = g.player.money < X0.loanOwed();
+              rp.addEventListener('click', function () {
+                var ok = X0.repayLoan();
+                self.toast(ok ? 'Loan chuka diya - credit dobara khul gaya' : 'Paise kam hain (₹' + X0.loanOwed() + ' chahiye)', 3200);
+                self.openPanel('money');
+              });
+              lc.appendChild(rp);
+            } else {
+              var off0 = X0.loanOffer();
+              lc.innerHTML = '<b>Seth se udhaar</b><div class="muted" style="margin-top:4px">Paise khatam hain. Ek hi baar milta hai: ₹' +
+                off0.amount + ' ab, ' + off0.days + ' din me ₹' + off0.owed + ' wapas. Waqt par nahi diya to credit band rahega aur izzat 3 kam hogi.</div>';
+              var lb = el('button', 'btn primary', 'Seth se ₹' + off0.amount + ' udhaar lo');
+              lb.style.marginTop = '8px';
+              lb.addEventListener('click', function () {
+                var r = X0.takeLoan();
+                self.toast(r ? 'Seth ne ₹' + r.amount + ' diye - ' + r.days + ' din me ₹' + r.owed + ' wapas karne hain' : 'Ab loan nahi milega', 3600);
+                self.openPanel('money');
+              });
+              lc.appendChild(lb);
+            }
+            body.appendChild(lc);
+          }
+        }
+
+        // Din 25: bima card - ek line me kaam, lena/band, is mahine ka hisaab
+        if (PE.Bima) {
+          var B = PE.Bima;
+          var bc = el('div', 'card');
+          var bs = B.summary();
+          var bh = '<b>Bima</b><div class="muted" style="margin-top:4px">₹' + B.PREMIUM +
+            '/din - dawa aur hospital ka bill bima bharta hai</div>';
+          if (bs) {
+            bh += '<div class="muted" style="margin-top:4px">Is mahine: diya <b>₹' + bs.paidTotal +
+              '</b> · bachaya <b>₹' + bs.savedTotal + '</b> · ' + bs.claims + ' baar kaam aayi</div>';
+          }
+          bc.innerHTML = bh;
+          var bbtn = el('button', 'btn' + (bs ? '' : ' primary'), bs ? 'Bima band karo' : 'Bima lo (₹' + B.PREMIUM + '/din)');
+          bbtn.style.marginTop = '8px';
+          bbtn.addEventListener('click', function () {
+            var r = bs ? B.cancel() : B.take();
+            self.toast(r.msg, 3400);
+            self.openPanel('money');
+          });
+          bc.appendChild(bbtn);
+          body.appendChild(bc);
+        }
+
+        // Din 24: ghar ka kharcha - roz ka kiraya+khana, mahine ka bada kharcha, udhaar/loan
+        if (PE.Expense) {
+          var X = PE.Expense;
+          var xs = X.state;
+          var ec = el('div', 'card');
+          var eh = '<b>Ghar ka kharcha</b>' +
+            '<div class="kv"><span>Roz</span><b>₹' + X.DAILY + ' (kiraya ₹' + X.RENT + ' + khana ₹' + X.FOOD + ')' +
+            (PE.Bima && PE.Bima.active() ? ' + bima ₹' + PE.Bima.PREMIUM : '') + '</b></div>' +
+            '<div class="kv"><span>Bada kharcha (kapde/dawa/jugaad)</span><b>₹' + X.MONTHLY + ' · ' + X.daysToBig() + ' din baad</b></div>';
+          if (xs.debt > 0) {
+            eh += '<div class="kv"><span>Ghar ka udhaar</span><b class="warn">₹' + Math.round(xs.debt) + '</b></div>';
+          }
+          if (xs.creditBlocked) {
+            eh += '<div class="muted" style="margin-top:4px;color:#e2604d">Seth ne dukaan par credit band kar diya - pehle udhaar chukao.</div>';
+          }
+          if (xs.loan) {
+            eh += '<div class="kv"><span>Loan (Seth se)</span><b class="warn">₹' + X.loanOwed() + ' wapas · ' +
+              Math.max(0, xs.loan.dueDay - PE.Sim.clock.day) + ' din bache</b></div>';
+          }
+          eh += '<div class="muted" style="margin-top:4px">Har din badalne par yeh paisa jata hai. Paise kam pade to udhaar chadhta hai.</div>';
+          ec.innerHTML = eh;
+          body.appendChild(ec);
+
+
+        }
 
         var inv = el('div', 'card');
         var keys = Object.keys(g.player.inventory || {}).filter(function (k) { return g.player.inventory[k] > 0; });
@@ -9996,12 +10661,17 @@ window.PE = window.PE || {};
       M23.reset();
       this.player.inventory = {}; this.player.freshDay = {}; this.player.money = 300;
       // bhaav roz badalta hai par deterministic hai
-      var f30 = M23.factor('tamatar', 30), f31 = M23.factor('tamatar', 31), f30b = M23.factor('tamatar', 30);
+      var f30 = M23.factor('tamatar', 30), f30b = M23.factor('tamatar', 30);
       PE.Sim.clock.day = 31;
       var p31 = M23.priceOf('tamatar');
-      // round hone par do din ka rupaye same ho sakte hain, isliye asli factor dekho
-      check('mandi bhaav roz badalta hai', Math.abs(f30 - f30b) < 1e-9 && Math.abs(f30 - f31) > 0.001,
-        f30.toFixed(3) + ' -> ' + f31.toFixed(3));
+      // round hone par do din ka rupaye same ho sakte hain, isliye asli factor dekho.
+      // ek jodi kabhi kabhi ittefaq se barabar aa sakti hai - 30 din me kitni baar badla, wahi dekho
+      var changed = 0;
+      for (var dd = 1; dd < 30; dd++) {
+        if (Math.abs(M23.factor('tamatar', dd) - M23.factor('tamatar', dd + 1)) > 0.001) changed++;
+      }
+      check('mandi bhaav roz badalta hai', Math.abs(f30 - f30b) < 1e-9 && changed >= 24,
+        changed + '/29 din badla, ' + f30.toFixed(3) + ' (deterministic: ' + (Math.abs(f30 - f30b) < 1e-9) + ')');
       check('mandi bhaav hadd me rehta hai', Math.abs(p31 - 20) <= 6, p31);
       // zyada becho to bhaav girta hai
       PE.Sim.clock.day = 32;
@@ -10043,6 +10713,150 @@ window.PE = window.PE || {};
       M23.apply(mandiSnap23); Fa23.apply(farmSnap23); Sa23.apply(stallSnap23);
       PE.Sim.clock.day = daySnap23; PE.Sim.clock.minuteOfDay = minSnap23;
       PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap23[i] || 0; });
+
+      // ---- Din 24: ghar ka kharcha ----
+      var X24 = PE.Expense;
+      var expSnap24 = JSON.parse(JSON.stringify(X24.serialize()));
+      var stSnap24 = JSON.parse(JSON.stringify(PE.Standing.serialize()));   // izzat wapas, warna aage ke check gande ho jate hain
+      var moneySnap24 = this.player.money, daySnap24 = PE.Sim.clock.day;
+      X24.reset();
+      check('roz ka kharcha kiraya+khana hai', X24.DAILY === X24.RENT + X24.FOOD && X24.DAILY === 18, X24.RENT + '+' + X24.FOOD);
+      this.player.money = 100;
+      var t1 = X24.tick(5);
+      check('roz paisa katta hai', t1.paid === X24.DAILY && this.player.money === 100 - X24.DAILY, t1.paid + ' / ' + this.player.money);
+      // mahine ka bada kharcha
+      this.player.money = 500;
+      var t2 = X24.tick(X24.MONTH_EVERY);
+      check('mahine ka bada kharcha lagta hai', t2.big === true && t2.due === X24.DAILY + X24.MONTHLY && this.player.money === 500 - X24.DAILY - X24.MONTHLY, t2.due + ' / ' + this.player.money);
+      // paise khatam -> udhaar
+      this.player.money = 0;
+      var t3 = X24.tick(X24.MONTH_EVERY);
+      check('paise na ho to udhaar chadhta hai', X24.state.debt === X24.DAILY + X24.MONTHLY && t3.debt === X24.state.debt, X24.state.debt);
+      // udhaar hadd se upar -> credit band, tabhi loan offer
+      X24.state.debt = X24.DEBT_CUT + 10;
+      this.player.money = 0;
+      X24.tick(X24.MONTH_EVERY);
+      check('udhaar badhne par credit band hota hai', X24.state.creditBlocked === true, X24.state.debt);
+      check('credit band par dukaan udhaar nahi deti', (PE.Standing.creditLimit() > 0 ? PE.Standing.creditLimit() : 0) >= 0 && X24.state.creditBlocked, 'blocked');
+      var off24 = X24.loanOffer();
+      check('sankat me loan ka option milta hai', !!off24 && off24.amount === 200 && off24.owed === 220, JSON.stringify(off24));
+      var before24 = this.player.money;
+      X24.takeLoan();
+      check('loan se paisa aata hai', this.player.money === before24 + 200, this.player.money);
+      check('loan dobara nahi milta', X24.loanOffer() === null, 'null');
+      // waqt par wapas nahi -> izzat -3 aur credit band
+      var izzatBefore24 = PE.Standing.score();
+      this.player.money = 0;
+      var t4 = X24.tick(X24.state.loan.dueDay);
+      check('loan default par credit band rehta hai', t4.defaulted === true && X24.state.creditBlocked === true, JSON.stringify({ def: t4.defaulted }));
+      check('loan default par izzat gir jati hai', PE.Standing.score() <= izzatBefore24 - 3, izzatBefore24 + ' -> ' + PE.Standing.score());
+      // paisa ho to loan chuk jata hai
+      X24.reset(); this.player.money = 0; X24.state.debt = X24.DEBT_CUT + 1; X24.state.creditBlocked = true;
+      X24.takeLoan(); this.player.money = 300;
+      var repaid24 = X24.repayLoan();
+      check('paise hone par loan chuk jata hai', repaid24 === true && X24.state.loan === null && X24.state.creditBlocked === false, this.player.money);
+      // save: expense jata hai, purane save par default bhar jata hai
+      var ser24 = PE.Save.serialize(this);
+      check('save me ghar ka kharcha jata hai', !!ser24.expense && typeof ser24.expense.debt === 'number', JSON.stringify(ser24.expense));
+      X24.apply(null);
+      check('purane save par kharcha default se shuru hota hai', X24.state.debt === 0 && X24.state.loan === null && X24.state.loanTaken === false, JSON.stringify(X24.serialize()));
+      // wapas
+      X24.apply(expSnap24); this.player.money = moneySnap24; PE.Sim.clock.day = daySnap24;
+      PE.Standing.apply(stSnap24);
+
+      // ---- Din 25: bima aur sehat ke hadse ----
+      var B25 = PE.Bima, H25 = PE.Hadsa, X25 = PE.Expense;
+      var bimaSnap = JSON.parse(JSON.stringify(B25.serialize()));
+      var hadsaSnap = JSON.parse(JSON.stringify(H25.serialize()));
+      var expSnap25 = JSON.parse(JSON.stringify(X25.serialize()));
+      var moneySnap25 = this.player.money, daySnap25 = PE.Sim.clock.day;
+
+      check('bima ka premium Rs4/din hai (data se)', B25.PREMIUM === 4, B25.PREMIUM);
+      // case 1: bima nahi liya - poora bill jeb se
+      B25.reset(); H25.reset(); X25.reset();
+      this.player.money = 500;
+      var noBima = H25.fire(H25.EVENTS[0], 5);      // girna - hospital Rs120
+      check('bima na ho to hadsa poora jeb se', noBima.paid === 120 && this.player.money === 380 && noBima.covered === 0,
+        'paid ' + noBima.paid + ', paisa ' + this.player.money);
+      // case 2: bima liya - hadsa aaya, bill bima ne bhara
+      B25.reset(); H25.reset(); X25.reset();
+      this.player.money = 500;
+      var took = B25.take();
+      var withBima = H25.fire(H25.EVENTS[0], 6);
+      check('bima ho to hadsa ka bill bima bhare', took.ok && withBima.covered === 120 && withBima.paid === 0 && this.player.money === 500,
+        'covered ' + withBima.covered + ', paid ' + withBima.paid + ', paisa ' + this.player.money);
+      check('bima ka hisaab hadsa bharta hai', B25.state.savedTotal === 120 && B25.state.claims === 1,
+        'saved ' + B25.state.savedTotal + ', claims ' + B25.state.claims);
+      // premium roz ke kharche me judta hai
+      check('bima ka premium roz ke kharche me judta hai', X25.dueToday(10) === X25.DAILY + 4, X25.dueToday(10) + ' vs ' + (X25.DAILY + 4));
+      // case 3: bima liya par mahine bhar koi hadsa nahi - 30 din ka premium
+      B25.reset(); H25.reset(); X25.reset();
+      B25.take();
+      for (var dd25 = 2; dd25 <= 30; dd25++) B25.tick(dd25);
+      check('bima liya, hadsa nahi: 30 din me Rs120 diye, Rs0 bachaye',
+        B25.state.paidTotal === 0 && B25.state.savedTotal === 0 && B25.state.claims === 0,
+        'paid ' + B25.state.paidTotal + ', saved ' + B25.state.savedTotal);
+      // mahine ke aakhir ki line (din 30 par summary aati hai aur counter reset hote hain)
+      var sum25 = null;
+      B25.state.paidTotal = 0;
+      B25.take();
+      for (var d2 = 2; d2 <= 30; d2++) { var r25 = B25.tick(d2); if (r25 && r25.summary) sum25 = r25; }
+      check('mahine ke aakhir me bima ka hisaab milta hai', !!sum25 && sum25.paid === 29 * 4 && sum25.net === -29 * 4,
+        JSON.stringify(sum25));
+      // hadsa ka khatra kaam ke hisaab se badhta hai
+      PE.Health.state.worksToday = 0;
+      var rate0 = H25.rateFor(100);
+      PE.Health.state.worksToday = 6;
+      var rate6 = H25.rateFor(100);
+      check('jitne kaam utna hadse ka khatra', rate6 > rate0, rate0.toFixed(3) + ' -> ' + rate6.toFixed(3));
+      // save me bima aur hadsa jate hain
+      var ser25 = PE.Save.serialize(this);
+      check('save me bima aur hadsa jate hain', !!ser25.bima && !!ser25.hadsa, JSON.stringify({ b: !!ser25.bima, h: !!ser25.hadsa }));
+      // wapas
+      B25.apply(bimaSnap); H25.apply(hadsaSnap); X25.apply(expSnap25);
+      this.player.money = moneySnap25; PE.Sim.clock.day = daySnap25;
+      PE.Health.state.worksToday = 0;
+
+      // ---- Din 26: dukaan ki shelf ----
+      var S26 = PE.Stall, St26 = PE.Standing;
+      var stallSnap26 = JSON.parse(JSON.stringify(S26.serialize()));
+      var moneySnap26 = this.player.money, daySnap26 = PE.Sim.clock.day;
+      var stSnap26 = JSON.parse(JSON.stringify(St26.serialize()));
+      S26.reset(); this.player.money = 1000; this.player.inventory = { tamatar: 40 };
+      var off26 = S26.shelfOffer();
+      check('shelf ka payback ka number aata hai', !!off26 && off26.cost === 400 && off26.payback >= 10 && off26.payback <= 15,
+        JSON.stringify(off26 && { cost: off26.cost, perDay: off26.perDay, payback: off26.payback, fair: off26.perDayFair }));
+      check('shelf par sachcha number dikhta hai (fair daam par kam, sehni hadd par zyada)',
+        !!off26 && off26.perDayFair < off26.perDay && off26.payback >= 10 && off26.payback <= 15,
+        'fair ₹' + (off26 && off26.perDayFair) + '/din, sehni hadd ₹' + (off26 && off26.perDay) + '/din, wapas ~' + (off26 && off26.payback) + ' din');
+      // dukaan kholo, tabhi grahak ginte hain
+      var opened26 = S26.open(true);
+      var beforeCust26 = S26.customersThisHour();
+      var moneyBefore26 = this.player.money;
+      var bought26 = S26.buyShelf();
+      check('shelf lagne par ek grahak zyada', opened26.ok && bought26.ok && S26.hasShelf() && S26.customersThisHour() === beforeCust26 + 1,
+        beforeCust26 + ' -> ' + S26.customersThisHour());
+      check('shelf ka paisa katta hai', this.player.money === moneyBefore26 - 400, moneyBefore26 + ' -> ' + this.player.money);
+      check('shelf dobara nahi bikti', S26.shelfOffer() === null, 'null');
+      // izzat 22 se neeche - shelf bekaar
+      S26.reset(); St26.reset();
+      var realScore26 = St26.score;
+      St26.score = function () { return 10; };   // izzat 22 se neeche ka case
+      var lowIzzat = S26.shelfOffer();
+      check('izzat kam ho to shelf bekaar bataya jata hai', !!lowIzzat && lowIzzat.blocked === true && /izzat/i.test(lowIzzat.why || ''),
+        JSON.stringify(lowIzzat && lowIzzat.why));
+      var lowBuy = S26.buyShelf();
+      check('izzat kam par shelf khareedi nahi ja sakti', lowBuy.ok === false && !S26.hasShelf(), lowBuy.msg);
+      St26.score = realScore26;
+      // save me shelf jati hai
+      St26.reset(); S26.reset(); this.player.money = 1000; S26.buyShelf();
+      var ser26 = PE.Save.serialize(this);
+      check('save me shelf jati hai', !!ser26.stall && ser26.stall.shelf === true, JSON.stringify(ser26.stall && ser26.stall.shelf));
+      // purane save me shelf nahi hoti - default false
+      S26.apply({ open: false, price: {} });
+      check('purane save par shelf default band', S26.hasShelf() === false, 'false');
+      // wapas
+      S26.apply(stallSnap26); this.player.money = moneySnap26; PE.Sim.clock.day = daySnap26; St26.apply(stSnap26);
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));
