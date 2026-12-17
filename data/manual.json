@@ -239,6 +239,51 @@
       "score": 12,
       "metric": "HN points",
       "slug": "technomachina-a-techno-music-generator-running-in-the"
+    },
+    {
+      "id": "a-recovered-relief",
+      "name": "A relief map you can pour water on",
+      "url": "https://tactile.earth/cloudburst/",
+      "domain": "tactile.earth",
+      "date": "2026-12-16",
+      "category": "design",
+      "pricing": "unknown",
+      "source": "Show HN",
+      "source_url": "https://news.ycombinator.com/item?id=50924255",
+      "desc": "Show HN: A relief map you can pour water on",
+      "score": 76,
+      "metric": "HN points",
+      "slug": "a-relief-map-you-can-pour-water-on"
+    },
+    {
+      "id": "a-recovered-gmail",
+      "name": "I made a Gmail extension that finds out the person behind an email",
+      "url": "https://chromewebstore.google.com/detail/mailaccess-who-sent-this/jpjfljhokpccffgajgnmlakkcgmllcmd",
+      "domain": "chromewebstore.google.com",
+      "date": "2026-12-16",
+      "category": "productivity",
+      "pricing": "unknown",
+      "source": "Show HN",
+      "source_url": "https://news.ycombinator.com/item?id=50919111",
+      "desc": "Show HN: I made a Gmail extension that finds out the person behind an email",
+      "score": 104,
+      "metric": "HN points",
+      "slug": "i-made-a-gmail-extension-that-finds-out-the-person-behind"
+    },
+    {
+      "id": "a-recovered-wikitv",
+      "name": "WikiTV – Watch any Wikipedia article as a live-generated TV show",
+      "url": "https://television.wiki/",
+      "domain": "television.wiki",
+      "date": "2026-12-16",
+      "category": "video",
+      "pricing": "unknown",
+      "source": "Show HN",
+      "source_url": "https://news.ycombinator.com/item?id=50916764",
+      "desc": "Show HN: WikiTV – Watch any Wikipedia article as a live-generated TV show",
+      "score": 17,
+      "metric": "HN points",
+      "slug": "wikitv-watch-any-wikipedia-article-as-a-live-generated-tv"
     }
   ]
 }
