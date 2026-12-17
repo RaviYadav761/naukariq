@@ -356,11 +356,7 @@ if (!WRITE) {
   process.exit(0);
 }
 
-if (!picked.length) {
-  console.log(JSON.stringify({ ...summary, wrote: false, reason: 'nothing new' }, null, 1));
-  process.exit(0);
-}
-
+// Persist carried rows even when the current source window finds no new entries.
 const next = { ...manual, entries: [...(manual.entries || []), ...picked] };
 fs.mkdirSync(path.dirname(MANUAL_PATH), { recursive: true });
 fs.writeFileSync(MANUAL_PATH, `${JSON.stringify(next, null, 2)}\n`);

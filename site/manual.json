@@ -344,6 +344,51 @@
       "score": 100,
       "metric": "GitHub stars",
       "slug": "dlss-5-manager"
+    },
+    {
+      "id": "a-mxqyd5am-6v6os",
+      "name": "The Wisdom Table",
+      "url": "https://wisdomtable.ai",
+      "domain": "wisdomtable.ai",
+      "date": "2026-12-16",
+      "category": "ai",
+      "pricing": "unknown",
+      "source": "auto: hacker news",
+      "source_url": "https://news.ycombinator.com/item?id=50927560",
+      "desc": "A playground for life's big questions, with history's wisest minds.",
+      "score": 232,
+      "metric": "HN points",
+      "slug": "the-wisdom-table"
+    },
+    {
+      "id": "a-mxqyd5an-bv4v3",
+      "name": "Termina: a lightweight Warp-style terminal",
+      "url": "https://lyra-website.avrame.workers.dev/blog/termina",
+      "domain": "lyra-website.avrame.workers.dev",
+      "date": "2026-12-16",
+      "category": "dev",
+      "pricing": "unknown",
+      "source": "auto: lobsters",
+      "source_url": "https://lobste.rs/s/nn74rz/termina_lightweight_warp_style_terminal",
+      "desc": "A lightweight terminal that keeps commands and their output in blocks.",
+      "score": 10,
+      "metric": "Lobsters score",
+      "slug": "termina-a-lightweight-warp-style-terminal"
+    },
+    {
+      "id": "a-mxr64byp-tf5cc",
+      "name": "A relief map you can pour water on",
+      "url": "https://tactile.earth/cloudburst",
+      "domain": "tactile.earth",
+      "date": "2026-12-16",
+      "category": "other",
+      "pricing": "unknown",
+      "source": "auto: hacker news",
+      "source_url": "https://news.ycombinator.com/item?id=50924255",
+      "desc": "Make it rain on your hometown and watch the water find its way downhill. Map: © Mapbox, © OpenStreetMap contributors, GEBCO.",
+      "score": 78,
+      "metric": "HN points",
+      "slug": "a-relief-map-you-can-pour-water-on"
     }
   ]
 }
