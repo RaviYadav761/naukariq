@@ -76,6 +76,10 @@ export const AI_TOOLS: AiTool[] = [
       ['ChatGPT', 'Unlimited text chats, limited uploads and research', 'General work and files'],
       ['Claude', 'Free with limits every 5 hours and every week', 'Long documents and editing'],
     ],
+    deep: [
+      'The free plan is the whole product for most people: sign in with a Google account, ask, and the answer comes back in the same window. Google sells higher usage as a subscription rather than putting a card in front of the chat.',
+      'The reason to pick it over another assistant is context, not model quality: it lives in the same account as Google apps, so the things you already have there are easier to bring into a conversation.',
+    ],
     steps: [
       ['Open gemini.google.com', 'Sign in with a Google account. The prompt box is the only thing you need at first.'],
       ['Type what you want, not a search query', 'Instead of "best laptops 2026", write "compare three laptops under 60k for video editing and tell me which one wins on battery".'],
@@ -89,6 +93,7 @@ export const AI_TOOLS: AiTool[] = [
       ['Can Gemini read my Google Drive files?', 'It can work with files you attach or connect, and what it can reach depends on the settings on your account. Check Google\'s own privacy settings page before connecting anything you would not share.'],
       ['Does it remember what I said last week?', 'Chats are saved in the sidebar against your account, so you can reopen them. Whether a new chat remembers older ones depends on your settings.'],
       ['Is it good at images?', 'It handles images and can create them. For anything you will publish, check the result yourself: generated images often carry small errors.'],
+      ['What does the paid subscription add?', 'Higher usage limits and extra features. Google publishes the current plans and prices on its own subscriptions page, so this page does not quote a number it cannot keep current.'],
     ],
     official: 'https://gemini.google.com/',
     docs: 'https://support.google.com/gemini/',
@@ -216,12 +221,17 @@ export const AI_TOOLS: AiTool[] = [
       ['ChatGPT', 'Unlimited text chats, limited uploads and research', 'General work and files'],
       ['Gemini', 'Free tier on Google models', 'Work inside Google apps'],
     ],
+    deep: [
+      'The free plan is a real product rather than a demo: web search, file creation, code running, memory across conversations and Artifacts all work without paying. What Anthropic limits is usage, on a rolling window of hours and a weekly cap.',
+      'The paid tiers buy usage and tooling rather than a different assistant: Pro raises the limits and adds Claude Code and Projects, and the higher tiers multiply the usage again. If you hit the free window regularly, that is the signal to pay.',
+    ],
     steps: [
       ['Open claude.com and sign in', 'The free plan is enough to test it properly.'],
       ['Start with the document, not the question', 'Paste the draft, the data or the code first, then say what you want done with it.'],
       ['Use Artifacts for anything visual', 'Ask for a table, a chart or a small app and it appears beside the chat, where you can edit it.'],
       ['Set a project for repeated work', 'Projects keep the background material in one place so you do not paste the same files every day.'],
       ['Watch the usage window', 'On the free plan the limits reset every few hours. If you hit one, that is the plan working as described, not a bug.'],
+      ['Do I need a paid plan for Claude Code?', 'Yes. Anthropic lists Claude Code on the Pro plan and above, so the free plan covers the chat, not the coding tool.'],
     ],
     faqs: [
       ['Is Claude free?', 'Yes. The Free plan costs $0 and includes chat on web, desktop and mobile, web search, file creation, code running, memory and Artifacts, with usage limits every 5 hours and every week.'],
@@ -280,6 +290,10 @@ export const AI_TOOLS: AiTool[] = [
       ['Perplexity', 'Free to ask, sources with every answer', 'Research where the source matters'],
       ['ChatGPT', 'Unlimited text chats, limited uploads and research', 'General work and files'],
       ['Claude', 'Free with limits every 5 hours and every week', 'Long documents and editing'],
+    ],
+    deep: [
+      'What separates it from a chat assistant is the answer format: the sources sit next to the claim, so checking is one click rather than a separate search. That makes it a better tool for verifying a number than for writing a report.',
+      'The free plan is the base plan and the pricing page does not print a question limit for it. Pro and Max add model choice, deep research, Computer and higher limits, all printed as annual-billing prices.',
     ],
     steps: [
       ['Open perplexity.ai', 'Type a question the way you would ask a person. You can do this before you sign up.'],
@@ -345,6 +359,10 @@ export const AI_TOOLS: AiTool[] = [
       ['ChatGPT', 'Unlimited text chats, limited uploads and research', 'General work and files'],
       ['Claude', 'Free with limits every 5 hours and every week', 'Long documents and editing'],
     ],
+    deep: [
+      'It is an API product first: you buy tokens, not a subscription, and the chat app is a separate thing with its own sign-up. That makes the pricing page a rate card rather than a plan list, and the rate card has two tiers.',
+      'The two tiers are peak and off-peak, and the difference is exactly double. For a batch job that can wait, moving it out of the peak window halves the bill without changing anything else about the call.',
+    ],
     steps: [
       ['Make an API key', 'Sign in on DeepSeek\'s platform and create a key. Treat it like a password: it is billed per token.'],
       ['Point your existing SDK at DeepSeek', 'Use base_url https://api.deepseek.com with the OpenAI SDK, or https://api.deepseek.com/anthropic with the Anthropic SDK. No rewrite needed.'],
@@ -402,8 +420,9 @@ export const AI_TOOLS: AiTool[] = [
       ['Ads with AI and creative insights', 'included'],
     ],
     alts: [
+      ['Gamma', 'Decks and documents from a prompt, if you want the layout generated.', '/ai/gamma/'],
       ['Figma', 'Interface and product design, strong on components and prototyping.'],
-      ['Adobe Express', 'Template-first design inside Adobe ecosystem.'],
+      ['ChatGPT', 'Writes the copy for a design, though it does not lay it out.', '/ai/chatgpt/'],
       ['Affinity', 'Canva own pro design apps, listed as included with Pro on Canva pricing page.'],
     ],
     compare: [
@@ -854,6 +873,77 @@ export const AI_TOOLS: AiTool[] = [
     checked: '17 December 2026',
   },
   {
+    slug: 'fireflies',
+    vendor: 'Fireflies.ai',
+    charts: false,
+    plans: [
+      ['Free', '$0', 'Free forever: unlimited transcription, limited AI summaries, 400 minutes of storage per team, 20 AI credits.'],
+      ['Pro', '$10/seat/mo billed annually, $18 billed monthly', 'Unlimited transcription and AI summaries, 8,000 minutes of storage per seat, 20 AI credits, video recording, downloads, assistants and integrations.'],
+      ['Business', '$19/seat/mo billed annually, $29 billed monthly', 'Unlimited storage, 30 AI credits, multi-language mode, conversation intelligence and team analytics.'],
+      ['Enterprise', '$39/seat/mo, annual only', '50 AI credits, SSO and SCIM, audit logs and HIPAA-ready options.'],
+    ],
+    plansSource: 'https://fireflies.ai/pricing',
+    name: 'Fireflies.ai',
+    tagline: 'Meeting notes and transcripts: free forever with 20 AI credits, then $10 a seat.',
+    what:
+      'Fireflies joins your meetings, records them, and turns them into transcripts and summaries with action items. It works across the usual meeting tools and keeps a searchable archive of past calls.',
+    deep: [
+      'The free plan is not a trial: Fireflies labels it free forever. What it limits is storage and AI credits, with 400 minutes of storage per team and 20 AI credits, while transcription itself stays unlimited.',
+      'The pricing is per seat, and the annual and monthly prices differ: Pro is $10 a seat a month billed annually or $18 billed monthly, Business is $19 or $29. On a five-person team that gap is worth checking before you pick a billing period.',
+    ],
+    fits: [
+      ['Good fit', [
+        'Teams that sit in a lot of calls and want a searchable transcript archive.',
+        'Anyone who needs summaries and action items without writing notes during the meeting.',
+        'Small teams where one person can own the account and share transcripts.',
+      ]],
+      ['Poor fit', [
+        'Anyone who needs unlimited storage on a free plan: Free lists 400 minutes per team.',
+        'Meetings where recording needs explicit consent from every participant and nobody will ask.',
+        'Solo users who record rarely: the free allowance may already cover it, so paying per seat is wasted.',
+      ]],
+    ],
+    freeRows: [
+      ['Price', '$0, free forever'],
+      ['Transcription', 'unlimited'],
+      ['AI summaries', 'limited on Free'],
+      ['Storage', '400 minutes per team'],
+      ['AI credits', '20'],
+    ],
+    alts: [
+      ['Otter.ai', 'Meeting transcription with a monthly minute allowance.'],
+      ['Descript', 'Editing recorded audio and video by transcript.'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['Fireflies.ai', 'Free forever: unlimited transcription, 400 mins storage, 20 AI credits', 'Meeting transcripts and summaries'],
+      ['Otter.ai', '300 monthly transcription minutes', 'Transcription with a minutes allowance'],
+      ['Descript', 'Free to start', 'Editing recordings by their transcript'],
+    ],
+    free:
+      'Free costs $0 and Fireflies calls it free forever. It includes unlimited transcription, limited AI summaries, 400 minutes of storage per team and 20 AI credits.',
+    paid:
+      'Pro is $10 per seat a month billed annually, or $18 billed monthly, with unlimited transcription and AI summaries, 8,000 minutes of storage per seat and 20 AI credits. Business is $19 or $29 depending on billing, with unlimited storage and 30 AI credits. Enterprise is $39 a seat a month on annual billing only.',
+    steps: [
+      ['Connect the calendar first', 'Fireflies joins calls from your calendar, so the calendar connection is the first step, not the last.'],
+      ['Tell the room it is recording', 'A recording nobody agreed to is a problem you cannot fix later.'],
+      ['Read the summary, then the transcript', 'Summaries are generated; when a decision matters, check the transcript line.'],
+      ['Use search across calls', 'The archive is the real value: searching past calls for a name or a number.'],
+      ['Watch storage, not just credits', 'Free caps storage at 400 minutes per team, so an old recording can push you to a paid seat before credits do.'],
+    ],
+    faqs: [
+      ['Is Fireflies.ai free?', 'Yes. The Free plan costs $0 and Fireflies describes it as free forever, with unlimited transcription, 400 minutes of storage per team and 20 AI credits.'],
+      ['How much is Fireflies Pro?', '$10 per seat a month billed annually, or $18 per seat a month billed monthly.'],
+      ['How much is Fireflies Business?', '$19 per seat a month billed annually, or $29 billed monthly.'],
+      ['Is the free plan a trial?', 'No. Fireflies labels it free forever, unlike a time-limited trial.'],
+      ['What is an AI credit?', 'Credits pay for the AI features Fireflies runs on your meetings. Free and Pro include 20, Business 30, Enterprise 50.'],
+      ['Does it record without telling people?', 'Fireflies has a visible participant in the call. Whether a recording is allowed depends on your local rules and the other participants, so ask.'],
+    ],
+    official: 'https://fireflies.ai/',
+    docs: 'https://guide.fireflies.ai/',
+    checked: '17 December 2026',
+  },
+  {
     slug: 'lovable',
     vendor: 'Lovable',
     charts: false,
@@ -919,6 +1009,215 @@ export const AI_TOOLS: AiTool[] = [
     ],
     official: 'https://lovable.dev/',
     docs: 'https://docs.lovable.dev/',
+    checked: '17 December 2026',
+  },
+  {
+    slug: 'otter',
+    vendor: 'Otter.ai',
+    charts: false,
+    plans: [
+      ['Basic', '$0', '300 monthly transcription minutes, 3 lifetime file imports, live transcription, speaker identification, AI chat across meetings.'],
+      ['Pro', '$16.99/user/mo monthly, $8.49/user/mo annual', '1,200 in-app recording minutes, 10 monthly file imports, up to 90 minutes per meeting, unlimited storage.'],
+      ['Business', '$30/user/mo monthly, $24/user/mo annual', 'Unlimited meetings and recordings, unlimited imports, up to 4 hours per meeting, admin features.'],
+      ['Enterprise', 'custom pricing', 'Custom AI workflows, sales notetaker, custom CRM and dialer integrations.'],
+    ],
+    plansSource: 'https://otter.ai/pricing',
+    name: 'Otter.ai',
+    tagline: 'Meeting transcription: 300 free minutes a month, then $8.49 a user on annual billing.',
+    what:
+      'Otter records meetings, transcribes them live and keeps a searchable archive. It joins Zoom, Teams and Google Meet calls, identifies who spoke, and lets you chat with the transcript afterwards.',
+    deep: [
+      'The free plan is a monthly allowance rather than a trial: 300 transcription minutes every month, plus three file imports for the lifetime of the account. For a few calls a month that is a real working allowance, not a demo.',
+      'The annual and monthly prices differ by about half on Pro: $16.99 a user a month if you pay monthly, $8.49 if you pay annually. Business is $30 or $24 on the same basis. Per seat, that gap is the decision.',
+    ],
+    fits: [
+      ['Good fit', [
+        'People who take a handful of meetings a month and want a searchable transcript afterwards.',
+        'Teams that need to check who said what, rather than rely on a summary.',
+        'Anyone who wants a monthly free allowance rather than a one-time trial.',
+      ]],
+      ['Poor fit', [
+        'Heavy meeting schedules on a free plan: 300 minutes a month runs out in about five hours of calls.',
+        'Meetings where recording needs consent from every participant and nobody will ask.',
+        'Work that needs offline transcription of large media libraries: imports are capped.',
+      ]],
+    ],
+    freeRows: [
+      ['Transcription minutes', '300 per month'],
+      ['File imports', '3 for the lifetime of the account'],
+      ['Live transcription and speaker identification', 'included'],
+      ['AI chat across meetings', 'included'],
+      ['In-app recording minutes', 'Pro feature'],
+    ],
+    alts: [
+      ['Fireflies.ai', 'Free forever with unlimited transcription and 20 AI credits.', '/ai/fireflies/'],
+      ['Descript', 'Editing recordings by their transcript.'],
+      ['ChatGPT', 'Summarises a transcript you paste in, without joining the call.', '/ai/chatgpt/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['Otter.ai', '300 monthly transcription minutes', 'Transcription with a monthly allowance'],
+      ['Fireflies.ai', 'Free forever, unlimited transcription, 400 mins storage', 'Meeting archive with unlimited transcription'],
+      ['Descript', 'Free to start', 'Editing recordings by their transcript'],
+    ],
+    free:
+      'Basic costs $0 and includes 300 monthly transcription minutes, three lifetime file imports, live transcription, speaker identification and AI chat across meetings.',
+    paid:
+      'Pro is $16.99 a user a month billed monthly, or $8.49 billed annually, with 1,200 in-app recording minutes and unlimited storage. Business is $30 or $24 a user a month on the same basis, with unlimited meetings and imports.',
+    steps: [
+      ['Connect the calendar', 'Otter joins calls from your calendar, so set that up before the first meeting.'],
+      ['Say who is in the room', 'Speaker identification improves when participants join from their own accounts rather than one shared laptop.'],
+      ['Use search across transcripts', 'The archive is the point: search a name or a decision across months of calls.'],
+      ['Watch the monthly minutes', 'Free resets monthly, but 300 minutes is roughly five hours of calls.'],
+      ['Pick the billing period deliberately', 'Annual is about half the monthly price on Pro. If you are unsure, start monthly and switch.'],
+    ],
+    faqs: [
+      ['Is Otter.ai free?', 'Yes. The Basic plan costs $0 and includes 300 monthly transcription minutes and three lifetime file imports.'],
+      ['How much is Otter Pro?', '$16.99 per user a month billed monthly, or $8.49 per user a month billed annually.'],
+      ['How much is Otter Business?', '$30 per user a month billed monthly, or $24 per user a month billed annually.'],
+      ['What happens when the 300 free minutes run out?', 'The allowance is monthly, so it resets the following month. Within a month, further transcription needs a paid plan.'],
+      ['Does Otter record without telling people?', 'Otter joins as a visible participant. Whether recording is allowed depends on your local rules and the other participants, so ask.'],
+      ['Is annual really cheaper?', 'On Pro, annual is $8.49 a user a month against $16.99 monthly, which Otter advertises as about half price.'],
+    ],
+    official: 'https://otter.ai/',
+    docs: 'https://otter.ai/help',
+    checked: '17 December 2026',
+  },
+  {
+    slug: 'bolt',
+    vendor: 'Bolt',
+    charts: false,
+    plans: [
+      ['Free', '$0', 'Free forever, no card: 1M tokens a month with daily limits.'],
+      ['Pro', '$25/mo billed monthly', 'Starts at 10M tokens a month, unused tokens roll over, your own domain.'],
+    ],
+    plansSource: 'https://bolt.new/pricing',
+    name: 'Bolt',
+    tagline: 'Apps from a prompt in the browser: free with 1M tokens a month, then $25.',
+    what:
+      'Bolt builds a working web app from a description, in the browser. You describe what you want, it writes the app, and you keep changing it by asking for changes rather than editing files by hand.',
+    deep: [
+      'The free plan is a monthly token allowance rather than a trial: 1M tokens a month with daily limits, no card. That is enough to find out whether the way it works suits you.',
+      'Pro is $25 a month billed monthly, starts at 10M tokens, carries unused tokens into the next month and lets you put the app on your own domain. The token allowance, not the feature list, is what you are buying.',
+    ],
+    fits: [
+      ['Good fit', [
+        'Getting a working prototype in front of someone the same day.',
+        'Small internal tools that would take longer to set up than to describe.',
+        'People who can read code but do not want to scaffold a project.',
+      ]],
+      ['Poor fit', [
+        'Production systems with strict uptime, audit or data-residency needs.',
+        'Anyone who needs a predictable cost per app: tokens are consumed per change, not per project.',
+        'Large existing codebases with their own build, test and review process.',
+      ]],
+    ],
+    freeRows: [
+      ['Price', '$0, no card'],
+      ['Tokens', '1M per month'],
+      ['Daily limits', 'apply on Free'],
+      ['Own domain', 'Pro feature'],
+    ],
+    alts: [
+      ['Lovable', 'Similar prompt-to-app workflow, free credits to start.', '/ai/lovable/'],
+      ['Gamma', 'Decks and documents rather than apps.', '/ai/gamma/'],
+      ['ChatGPT', 'Writes code you then run and host yourself.', '/ai/chatgpt/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['Bolt', 'Free forever, 1M tokens a month', 'A working app from a description'],
+      ['Lovable', 'Free credits, no card', 'Same idea, credit-based pricing'],
+    ],
+    free:
+      'Free costs $0 and needs no card: 1M tokens a month with daily limits.',
+    paid:
+      'Pro is $25 a month billed monthly, starting at 10M tokens a month, with unused tokens rolling over and your own domain included.',
+    steps: [
+      ['Describe the app in one paragraph', 'Who uses it, what it does, and the one thing it must get right.'],
+      ['Get a working version first', 'A running first version is easier to steer than a detailed plan.'],
+      ['Ask for one change at a time', 'Bundled changes are harder to review and harder to undo.'],
+      ['Watch the tokens', 'Each change spends tokens. A long back-and-forth on one screen can cost more than the first build.'],
+      ['Take the code out before you depend on it', 'Keep a copy in your own repository so the project is not tied to the plan.'],
+    ],
+    faqs: [
+      ['Is Bolt free?', 'Yes. The Free plan costs $0, needs no card and gives 1M tokens a month with daily limits.'],
+      ['How much is Bolt Pro?', '$25 a month billed monthly, starting at 10M tokens a month.'],
+      ['What is a token?', 'Tokens are what Bolt charges for building and changing the app. Free gives 1M a month, Pro starts at 10M.'],
+      ['Do unused tokens carry over?', 'Bolt lists rollover for unused tokens on the paid plan, not on Free.'],
+      ['Can I use my own domain?', 'Yes, on the paid plan. Bolt lists your own domain as a Pro feature.'],
+      ['Is it good for production apps?', 'It is strongest for prototypes and small tools. For production, plan for a repository, tests and monitoring.'],
+    ],
+    official: 'https://bolt.new/',
+    docs: 'https://support.bolt.new/',
+    checked: '17 December 2026',
+  },
+  {
+    slug: 'heygen',
+    vendor: 'HeyGen',
+    charts: false,
+    plans: [
+      ['Free', '$0/mo', '3 videos a month, watermarked, up to 1 minute each.'],
+      ['Creator', '$29/mo', '600 credits, credits roll over one month.'],
+      ['Pro', '$49/mo', '1,000 credits, videos up to 30 minutes each.'],
+    ],
+    plansSource: 'https://www.heygen.com/pricing',
+    name: 'HeyGen',
+    tagline: 'Avatar videos: 3 free watermarked videos a month, then $29.',
+    what:
+      'HeyGen makes videos with an AI avatar speaking a script you write. You pick an avatar and a voice, paste the script, and it renders a video with lip sync.',
+    deep: [
+      'The free plan is small and clearly labelled: 3 videos a month, watermarked, up to 1 minute each. It is enough to see whether the avatar quality works for you, not enough to publish.',
+      'Creator is $29 a month with 600 credits that roll over one month, and Pro is $49 a month with 1,000 credits and a 30-minute cap per video. The jump from 1 minute to 30 minutes per video is the real difference between Free and paid.',
+    ],
+    fits: [
+      ['Good fit', [
+        'Short social videos where a presenter is needed and a shoot is not practical.',
+        'Translating one script into several languages with the same avatar.',
+        'Testing whether an avatar reads well enough for your audience before paying.',
+      ]],
+      ['Poor fit', [
+        'Publishing on the free plan: free videos are watermarked and capped at a minute.',
+        'Long-form content: the 30-minute cap only arrives on Pro.',
+        'Anything needing a real person on camera, or a likeness of someone who has not consented.',
+      ]],
+    ],
+    freeRows: [
+      ['Videos', '3 per month'],
+      ['Watermark', 'yes on Free'],
+      ['Length per video', 'up to 1 minute'],
+      ['Credits', 'paid plans only'],
+    ],
+    alts: [
+      ['Synthesia', '500 free credits a month, 3-minute videos, no watermark mentioned on Basic.'],
+      ['Runway', 'Generated video from prompts, no avatar presenter.', '/ai/runway/'],
+      ['ElevenLabs', 'Voice only, for narrating your own footage.', '/ai/elevenlabs/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['HeyGen', '3 watermarked videos a month, 1 minute each', 'Short avatar videos'],
+      ['Synthesia', '500 credits a month, 3-minute videos', 'Scripted training and explainer video'],
+    ],
+    free:
+      'Free costs $0 a month and gives 3 videos, watermarked, up to 1 minute each.',
+    paid:
+      'Creator is $29 a month with 600 credits that roll over one month. Pro is $49 a month with 1,000 credits and videos up to 30 minutes each.',
+    steps: [
+      ['Test one minute first', 'The free plan caps at a minute for a reason: it shows whether the avatar suits you.'],
+      ['Write for speech, not for reading', 'Short sentences and no parentheticals. The avatar reads what you write.'],
+      ['Check the lip sync on names', 'Names and numbers are where avatar video looks wrong first.'],
+      ['Keep the script in your own file', 'Re-rendering is cheap in time but not in credits, so keep the source text safe.'],
+      ['Budget credits per finished video', 'Credits are spent on renders, not on edits to the script.'],
+    ],
+    faqs: [
+      ['Is HeyGen free?', 'Yes. The Free plan costs $0 and gives 3 videos a month, watermarked and up to 1 minute each.'],
+      ['How much is HeyGen Creator?', '$29 a month with 600 credits that roll over one month.'],
+      ['How much is HeyGen Pro?', '$49 a month with 1,000 credits and videos up to 30 minutes each.'],
+      ['Are free videos watermarked?', 'Yes. HeyGen lists the free plan as watermarked.'],
+      ['Can I make a 30-minute video?', 'That cap is on Pro. Free is one minute and Creator is below Pro, so check the per-plan limit before you plan a long video.'],
+      ['Is an avatar video convincing?', 'For short social clips it can be. For trust-critical messages, a real person on camera is still the safer choice.'],
+    ],
+    official: 'https://www.heygen.com/',
+    docs: 'https://help.heygen.com/',
     checked: '17 December 2026',
   },
 ];

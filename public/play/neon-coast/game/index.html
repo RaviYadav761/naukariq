@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v324";</script>
+<script>window.NC_VERSION="v328";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -21150,6 +21150,9 @@ class DirectorInput {
   endFrame() {}
   handbrake() { return false; }
   get wantLock() { return false; }
+  /* the game assigns input.wantLock whenever it pauses/resumes; a getter without
+     a setter threw a TypeError and killed the shot mid-render */
+  set wantLock(v) { /* the director never wants pointer lock */ }
   lookDelta() { return { x: 0, y: 0 }; }
   set(ax, ay, walk, sprint) {
     const l = Math.hypot(ax, ay);
@@ -22216,6 +22219,213 @@ const NC_SHOTS_P = {
 window.NC_SHOTS_P = NC_SHOTS_P;
 
 
+/* ===== 97_offline.js ===== */
+/* ============================================================
+   OFFLINE RENDER - deterministic frames, real video file.
+   The shot is stepped with a fixed dt (never wall clock), each frame is fed
+   straight from the canvas into WebCodecs VideoEncoder, and the encoded chunks
+   are muxed into a WebM here (no library, no MediaRecorder). MediaRecorder is
+   the fallback for browsers without WebCodecs.
+   ============================================================ */
+const OfflineRender = (() => {
+  /* ---- minimal EBML / WebM writer ---- */
+  const enc = new TextEncoder();
+  const idBytes = (id) => {
+    const out = [];
+    let v = id;
+    while (v > 0) { out.unshift(v & 0xff); v = Math.floor(v / 256); }
+    return new Uint8Array(out);
+  };
+  const sizeBytes = (n) => {
+    /* EBML variable-size integer, shortest form */
+    let len = 1;
+    while (n >= Math.pow(2, 7 * len) - 1 && len < 8) len++;
+    const out = new Uint8Array(len);
+    let v = n;
+    for (let i = len - 1; i >= 0; i--) { out[i] = v & 0xff; v = Math.floor(v / 256); }
+    out[0] |= 1 << (8 - len);
+    return out;
+  };
+  const uint = (n) => {
+    const out = [];
+    let v = Math.max(0, Math.floor(n));
+    do { out.unshift(v & 0xff); v = Math.floor(v / 256); } while (v > 0);
+    return new Uint8Array(out);
+  };
+  const float64 = (n) => { const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, n); return b; };
+  const el = (id, payload) => {
+    const parts = [idBytes(id), sizeBytes(payload.length), payload];
+    let len = 0; for (const p of parts) len += p.length;
+    const out = new Uint8Array(len); let o = 0;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  };
+  const elMaster = (id, children) => {
+    let len = 0; for (const c of children) len += c.length;
+    const body = new Uint8Array(len); let o = 0;
+    for (const c of children) { body.set(c, o); o += c.length; }
+    return el(id, body);
+  };
+  const str = (s) => enc.encode(s);
+
+  function muxWebM(chunks, w, h, fps, codecId) {
+    const header = elMaster(0x1A45DFA3, [
+      el(0x4286, uint(1)), el(0x42F7, uint(1)), el(0x42F2, uint(4)),
+      el(0x42F3, uint(8)), el(0x4282, str('webm')), el(0x4287, uint(2)), el(0x4285, uint(2))
+    ]);
+    const durationMs = (chunks.length / fps) * 1000;
+    const info = elMaster(0x1549A966, [
+      el(0x2AD7B1, uint(1000000)),
+      el(0x4489, float64(durationMs)),
+      el(0x4D80, str('Neon Coast')), el(0x5741, str('Neon Coast offline render'))
+    ]);
+    const tracks = elMaster(0x1654AE6B, [
+      elMaster(0xAE, [
+        el(0xD7, uint(1)), el(0x73C5, uint(1)), el(0x83, uint(1)),
+        el(0x86, str(codecId)), el(0x9C, uint(0)),
+        elMaster(0xE0, [el(0xB0, uint(w)), el(0xBA, uint(h))])
+      ])
+    ]);
+    /* one cluster per 100 frames keeps the relative timecodes in range */
+    const clusters = [];
+    let i = 0;
+    while (i < chunks.length) {
+      const slice = chunks.slice(i, i + 100);
+      const base = (i / fps) * 1000;
+      const blocks = slice.map((c, k) => {
+        const rel = Math.round(((i + k) / fps) * 1000 - base);
+        const head = new Uint8Array([0x81, (rel >> 8) & 0xff, rel & 0xff, c.key ? 0x80 : 0x00]);
+        const body = new Uint8Array(head.length + c.data.length);
+        body.set(head, 0); body.set(c.data, head.length);
+        return el(0xA3, body);
+      });
+      clusters.push(elMaster(0x1F43B675, [el(0xE7, uint(Math.round(base)))].concat(blocks)));
+      i += 100;
+    }
+    const segment = elMaster(0x18538067, [info, tracks].concat(clusters));
+    const out = new Uint8Array(header.length + segment.length);
+    out.set(header, 0); out.set(segment, header.length);
+    return new Blob([out], { type: 'video/webm' });
+  }
+
+  /* ---- render: fixed dt per frame, straight into the encoder ---- */
+  async function render(game, shotOrList, opts = {}) {
+    /* a montage is a list of {shot, seconds}; a single shot is a list of one */
+    const segments = Array.isArray(shotOrList) ? shotOrList : [{ shot: shotOrList, seconds: shotOrList.seconds }];
+    const first = segments[0].shot;
+    const W = first.w, H = first.h, fps = first.fps || 30;
+    const total = segments.reduce((a, seg) => a + Math.round(seg.seconds * fps), 0);
+    const onProgress = opts.onProgress || (() => {});
+    const shouldStop = opts.shouldStop || (() => false);
+    const useWebCodecs = typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
+    const r = game.renderer;
+    const cv = r.domElement;
+    const prevW = cv.width, prevH = cv.height;
+
+    if (!game.director) game.director = new Director(game);
+    const dir = game.director;
+    dir.load(first);
+    dir.playing = true;          /* frame() is a no-op unless the shot is playing */
+    dir.t = 0;
+    game.paused = false;
+    r.setSize(W, H, true);
+    game.camera.aspect = W / H; game.camera.updateProjectionMatrix();
+
+    const restore = () => {
+      r.setSize(prevW, prevH, false);
+      game.camera.aspect = window.innerWidth / window.innerHeight;
+      game.camera.updateProjectionMatrix();
+    };
+
+    if (useWebCodecs) {
+      const codec = opts.codec || 'vp09.00.10.08';
+      const chunks = [];
+      let encErr = null;
+      const encoder = new VideoEncoder({
+        output: (chunk) => {
+          const data = new Uint8Array(chunk.byteLength);
+          chunk.copyTo(data);
+          chunks.push({ data, key: chunk.type === 'key', ts: chunk.timestamp });
+        },
+        error: (e) => { encErr = e; }
+      });
+      encoder.configure({ codec, width: W, height: H, bitrate: opts.bitrate || 12000000, framerate: fps });
+      let segIdx = -1, segLeft = 0, done = 0;
+      for (let i = 0; i < total; i++) {
+        if (shouldStop()) { try { encoder.close(); } catch (e) {} restore(); return { cancelled: true, frames: i }; }
+        if (segLeft <= 0) {
+          /* hard cut: the next shot starts at its own frame 0 */
+          segIdx++;
+          const seg = segments[segIdx];
+          if (!seg) break;
+          dir.load(seg.shot);
+          dir.playing = true;
+          dir.t = 0;
+          segLeft = Math.round(seg.seconds * fps);
+        }
+        segLeft--; done++;
+        dir.frame(1 / fps);                       /* fixed step, never wall clock */
+        /* frame() only steps and aims the camera - the loop normally draws, so
+           draw here through the same post pipeline the game uses */
+        if (game.post && game.post.render) game.post.render(game.scene, game.camera, 1 / fps);
+        else r.render(game.scene, game.camera);
+        const frame = new VideoFrame(cv, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
+        encoder.encode(frame, { keyFrame: i % Math.max(1, fps * 2) === 0 });
+        frame.close();
+        if (i % 5 === 0) { await new Promise((res) => setTimeout(res, 0)); onProgress(i + 1, total); }
+        if (encErr) break;
+      }
+      await encoder.flush();
+      try { encoder.close(); } catch (e) {}
+      restore();
+      if (encErr || !chunks.length) return { failed: true, reason: encErr ? String(encErr) : 'no encoded frames', frames: 0 };
+      const codecId = /^vp09|^vp9/.test(codec) ? 'V_VP9' : (/^avc1/.test(codec) ? 'V_MPEG4/ISO/AVC' : 'V_VP8');
+      return { blob: muxWebM(chunks, W, H, fps, codecId), frames: chunks.length, mime: 'video/webm', mode: 'webcodecs' };
+    }
+
+    /* fallback: MediaRecorder on a manually driven capture stream */
+    const stream = cv.captureStream(0);
+    const track = stream.getVideoTracks()[0];
+    const mimes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    const mime = mimes.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+    if (!mime) { restore(); return { failed: true, reason: 'this browser cannot record video' }; }
+    const parts = [];
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: opts.bitrate || 12000000 });
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); };
+    const done = new Promise((res) => { rec.onstop = () => res(); });
+    rec.start(200);
+    let segIdx2 = -1, segLeft2 = 0;
+    for (let i = 0; i < total; i++) {
+      if (shouldStop()) break;
+      if (segLeft2 <= 0) {
+        segIdx2++;
+        const seg = segments[segIdx2];
+        if (!seg) break;
+        dir.load(seg.shot);
+        dir.playing = true;
+        dir.t = 0;
+        segLeft2 = Math.round(seg.seconds * fps);
+      }
+      segLeft2--;
+      dir.frame(1 / fps);
+      if (game.post && game.post.render) game.post.render(game.scene, game.camera, 1 / fps);
+      else r.render(game.scene, game.camera);
+      if (track.requestFrame) track.requestFrame();
+      await new Promise((res) => setTimeout(res, 1000 / fps));
+      if (i % 5 === 0) onProgress(i + 1, total);
+    }
+    await new Promise((res) => setTimeout(res, 300));
+    if (rec.state !== 'inactive') rec.stop();
+    await done;
+    restore();
+    const blob = new Blob(parts, { type: mime });
+    if (!blob.size) return { failed: true, reason: 'the browser captured no frames' };
+    return { blob, frames: total, mime, mode: 'mediarecorder' };
+  }
+
+  return { render, muxWebM };
+})();
+
 /* ===== 99_main.js ===== */
 /* ============================================================
    NEON COAST - open world bootstrap, loop, menus, debug hooks
@@ -22574,6 +22784,95 @@ class Game {
   /* ---------- cinema: play a scripted shot and record it ----------
      The player's own machine has a real GPU, so the shot plays at full speed and
      the canvas is recorded straight to a video file. Nothing leaves the device. */
+  /* a montage is a few shots cut together: 2-3 shots, each its own segment,
+     hard cuts, each shot keeps its own portrait composition */
+  toggleMontage(key, btn) {
+    this.montage = this.montage || [];
+    const i = this.montage.indexOf(key);
+    if (i >= 0) this.montage.splice(i, 1); else this.montage.push(key);
+    if (btn) btn.classList.toggle('primary', this.montage.includes(key));
+    const info = document.getElementById('montInfo');
+    if (info) {
+      info.textContent = this.montage.length
+        ? 'Montage: ' + this.montage.map((k) => NC_SHOTS[k].label || k).join(' → ') + ' (' + this.montage.length + ' shots)'
+        : 'Press + on 2-3 shots to cut them together.';
+    }
+  }
+
+  startMontage(seconds) {
+    const keys = (this.montage || []).slice(0, 3);
+    if (keys.length < 2) { if (this.hud && this.hud.toast) this.hud.toast('Add 2-3 shots with + first'); return; }
+    const per = seconds / keys.length;
+    const segments = keys.map((k) => {
+      const base = (window.NC_SHOTS_P && window.NC_SHOTS_P[k]) || NC_SHOTS[k];
+      /* the shot's camera path is written for its own length; in a montage the
+         segment is shorter, so the keyframes are rescaled - otherwise the camera
+         would only walk the first part of the move and the cut would feel slow */
+      const orig = base.seconds || 15;
+      const k2 = per / orig;
+      const cam = (base.camera || []).map((c) => Object.assign({}, c, { t: +(c.t * k2).toFixed(3) }));
+      return { shot: Object.assign({}, base, { seconds: per, fps: 30, w: 1080, h: 1920, designAspect: 1080 / 1920, camera: cam }), seconds: per };
+    });
+    this.startOfflineRender(1080, 1920, seconds, { segments });
+  }
+
+  /* ---------- cinema: offline render ----------
+     Every frame is stepped by a fixed 1/30 s and encoded straight from the
+     canvas (WebCodecs, own WebM muxer), so the clip is smooth and exactly the
+     requested length no matter how fast the device is. */
+  startOfflineRender(w, h, seconds, opts) {
+    if (this.rendering) return;
+    const key = this.selectedShot || 'streetfollow';
+    const tall = h > w;
+    const base = (tall && window.NC_SHOTS_P && window.NC_SHOTS_P[key]) || NC_SHOTS[key];
+    if (!base) return;
+    const shot = Object.assign({}, base, { seconds: seconds || 15, fps: 30, w, h, designAspect: w / h });
+    const target = (opts && opts.segments) ? opts.segments : shot;
+    this.rendering = { cancel: false };
+    const wasMuted = this.audio ? !!this.audio.muted : true;
+    const inputWas = this.input ? this.input.enabled : true;
+    if (this.audio && this.audio.setMuted) this.audio.setMuted(true);
+    if (this.input) this.input.enabled = false;
+    this.setPaused(false);
+    this.offlineRendering = true;
+    const hud = document.createElement('div');
+    hud.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:99999;background:#0b1220ee;color:#dff;padding:12px 14px;border-radius:12px;font:600 13px system-ui;display:flex;gap:12px;align-items:center';
+    hud.innerHTML = '<span id="rnPct">Rendering 0 / ' + Math.round(shot.seconds * shot.fps) + '</span>' +
+      '<div style="flex:1;height:8px;background:#1d2b3a;border-radius:4px;overflow:hidden"><div id="rnBar" style="height:100%;width:0;background:#4fd1ff"></div></div>' +
+      '<button class="mbtn" id="rnCancel">Cancel</button>';
+    document.body.appendChild(hud);
+    hud.querySelector('#rnCancel').onclick = () => { if (this.rendering) this.rendering.cancel = true; };
+    const cleanup = () => {
+      hud.remove();
+      if (this.audio && this.audio.setMuted) this.audio.setMuted(wasMuted);
+      if (this.input) this.input.enabled = inputWas;
+      this.rendering = null;
+      this.offlineRendering = false;
+      this.setPaused(true);
+    };
+    OfflineRender.render(this, target, {
+      onProgress: (i, n) => {
+        const pct = Math.round((i / n) * 100);
+        const lab = hud.querySelector('#rnPct'), bar = hud.querySelector('#rnBar');
+        if (lab) lab.textContent = 'Rendering ' + i + ' / ' + n + ' (' + pct + '%)';
+        if (bar) bar.style.width = pct + '%';
+      },
+      shouldStop: () => !!(this.rendering && this.rendering.cancel)
+    }).then((out) => {
+      cleanup();
+      if (!out || out.failed) { this.hud && this.hud.toast ? this.hud.toast('Render failed: ' + ((out && out.reason) || 'unknown')) : null; return; }
+      if (out.cancelled) { this.hud && this.hud.toast ? this.hud.toast('Render cancelled') : null; return; }
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+      const ext = /mp4/.test(out.mime || '') ? '.mp4' : '.webm';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(out.blob);
+      a.download = 'neon-coast-' + stamp + ext;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+      this.hud && this.hud.toast ? this.hud.toast('Rendered ' + out.frames + ' frames · ' + (out.blob.size / 1048576).toFixed(1) + ' MB') : null;
+    }).catch((e) => { cleanup(); this.hud && this.hud.toast ? this.hud.toast('Render failed: ' + String(e).slice(0, 60)) : null; });
+  }
+
   startShotRecording(name, opts) {
     const key = name || this.selectedShot || 'streetfollow';
     /* a portrait export uses the portrait composition of the same shot; the 16:9
@@ -22676,6 +22975,10 @@ class Game {
       <div class="row" id="shotRow"></div>
       <div class="row" style="margin-top:8px"><button class="mbtn primary" id="exportBtn">Export video · 15 s</button><button class="mbtn" id="exportVertBtn">Vertical 1080x1920</button></div>
       <p id="recInfo" style="font:600 12px system-ui;color:#cfe8f5;margin:6px 0 0">Pick a shot, then Export. 1080x1080, 30 fps, HUD off - the file downloads when it finishes.</p>
+      <div class="row" style="margin-top:8px"><button class="mbtn" id="renderBtn">Render · exact 15 s</button><button class="mbtn" id="renderVertBtn">Render · 9:16</button></div>
+      <div class="row" style="margin-top:6px"><span style="font:600 12px system-ui;color:#9fc4d8;align-self:center">Montage:</span><button class="mbtn" id="montBtn15">9:16 · 15 s</button><button class="mbtn" id="montBtn30">9:16 · 30 s</button><button class="mbtn" id="montBtn60">9:16 · 60 s</button></div>
+      <p id="montInfo" style="font:600 12px system-ui;color:#9fc4d8;margin:4px 0 0">Press + on 2-3 shots to cut them together.</p>
+      <p style="font:600 12px system-ui;color:#9fc4d8;margin:6px 0 0">Render writes every frame itself (fixed 30 fps, exact duration), so the file is smooth whatever the machine. How long it takes depends on the phone.</p>
       <h2>Controls</h2>
       <div class="keys">
         <kbd>W A S D</kbd> walk / drive &nbsp; <kbd>Shift</kbd> sprint &nbsp; <kbd>Space</kbd> jump · handbrake<br>
@@ -22754,7 +23057,10 @@ class Game {
     ov.querySelector('#mFps').onclick = () => this.setFpsVisible(!this.fpsVisible);
     /* one button per ready-made shot: the user should never have to set anything up */
     const shotRow = ov.querySelector('#shotRow');
+    this.montage = this.montage || [];
     Object.keys(NC_SHOTS).forEach((k, i) => {
+      const wrap = document.createElement('span');
+      wrap.style.cssText = 'display:inline-flex;align-items:center;gap:2px';
       const bt = document.createElement('button');
       bt.className = 'mbtn' + (i === 0 ? ' primary' : '');
       /* the user cannot tell which shots have a portrait version from a name alone,
@@ -22762,9 +23068,27 @@ class Game {
       const hasP = !!(window.NC_SHOTS_P && window.NC_SHOTS_P[k]);
       bt.textContent = (NC_SHOTS[k].label || k) + (hasP ? ' · 9:16' : '');
       bt.onclick = () => this.selectShot(k, bt);
-      shotRow.appendChild(bt);
+      /* the little + puts the shot in the montage; a montage is 2-3 shots cut together */
+      const add = document.createElement('button');
+      add.className = 'mbtn';
+      add.textContent = '+';
+      add.title = 'Add to montage';
+      add.style.cssText = 'padding:2px 7px;font:700 12px system-ui';
+      add.onclick = (e) => { e.stopPropagation(); this.toggleMontage(k, add); };
+      wrap.appendChild(bt); wrap.appendChild(add);
+      shotRow.appendChild(wrap);
       if (i === 0) this.shotBtn = bt;
     });
+    const m15 = ov.querySelector('#montBtn15');
+    if (m15) m15.onclick = () => this.startMontage(15);
+    const m30 = ov.querySelector('#montBtn30');
+    if (m30) m30.onclick = () => this.startMontage(30);
+    const m60 = ov.querySelector('#montBtn60');
+    if (m60) m60.onclick = () => this.startMontage(60);
+    const rnBtn = ov.querySelector('#renderBtn');
+    if (rnBtn) rnBtn.onclick = () => this.startOfflineRender(1920, 1080, 15);
+    const rnVert = ov.querySelector('#renderVertBtn');
+    if (rnVert) rnVert.onclick = () => this.startOfflineRender(1080, 1920, 15);
     const expBtn = ov.querySelector('#exportBtn');
     if (expBtn) expBtn.onclick = () => this.startShotRecording(this.selectedShot || 'streetfollow', { seconds: 15, w: 1080, h: 1080 });
     const vertBtn = ov.querySelector('#exportVertBtn');
@@ -23572,7 +23896,7 @@ class Game {
     if (this.sky && this.sky.sun && this.shadowTick % 3 === 0) this.sky.sun.shadow.needsUpdate = true;
     /* a recording must render every frame even in QA mode, otherwise the encoder
        is handed one frame and the file is a still image */
-    if (!this.qaMode || this.forceRender || (this.director && this.director.recording)) {
+    if (!this.offlineRendering && (!this.qaMode || this.forceRender || (this.director && this.director.recording))) {
       this.renderer.info.reset();
       if (this.post) {
         const w = this.renderer.domElement.width, h = this.renderer.domElement.height;
