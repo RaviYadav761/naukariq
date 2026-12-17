@@ -4061,6 +4061,36 @@
       "source": "/site/pants-for-birds-ads-b-receiver/",
       "destination": "/site/we-built-the-smallest-dual-band-aircraft-tracker/",
       "statusCode": 301
+    },
+    {
+      "source": "/site/a-relief-map-you-can-pour-water-on",
+      "destination": "/latest/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/a-relief-map-you-can-pour-water-on/",
+      "destination": "/latest/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/i-made-a-gmail-extension-that-finds-out-the-person-behind",
+      "destination": "/latest/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/i-made-a-gmail-extension-that-finds-out-the-person-behind/",
+      "destination": "/latest/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/wikitv-watch-any-wikipedia-article-as-a-live-generated-tv",
+      "destination": "/latest/",
+      "statusCode": 301
+    },
+    {
+      "source": "/site/wikitv-watch-any-wikipedia-article-as-a-live-generated-tv/",
+      "destination": "/latest/",
+      "statusCode": 301
     }
   ],
   "headers": [
