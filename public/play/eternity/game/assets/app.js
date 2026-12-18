@@ -1,4 +1,4 @@
-/* Project Eternity v0.37.1 build dukaan-haal-fix */
+/* Project Eternity v0.37.2 build haal-panel-fix */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -8915,6 +8915,39 @@ window.PE = window.PE || {};
 
     haalOf: function (shopId) { return this.state.by[shopId] || null; },
 
+    // purane save par haal ka record nahi hota - pehla paper/panel khaali na dikhe.
+    // Ye sirf dikhane ka andaaza hai: paisa ya stock hilta nahi.
+    seedToday: function (day, sim) {
+      sim = sim || PE.Sim;
+      var self = this;
+      if (!PE.Econ || !PE.Econ.shops) return 0;
+      var n = 0;
+      PE.Econ.shops.forEach(function (shop) {
+        if (self.state.by[shop.id]) return;
+        var stock = self.stockOf(shop);
+        var closed = PE.Econ.isClosed(shop);
+        var owner = PE.Econ.ownerOf ? PE.Econ.ownerOf(shop.owner) : null;
+        var mood = owner ? owner.mood : 50;
+        var base = 2 + (self.hash(shop.id + ':' + day) % 5);
+        if (closed || stock <= 0) base = 0;
+        else if (stock < self.LOW_STOCK) base = Math.max(1, Math.round(base * 0.4));
+        if (!closed && stock > 0) { if (mood >= 55) base += 1; else if (mood < 25) base -= 1; }
+        base = Math.max(0, Math.min(8, base));
+        var items = shop.items || [];
+        var rupees = 0, sold = 0;
+        for (var g = 0; g < base; g++) {
+          var pick = items.length ? items[self.hash(shop.id + g + ':' + day) % items.length] : null;
+          if (!pick) break;
+          rupees += (PE.Econ.sellPriceOf ? (PE.Econ.sellPriceOf(pick, shop) || pick.price) : pick.price) || 0;
+          sold++;
+        }
+        self.state.by[shop.id] = { day: day, grahak: base, sold: sold, rupees: rupees, restock: 0,
+          munafa: rupees, stock: stock, closed: !!closed, lossDays: 0, stockOutDays: 0, estimate: true };
+        n++;
+      });
+      return n;
+    },
+
     // din ka bazaar: grahak aate hain, maal bikta hai, munafa banta hai
     daily: function (day, sim) {
       sim = sim || PE.Sim;
@@ -8959,7 +8992,7 @@ window.PE = window.PE || {};
         var munafa = rupees - restockCost;
         var lossDays = munafa < 0 ? (prev.lossDays || 0) + 1 : 0;
         var stockOutDays = (stock <= 0 && !closed) ? (prev.stockOutDays || 0) + 1 : 0;
-        var rec = { day: day, grahak: base, sold: sold, rupees: rupees, restock: restockCost,
+        var rec = { day: day, grahak: base, sold: sold, rupees: rupees, restock: restockCost, estimate: false,
           munafa: munafa, stock: self.stockOf(shop), closed: !!closed,
           lossDays: lossDays, stockOutDays: stockOutDays };
         self.state.by[shop.id] = rec;
@@ -9024,7 +9057,7 @@ window.PE = window.PE || {};
       if (!r) return null;
       if (r.closed) return 'Dukaan band hai - aaj grahak nahi.';
       if (r.stock <= 0) return 'Maal khatam. Grahak 0. Malik bharai nahi kar paya.';
-      return 'Aaj ' + r.grahak + ' grahak, ' + r.sold + ' maal bika (₹' + r.rupees + '), munafa ₹' + r.munafa + ', stock ' + r.stock + '.';
+      return 'Aaj ' + r.grahak + ' grahak, ' + r.sold + ' maal bika (₹' + r.rupees + '), munafa ₹' + r.munafa + ', stock ' + r.stock + (r.estimate ? ' (andaaza)' : '') + '.';
     },
 
     how: function (shop) {
@@ -9046,7 +9079,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.37.1';
+  var VERSION = '0.37.2';
 
   var Save = {
     KEY: 'slot1',
@@ -9295,7 +9328,11 @@ window.PE = window.PE || {};
       if (PE.Man) PE.Man.apply(data.man || null);
       // Din 36: nayi khuli dukaanein - purane save me nahi hoti to khaali
       if (PE.Dukaan) PE.Dukaan.apply(data.dukaan || null, data.shops || null);
-      if (PE.DukaanHaal) PE.DukaanHaal.apply(data.dukaanHaal || null);
+      if (PE.DukaanHaal) {
+        PE.DukaanHaal.apply(data.dukaanHaal || null);
+        // purane save par aaj ka hisaab nahi hota - pehla panel/paper khaali na dikhe
+        PE.DukaanHaal.seedToday(PE.Sim.clock.day, PE.Sim);
+      }
       PE.Sim.gone = (data.gone && typeof data.gone === 'object') ? data.gone : {};
       // jo chala gaya wo boot par bane agents me se hat jaye
       Object.keys(PE.Sim.gone).forEach(function (gid) {
@@ -10729,12 +10766,21 @@ window.PE = window.PE || {};
         // Din 37: menu se seedha har dukaan ka haal (3D me jaane ki zaroorat nahi)
         title.textContent = 'Dukaan ka haal';
         var H37 = PE.DukaanHaal;
+        // pehle "SABSE KAMZOR" - 8 dukaanon ke baad neeche chhup na jaye
+        var weak37a = H37 ? H37.weakestAny(PE.Sim.clock.day) : null;
+        if (weak37a) {
+          var wc37a = el('div', 'card');
+          wc37a.innerHTML = '<div class="muted" style="font-size:10px">SABSE KAMZOR DUKAAN</div><b>' + U.esc(weak37a.shop.label) + '</b>' +
+            '<div class="muted">' + U.esc(H37.line(weak37a.shop) || '') + '</div>';
+          body.appendChild(wc37a);
+        }
         var list37 = el('div', 'card');
+        list37.style.marginTop = '8px';
         var rows37 = (PE.Econ.shops || []).filter(function (sh) { return !sh.town || sh.town === 'A'; }).map(function (sh) {
           var r = H37 ? H37.how(sh) : null;
           var ow = PE.Econ.ownerOf ? PE.Econ.ownerOf(sh.owner) : null;
           var band = PE.Econ.isClosed(sh);
-          var haal = band ? ('band (Din ' + sh.closedUntil + ' tak)') : (r ? (r.grahak + ' grahak · munafa ₹' + r.munafa + ' · stock ' + r.stock) : 'aaj ka hisaab nahi');
+          var haal = band ? ('band (Din ' + sh.closedUntil + ' tak)') : (r ? (r.grahak + ' grahak · munafa ₹' + r.munafa + ' · stock ' + r.stock + (r.estimate ? ' (andaaza)' : '')) : 'aaj ka hisaab nahi');
           var stock = H37 ? H37.stockOf(sh) : 0;
           var warn = band ? '#e8b04b' : ((r && (r.stock <= 0 || r.munafa < 0)) ? '#e07a5f' : '#58c8a0');
           return '<div class="logrow"><span class="grow"><b>' + U.esc(sh.label) + '</b><br><span class="muted">' + U.esc(haal) +
@@ -10743,14 +10789,7 @@ window.PE = window.PE || {};
         });
         list37.innerHTML = '<div class="brand" style="font-size:10px">KASBE KI DUKAANEIN</div>' + rows37.join('');
         body.appendChild(list37);
-        var weak37 = H37 ? (H37.weakestAny(PE.Sim.clock.day)) : null;
-        if (weak37) {
-          var wc37 = el('div', 'card');
-          wc37.style.marginTop = '8px';
-          wc37.innerHTML = '<div class="muted" style="font-size:10px">SABSE KAMZOR</div><b>' + U.esc(weak37.shop.label) + '</b>' +
-            '<div class="muted">' + U.esc(H37.line(weak37.shop) || '') + '</div>';
-          body.appendChild(wc37);
-        }
+
       }
 
       if (which === 'man') {
