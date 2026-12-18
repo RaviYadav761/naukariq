@@ -1,4 +1,4 @@
-/* Project Eternity v0.36.1 build dukaan-fix */
+/* Project Eternity v0.37.0 build dukaan-haal */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -3754,6 +3754,8 @@ window.PE = window.PE || {};
     onNewDay: function () {
       this.pushEvent({ kind: 'day', text: 'Din ' + this.clock.day + ' shuru hua.', icon: 'sun' });
       if (PE.Econ && PE.Econ.restock) PE.Econ.restock();
+      // Din 37: dukaan ka roz ka haal (grahak, munafa, stock)
+      if (PE.DukaanHaal) PE.DukaanHaal.daily(this.clock.day, this);
       if (PE.Events) PE.Events.onDay();
       if (PE.Drift) PE.Drift.onNewDay(this.clock.day);
       // Din 25: sehat ke hadse - kal ke kaam ki thakan se khatra (Health.tick se pehle,
@@ -4504,11 +4506,32 @@ window.PE = window.PE || {};
       return true;
     },
 
+    // Din 37: bharai ab paise se hoti hai. Malik ke paas paisa na ho to dukaan
+    // khaali reh jati hai - aur agle din grahak nahi aate.
     restock: function () {
-      var rnd = PE.Sim.rnd;
+      var self = this;
       this.shops.forEach(function (s) {
-        s.items.forEach(function (it) {
-          s.stock[it.id] = Math.min(14, (s.stock[it.id] || 0) + 4 + Math.floor(rnd() * 4));
+        var owner = self.ownerOf ? self.ownerOf(s.owner) : null;
+        var need = 0;
+        (s.items || []).forEach(function (it) {
+          var have = s.stock[it.id] || 0;
+          if (have < 8) need += (8 - have);
+        });
+        var unit = (PE.DukaanHaal && PE.DukaanHaal.RESTOCK_UNIT) ? PE.DukaanHaal.RESTOCK_UNIT : 3;
+        var cost = need * unit;
+        var paid = 0;
+        if (owner && cost > 0) {
+          paid = Math.min(cost, Math.max(0, owner.money - 20));   // 20 rupaye haath me rehne do
+          owner.money -= paid;
+        }
+        s.restockCost = paid;
+        if (!paid) return;                                        // kuch nahi bhar paya
+        var budgetUnits = Math.floor(paid / unit);
+        (s.items || []).forEach(function (it) {
+          if (budgetUnits <= 0) return;
+          var have = s.stock[it.id] || 0;
+          var want = Math.min(8 - have, budgetUnits);
+          if (want > 0) { s.stock[it.id] = have + want; budgetUnits -= want; }
         });
       });
     },
@@ -4559,15 +4582,27 @@ window.PE = window.PE || {};
         '<br><b style="color:' + (bhav.honest ? '#58c8a0' : (knownBhav ? '#58c8a0' : '#e8b04b')) + '">' + U.esc(bhavLine) + '</b>' +
         (hbS.line ? '<br><b style="color:' + (hbS.kind === 'sach' ? '#58c8a0' : '#e8b04b') + '">' + U.esc(hbS.line) + '</b>' : '') +
         (shadowLine19 ? '<br><b class="warn">' + U.esc(shadowLine19) + '</b>' : '') + '</div>';
+      // Din 37: dukaan ka maujooda haal + malik ka mood (grahak kam hone ka asar yahan dikhta hai)
+      if (PE.DukaanHaal && PE.DukaanHaal.how(shop)) {
+        var h37 = PE.DukaanHaal.how(shop);
+        var ow37 = self.ownerOf ? self.ownerOf(shop.owner) : null;
+        var hcard37 = el('div', 'card');
+        hcard37.style.marginBottom = '8px';
+        hcard37.innerHTML = '<b>Dukaan ka haal</b>' +
+          '<div class="muted" style="margin-top:4px">' + U.esc(PE.DukaanHaal.line(shop)) +
+          (ow37 ? ('<br>Malik: ' + U.esc(ow37.short) + ' · mood ' + Math.round(ow37.mood) + (ow37.mood < 30 ? ' (udaas)' : '')) : '') +
+          '</div>';
+        sheet.__haal37 = hcard37;   // head ke theek baad lagayenge (neeche)
+      }
       if (talk) {
         var tcard = el('div', 'card');
         tcard.style.marginBottom = '8px';
         tcard.innerHTML = '<b>' + U.esc(talk.who) + ' ki baat</b>' +
           '<div class="muted" style="margin-top:4px">"' + U.esc(talk.text) + '"</div>';
-        sheet.appendChild(head);
+        if (!document.getElementById('shopHeadDone')) { sheet.appendChild(head); head.id = 'shopHeadDone'; }
         sheet.appendChild(tcard);
       } else {
-        sheet.appendChild(head);
+        if (!document.getElementById('shopHeadDone')) { sheet.appendChild(head); head.id = 'shopHeadDone'; }
       }
       if (heardTalkS) {
         var hcardS = el('div', 'card');
@@ -4576,6 +4611,7 @@ window.PE = window.PE || {};
           '<div class="muted" style="margin-top:4px">"' + U.esc(heardTalkS.text) + '"</div>';
         sheet.appendChild(hcardS);
       }
+      if (sheet.__haal37) { sheet.insertBefore(sheet.__haal37, head.nextSibling); sheet.__haal37 = null; }
       var list = el('div');
       shop.items.forEach(function (it) {
         var stock = shop.stock[it.id] || 0;
@@ -7904,6 +7940,16 @@ window.PE = window.PE || {};
       }
       counts.khuli = Math.max(counts.khuli, khuliLogCount + (khuli.length - khuliLogCount));
       if (khuli.length && lines.length < MAX_LINES) lines.push(withLabel('Dukaan khuli', khuli[khuli.length - 1]));
+      // Din 37: sabse kamzor dukaan ka haal (maal khatam / ghata)
+      if (PE.DukaanHaal && lines.length < MAX_LINES) {
+        var w37 = PE.DukaanHaal.weakest(toDayK);
+        var already37 = lines.some(function (l) { return l.indexOf(w37 ? w37.shop.label : '') >= 0; });
+        if (w37 && !already37 && (w37.rec.stock <= 0 || w37.rec.munafa < 0)) {
+          var ow37 = PE.Econ.ownerOf ? PE.Econ.ownerOf(w37.shop.owner) : null;
+          lines.push(w37.shop.label + ': ' + (w37.rec.stock <= 0 ? 'maal khatam, aaj ' + w37.rec.grahak + ' grahak' : 'ghate me - munafa ₹' + w37.rec.munafa) +
+            (ow37 ? (' (malik ka mood ' + Math.round(ow37.mood) + ')') : ''));
+        }
+      }
       var madad = log.filter(function (e) { return e.kind === 'help'; })[0];
       if (madad && lines.length < MAX_LINES) lines.push(withLabel('Madad', madad.text));
       // ek hi tarah ki khabar do baar na aaye (do gharon me wahi baat = ek line)
@@ -8821,6 +8867,144 @@ window.PE = window.PE || {};
   PE.Dukaan = Dukaan;
 })(window.PE);
 
+/* ===== dukaanhaal.js ===== */
+/* Project Eternity - dukaanhaal.js
+ * Din 37: DUKAAN KA MAUJOODA HAAL. Har dukaan roz grahak ginnti hai:
+ * stock kam ho to grahak kam, stock khatam ho to grahak zero, aur malik ka munafa
+ * (bikri - bharai ka kharcha) banta hai. Teen din se ghate me dukaan ho to malik ka
+ * mood girta hai. Player dukaan khol kar haal khud dekh sakta hai.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var Haal = {
+    state: { by: {}, worstDay: 0 },
+    RESTOCK_UNIT: 3,     // ek maal bharne ka kharcha
+    RESTOCK_TO: 8,       // itna stock rakhne ki koshish
+    LOW_STOCK: 3,        // itne se kam = "maal khatam hone wala"
+
+    reset: function () { this.state = { by: {}, worstDay: 0 }; return this; },
+
+    serialize: function () { return { by: this.state.by, worstDay: this.state.worstDay }; },
+
+    apply: function (data) {
+      this.reset();
+      if (!data) return;
+      if (data.by && typeof data.by === 'object') this.state.by = data.by;
+      if (typeof data.worstDay === 'number') this.state.worstDay = data.worstDay;
+    },
+
+    hash: function (s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; },
+
+    stockOf: function (shop) {
+      var t = 0, items = shop.items || [];
+      for (var i = 0; i < items.length; i++) t += (shop.stock && shop.stock[items[i].id]) || 0;
+      return t;
+    },
+
+    haalOf: function (shopId) { return this.state.by[shopId] || null; },
+
+    // din ka bazaar: grahak aate hain, maal bikta hai, munafa banta hai
+    daily: function (day, sim) {
+      sim = sim || PE.Sim;
+      var self = this, out = [];
+      (PE.Econ.shops || []).forEach(function (shop) {
+        if (shop.town && shop.town !== 'A') return;
+        var stock = self.stockOf(shop);
+        var closed = PE.Econ.isClosed(shop);
+        var owner = PE.Econ.ownerOf ? PE.Econ.ownerOf(shop.owner) : null;
+        var mood = owner ? owner.mood : 50;
+        // grahak: dukaan band ho to zero, stock ke hisaab se 2-6, mood ka asar
+        var base = 2 + (self.hash(shop.id + ':' + day) % 5);
+        if (closed) base = 0;
+        else if (stock <= 0) base = 0;
+        else if (stock < self.LOW_STOCK) base = Math.max(1, Math.round(base * 0.4));
+        if (!closed && stock > 0) { if (mood >= 55) base += 1; else if (mood < 25) base -= 1; }
+        // nayi dukaan paas khuli ho to purani dukaan ke grahak kam
+        if (PE.Dukaan && PE.Dukaan.state.open.length) {
+          var naya = PE.Dukaan.state.open.some(function (o) { return day - o.day <= 5; });
+          if (naya && !closed && stock > 0) base = Math.max(0, base - 1);
+        }
+        base = Math.max(0, Math.min(8, base));
+        var items = shop.items || [];
+        var rupees = 0, sold = 0;
+        for (var g = 0; g < base; g++) {
+          var pick = items.length ? items[self.hash(shop.id + g + ':' + day) % items.length] : null;
+          if (!pick) break;
+          var have = (shop.stock && shop.stock[pick.id]) || 0;
+          if (have <= 0) continue;
+          shop.stock[pick.id] = have - 1;
+          var price = PE.Econ.sellPriceOf ? PE.Econ.sellPriceOf(pick, shop) : pick.price;
+          price = price || pick.price || 0;
+          rupees += price; sold++;
+          if (owner) owner.money += price;
+        }
+        var lg = PE.Econ.ledgerOf(shop);
+        lg.sold = (lg.sold || 0) + sold;
+        lg.soldRupees = (lg.soldRupees || 0) + rupees;
+        lg.grahak = (lg.grahak || 0) + base;
+        var prev = self.state.by[shop.id] || { lossDays: 0, stockOutDays: 0, grahak: 0 };
+        var restockCost = (shop.restockCost || 0);
+        var munafa = rupees - restockCost;
+        var lossDays = munafa < 0 ? (prev.lossDays || 0) + 1 : 0;
+        var stockOutDays = (stock <= 0 && !closed) ? (prev.stockOutDays || 0) + 1 : 0;
+        var rec = { day: day, grahak: base, sold: sold, rupees: rupees, restock: restockCost,
+          munafa: munafa, stock: self.stockOf(shop), closed: !!closed,
+          lossDays: lossDays, stockOutDays: stockOutDays };
+        self.state.by[shop.id] = rec;
+        out.push({ shop: shop, rec: rec });
+      });
+      // teen din se ghate me dukaan - malik ka mood girta hai
+      out.forEach(function (r) {
+        if (r.rec.lossDays >= 3 && PE.Econ.ownerOf) {
+          var ow = PE.Econ.ownerOf(r.shop.owner);
+          if (ow && ow.moodShift) ow.moodShift(-3, 'Dukaan ghate me chal rahi hai');
+          if (ow && ow.remember) ow.remember('Dukaan teen din se ghate me hai', 'event', -1, 3, sim.clock);
+          r.rec.lossDays = 0;   // ek hi baar girao
+        }
+        if (r.rec.stockOutDays === 2 && PE.Econ.ownerOf) {
+          var ow2 = PE.Econ.ownerOf(r.shop.owner);
+          if (ow2 && ow2.moodShift) ow2.moodShift(-4, 'Dukaan me maal khatam ho gaya');
+          // khabar akhbaar khud likhta hai (duplicate line na aaye)
+        }
+      });
+      return out;
+    },
+
+    // akhbaar ke liye sabse kamzor dukaan ki line
+    weakest: function (day) {
+      var worst = null;
+      for (var id in this.state.by) {
+        if (!Object.prototype.hasOwnProperty.call(this.state.by, id)) continue;
+        var r = this.state.by[id];
+        if (r.day !== day) continue;
+        if (!worst || r.munafa < worst.rec.munafa) {
+          var shop = null;
+          (PE.Econ.shops || []).forEach(function (s) { if (s.id === id) shop = s; });
+          if (shop) worst = { shop: shop, rec: r };
+        }
+      }
+      return worst;
+    },
+
+    line: function (shop) {
+      var r = this.how(shop);
+      if (!r) return null;
+      if (r.closed) return 'Dukaan band hai - aaj grahak nahi.';
+      if (r.stock <= 0) return 'Maal khatam. Grahak 0. Malik bharai nahi kar paya.';
+      return 'Aaj ' + r.grahak + ' grahak, ' + r.sold + ' maal bika (₹' + r.rupees + '), munafa ₹' + r.munafa + ', stock ' + r.stock + '.';
+    },
+
+    how: function (shop) {
+      if (!shop) return null;
+      return this.state.by[shop.id] || null;
+    }
+  };
+
+  PE.DukaanHaal = Haal;
+})(window.PE);
+
 /* ===== save.js ===== */
 /* Project Eternity - save.js
  * Serialise / restore the whole world, autosave, JSON export & import.
@@ -8831,7 +9015,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.36.1';
+  var VERSION = '0.37.0';
 
   var Save = {
     KEY: 'slot1',
@@ -8884,6 +9068,7 @@ window.PE = window.PE || {};
         hafta: (PE.Hafta ? PE.Hafta.serialize() : null),
         man: (PE.Man ? PE.Man.serialize() : null),
         dukaan: (PE.Dukaan ? PE.Dukaan.serialize() : null),
+        dukaanHaal: (PE.DukaanHaal ? PE.DukaanHaal.serialize() : null),
         gone: (PE.Sim.gone || {}),
         events: (PE.Events ? JSON.parse(JSON.stringify(PE.Events.state)) : null),
         agents: sim.agents.map(function (a) {
@@ -9079,6 +9264,7 @@ window.PE = window.PE || {};
       if (PE.Man) PE.Man.apply(data.man || null);
       // Din 36: nayi khuli dukaanein - purane save me nahi hoti to khaali
       if (PE.Dukaan) PE.Dukaan.apply(data.dukaan || null, data.shops || null);
+      if (PE.DukaanHaal) PE.DukaanHaal.apply(data.dukaanHaal || null);
       PE.Sim.gone = (data.gone && typeof data.gone === 'object') ? data.gone : {};
       // jo chala gaya wo boot par bane agents me se hat jaye
       Object.keys(PE.Sim.gone).forEach(function (gid) {
@@ -13436,6 +13622,51 @@ window.PE = window.PE || {};
       Dk.enabled = false;   // baaki tests me dukaan khulti rahe to unke hisaab badal jate hain
       PE.Econ.shops = PE.Econ.shops.filter(function (sh) { return shopsSnap.indexOf(sh.id) >= 0; });
       PE.Sim.agents.forEach(function (a, i) { if (typeof money36[i] === 'number') { a.money = money36[i]; a.mood = mood36[i]; } });
+
+      // Din 37: DUKAAN KA MAUJOODA HAAL
+      var H37 = PE.DukaanHaal;
+      check('dukaan haal module hai', !!H37);
+      var h37snap = JSON.parse(JSON.stringify(H37.state));
+      var money37 = PE.Sim.agents.map(function (a) { return a.money; });
+      var stock37 = PE.Econ.shops.map(function (sh) { return JSON.parse(JSON.stringify(sh.stock)); });
+      var mood37 = PE.Sim.agents.map(function (a) { return a.mood; });
+      H37.reset();
+      PE.Dukaan.enabled = false;
+      var shop37 = PE.Econ.shops[0];
+      var own37 = PE.Econ.ownerOf(shop37.owner);
+      var om37 = own37.money;
+      // 1) stock bhara ho to grahak aate hain aur malik ko paisa milta hai
+      (shop37.items || []).forEach(function (it) { shop37.stock[it.id] = 8; });
+      shop37.closedUntil = 0; shop37.restockCost = 0;
+      var rows37 = H37.daily(PE.Sim.clock.day, PE.Sim);
+      var rec37 = H37.how(shop37);
+      check('stock hone par grahak aate hain', !!rec37 && rec37.grahak > 0, rec37 && rec37.grahak);
+      check('bikri par malik ko paisa milta hai', own37.money > om37, own37.money - om37);
+      check('haal me munafa aur stock likha hai', !!rec37 && typeof rec37.munafa === 'number' && typeof rec37.stock === 'number', rec37 && (rec37.munafa + ' / ' + rec37.stock));
+      // 2) stock khatam -> grahak zero
+      (shop37.items || []).forEach(function (it) { shop37.stock[it.id] = 0; });
+      shop37.restockCost = 0;
+      H37.daily(PE.Sim.clock.day + 1, PE.Sim);
+      var rec37b = H37.how(shop37);
+      check('maal khatam hone par grahak zero', rec37b.grahak === 0 && rec37b.stock === 0, rec37b.grahak);
+      check('haal ki line maal khatam bolti hai', (H37.line(shop37) || '').indexOf('khatam') >= 0, H37.line(shop37));
+      // 3) bharai paise se hoti hai
+      own37.money = 300;
+      var before37 = own37.money;
+      PE.Econ.restock();
+      check('bharai malik ke paise se hoti hai', own37.money < before37, before37 - own37.money);
+      check('bharai ke baad stock wapas aata hai', H37.stockOf(shop37) > 0, H37.stockOf(shop37));
+      // 4) paisa na ho to dukaan khaali rehti hai
+      own37.money = 5;
+      (shop37.items || []).forEach(function (it) { shop37.stock[it.id] = 0; });
+      PE.Econ.restock();
+      check('paise na hone par dukaan khaali rehti hai', H37.stockOf(shop37) === 0, H37.stockOf(shop37));
+      // 5) purana save par haal khaali par chalta hai
+      H37.apply(null);
+      check('purane save par dukaan haal khaali', Object.keys(H37.state.by).length === 0);
+      H37.state = JSON.parse(JSON.stringify(h37snap));
+      PE.Econ.shops.forEach(function (sh, i) { if (stock37[i]) sh.stock = stock37[i]; });
+      PE.Sim.agents.forEach(function (a, i) { a.money = money37[i]; a.mood = mood37[i]; });
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));
