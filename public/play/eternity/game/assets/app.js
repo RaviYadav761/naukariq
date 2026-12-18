@@ -1,4 +1,4 @@
-/* Project Eternity v0.32.0 build yaad */
+/* Project Eternity v0.33.0 build bahar-wala */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -3757,6 +3757,8 @@ window.PE = window.PE || {};
       if (PE.Wage) PE.Wage.onNewDay(this.clock.day, this);
       // Din 32: purani madad ka badla lena baaki hai?
       if (PE.Yaad) PE.Yaad.onNewDay(this.clock.day, this);
+      // Din 33: bahar se aaya aadmi - aana, jaana, aur uska asar
+      if (PE.Bahar) PE.Bahar.onNewDay(this.clock.day, this);
       // Din 31: pichhle 24 ghante ka akhbaar banao (mazduri ke digest ke baad, taaki number taaze hon)
       if (PE.Akhbar) {
         var iss31 = PE.Akhbar.build(this.clock.totalMinutes - 1440, this.clock.totalMinutes, this);
@@ -4183,7 +4185,8 @@ window.PE = window.PE || {};
         var ownerA = this.ownerOf(shop.owner);
         yaadMul = PE.Yaad.priceMul(ownerA || { id: shop.owner }, PE.Sim.clock.day);
       }
-      var price = Math.round(item.price * mul * bhavMul * hb.mul * yaadMul);
+      var baharMul = (PE.Bahar ? PE.Bahar.priceMul(PE.Sim.clock.day) : 1);   // Din 33: bahari aadmi ka saath
+      var price = Math.round(item.price * mul * bhavMul * hb.mul * yaadMul * baharMul);
       var debt = 0;
       var curDebt = Math.round(g.player.debt || 0);
       var talk = PE.Standing ? PE.Standing.shopLine(shop, { debt: curDebt }) : null;
@@ -8060,6 +8063,166 @@ window.PE = window.PE || {};
   PE.Yaad = Yaad;
 })(window.PE);
 
+/* ===== bahar.js ===== */
+/* Project Eternity - bahar.js
+ * Din 33: BAHAR WALA AADMI. Har 9-12 din me kasbe me ek bahari aadmi aata hai
+ * (mistri, kitab wala, silai wala). Wo kuch deta hai - sasta saaman, kaam, ya nayi baat -
+ * par uske liye player ko uske saath khada hona padta hai (₹60 aur apni izzat).
+ * Do din me faisla nahi hua to wo chala jata hai. Faisle ka asar poore kasbe me dikhta hai.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+  var U = PE.util;
+
+  var TRADES = [
+    { id: 'mistri', name: 'Bijli ka mistri', short: 'mistri',
+      line: 'Bijli ka kaam sahi karta hoon - dukaanon me marammat, sasta meter.',
+      gift: 'Dukano ka daam 12% kam (6 din)', cost: 40, days: 6, pct: 0.88, work: 0, mood: 0 },
+    { id: 'silai', name: 'Silai machine wali', short: 'silai wali',
+      line: 'Silai machine laayi hoon - kapde silna sasta ho jayega, do logon ko kaam.',
+      gift: 'Dukano ka daam 8% kam (6 din) + 2 logon ko kaam', cost: 40, days: 6, pct: 0.92, work: 40, mood: 0 },
+    { id: 'kitab', name: 'Kitab wala', short: 'kitab wala',
+      line: 'Bacchon ke liye kitabein laaya hoon - padhai se kasba badalta hai.',
+      gift: 'Poore kasbe ka mood +6 (4 din)', cost: 30, days: 4, pct: 1, work: 0, mood: 6 }
+  ];
+
+  var Bahar = {
+    EVERY_MIN: 9,
+    EVERY_VAR: 4,
+    DECIDE_DAYS: 2,
+    state: { nextDay: 0, active: null, history: [] },
+
+    reset: function () { this.state = { nextDay: 0, active: null, history: [] }; return this; },
+
+    serialize: function () { return { nextDay: this.state.nextDay, active: this.state.active, history: this.state.history.slice(-6) }; },
+
+    apply: function (data) {
+      this.reset();
+      if (!data) return;
+      if (typeof data.nextDay === 'number') this.state.nextDay = data.nextDay;
+      if (data.active && typeof data.active === 'object') this.state.active = data.active;
+      if (data.history && data.history.length) this.state.history = data.history.slice(-6);
+    },
+
+    hash: function (s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; },
+
+    pickTrade: function (day) {
+      return TRADES[this.hash('bahar' + day + (PE.Sim ? PE.Sim.seed : 1)) % TRADES.length];
+    },
+
+    // aaj koi bahari aadmi aaya hai kya
+    onNewDay: function (day, sim) {
+      sim = sim || PE.Sim;
+      var st = this.state;
+      if (!st.nextDay) st.nextDay = day + 2 + (this.hash('n' + (sim.seed || 1)) % this.EVERY_VAR);
+
+      // chala gaya?
+      if (st.active) {
+        var a = st.active;
+        if (!a.decided && day > a.day + this.DECIDE_DAYS) {
+          this._leave('chhodo', day, sim, true);
+        } else if (a.decided === 'saath' && day > a.day + a.days) {
+          this._leave('saath', day, sim, false);
+        } else if (a.decided === 'chhodo' && day > a.day + 1) {
+          this._leave('chhodo', day, sim, false);
+        } else if (a.decided === 'bhaga' && day > a.day) {
+          this._leave('bhaga', day, sim, false);
+        }
+      }
+      // naya aadmi
+      if (!st.active && day >= st.nextDay) {
+        var t = this.pickTrade(day);
+        st.active = { day: day, trade: t.id, name: t.name, line: t.line, gift: t.gift, cost: t.cost,
+          days: t.days, pct: t.pct, work: t.work, mood: t.mood, decided: null, choiceDay: 0 };
+        st.nextDay = day + this.EVERY_MIN + (this.hash('n' + day) % this.EVERY_VAR);
+        sim.pushEvent({ kind: 'bahar', text: 'Bahar se ' + t.name.toLowerCase() + ' aaya - ' + t.line, icon: 'khabar' });
+        if (PE.UI && PE.UI.toast) PE.UI.toast('🚌 Bahar se ' + t.name.toLowerCase() + ' aaya hai - bus adda par milo', 5000);
+        return st.active;
+      }
+      return null;
+    },
+
+    _leave: function (why, day, sim, missed) {
+      var a = this.state.active;
+      if (!a) return;
+      this.state.history.push({ day: day, trade: a.trade, why: why, name: a.name });
+      if (missed) sim.pushEvent({ kind: 'khabar', text: a.name + ' chupchap chala gaya - kisi ne faisla nahi kiya', icon: 'khabar' });
+      else if (why === 'saath') sim.pushEvent({ kind: 'khabar', text: a.name + ' ka kaam poora - ' + a.gift + ' khatam', icon: 'khabar' });
+      else if (why === 'bhaga') sim.pushEvent({ kind: 'khabar', text: a.name + ' ko bhaga diya - kasba me baat phaili', icon: 'khabar' });
+      this.state.active = null;
+    },
+
+    active: function () { return this.state.active; },
+
+    // player ka faisla
+    decide: function (choice, game) {
+      var a = this.state.active;
+      var g = game || PE.Game;
+      if (!a) return { ok: false, msg: 'Koi bahari aadmi nahi hai' };
+      if (a.decided) return { ok: false, msg: 'Faisla ho chuka hai' };
+      var day = PE.Sim.clock.day;
+      if (choice === 'saath') {
+        if (!g || g.player.money < a.cost) return { ok: false, msg: 'Paise kam hain (₹' + a.cost + ' chahiye)' };
+        g.player.money -= a.cost;
+        a.decided = 'saath'; a.choiceDay = day;
+        if (PE.Standing) PE.Standing.note('helps', 1);
+        // do logon ko kaam
+        var worked = 0;
+        if (a.work) {
+          PE.Sim.agents.slice(0, 3).forEach(function (ag) {
+            if (worked >= 2) return;
+            ag.money += a.work; worked++;
+            if (ag.moodShift) ag.moodShift(3, 'Bahari aadmi ke kaam se paisa mila');
+          });
+        }
+        if (a.mood) PE.Sim.agents.forEach(function (ag) { if (ag.moodShift) ag.moodShift(a.mood, 'Kitab wale ki baat'); });
+        // rishte: jo khush hain unka +, jo shak karte hain unka -
+        PE.Sim.agents.forEach(function (ag, i) {
+          if (!ag.relShift) return;
+          ag.relShift('player', i % 3 === 0 ? -2 : 4);
+        });
+        PE.Sim.pushEvent({ kind: 'khabar', text: g.player.name + ' ne ' + a.name.toLowerCase() + ' ko saath diya - ' + a.gift, icon: 'khabar' });
+        return { ok: true, msg: a.name + ' ko saath de diya. ' + a.gift + '.' };
+      }
+      if (choice === 'bhaga') {
+        a.decided = 'bhaga'; a.choiceDay = day;
+        if (PE.Standing) PE.Standing.note('gossipBad', 1.2);
+        PE.Sim.agents.forEach(function (ag, i) {
+          if (!ag.relShift) return;
+          ag.relShift('player', i % 2 === 0 ? -5 : 1);
+        });
+        PE.Sim.pushEvent({ kind: 'khabar', text: g.player.name + ' ne ' + a.name.toLowerCase() + ' ko bhaga diya - logon me baat phaili', icon: 'khabar' });
+        return { ok: true, msg: a.name + ' ko bhaga diya. Kasbe me baat phailegi.' };
+      }
+      a.decided = 'chhodo'; a.choiceDay = day;
+      PE.Sim.pushEvent({ kind: 'khabar', text: g.player.name + ' ne ' + a.name.toLowerCase() + ' ko chhod diya - wo chala jayega', icon: 'khabar' });
+      return { ok: true, msg: a.name + ' ko chhod diya. Wo chala jayega.' };
+    },
+
+    // dukaan ka daam (saath diya ho to sasta)
+    priceMul: function (day) {
+      var a = this.state.active;
+      if (!a || a.decided !== 'saath') return 1;
+      var d = (typeof day === 'number') ? day : (PE.Sim && PE.Sim.clock ? PE.Sim.clock.day : 1);
+      if (d > a.day + a.days) return 1;
+      return a.pct || 1;
+    },
+
+    // panel ke liye ek line
+    line: function () {
+      var a = this.state.active;
+      if (!a) return 'Abhi koi bahari aadmi nahi hai.';
+      if (!a.decided) return a.name + ' bus adda par hai - ' + a.line + ' Faisla ' + this.DECIDE_DAYS + ' din me.';
+      if (a.decided === 'saath') return a.name + ' ke saath ho - ' + a.gift + '.';
+      if (a.decided === 'bhaga') return a.name + ' ko bhaga diya.';
+      return a.name + ' chala jayega.';
+    }
+  };
+
+  PE.Bahar = Bahar;
+})(window.PE);
+
 /* ===== save.js ===== */
 /* Project Eternity - save.js
  * Serialise / restore the whole world, autosave, JSON export & import.
@@ -8070,7 +8233,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.32.0';
+  var VERSION = '0.33.0';
 
   var Save = {
     KEY: 'slot1',
@@ -8119,6 +8282,7 @@ window.PE = window.PE || {};
         wage: (PE.Wage ? PE.Wage.serialize() : null),
         akhbar: (PE.Akhbar ? PE.Akhbar.serialize() : null),
         yaad: (PE.Yaad ? PE.Yaad.serialize() : null),
+        bahar: (PE.Bahar ? PE.Bahar.serialize() : null),
         gone: (PE.Sim.gone || {}),
         events: (PE.Events ? JSON.parse(JSON.stringify(PE.Events.state)) : null),
         agents: sim.agents.map(function (a) {
@@ -8306,6 +8470,8 @@ window.PE = window.PE || {};
       if (PE.Akhbar) PE.Akhbar.apply(data.akhbar || null);
       // Din 32: logon ka yaad - purane save me nahi hota to khaali
       if (PE.Yaad) PE.Yaad.apply(data.yaad || null);
+      // Din 33: bahari aadmi - purane save me nahi hota to khaali
+      if (PE.Bahar) PE.Bahar.apply(data.bahar || null);
       PE.Sim.gone = (data.gone && typeof data.gone === 'object') ? data.gone : {};
       // jo chala gaya wo boot par bane agents me se hat jaye
       Object.keys(PE.Sim.gone).forEach(function (gid) {
@@ -9151,6 +9317,7 @@ window.PE = window.PE || {};
           ['Mandi ka bhaav', function () { self.openPanel('mandi'); }],
           ['Mazduri (roz ki tankhwah)', function () { self.openPanel('wage'); }],
           ['Kasba ka akhbaar (kal kya hua)', function () { self.openPanel('akhbar'); }],
+          ['Bahari aadmi (bahar se aaya)', function () { self.openPanel('bahar'); }],
           ['Paisa aur saaman', function () { self.openPanel('money'); }],
           ['Save / Export / Import', function () { self.openPanel('save'); }],
           ['Settings', function () { self.openPanel('settings'); }],
@@ -9708,6 +9875,47 @@ window.PE = window.PE || {};
           'aur bimar ho to din yun hi nikal jate hain.'));
       }
 
+      if (which === 'bahar') {
+        // Din 33: bahar wala aadmi - faisla yahin se
+        title.textContent = 'Bahari aadmi';
+        var B33 = PE.Bahar;
+        var bAct = B33 ? B33.active() : null;
+        var card33 = el('div', 'card');
+        if (!bAct) {
+          card33.innerHTML = '<div class="muted">Abhi koi bahari aadmi nahi hai. Har 9-12 din me koi aata hai - bus adda par dekho.</div>';
+        } else {
+          card33.innerHTML = '<div class="brand" style="font-size:10px">BAHAR SE AAYA · DIN ' + bAct.day + '</div>' +
+            '<div class="kv"><span>Aadmi</span><b>' + U.esc(bAct.name) + '</b></div>' +
+            '<div class="kv"><span>Deta hai</span><b>' + U.esc(bAct.gift) + '</b></div>' +
+            '<div class="kv"><span>Tumse chahiye</span><b>₹' + bAct.cost + '</b></div>' +
+            '<div class="muted" style="font-size:11.5px;margin-top:4px">' + U.esc(bAct.line) + '</div>';
+        }
+        body.appendChild(card33);
+        if (bAct && !bAct.decided) {
+          var row33 = el('div', 'btnrow');
+          row33.style.marginTop = '8px';
+          var yes = el('button', 'btn primary grow', 'Saath do (₹' + bAct.cost + ')');
+          var skip = el('button', 'btn grow', 'Chhodo');
+          var out33 = el('button', 'btn grow', 'Bhaga do');
+          [yes, skip, out33].forEach(function (x) { x.style.cssText = 'padding:8px 6px;font-size:12px'; });
+          var pick = function (c) {
+            var r = B33.decide(c, g);
+            self.toast(r.msg, 4000);
+            self.openPanel('bahar');
+          };
+          yes.addEventListener('click', function () { pick('saath'); });
+          skip.addEventListener('click', function () { pick('chhodo'); });
+          out33.addEventListener('click', function () { pick('bhaga'); });
+          row33.appendChild(yes); row33.appendChild(skip); row33.appendChild(out33);
+          body.appendChild(row33);
+        } else if (bAct) {
+          var st33 = el('div', 'muted');
+          st33.style.cssText = 'margin-top:8px;font-size:12px';
+          st33.textContent = B33.line();
+          body.appendChild(st33);
+        }
+      }
+
       if (which === 'akhbar') {
         // Din 31: KASBA KA AKHBAAR - jo hua wahi, numbers ke saath
         title.textContent = 'Kasba ka akhbaar';
@@ -10184,6 +10392,39 @@ window.PE = window.PE || {};
     },
 
     /* ---------------- modals ---------------- */
+    /* Din 33: bahari aadmi ka card - teen seedhe faisle */
+    showBahar: function (a) {
+      if (!a || a.decided) return false;
+      var self = this;
+      var modal = $('modal');
+      modal.classList.remove('hidden');
+      modal.innerHTML = '';
+      var sheet = el('div', 'sheet');
+      sheet.innerHTML = '<div class="brand">Bahar se aaya</div>' +
+        '<h1 class="title" style="font-size:20px">' + U.esc(a.name) + '</h1>' +
+        '<div class="sub">' + U.esc(a.line) + '</div>' +
+        '<div class="card" style="margin-top:10px">' +
+        '<div class="kv"><span>Kasbe ko deta hai</span><b>' + U.esc(a.gift) + '</b></div>' +
+        '<div class="kv"><span>Tumse chahiye</span><b>₹' + a.cost + '</b></div>' +
+        '<div class="kv"><span>Faisla</span><b>' + PE.Bahar.DECIDE_DAYS + ' din me</b></div>' +
+        '</div>' +
+        '<div class="btnrow" style="margin-top:10px">' +
+        '<button class="btn primary grow" id="btnBaharYes">Saath do</button>' +
+        '<button class="btn grow" id="btnBaharSkip">Chhodo</button>' +
+        '<button class="btn grow" id="btnBaharOut">Bhaga do</button>' +
+        '</div>';
+      modal.appendChild(sheet);
+      var pick = function (c) {
+        var r = PE.Bahar.decide(c, PE.Game);
+        self.toast(r.msg, 4200);
+        modal.classList.add('hidden');
+      };
+      sheet.querySelector('#btnBaharYes').addEventListener('click', function () { pick('saath'); });
+      sheet.querySelector('#btnBaharSkip').addEventListener('click', function () { pick('chhodo'); });
+      sheet.querySelector('#btnBaharOut').addEventListener('click', function () { pick('bhaga'); });
+      return true;
+    },
+
     /* Din 31: akhbaar card - wapas aane par ya naya din shuru hone par */
     showAkhbar: function (issue) {
       if (!issue || !issue.headlines || !issue.headlines.length) return false;
@@ -10362,6 +10603,7 @@ window.PE = window.PE || {};
         else if (ev.kind === 'day') PE.UI.toast('☀️ ' + ev.text);
         else if (ev.kind === 'khabar') PE.UI.toast('📰 ' + ev.text, 4200);
         else if (ev.kind === 'wage') PE.UI.toast('💰 ' + ev.text, 4600);
+        else if (ev.kind === 'bahar') { if (PE.Bahar && PE.Bahar.active()) PE.UI.showBahar(PE.Bahar.active()); }
       };
 
       this.bindInput();
@@ -12321,6 +12563,41 @@ window.PE = window.PE || {};
       check('purane save par yaad khaali', Object.keys(Y32.state.by).length === 0);
       if (ySnap) Y32.state = ySnap;
       this.player.money = moneySnap32;
+
+      // Din 33: BAHAR WALA AADMI
+      var B33 = PE.Bahar;
+      var bSnap33 = B33 ? JSON.parse(JSON.stringify(B33.state)) : null;
+      var moneySnap33 = this.player.money;
+      var standSnap33 = PE.Standing ? JSON.parse(JSON.stringify(PE.Standing.state)) : null;
+      var relSnap33 = PE.Sim.agents.map(function (a) { return a.rel.player || 0; });
+      check('bahar module hai', !!B33);
+      B33.reset();
+      B33.state.nextDay = PE.Sim.clock.day + 1;
+      var arr33 = B33.onNewDay(PE.Sim.clock.day + 1, PE.Sim);
+      check('bahari aadmi aata hai', !!arr33 && !!B33.active(), arr33 && arr33.name);
+      check('faisla shuru me nahi hota', B33.active().decided === null);
+      this.player.money = 500;
+      var yes33 = B33.decide('saath', this);
+      check('saath dene par paisa katta hai', yes33.ok && this.player.money === 500 - B33.active().cost, this.player.money);
+      check('saath dene par daam sasta hota hai', B33.priceMul(PE.Sim.clock.day) < 1, B33.priceMul(PE.Sim.clock.day));
+      check('kaam ke din ke baad daam normal', B33.priceMul(PE.Sim.clock.day + 99) === 1, B33.priceMul(PE.Sim.clock.day + 99));
+      B33.reset(); B33.state.nextDay = PE.Sim.clock.day;
+      B33.onNewDay(PE.Sim.clock.day, PE.Sim);
+      var izzB33 = PE.Standing.score();
+      B33.decide('bhaga', this);
+      check('bhaga dene par izzat girti hai', PE.Standing.score() < izzB33, izzB33 + ' -> ' + PE.Standing.score());
+      B33.reset(); B33.state.nextDay = PE.Sim.clock.day;
+      B33.onNewDay(PE.Sim.clock.day, PE.Sim);
+      B33.onNewDay(PE.Sim.clock.day + B33.DECIDE_DAYS + 1, PE.Sim);
+      check('faisla na ho to aadmi chala jata hai', B33.active() === null && B33.state.history.length === 1);
+      var ser33 = PE.Save.serialize(this);
+      check('save me bahari aadmi jata hai', !!ser33.bahar && typeof ser33.bahar.nextDay === 'number');
+      B33.apply(null);
+      check('purane save par bahari aadmi khaali', B33.active() === null && B33.state.nextDay === 0);
+      if (bSnap33) B33.state = bSnap33;
+      if (standSnap33) PE.Standing.state = standSnap33;
+      PE.Sim.agents.forEach(function (a, i) { if (typeof relSnap33[i] === 'number') a.rel.player = relSnap33[i]; });
+      this.player.money = moneySnap33;
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));
