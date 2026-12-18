@@ -1,0 +1,867 @@
+[
+ {
+  "slug": "puzzle-games",
+  "title": "Free puzzle games to play in the browser, no download",
+  "description": "21 free puzzle games you can play in the browser: Number Link, Kakuro, Jigsaw Swap, Pipe Flow and more. No install, no account, keyboard and touch both work.",
+  "h1": "Free puzzle games, playable in the browser",
+  "lede": "Twenty-one puzzle games that open in a tab: no download, no sign-up, no plugin. Each one loads in a few seconds and keeps its own progress in the browser.",
+  "sections": [
+   {
+    "h": "What is in this set",
+    "p": "The line-up runs from grid logic to sliding pieces. Number Link asks you to join matching pairs without crossing lines, Kakuro fills a crossword with digits that add up, Jigsaw Swap scrambles a picture into a grid you click back into order, and Pipe Flow wants one unbroken pipe between every endpoint. Tower of Hanoi and Block Escape are the slow, careful end of the set; Fruit Merge and Marble Chain are the fast end."
+   },
+   {
+    "h": "How to play well",
+    "p": "Most of these reward the same habit: find the square with the fewest options and commit to it. In Kakuro that means scanning for a row that needs two cells, in Number Link it means starting from the pair nearest a corner, and in Picross-style grids it means counting from both ends before you mark anything. If a board stalls, undo rather than guess: every game here has a reset."
+   },
+   {
+    "h": "Playing on a phone",
+    "p": "The grid puzzles are tap and drag, and the boards scale to a 390px screen without pinch-zoom. On a desktop the same games take keyboard input where it helps, so you can arrow between cells and type digits straight in. Nothing is gated behind a timer unless the game itself is timed."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Are these puzzle games really free?",
+    "a": "Yes. Every game on this page runs in the browser with no account, no payment and no download."
+   },
+   {
+    "q": "Do I need to install anything?",
+    "a": "No. Each game is a single page served from this site; open it and play."
+   },
+   {
+    "q": "Which puzzle game should I start with?",
+    "a": "Start with Number Link or Pipe Flow if you are new. Kakuro and Futoshiki are the next step up in difficulty."
+   },
+   {
+    "q": "Can I play on a phone?",
+    "a": "Yes, all 21 work with touch on a 390px screen and on desktop with a mouse or keyboard."
+   }
+  ],
+  "filter": {
+   "kind": "category",
+   "value": "Puzzle"
+  }
+ },
+ {
+  "slug": "arcade-games",
+  "title": "Free arcade games online, no install",
+  "description": "19 free browser arcade games: Snake, Pong, Asteroids, BrickBlast, Maze Muncher, Bubble Shooter and more. Keyboard or touch, one tab, no download.",
+  "h1": "Free arcade games, one tab each",
+  "lede": "The arcade shelf: nineteen quick-reflex games that start the moment the page loads. No install, no account, and every one of them fits a phone screen.",
+  "sections": [
+   {
+    "h": "The classics, kept simple",
+    "p": "Asteroid Field, Pong, BrickBlast, Snake, Maze Muncher and Star Shooter are the games you already know how to play, rebuilt to run in a browser tab. There is no tutorial because there is nothing to learn: move, shoot, dodge, keep going. Ludo Dash and Ping Pong are the same idea with a board and a paddle."
+   },
+   {
+    "h": "The newer end of the shelf",
+    "p": "Cell Arena and Worm Arena are the growth games: you start small, eat what is smaller than you, and run from anything bigger. Cube Dash and Road Hopper are one-more-run games where the score is distance. Cave Flyer is the hard one: a narrow cave, a fixed thrust, and no room for a second mistake."
+   },
+   {
+    "h": "Controls and speed",
+    "p": "Arrow keys or WASD on a keyboard, on-screen controls on a phone. None of these games needs a fast connection after the first load, and none of them pauses to ask for an account mid-run. Sound is off by default on the arcade set."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Do these arcade games work on a phone?",
+    "a": "Yes. Each has touch controls and is laid out for a 390px screen, and the same game plays with a keyboard on desktop."
+   },
+   {
+    "q": "Is there a download or plugin?",
+    "a": "No. Everything runs from the page itself, so there is nothing to install."
+   },
+   {
+    "q": "Which arcade game is hardest?",
+    "a": "Cave Flyer. The corridor is narrow and the thrust is fixed, so it takes a few runs before you can clear it."
+   }
+  ],
+  "filter": {
+   "kind": "category",
+   "value": "Arcade"
+  }
+ },
+ {
+  "slug": "strategy-games",
+  "title": "Free strategy games online: chess, Go, Reversi and more",
+  "description": "18 free strategy games in the browser: Go, Reversi, Checkers, Backgammon, Tower Defense, Battleship and more. Play against the computer, no download.",
+  "h1": "Free strategy games, no download",
+  "lede": "Eighteen games where the move you make now decides the position ten moves later. All of them play against the computer in the browser, and all of them are free.",
+  "sections": [
+   {
+    "h": "Board games with real rules",
+    "p": "Go, Chinese Checkers, Reversi, Checkers, Backgammon, Gomoku and Connect Four are played by their standard rules, not a simplified version. Dots and Boxes and Quoridor are the lighter two-player games; Battleship is the one that is really a guessing game with a memory attached."
+   },
+   {
+    "h": "Strategy without a board",
+    "p": "Tower Defense is the tower-placement game: waves arrive on a fixed path and the only decision that matters is where the next tower goes. It rewards planning over reflexes, which is the point."
+   },
+   {
+    "h": "Getting better",
+    "p": "In Go and Reversi, play the corners before the sides. In Checkers, trade pieces only when it opens a lane to the back row. In Tower Defense, upgrade one tower before you build a second. Every game here can be restarted at any point, so a lost position costs nothing but the time."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Can I play these strategy games against a person?",
+    "a": "These are single-player games against the computer. No account or lobby is needed."
+   },
+   {
+    "q": "Which strategy game is easiest to learn?",
+    "a": "Connect Four or Dots and Boxes. Go and Backgammon take longer to learn properly."
+   },
+   {
+    "q": "Do the games follow the real rules?",
+    "a": "Yes, each one is played by its standard rules rather than a cut-down version."
+   }
+  ],
+  "filter": {
+   "kind": "category",
+   "value": "Strategy"
+  }
+ },
+ {
+  "slug": "card-games",
+  "title": "Free card games online: rummy, poker, blackjack, cribbage",
+  "description": "16 free card games in the browser: Gin Rummy, Cribbage, Texas Hold'em, Blackjack, Spades, Baccarat and more. No download, no account.",
+  "h1": "Free card games, dealt in the browser",
+  "lede": "Sixteen card games that deal in a second: rummy, cribbage, poker, blackjack, spades, baccarat and the solitaire family. No install and no account.",
+  "sections": [
+   {
+    "h": "Rummy and cribbage",
+    "p": "Gin Rummy is the meld game: draw, discard, and go out with sets and runs. Cribbage is the counting game: two cards to the crib, then pegging and a hand count to 121. Both are played against the computer, both keep score on the page, and both are quick enough for a five-minute break."
+   },
+   {
+    "h": "Poker and blackjack",
+    "p": "Texas Hold'em, Video Poker, Dice Poker and Blackjack are here for the hand-reading side of cards rather than the betting side: chips are play money and the page says so. Baccarat is the simplest of the set, two cards each and a rule for the third."
+   },
+   {
+    "h": "Trick-taking",
+    "p": "Spades and Hearts are the partnership-free trick games: follow suit, take the trick, watch the score. Crazy Eights and War are the two-card-hand games for when you want something you already know."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Is the money in the poker and blackjack games real?",
+    "a": "No. Every chip is play money and no payment is involved anywhere on the site."
+   },
+   {
+    "q": "Do I need an account to play?",
+    "a": "No. Open the game and deal."
+   },
+   {
+    "q": "Which card game is best for one player?",
+    "a": "Cribbage or Gin Rummy against the computer, or any of the eight solitaire games."
+   }
+  ],
+  "filter": {
+   "kind": "category",
+   "value": "Cards"
+  }
+ },
+ {
+  "slug": "sports-games",
+  "title": "Free sports games online: pool, golf, cricket, penalty kicks",
+  "description": "13 free browser sports games: 8 Ball Pool, Mini Golf, Cricket Blitz, Penalty Kick, Bowling, Ping Pong, Foosball and more. No download.",
+  "h1": "Free sports games in the browser",
+  "lede": "Thirteen sports games built for a short session: a rack of pool, nine holes of mini golf, a penalty shootout, a cricket over. No install, no account.",
+  "sections": [
+   {
+    "h": "Ball and cue",
+    "p": "8 Ball Pool is the full rack: aim, set power, sink your group, then the eight. Mini Golf is nine holes with slopes and a par for each. Ping Pong and Foosball are the two-player-feel games against the computer, and Bowling is the ten-frame game with the spare-and-strike scoring kept for you."
+   },
+   {
+    "h": "Pitch and field",
+    "p": "Penalty Kick is the shootout: pick a corner, beat the keeper. Cricket Blitz is a short chase with a target and three wickets. Boxing is the timing game of the set, and Hoop Shot and Darts cover the throwing side."
+   },
+   {
+    "h": "How they play on a phone",
+    "p": "All of these are drag-and-release or tap-to-time, so they work with a thumb. The scores are kept per session; nothing is posted anywhere and no account is needed to play."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Are these real sports simulations?",
+    "a": "They are browser games built around the rules of each sport, not full simulations. Pool and golf follow the real rules closely."
+   },
+   {
+    "q": "Can I play without downloading anything?",
+    "a": "Yes, every game runs in the tab you open."
+   },
+   {
+    "q": "Which sports game is quickest?",
+    "a": "Penalty Kick or Darts: a round is over in under a minute."
+   }
+  ],
+  "filter": {
+   "kind": "category",
+   "value": "Sports"
+  }
+ },
+ {
+  "slug": "logic-games",
+  "title": "Free logic and number puzzles: sudoku, kakuro, kenken",
+  "description": "13 free logic puzzles in the browser: Sudoku, KenKen, Kakuro, Futoshiki, Picross, Lights Out and more. Deduction, not guessing. No download.",
+  "h1": "Free logic puzzles that reward deduction",
+  "lede": "Thirteen grid puzzles where the answer is always reachable by reasoning. No guessing, no timers unless you want one, and every board can be reset.",
+  "sections": [
+   {
+    "h": "Number grids",
+    "p": "Sudoku is the familiar one. KenKen adds arithmetic: the cage tells you the operation and the total. Kakuro is a crossword of sums, Futoshiki adds greater-than signs between neighbours, and Picross Mini paints a picture from row counts. Number Memory and SpeedMath are the two speed games on the shelf."
+   },
+   {
+    "h": "Switches and paths",
+    "p": "Lights Out is the classic toggle puzzle: every press flips a cross of lights, and the target is all off. Chess Mate is the one-move-away puzzle set, which is logic under a chess skin."
+   },
+   {
+    "h": "A method that works",
+    "p": "Work in pencil. Mark candidates, then look for the cell with two options and test the one you can refute fastest. In Kakuro, start from the shortest sums. In Lights Out, corners first: they only affect three cells, so they decide the rest."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Do these puzzles need guessing?",
+    "a": "No. Every board on this page is solvable by deduction alone."
+   },
+   {
+    "q": "Is there a timer?",
+    "a": "Only in the two speed games, Number Memory and SpeedMath. The grid puzzles are untimed."
+   },
+   {
+    "q": "Can I undo a move?",
+    "a": "Yes, and every puzzle has a reset that returns the board to its starting state."
+   }
+  ],
+  "filter": {
+   "kind": "category",
+   "value": "Logic"
+  }
+ },
+ {
+  "slug": "word-games",
+  "title": "Free word games online: word ladder, hangman, word search",
+  "description": "11 free word games in the browser: Word Ladder, Word Search, Word Chain, Hangman, WordGuess, Word Groups and more. No download, no account.",
+  "h1": "Free word games, played in a tab",
+  "lede": "Eleven word games for the space between two things: a ladder to climb, a grid to search, a word to guess. All free, all in the browser.",
+  "sections": [
+   {
+    "h": "Guess the word",
+    "p": "WordGuess is the five-letter game: six tries, green for the right letter in the right place, yellow for the right letter in the wrong one. Hangman is the older version of the same idea with a drawing. Word Scramble hands you the letters and takes the order away."
+   },
+   {
+    "h": "Build and connect",
+    "p": "Word Ladder changes one letter at a time until you reach the target word. Word Chain asks for the next word from the last letter, against a clock. Word Connect is the swipe-the-grid game, Word Search is the classic grid of hidden words, and Word Groups wants four sets of four."
+   },
+   {
+    "h": "Tips that actually help",
+    "p": "In WordGuess, open with a word that has five different letters and two vowels. In Word Ladder, work backwards from the target as well as forwards; the two paths usually meet in the middle. In Word Groups, the trap is a group of four that fits an easier category than the one it belongs to."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Is there a daily word game?",
+    "a": "WordGuess is playable as often as you like here; there is no once-a-day limit."
+   },
+   {
+    "q": "Do the word games work on a phone keyboard?",
+    "a": "Yes, the on-screen keyboard in WordGuess and Hangman is built for touch."
+   },
+   {
+    "q": "Which word game is best for two people?",
+    "a": "Word Chain and Word Ladder work well taking turns on one device."
+   }
+  ],
+  "filter": {
+   "kind": "category",
+   "value": "Word"
+  }
+ },
+ {
+  "slug": "reflex-games",
+  "title": "Free reaction and reflex games: CPS test, aim trainer, Stroop",
+  "description": "8 free reflex games in the browser: CPS Test, ReactionTap, Aim Trainer, Stroop Test, Math Sprint, Traffic Dash and more. Measure and improve your reaction time.",
+  "h1": "Free reflex and reaction games",
+  "lede": "Eight games that measure how fast you actually are: clicks per second, reaction time, aim accuracy, and one test that measures how well you ignore your own reading habit.",
+  "sections": [
+   {
+    "h": "Measure something",
+    "p": "The CPS Test counts clicks per second over a fixed window. ReactionTap measures the delay between a colour change and your tap, in milliseconds. Aim Trainer scores how many targets you hit and how far off you were. All three show a number at the end, which is the point."
+   },
+   {
+    "h": "Train something",
+    "p": "Stroop Test is the interference game: the word says one colour and the ink says another, and you answer the ink. Math Sprint is arithmetic against a clock. Traffic Dash, HueRush, BubblePop and MoleTap are the fast-tap games that turn the same skills into something you can play for fun."
+   },
+   {
+    "h": "What the numbers mean",
+    "p": "A human reaction to a visual change is usually between 200 and 300 milliseconds. Clicks per second for most people sits between 4 and 8. If you are measuring on a phone, add the touch delay to whatever you see; the same person scores differently on a trackpad, a mouse and a thumb."
+   }
+  ],
+  "faq": [
+   {
+    "q": "What is a good CPS score?",
+    "a": "Around 5 to 7 clicks per second is typical. Above 10 needs a specific clicking technique rather than raw speed."
+   },
+   {
+    "q": "What is a good reaction time?",
+    "a": "200 to 250 milliseconds is a normal adult range for a simple visual reaction."
+   },
+   {
+    "q": "Do these games work with touch?",
+    "a": "Yes, every one of them accepts taps as well as clicks."
+   }
+  ],
+  "filter": {
+   "kind": "category",
+   "value": "Reflex"
+  }
+ },
+ {
+  "slug": "solitaire-games",
+  "title": "Free solitaire games: Klondike, Spider, FreeCell, TriPeaks",
+  "description": "8 free solitaire games in the browser: Klondike, Spider, FreeCell, Pyramid, TriPeaks, Golf, Mahjong and Peg Solitaire. No download, no account.",
+  "h1": "Free solitaire games, eight ways to play alone",
+  "lede": "Eight solitaire games, including the three everyone knows and five that deserve to be. Cards deal instantly and there is nothing to install.",
+  "sections": [
+   {
+    "h": "The three classics",
+    "p": "Klondike is the game most people mean by solitaire: seven columns, four foundations, alternating colours. Spider deals ten columns and two decks and asks for runs in suit. FreeCell shows every card at once and lets you move any card, as long as a free cell is open."
+   },
+   {
+    "h": "The other five",
+    "p": "Pyramid pairs cards that add to thirteen. TriPeaks builds descending sequences from three peaks. Golf chains cards one rank apart. Mahjong Solitaire is the tile-matching game with the same feel: clear the layout by matching pairs. Peg Solitaire is the board-and-marbles version, one peg left in the middle is the win."
+   },
+   {
+    "h": "Where people get stuck",
+    "p": "In Klondike, do not empty a column early unless the card you gain is useful. In Spider, keep one column clear for runs. In FreeCell, count your free cells before a long move: most losses come from running out of space rather than from a bad deal."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Is this the same as the solitaire that came with Windows?",
+    "a": "Klondike is the same game, with the same rules and the same seven-column deal."
+   },
+   {
+    "q": "Can I undo a move?",
+    "a": "Yes, each solitaire game has undo and a new-deal button."
+   },
+   {
+    "q": "Do these games need an account?",
+    "a": "No, and nothing is saved to a server: the deal is in your browser."
+   }
+  ],
+  "filter": {
+   "kind": "terms",
+   "values": [
+    "solitaire"
+   ]
+  }
+ },
+ {
+  "slug": "dice-and-board-games",
+  "title": "Free dice and board games online: yahtzee, backgammon, dominoes",
+  "description": "13 free dice and board games in the browser: Yahtzee, Farkle, Backgammon, Dominoes, Mancala, Bingo, Shut the Box and more. No download.",
+  "h1": "Free dice and board games for a slow evening",
+  "lede": "Thirteen games of dice and boards: roll, place, count, and sometimes push your luck. All free, all in the browser, all quick to learn.",
+  "sections": [
+   {
+    "h": "Dice games",
+    "p": "Yahtzee gives you five dice and three rolls to fill a scorecard. Farkle is the push-your-luck version: keep rolling and risk the lot, or bank the points. Shut the Box closes numbered tiles from the dice you roll. Pig is the simplest of them, one die at a time until you decide to stop."
+   },
+   {
+    "h": "Board games",
+    "p": "Backgammon is the racing game with hitting. Dominoes is the matching game with a boneyard. Mancala is the sowing game, and Nine Men's Morris the mill game. Chinese Checkers, Checkers, Reversi and Chess Mate cover the rest of the shelf."
+   },
+   {
+    "h": "Luck against decisions",
+    "p": "The dice games are mostly about when to stop, and the board games are mostly about space. If you want a game decided by choices rather than rolls, start with Mancala or Nine Men's Morris; if you want the opposite, Farkle is the honest one about it."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Are the dice rolls random?",
+    "a": "They are generated in your browser with the standard random number generator, which is fine for play."
+   },
+   {
+    "q": "Can I play these against someone else?",
+    "a": "They are single-player against the computer. Pass-and-play works for the board games on one device."
+   },
+   {
+    "q": "Which is easiest to learn?",
+    "a": "Pig or Shut the Box: one rule each."
+   }
+  ],
+  "filter": {
+   "kind": "categoryTerms",
+   "categories": [
+    "Dice",
+    "Strategy"
+   ],
+   "terms": [
+    "dice",
+    "backgammon",
+    "yahtzee",
+    "farkle",
+    "shut the box",
+    "mancala",
+    "checkers",
+    "reversi",
+    "chess",
+    "dominoes",
+    "bingo",
+    "nine mens",
+    "morris"
+   ]
+  }
+ },
+ {
+  "slug": "classic-arcade-games",
+  "title": "Classic arcade games to play free in the browser",
+  "description": "8 classic arcade games online: Snake, Pong, Asteroids, Breakout-style BrickBlast, Pac-style Maze Muncher, Space Invaders-style Star Shooter and more.",
+  "h1": "Classic arcade games, rebuilt for a browser tab",
+  "lede": "Eight arcade games you already know how to play, rebuilt small and fast. One key to move, one to fire, and no install.",
+  "sections": [
+   {
+    "h": "The eight",
+    "p": "Snake grows and kills you with your own tail. Pong is two paddles and a ball. Asteroid Field wraps the screen and fires in the direction you face. BrickBlast is the brick-and-paddle game. Maze Muncher is the dot-eating maze game with ghosts that follow. Star Shooter is the wave shooter. Ping Pong is the table version of Pong. Ludo Dash is the board-race classic with dice."
+   },
+   {
+    "h": "Why they still work",
+    "p": "Each one is a single rule with a long tail: Snake is 'do not touch yourself', Pong is 'do not miss', Asteroids is 'do not stop moving'. There is no tutorial, no story and no menu, which is why a round fits in three minutes."
+   },
+   {
+    "h": "Controls",
+    "p": "Arrow keys or WASD, space to fire where the game has firing, and on-screen buttons on a phone. The games scale to a 390px screen and none of them needs a keyboard to be playable."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Are these the original arcade games?",
+    "a": "They are browser rebuilds of the same rules, not the original ROMs."
+   },
+   {
+    "q": "Do they work on a phone?",
+    "a": "Yes, each has touch controls and a phone-sized layout."
+   },
+   {
+    "q": "Which one is the hardest?",
+    "a": "Maze Muncher: the ghosts speed up as you clear the dots."
+   }
+  ],
+  "filter": {
+   "kind": "terms",
+   "values": [
+    "snake",
+    "pong",
+    "asteroids",
+    "brick",
+    "breakout",
+    "space invaders",
+    "pac",
+    "maze"
+   ]
+  }
+ },
+ {
+  "slug": "number-puzzles",
+  "title": "Free number puzzles: sudoku, kakuro, 2048, nonogram",
+  "description": "14 free number puzzles in the browser: Sudoku, Kakuro, KenKen, Futoshiki, Nonogram, 2048, Countdown Numbers and more. No download, no account.",
+  "h1": "Free number puzzles, from sudoku to 2048",
+  "lede": "Fourteen puzzles built on numbers: fill a grid, hit a sum, merge a tile, count down to a target. All free and all in the browser.",
+  "sections": [
+   {
+    "h": "Fill the grid",
+    "p": "Sudoku places 1 to 9 once per row, column and box. Futoshiki does the same with greater-than signs between neighbours. Kakuro is a crossword where each run of cells adds to the clue. KenKen adds arithmetic cages. Picross Mini and Nonogram paint a picture from the counts along the edges."
+   },
+   {
+    "h": "Merge and count",
+    "p": "2048 is the merge game: slide, combine equal tiles, and try to reach the tile that names the game. Countdown Numbers gives you six numbers and a target and asks for arithmetic that lands on it. Number Link joins pairs without crossing, and Number Memory is the recall game."
+   },
+   {
+    "h": "What to practise",
+    "p": "Grid puzzles get easier with one habit: scan for the most constrained cell. Sum puzzles get easier with a second: learn the few combinations that add to the small totals. In 2048, keep your largest tile in a corner and never swipe away from it."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Is sudoku free here?",
+    "a": "Yes, and so are the other thirteen number puzzles on this page."
+   },
+   {
+    "q": "Do I need to register?",
+    "a": "No. Nothing on this page asks for an account."
+   },
+   {
+    "q": "Which number puzzle is best for beginners?",
+    "a": "2048 or Number Link. Sudoku and Kakuro come next."
+   }
+  ],
+  "filter": {
+   "kind": "terms",
+   "values": [
+    "sudoku",
+    "2048",
+    "nonogram",
+    "kakuro",
+    "kenken",
+    "futoshiki",
+    "number",
+    "math",
+    "countdown",
+    "numbrix",
+    "picross"
+   ]
+  }
+ },
+ {
+  "slug": "word-puzzles",
+  "title": "Free word puzzles online: wordle-style, anagrams, crosswords",
+  "description": "11 free word puzzles in the browser: a Wordle-style daily guess, anagrams, word ladders, word search, hangman, cryptogram and more. No download.",
+  "h1": "Free word puzzles, from five letters to a full grid",
+  "lede": "Eleven word puzzles: a five-letter guess, a ladder of one-letter changes, a grid of hidden words, a cipher to break. All free, no account.",
+  "sections": [
+   {
+    "h": "Guess and unscramble",
+    "p": "WordGuess is the six-try five-letter game with colour feedback. Hangman is the same idea with a drawing and a full alphabet. Word Scramble gives you the letters in the wrong order. Cryptogram hands you a substitution cipher and a sentence to break."
+   },
+   {
+    "h": "Build and search",
+    "p": "Word Ladder changes one letter per step until you reach the target word. Word Chain continues from the last letter against a clock. Word Search hides a list in a grid. Word Connect is the swipe game, and Word Groups asks you to sort sixteen words into four sets."
+   },
+   {
+    "h": "Getting unstuck",
+    "p": "On the five-letter game, second guess should test two new vowels, not a variation of the first word. On a ladder, work from both ends. On a word search, read the grid backwards before you start hunting forwards; half the words are usually reversed."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Is the word game the same as Wordle?",
+    "a": "It plays by the same rules, six guesses with colour feedback, but it is our own build and you can play as many rounds as you like."
+   },
+   {
+    "q": "Do the puzzles work on a phone?",
+    "a": "Yes, all eleven are built for touch and a 390px screen."
+   },
+   {
+    "q": "Are the words British or American?",
+    "a": "The word lists accept both spellings where they differ."
+   }
+  ],
+  "filter": {
+   "kind": "terms",
+   "values": [
+    "wordle",
+    "word search",
+    "crossword",
+    "anagram",
+    "word ladder",
+    "word chain",
+    "boggle",
+    "hangman",
+    "word scramble",
+    "cryptogram",
+    "word guess",
+    "word groups",
+    "word connect"
+   ]
+  }
+ },
+ {
+  "slug": "brain-training-games",
+  "title": "Free brain training games online: memory, logic and speed",
+  "description": "Free brain training games in the browser: memory match, number memory, Stroop test, speed math, logic grids and more. Short sessions, no download.",
+  "h1": "Free brain training games, five minutes at a time",
+  "lede": "A set of short games that each test one thing: memory, attention, arithmetic speed, or the ability to ignore what you just read.",
+  "sections": [
+   {
+    "h": "Memory",
+    "p": "Number Memory shows a number for a moment and asks you to type it back, one digit longer each round. Match Pairs is the tile-matching game. Spot Difference and Mind Match work the same muscle: hold a picture in your head long enough to compare it."
+   },
+   {
+    "h": "Attention and interference",
+    "p": "The Stroop Test is the honest one: the word names one colour, the ink is another, and your job is to answer the ink. Almost everyone is slower than they expect. The CPS Test and ReactionTap measure the raw version of the same thing without the interference."
+   },
+   {
+    "h": "Reasoning",
+    "p": "Sudoku, KenKen, Kakuro, Futoshiki, Nonogram, Lights Out and Chess Mate are the deduction games here: each one gives you a grid and a rule, and the answer is reachable without guessing. SpeedMath and Math Sprint are the arithmetic pair."
+   },
+   {
+    "h": "Does it transfer?",
+    "p": "The evidence for brain training improving general intelligence is weak; what does improve is your score at the specific task. Treat these as short, focused games rather than a treatment, and the ones worth keeping are the ones you enjoy enough to replay."
+   }
+  ],
+  "faq": [
+   {
+    "q": "How long is a session?",
+    "a": "Most games here are between one and five minutes, and every one of them can be stopped mid-round."
+   },
+   {
+    "q": "Do brain games make you smarter?",
+    "a": "They improve at the task you practise. Claims about general intelligence are not well supported by the research."
+   },
+   {
+    "q": "Which game should I start with?",
+    "a": "Number Memory for recall, Stroop Test for attention, Sudoku for reasoning."
+   }
+  ],
+  "filter": {
+   "kind": "categoryTerms",
+   "categories": [
+    "Logic",
+    "Puzzle",
+    "Knowledge",
+    "Memory"
+   ],
+   "terms": [
+    "memory",
+    "brain",
+    "logic",
+    "puzzle",
+    "reasoning",
+    "deduction",
+    "akari",
+    "nonogram",
+    "sudoku",
+    "stroop",
+    "math",
+    "spot",
+    "match"
+   ]
+  }
+ },
+ {
+  "slug": "casino-card-games",
+  "title": "Free casino card games: blackjack, poker, baccarat, video poker",
+  "description": "12 free casino-style card games in the browser: Blackjack, Texas Hold'em, Baccarat, Video Poker, Dice Poker, Cribbage and more. Play money only.",
+  "h1": "Casino card games, played with play money",
+  "lede": "Twelve card games in the casino family, all with play chips and no payment anywhere. The rules are the real ones; the money is not.",
+  "sections": [
+   {
+    "h": "Blackjack and baccarat",
+    "p": "Blackjack is the game of hitting to 21 without going over, with a dealer who plays a fixed rule. Baccarat is the two-or-three-card game where you back a hand rather than play one. Both are quick rounds and both keep a running chip count on the page."
+   },
+   {
+    "h": "Poker",
+    "p": "Texas Hold'em is the community-card game: two hole cards, five shared, best hand wins. Video Poker is the draw game against a pay table. Dice Poker is the same hand rankings with five dice, which is the fastest way to learn what beats what."
+   },
+   {
+    "h": "The rest",
+    "p": "Gin Rummy, Cribbage, Spades, Hearts, Rummy and Crazy Eights are the card games here that are not casino games at all, kept on the same shelf because they use the same deck and the same habits: count what has gone, and keep track of the suit that has not appeared."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Can I win real money here?",
+    "a": "No. Every chip is play money, there is no payment, no deposit and no cash-out anywhere on this site."
+   },
+   {
+    "q": "Do I need an account?",
+    "a": "No. The games open and deal immediately."
+   },
+   {
+    "q": "Which one is best for learning poker hands?",
+    "a": "Dice Poker: five dice, the same rankings, and a round takes seconds."
+   }
+  ],
+  "filter": {
+   "kind": "terms",
+   "values": [
+    "blackjack",
+    "poker",
+    "rummy",
+    "hearts",
+    "spades",
+    "baccarat",
+    "cribbage",
+    "crazy eights",
+    "war",
+    "casino"
+   ]
+  }
+ },
+ {
+  "slug": "board-games",
+  "title": "Free board games online: chess, checkers, Go, backgammon",
+  "description": "11 free board games in the browser: Chess Mate, Checkers, Go, Reversi, Backgammon, Gomoku, Connect Four, Quoridor, Dominoes and more.",
+  "h1": "Free board games, played against the computer",
+  "lede": "Eleven board games with real rules and no download: chess puzzles, checkers, Go, Reversi, backgammon, and the small abstract games in between.",
+  "sections": [
+   {
+    "h": "The deep ones",
+    "p": "Go is the oldest and the hardest to play well: surround territory, and the score is counted at the end. Reversi flips pieces and rewards corners. Checkers is the fast one of the three, and Chess Mate is a set of one-move-away puzzles rather than a full game."
+   },
+   {
+    "h": "Racing and placing",
+    "p": "Backgammon is the dice-and-blots game: hit, block, and bear off. Dominoes is the matching game with a boneyard. Mancala is the sowing game, Nine Men's Morris the mill game, and Chinese Checkers the jumping game."
+   },
+   {
+    "h": "Small and sharp",
+    "p": "Gomoku is five in a row on a big grid. Connect Four is the same idea standing up. Quoridor is the wall game: move forward, or spend a turn making the other player's path longer. These three are the best entry points if you have five minutes rather than an hour."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Can I play these against a friend?",
+    "a": "They are single-player against the computer. The abstract games work well as pass-and-play on one device."
+   },
+   {
+    "q": "Is there a full chess game?",
+    "a": "Chess Mate is a set of mate-in-one puzzles. Full chess against the computer is on the games list as a separate game."
+   },
+   {
+    "q": "Which board game is easiest to learn?",
+    "a": "Connect Four or Gomoku: one rule each."
+   }
+  ],
+  "filter": {
+   "kind": "terms",
+   "values": [
+    "checkers",
+    "reversi",
+    "chess",
+    "backgammon",
+    "gomoku",
+    "connect four",
+    "quoridor",
+    "nine mens",
+    "mancala",
+    "dominoes",
+    "go"
+   ]
+  }
+ },
+ {
+  "slug": "aim-and-precision-games",
+  "title": "Free aim trainer and precision games online",
+  "description": "Free aim and precision games in the browser: Aim Trainer, Darts, Hoop Shot, Knife Throw, Archery, Piano Tiles and more. Measure your accuracy.",
+  "h1": "Free aim and precision games",
+  "lede": "Aiming games that give you a number at the end: targets hit, darts scored, shots landed. No install, and they work with a mouse or a thumb.",
+  "sections": [
+   {
+    "h": "Aim trainer",
+    "p": "Aim Trainer puts targets on screen and scores both how many you hit and how far from the centre you were. It is the closest thing here to the warm-up drills shooters use, and the score is honest enough to compare between sessions."
+   },
+   {
+    "h": "Throw and shoot",
+    "p": "Darts is the board game with a real scoring board. Archery is the wind-and-distance version. Hoop Shot is the basketball timing game, Knife Throw is the rhythm throw, and Penalty Kick is the same idea with a keeper."
+   },
+   {
+    "h": "Timing games",
+    "p": "Piano Tiles and Traffic Dash are precision under speed: one late tap ends the run. These are the two to play if you want to find out how much of your accuracy survives when the pace goes up."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Does the aim trainer use the same sensitivity as my game?",
+    "a": "No. It measures raw accuracy with your current pointer settings, so compare your own runs rather than someone else's."
+   },
+   {
+    "q": "Do these work on a phone?",
+    "a": "Yes, all of them accept taps; the aim games are easier with a mouse."
+   },
+   {
+    "q": "Is there a score history?",
+    "a": "Each game shows the score for the round you just played. Nothing is stored on a server."
+   }
+  ],
+  "filter": {
+   "kind": "categories",
+   "values": [
+    "Aim",
+    "Reflex",
+    "Skill",
+    "Timing",
+    "Action"
+   ]
+  }
+ },
+ {
+  "slug": "kids-games",
+  "title": "Free games for kids: puzzles, memory, words, no download",
+  "description": "Free browser games that suit children: memory match, jigsaw, word search, hangman, simple puzzles and quiz games. No download, no chat, no account.",
+  "h1": "Free games that suit younger players",
+  "lede": "A set picked for shorter attention spans and simpler rules: memory tiles, a jigsaw, word searches, a flag quiz and puzzle grids that do not need reading to start.",
+  "sections": [
+   {
+    "h": "Start here",
+    "p": "Match Pairs is the tile-matching game and the best first game on the site: turn two tiles, remember what you saw. Jigsaw Swap is a picture cut into squares. Memory games and Spot Difference need no reading at all."
+   },
+   {
+    "h": "Words and numbers",
+    "p": "Word Search, Hangman and Word Scramble are the reading-age games. Sudoku and Number Link work before that, because the rules are visual. The Flag Quiz and Capital Quiz are the two geography games."
+   },
+   {
+    "h": "What is not here",
+    "p": "There is no chat, no account, no in-game purchases and no advertising aimed at children. Games that involve betting chips are marked as play money and are not on this page. A parent can hand over the device without a sign-up step."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Do these games need an account?",
+    "a": "No, and there is no chat or messaging anywhere on the site."
+   },
+   {
+    "q": "Are they free?",
+    "a": "Yes, all of them, with no in-app purchases."
+   },
+   {
+    "q": "Which game is best for a five-year-old?",
+    "a": "Match Pairs or Jigsaw Swap: no reading, no timer, and a clear finish."
+   }
+  ],
+  "filter": {
+   "kind": "categories",
+   "values": [
+    "Puzzle",
+    "Memory",
+    "Word",
+    "Casual",
+    "Knowledge"
+   ]
+  }
+ },
+ {
+  "slug": "quick-games",
+  "title": "Quick browser games for a five minute break",
+  "description": "Free short games that finish in minutes: reaction tests, tap games, arcade runs, dice games and quick puzzles. No download, no account, no long tutorial.",
+  "h1": "Quick games for a five-minute break",
+  "lede": "Games chosen because they end: a reaction test, a dice round, one arcade run. Nothing here needs a tutorial or an account, and nothing asks you to come back tomorrow.",
+  "sections": [
+   {
+    "h": "Under a minute",
+    "p": "ReactionTap, CPS Test, HueRush and MoleTap are over in seconds and give you a number. Darts, Penalty Kick and Shut the Box are one round each. These are the ones for the gap between two meetings."
+   },
+   {
+    "h": "Five minutes",
+    "p": "A run of Traffic Dash or Cube Dash, a hand of Cribbage, a game of Connect Four, one Sudoku, or a round of Farkle where you decide when to stop. All of them fit in a coffee break without leaving a half-finished board behind."
+   },
+   {
+    "h": "Why short games work",
+    "p": "A game that ends is easier to start. There is no save file, no daily streak and no notification asking you to return, which is why these are the ones people actually play in a queue."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Do any of these games need a download?",
+    "a": "No, all of them run in the browser tab you open."
+   },
+   {
+    "q": "Can I stop mid-game?",
+    "a": "Yes. Nothing here penalises quitting, and there is no streak to lose."
+   },
+   {
+    "q": "Which is the shortest?",
+    "a": "ReactionTap: one tap, one number, over."
+   }
+  ],
+  "filter": {
+   "kind": "categories",
+   "values": [
+    "Reflex",
+    "Arcade",
+    "Timing",
+    "Action",
+    "Dice"
+   ]
+  }
+ }
+]

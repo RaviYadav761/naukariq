@@ -2,6 +2,30 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CATNAME, FREE_CATS, FREE_ROWS, ROWS } from '@/lib/data';
 import { Crumbs, Eyebrow, H1, Lede, Note, RowList, Shell } from '@/components/ui';
+
+// The 154 games are browsable by category; these are the lists that carry at least
+// eight real games, which is the bar for a page of its own.
+const GAME_LISTS: [string, string][] = [
+  ['/free/puzzle-games/', 'Puzzle games'],
+  ['/free/arcade-games/', 'Arcade games'],
+  ['/free/strategy-games/', 'Strategy games'],
+  ['/free/card-games/', 'Card games'],
+  ['/free/sports-games/', 'Sports games'],
+  ['/free/logic-games/', 'Logic puzzles'],
+  ['/free/word-games/', 'Word games'],
+  ['/free/reflex-games/', 'Reflex games'],
+  ['/free/solitaire-games/', 'Solitaire'],
+  ['/free/number-puzzles/', 'Number puzzles'],
+  ['/free/word-puzzles/', 'Word puzzles'],
+  ['/free/dice-and-board-games/', 'Dice and board'],
+  ['/free/board-games/', 'Board games'],
+  ['/free/casino-card-games/', 'Casino cards'],
+  ['/free/classic-arcade-games/', 'Classic arcade'],
+  ['/free/aim-and-precision-games/', 'Aim and precision'],
+  ['/free/brain-training-games/', 'Brain training'],
+  ['/free/kids-games/', 'For kids'],
+  ['/free/quick-games/', 'Five-minute games'],
+];
 import { JsonLd, listLd } from '@/components/JsonLd';
 
 export const metadata: Metadata = {
@@ -40,6 +64,22 @@ export default function FreePage() {
         A free tier is not the same as free forever: a launch marked Free states a free price on its own site when this
         page was built. Read the launch&apos;s own page before you rely on it.
       </Note>
+
+      <section className="mt-12 border-t border-line pt-6">
+        <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-dim">Free browser games by category</h2>
+        <ul className="mt-3 flex flex-wrap gap-1.5">
+          {GAME_LISTS.map(([href, label]) => (
+            <li key={href}>
+              <Link
+                href={href}
+                className="inline-flex min-h-[44px] items-center rounded-full border border-line bg-surf2 px-3.5 text-[12px] text-mut hover:text-txt"
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </Shell>
   );
 }
