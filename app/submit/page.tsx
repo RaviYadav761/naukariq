@@ -27,7 +27,18 @@ export default function Submit() {
         <div className="mt-6 grid gap-5 md:grid-cols-[minmax(0,1fr)_260px]">
           <div>
             {submissionEmail ? (
-              <SubmitForm recipient={submissionEmail} />
+              <>
+                <SubmitForm recipient={submissionEmail} />
+                <noscript>
+                  <p className="mt-4 rounded-2xl border border-line bg-surf p-4 text-[13.5px] leading-relaxed text-mut">
+                    JavaScript is off, so the form above cannot prepare an email. Write to{' '}
+                    <a href={`mailto:${submissionEmail}?subject=NaukriQ%20launch%20submission`} className="underline decoration-line underline-offset-2">
+                      {submissionEmail}
+                    </a>{' '}
+                    with the launch name, its URL, one line about it and its category.
+                  </p>
+                </noscript>
+              </>
             ) : (
               <p className="rounded-2xl border border-line bg-surf p-4 text-[13.5px] leading-relaxed text-mut">
                 Direct submissions are temporarily unavailable. In the meantime, see the launch sources under
