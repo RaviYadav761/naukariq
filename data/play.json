@@ -6,7 +6,7 @@
       "name": "Neon Coast",
       "tagline": "Open world city game: drive, explore, talk to people, build.",
       "description": "A city you can walk, drive and talk your way around, running in the browser with no install. Get into a parked car with E, drive the streets, walk into a house or a shop and use what is inside. Pedestrians are 12 named people with a job, a home and something on their mind, and each one answers in their own words. Build mode gives you a wire tool and a power graph, so a switch can drive a device and switches can chain. It starts on the Low preset, measures the real frame rate, and only climbs while the machine keeps up. Damage shows now: a hard hit shatters a car's glass and leaves the cabin open and dark, every solid impact leaves a scuff and a cracked-pane decal on the wall, and the damage is remembered, so a second crash hurts more than the first. Scuffs cap at 40 and cracks at 30, so a long session cannot fill the scene. X sits and stands, Z bends down to pick something up, and walking is blocked while sitting. Straight about what that is: a low squat posed on the bones, feet flat and knees forward, hips dropping from 1.10 m to 0.71 m. It is not sitting on a chair, because the game has no seat system. Nine dogs and cats walk the footpaths with a wagging tail, keep at least 11.5 m from the roadway, and switch to a simpler model at distance. Per-frame cost is down again this build: 54.28 KB allocated per frame at the median and 0.794 ms of simulation per step.",
-      "build": "V507",
+      "build": "V509",
       "entry": "/play/neon-coast/game/index.html",
       "icon": "/play/neon-coast/icon-192.png",
       "screenshot": "/play/neon-coast/screenshot-v43.webp",
