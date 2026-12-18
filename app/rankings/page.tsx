@@ -61,9 +61,7 @@ export default function RankingsPage() {
           <Eyebrow>Snapshot {prettyDate(TODAY)}</Eyebrow>
           <H1>Every launch, ranked.</H1>
           <Lede>
-            {ROWS.length} launches in one table, ordered by the traction each one got on the platform that announced it:
-            Show HN and Launch HN points, GitHub stars, Lobsters score or toolhype buzz. Each row also carries the domain popularity
-            rank where the launch owns its domain, and the date it launched.
+            {ROWS.length} launches in one table, ranked by the traction each one got at launch.
           </Lede>
         </div>
         <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2 border-t border-line pt-3 text-[12.5px] text-dim">
@@ -84,21 +82,25 @@ export default function RankingsPage() {
 
       <div className="mt-6 border-l-2 border-accent2 pl-5">
         <p className="eyebrow">What is being ranked</p>
-        <p className="mt-2 max-w-[80ch] text-[14px] leading-relaxed text-txt">
-          <b className="font-semibold">Launch traction</b>: the number the announcing platform published for that launch
-          (Show HN and Launch HN points, GitHub stars, Lobsters score, toolhype buzz), turned into a 0-100 percentile within its own platform so different platforms
-          can be compared. It is not a traffic rank, and no row is paid for. The Tranco column is a separate domain
-          popularity rank and only exists where the launch owns its domain.
+        <p className="mt-2 max-w-[80ch] text-[13px] leading-relaxed text-txt">
+          <b className="font-semibold">Launch traction</b>: the platform&apos;s own number for a launch, turned into a 0-100
+          percentile inside its platform.
         </p>
-      </div>
-
-      <div className="mt-5 border-l-2 border-line2 pl-5">
-        <p className="eyebrow">And what it is not</p>
-        <p className="mt-2 max-w-[80ch] text-[13px] leading-relaxed text-mut">
-          Not a traffic chart. NaukriQ does not measure visits, bounce rate, pages per visit or time on site, so none of
-          those numbers appear here, and where a site&apos;s traffic is unknown this page says so instead of estimating it.
-          The Tranco figure is a rank, not a visit count.
-        </p>
+        <details className="mt-2">
+          <summary className="cursor-pointer text-[12.5px] font-semibold text-txt underline decoration-line underline-offset-2">
+            Aur padho
+          </summary>
+          <p className="mt-2 max-w-[80ch] text-[13px] leading-relaxed text-mut">
+            The score counts Show HN and Launch HN points, GitHub stars, Lobsters score and toolhype buzz, so different
+            platforms can be compared on one scale. Not traffic, and no row is paid for. Each row also carries the
+            domain popularity rank where the launch owns its domain, and the date it launched.
+          </p>
+          <p className="mt-2 max-w-[80ch] text-[13px] leading-relaxed text-mut">
+            Not a traffic chart. NaukriQ does not measure visits, bounce rate, pages per visit or time on site, so none
+            of those numbers appear here, and where a site&apos;s traffic is unknown this page says so instead of
+            estimating it. The Tranco figure is a rank, not a visit count.
+          </p>
+        </details>
       </div>
 
       <SectionTitle note="The three strongest launches in the directory, by the score their own platform reported.">

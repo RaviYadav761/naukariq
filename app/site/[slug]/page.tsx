@@ -186,10 +186,10 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
                 Read the {sourceLabel(r.source)} thread
                 <span aria-hidden>↗</span>
               </a>
-              <Link href={`/category/${r.category}/`} className="btn">
+              <Link href={`/category/${r.category}/`} className="link-u self-center text-[12.5px] text-mut hover:text-txt">
                 All {cname} launches
               </Link>
-              <Link href="/rankings/" className="btn">
+              <Link href="/rankings/" className="link-u self-center text-[12.5px] text-mut hover:text-txt">
                 See the ranking
               </Link>
               <SaveButton slug={r.slug} name={r.name} size="md" />
@@ -228,7 +228,8 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
               <p className="pb-1 whitespace-nowrap text-right text-[11px] text-dim">of {ROWS.length} launches</p>
             </div>
             <p className="mt-2 text-[10.5px] leading-snug text-dim">
-              By launch traction, not traffic. See the <Link href="/rankings/" className="underline decoration-line underline-offset-2 hover:text-txt">method</Link>.
+              By launch traction, not traffic. Tier S is the top 3% by score, A to 10%, B to 25%, C to 50%, D the rest.
+              See the <Link href="/rankings/" className="underline decoration-line underline-offset-2 hover:text-txt">method</Link>.
             </p>
             <span className="bar mt-2 block">
               <i style={{ width: `${Math.max(4, Math.round(100 - ((r.trank - 1) / Math.max(1, ROWS.length)) * 100))}%` }} />
@@ -253,6 +254,10 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
                 <dd className="text-right text-[12px] text-mut">{prettyDate(r.date)}</dd>
               </div>
             </dl>
+            <p className="mt-3 border-t border-line pt-3 text-[10.5px] leading-snug text-dim">
+              Tranco is a domain popularity list built from the top million sites, so a lower number means a more
+              visited domain. It is a rank, not a visit count.
+            </p>
           </aside>
         </div>
 

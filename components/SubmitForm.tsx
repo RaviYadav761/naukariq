@@ -98,12 +98,14 @@ export default function SubmitForm({ recipient }: { recipient: string }) {
             <p className="mt-1 text-[11px] text-dim">Optional. A Show HN, Launch HN, Lobsters or Product Hunt link helps us place it.</p>
           </div>
 
-          <button
-            type="submit"
-            className="w-full rounded-xl bg-ink px-4 py-2.5 text-[12.5px] font-semibold text-onink hover:opacity-90 disabled:opacity-60 sm:w-auto"
-          >
-            Open email draft
-          </button>
+          <div className="sticky bottom-16 z-10 -mx-1 bg-bg/95 px-1 py-2 backdrop-blur sm:static sm:bg-transparent sm:p-0">
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-ink px-4 py-3 text-[13px] font-semibold text-onink hover:opacity-90 disabled:opacity-60 sm:w-auto sm:py-2.5 sm:text-[12.5px]"
+            >
+              Open email draft
+            </button>
+          </div>
         </fieldset>
       </form>
       <noscript>

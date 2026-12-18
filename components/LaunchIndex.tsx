@@ -27,6 +27,7 @@ export default function LaunchIndex({ page }: { page: number }) {
         {PAGE_COUNT > 1 ? <> (page {page} of {PAGE_COUNT})</> : null}. Each name opens the launch&apos;s own page with its
         score, launch date and domain rank where it has one.
       </Lede>
+      <p className="mt-3 text-[12px] text-dim">Showing {items.length} of {ORDER.length} launches</p>
       <div className="mt-4">
         <RowList items={items} />
       </div>
@@ -35,7 +36,7 @@ export default function LaunchIndex({ page }: { page: number }) {
           {page > 1 ? (
             <Link
               href={pageHref(page - 1)}
-              className="rounded-full border border-line bg-surf2 px-3 py-1.5 text-[11.5px] text-mut hover:text-txt"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-line bg-surf2 px-4 text-[12px] text-mut hover:text-txt"
             >
               ← Previous
             </Link>
@@ -47,8 +48,8 @@ export default function LaunchIndex({ page }: { page: number }) {
               aria-current={n === page ? 'page' : undefined}
               className={
                 n === page
-                  ? 'rounded-full bg-ink px-3 py-1.5 text-[11.5px] font-semibold text-onink'
-                  : 'rounded-full border border-line bg-surf2 px-3 py-1.5 text-[11.5px] text-mut hover:text-txt'
+                  ? 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-ink px-3 text-[12px] font-semibold text-onink'
+                  : 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-line bg-surf2 px-3 text-[12px] text-mut hover:text-txt'
               }
             >
               {n}
@@ -57,7 +58,7 @@ export default function LaunchIndex({ page }: { page: number }) {
           {page < PAGE_COUNT ? (
             <Link
               href={pageHref(page + 1)}
-              className="rounded-full border border-line bg-surf2 px-3 py-1.5 text-[11.5px] text-mut hover:text-txt"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-line bg-surf2 px-4 text-[12px] text-mut hover:text-txt"
             >
               Next →
             </Link>
