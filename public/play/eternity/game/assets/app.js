@@ -1,4 +1,4 @@
-/* Project Eternity v0.54.0 build batch-53-54 */
+/* Project Eternity v0.56.0 build batch-55-56 */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -3794,6 +3794,8 @@ window.PE = window.PE || {};
       if (PE.Panchayat) PE.Panchayat.onNewDay(this.clock.day, this);
       // Din 53: bahar se mehman (kuch saath laata hai)
       if (PE.Mehman) { PE.Mehman.onNewDay(this.clock.day, this); PE.Mehman.onArrive(this); }
+      // Din 55: base hue mehman ka parivar aur ghar
+      if (PE.Parivar) PE.Parivar.onNewDay(this.clock.day, this);
       if (PE.Events) PE.Events.onDay();
       if (PE.Drift) PE.Drift.onNewDay(this.clock.day);
       // Din 25: sehat ke hadse - kal ke kaam ki thakan se khatra (Health.tick se pehle,
@@ -10206,6 +10208,7 @@ window.PE = window.PE || {};
       c.settledDay = sim.clock.day;
       this.state.settled.push({ id: c.id, name: c.name, day: sim.clock.day, type: c.type, homeId: def.homeId, rent: can.rent });
       this.state.log.push({ day: sim.clock.day, id: c.id, what: 'stay', text: c.name + ' kasbe me bas gaya' });
+      if (PE.Parivar) PE.Parivar.onSettle(c.id, c.name, c.gender, sim.clock.day, sim);   // Din 55: ghar bana
       if (PE.Standing) PE.Standing.note('helps', 1);
       if (PE.Hisaab) PE.Hisaab.note('mehman', c.id, 'tumne unhe kasbe me ghar diya', 2, sim.clock.day);
       if (sim.pushEvent) sim.pushEvent({ kind: 'mehman', text: c.name + ' kasbe me bas gaya - ab wo bhi kasbe ka hissa hai', icon: 'khabar' });
@@ -10254,6 +10257,189 @@ window.PE = window.PE || {};
   PE.Mehman = Mehman;
 })(window.PE);
 
+/* ===== parivar.js ===== */
+/* Project Eternity - parivar.js
+ * Din 55: MEHMAN KA PARIVAR. Jo mehman kasbe me bas gaya, 3-4 din baad uska parivar aata hai
+ * (biwi/pati, bachcha, kabhi maa) - ya wo akela reh jata hai. Parivar aane par ghar me kaam
+ * aur kharcha badhta hai, us aadmi ka tumse rishta gehra hota hai, par doosre log jalte hain.
+ * Din 56: bachcha 18 din me bada hokar kasbe ka kaam karne lagta hai - ek nayi peedhi.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+  var U = PE.util;
+
+  var FAMILY_GAP = 3;        // basne ke kitne din baad parivar
+  var GROW_DAYS = 18;        // bachcha kitne din me kaam par lage
+  var DAILY_COST = 10;       // ghar ka roz ka kharcha
+  var SETUP_COST = 40;       // parivar aane ka ek baar ka kharcha
+  var JEALOUS = 2;           // kitne log jalte hain
+
+  var WIFE = ['Saira', 'Nirmala', 'Shabnam', 'Radha', 'Kaushalya'];
+  var HUSB = ['Rafiq', 'Mahesh', 'Sohrab', 'Kishan'];
+  var KIDS = ['Chotu', 'Munni', 'Golu', 'Bittu Jr', 'Pappu', 'Gudiya'];
+  var MAA = ['Ammi', 'Dadi', 'Nani'];
+
+  var Parivar = {
+    FAMILY_GAP: FAMILY_GAP,
+    GROW_DAYS: GROW_DAYS,
+    DAILY_COST: DAILY_COST,
+    state: { homes: [], spent: 0 },
+
+    reset: function () { this.state = { homes: [], spent: 0 }; return this; },
+    serialize: function () {
+      return { homes: JSON.parse(JSON.stringify(this.state.homes)), spent: this.state.spent };
+    },
+    apply: function (d) {
+      this.reset();
+      if (!d) return;
+      if (d.homes && d.homes.length) this.state.homes = JSON.parse(JSON.stringify(d.homes));
+      if (typeof d.spent === 'number') this.state.spent = d.spent;
+    },
+
+    agentOf: function (id, sim) {
+      var hit = null;
+      ((sim || PE.Sim).agents || []).forEach(function (a) { if (a && a.id === id) hit = a; });
+      return hit;
+    },
+
+    homeOf: function (id) {
+      var hit = null;
+      this.state.homes.forEach(function (h) { if (h.id === id) hit = h; });
+      return hit;
+    },
+
+    // basne ke baad ghar banao (parivar ka faisla baad me)
+    onSettle: function (id, name, gender, day, sim) {
+      if (this.homeOf(id)) return this.homeOf(id);
+      var rec = { id: id, name: name, gender: gender || 'm', day: day, familyDay: null, members: [], jealous: false, spent: 0, kidAgent: null };
+      this.state.homes.push(rec);
+      if (this.state.homes.length > 8) this.state.homes.shift();
+      return rec;
+    },
+
+    pick: function (arr, n) { return arr[Math.abs(Math.round(n)) % arr.length]; },
+
+    onNewDay: function (day, sim) {
+      sim = sim || PE.Sim;
+      var self = this, out = [];
+      // 1) jinka ghar nahi bana (purane save se aaye base hue log) - bana do
+      ((PE.Mehman && PE.Mehman.state.settled) || []).forEach(function (s) {
+        if (!self.homeOf(s.id)) self.onSettle(s.id, s.name, (s.gender || 'm'), s.day, sim);
+      });
+      this.state.homes.forEach(function (h) {
+        var ag = self.agentOf(h.id, sim);
+        // 2) parivar aana
+        if (!h.familyDay && day >= h.day + FAMILY_GAP) {
+          var seed = (sim.seed || 1) + day + h.id.length;
+          var hasFamily = (seed % 10) < 7;                 // 70% parivar laate hain
+          h.familyDay = day;
+          if (hasFamily) {
+            var kidName = self.pick(KIDS, seed);
+            var spouseName = h.gender === 'f' ? self.pick(HUSB, seed + 3) : self.pick(WIFE, seed + 3);
+            h.members.push({ name: spouseName, role: h.gender === 'f' ? 'pati' : 'biwi', bornDay: day, grownDay: null, agentId: null });
+            h.members.push({ name: kidName, role: 'bachcha', bornDay: day, grownDay: day + GROW_DAYS, agentId: null });
+            if ((seed % 5) === 0) h.members.push({ name: self.pick(MAA, seed + 7), role: 'maa', bornDay: day, grownDay: null, agentId: null });
+            if (ag) {
+              if (ag.relShift) ag.relShift('player', 6);
+              if (ag.moodShift) ag.moodShift(5, 'Parivar aa gaya');
+              if (ag.remember) ag.remember('parivar kasbe me aa gaya - tumhari wajah se', 'event', 3, 3, sim.clock);
+              if (PE.Yaad) PE.Yaad.note(ag, 'help', 'tumne unke parivar ko jagah di', day);
+            }
+            // kharcha
+            if (ag) ag.money = Math.max(0, (ag.money || 0) - SETUP_COST);
+            h.spent += SETUP_COST;
+            self.state.spent += SETUP_COST;
+            // doosre log jalte hain
+            if (!h.jealous) {
+              h.jealous = true;
+              var others = (sim.agents || []).filter(function (x) { return x.id !== h.id; }).slice(0, JEALOUS);
+              others.forEach(function (o) {
+                if (o.relShift) o.relShift('player', -3);
+                if (o.moodShift) o.moodShift(-2, 'Naye parivar se jalan');
+                if (PE.Yaad) PE.Yaad.note(o, 'jhagda', 'naye parivar ko jagah mili - jalan hui', day);
+              });
+            }
+            if (sim.pushEvent) {
+              sim.pushEvent({ kind: 'parivar', text: h.name + ' ka parivar kasbe me aa gaya - ' + h.members.map(function (m) { return m.name; }).join(', '), icon: 'khabar' });
+            }
+            out.push({ id: h.id, kind: 'family', members: h.members.length });
+          } else {
+            if (sim.pushEvent) sim.pushEvent({ kind: 'parivar', text: h.name + ' akela reh raha hai - parivar nahi aaya', icon: 'khabar' });
+            out.push({ id: h.id, kind: 'alone' });
+          }
+        }
+        // 3) roz ka kharcha
+        if (h.familyDay && h.members.length) {
+          var cost = DAILY_COST;
+          if (ag && (ag.money || 0) < cost) {
+            if (ag.moodShift) ag.moodShift(-3, 'Ghar ka kharcha');
+          } else if (ag) {
+            ag.money = Math.max(0, (ag.money || 0) - cost);
+          }
+          h.spent += cost;
+          self.state.spent += cost;
+        }
+        // 4) bachcha bada hua - kaam par lage
+        h.members.forEach(function (m) {
+          if (m.role !== 'bachcha' || m.agentId || !m.grownDay) return;
+          if (day < m.grownDay) return;
+          if ((sim.agents || []).length >= 26) return;   // kasba bhara hua
+          var def = {
+            id: (h.id + '_' + m.name).toLowerCase().replace(/[^a-z0-9_]/g, ''),
+            short: m.name, name: m.name + ' ' + h.name.split(' ').slice(-1)[0], gender: (m.name.length % 2) ? 'm' : 'f',
+            job: ['mistri', 'silai', 'chai', 'kheti', 'padhai'][Math.abs(m.name.length) % 5],
+            homeId: (PE.DATA.HOUSES[0] || {}).id, money: 60, personality: 'friendly', age: 18,
+            traits: ['mehnati'], likes: ['chai'], dislikes: ['jhooth'], jobPlace: 'bazaar', color: 0x9ac0a0,
+            wake: 6, workStart: 8.5, lunch: 13.5, workEnd: 19, sleep: 22,
+            eveningSpot: 'mandir', voice: { pitch: 1.05, rate: 1 },
+            arrivalLine: m.name + ' bada ho gaya - ab kasbe me kaam karega (' + h.name + ' ka ghar)',
+            arrivalSelf: 'Main ' + m.name + '. Ab main bhi kaam karunga.',
+            relPlan: []
+          };
+          var beforeN = (sim.agents || []).length;
+          var exists = (sim.agents || []).filter(function (x) { return x.id === def.id; })[0];
+          if (exists) { m.agentId = exists.id; return; }
+          if (sim.arriveNewcomer) sim.arriveNewcomer(def, true);
+          var added = (sim.agents || [])[(sim.agents || []).length - 1];
+          if (added && (sim.agents || []).length > beforeN) {
+            m.agentId = added.id || def.id;
+            var father = self.agentOf(h.id, sim);
+            if (father && father.relShift) added.relShift('player', Math.max(0, Math.round((father.rel.player || 0) * 0.4)));
+            if (sim.pushEvent) sim.pushEvent({ kind: 'parivar', text: m.name + ' (' + h.name + ' ka bachcha) bada ho gaya - ab kasbe me kaam karta hai', icon: 'khabar' });
+            out.push({ id: h.id, kind: 'grown', child: m.name });
+          }
+        });
+      });
+      return out;
+    },
+
+    // ghar ka haal - panel ke liye
+    line: function (id, day) {
+      var h = this.homeOf(id);
+      if (!h) return null;
+      if (!h.familyDay) return h.name + ' ka ghar - parivar ka intezaar (' + (h.day + FAMILY_GAP) + ' din ke aas-paas)';
+      if (!h.members.length) return h.name + ' akela reh raha hai.';
+      var parts = h.members.map(function (m) {
+        if (m.role === 'bachcha') {
+          var left = (m.grownDay || 0) - day;
+          return m.name + ' (bachcha' + (m.agentId ? ', ab kaam karta hai' : (left > 0 ? ', ' + left + ' din me kaam par' : '')) + ')';
+        }
+        return m.name + ' (' + m.role + ')';
+      });
+      return h.name + ' ka ghar: ' + parts.join(', ') + ' · kharcha Rs' + h.spent;
+    },
+
+    memberCount: function () {
+      var n = 0;
+      this.state.homes.forEach(function (h) { n += h.members.length; });
+      return n;
+    }
+  };
+
+  PE.Parivar = Parivar;
+})(window.PE);
+
 /* ===== save.js ===== */
 /* Project Eternity - save.js
  * Serialise / restore the whole world, autosave, JSON export & import.
@@ -10264,7 +10450,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.54.0';
+  var VERSION = '0.56.0';
 
   var Save = {
     KEY: 'slot1',
@@ -10325,6 +10511,7 @@ window.PE = window.PE || {};
         pehchan: (PE.Pehchan ? PE.Pehchan.serialize() : null),
         panchayat: (PE.Panchayat ? PE.Panchayat.serialize() : null),
         mehman: (PE.Mehman ? PE.Mehman.serialize() : null),
+        parivar: (PE.Parivar ? PE.Parivar.serialize() : null),
         gone: (PE.Sim.gone || {}),
         events: (PE.Events ? JSON.parse(JSON.stringify(PE.Events.state)) : null),
         agents: sim.agents.map(function (a) {
@@ -10526,7 +10713,8 @@ window.PE = window.PE || {};
       if (PE.Basti) PE.Basti.apply(data.basti || null);
       if (PE.Pehchan) PE.Pehchan.apply(data.pehchan || null);
       if (PE.Panchayat) PE.Panchayat.apply(data.panchayat || null);
-      if (PE.Mehman) PE.Mehman.apply(data.mehman || null);   // Din 53: purane save me nahi hota   // Din 51: purane save me nahi hota
+      if (PE.Mehman) PE.Mehman.apply(data.mehman || null);
+      if (PE.Parivar) PE.Parivar.apply(data.parivar || null);   // Din 55: purane save me nahi hota   // Din 53: purane save me nahi hota   // Din 51: purane save me nahi hota
       if (PE.DukaanHaal) {
         PE.DukaanHaal.apply(data.dukaanHaal || null);
         // purane save par aaj ka hisaab nahi hota - pehla panel/paper khaali na dikhe
@@ -11042,7 +11230,7 @@ window.PE = window.PE || {};
       var sim = PE.Sim;
       if (!sim || !sim.log) return null;
       var day = sim.clock.day, best = null;
-      var w = { mehman: 11, panchayat: 10, event: 9, pehchan: 8, dukaan: 7, kasba: 6, rishta: 5, khabar: 4, money: 3, paisa: 3, bus: 2, player: 1 };
+      var w = { parivar: 12, mehman: 11, panchayat: 10, event: 9, pehchan: 8, dukaan: 7, kasba: 6, rishta: 5, khabar: 4, money: 3, paisa: 3, bus: 2, player: 1 };
       for (var i = 0; i < sim.log.length; i++) {
         var e = sim.log[i];
         if (!e || e.day !== day || e.minor) continue;
@@ -12101,6 +12289,19 @@ window.PE = window.PE || {};
           body.appendChild(ask);
         }
 
+        // Din 55/56: base hue mehman ke ghar ka haal
+        var PV = PE.Parivar;
+        if (PV && PV.state.homes.length) {
+          var hc = el('div', 'card');
+          hc.innerHTML = '<div class="brand" style="font-size:10px">KASBE KE GHAR</div>' +
+            PV.state.homes.slice(-4).reverse().map(function (h) {
+              var l = PV.line(h.id, PE.Sim.clock.day) || '';
+              return '<div class="logrow"><span class="t">D' + h.day + '</span><span class="grow">' + U.esc(l) + '</span></div>';
+            }).join('') +
+            '<div class="muted" style="font-size:11px;margin-top:6px">Ghar ka kharcha abhi tak Rs' + Math.round(PV.state.spent) + ' · bachcha 18 din me kaam par lagta hai.</div>';
+          body.appendChild(hc);
+        }
+
         var lc = el('div', 'card');
         var logs = MH ? MH.state.log.slice(-5).reverse() : [];
         lc.innerHTML = '<div class="brand" style="font-size:10px">PURANE MEHMAN</div>' +
@@ -12721,7 +12922,7 @@ window.PE = window.PE || {};
           'Din 20: apni dukaan - bazaar me apni dukaan kholo, jo saaman tumhare paas hai uska daam khud lagao, aur grahak har ghante khud aate hain. Izzat zyada ho to zyada grahak, afwah failne par kam; kiraya ₹15/din.<br>' +
           'Din 21: sehat aur bimari - kaam karne se sehat girti hai, sehat khatam ho to bimar pad jate ho aur kaam band. Dawa Kirana Store se (₹30), ya dost khud le kar aata hai (rishta theek ho to); afwah faili ho to koi nahi aata. Ek din aaram se bhi theek.<br>' +
           'Din 22: kheti - khet me teen kiyariyan, beej boyo, roz paani do (ek din pehle taiyar), fasal kaato aur apni dukaan par becho.<br>' +
-          'Din 23 (ab): mandi ka bhaav - har saaman ka roz ka bhaav (upar-neeche), ek din me bahut becho to bhaav girta hai, aur tamatar jaisi cheez 2 din me sad jati hai. Kaam ki sehat keemat bhi ab button par likhi hai.Din 24: ghar ka kharcha - roz ka kiraya, khana aur bijli; paisa khatam ho to Seth se udhaar.<br>Din 25: bima aur sehat ke hadse - bima ka card, aur chot-bimari ka kharcha.<br>Din 26: dukaan ki shelf - shelf lagao, har ghante ek grahak zyada (payback ka number card par).<br>Din 27: dukaan ka asli dhandha - thaik me saaman, godown, stock ka hisaab.<br>Din 28: signboard - board lagao, grahak badhte hain.<br>Din 29: mazduri ka lever - roz ki tankhwah, kaam ka rate, izzat ka asar.<br>Din 30: save file me bachao aur file se laao - start screen par export/import.<br>Din 31: kasba ka akhbaar - roz subah paper, headlines asli data se.<br>Din 32: logon ka yaad - madad ka badla 2-4 din me, jhagde ka asar 7 din.<br>Din 33: bahar se aaya aadmi - saath do / chhodo / bhaga do.<br>Din 34: hafta aur zaroorat - hafte ka maqsad, poora hone par inaam.<br>Din 35: log apne faisle lein - dukandaar khud stock, daam aur band karna tay karte hain.<br>Din 36: dukaan ko poora karo - nayi dukaan khulti hai, band bhi hoti hai.<br>Din 37: dukaan ka maujooda haal - grahak, munafa, stock, malik ka mood, sabse kamzor dukaan.<br>Din 38: purana hisaab - tumhare pichhle faisle log 2-10 din baad khud uthate hain.<br>Din 39: rishta badalta hai - jaan-pehchan se apna tak, stage ka daam aur udhaar par asar.<br>Din 40: roz rishte hilte hain - ek khele hue din me kam se kam ek rishta badalta hai.<br>Din 41: kasbe ka khazana - paisa daalo, kasbe me kaam banta hai.<br>Din 42: purane akhbaar - kasba apna itihaas yaad rakhta hai (pichhle 8 paper).<br>Din 43: kasba bada hota hai - naye log aate hain, ghar aur dukaan badhti hain.<br>Din 44: kasbe ki pehchan - kaam aur rishton se kasbe ka naam banta hai.<br>Din 45: HUD saaf - ek hi arrival toast, portrait me chips kata nahi.<br>Din 46: banaya kaam roz kaam aata hai - path se speed, chabutra se rishta, kuan se energy.<br>Din 47: HUD par Aaj: line - din ki sabse badi baat.<br>Din 48: Rishte se aadmi ka card - uske saath ka hisaab aur wo tumhare baare me kya sochta hai.<br>Din 49: yaadein saaf - card par us aadmi ki apni yaadein, do hisson me.<br>Din 50: is build me kya hai - ye list ab har batch me update hoti hai.<br>Din 51: kasbe ka panchayat - jhagda khud banta hai, agle din subah 10 baje panchayat baithti hai, dono bolte hain, tumhara faisla pakka (jeetne wale ka rishta badhta, haarne wale ka girta).<br>Din 52: faisle ka asar - jo haara wo 3 din mehnga bechta hai, 3 din tak koi faisla na ho to buzurg khud tay karte hain. Din 52: faisle ka asar - jo haara wo 3 din mehnga bechta hai, 3 din tak koi faisla na ho to buzurg khud tay karte hain.<br>Din 53: mehman ka ghar - bahar se aadmi aata hai aur kuch saath laata hai (hunar: daam 12% kam, sauda: bazaar 15% sasta, afwah: kasbe me dar). Asar asli daam aur mood me dikhta hai.<br>Din 54: mehman bas bhi sakta hai (ghar do - Rs300 ya khaali ghar) aur wapas bhi ja sakta hai; basne par asar aadha pakka rehta hai, 3 din me jawab na do to khud chala jata hai. Din 54 (ab): ye list Din 54 tak.</p>';
+          'Din 23 (ab): mandi ka bhaav - har saaman ka roz ka bhaav (upar-neeche), ek din me bahut becho to bhaav girta hai, aur tamatar jaisi cheez 2 din me sad jati hai. Kaam ki sehat keemat bhi ab button par likhi hai.Din 24: ghar ka kharcha - roz ka kiraya, khana aur bijli; paisa khatam ho to Seth se udhaar.<br>Din 25: bima aur sehat ke hadse - bima ka card, aur chot-bimari ka kharcha.<br>Din 26: dukaan ki shelf - shelf lagao, har ghante ek grahak zyada (payback ka number card par).<br>Din 27: dukaan ka asli dhandha - thaik me saaman, godown, stock ka hisaab.<br>Din 28: signboard - board lagao, grahak badhte hain.<br>Din 29: mazduri ka lever - roz ki tankhwah, kaam ka rate, izzat ka asar.<br>Din 30: save file me bachao aur file se laao - start screen par export/import.<br>Din 31: kasba ka akhbaar - roz subah paper, headlines asli data se.<br>Din 32: logon ka yaad - madad ka badla 2-4 din me, jhagde ka asar 7 din.<br>Din 33: bahar se aaya aadmi - saath do / chhodo / bhaga do.<br>Din 34: hafta aur zaroorat - hafte ka maqsad, poora hone par inaam.<br>Din 35: log apne faisle lein - dukandaar khud stock, daam aur band karna tay karte hain.<br>Din 36: dukaan ko poora karo - nayi dukaan khulti hai, band bhi hoti hai.<br>Din 37: dukaan ka maujooda haal - grahak, munafa, stock, malik ka mood, sabse kamzor dukaan.<br>Din 38: purana hisaab - tumhare pichhle faisle log 2-10 din baad khud uthate hain.<br>Din 39: rishta badalta hai - jaan-pehchan se apna tak, stage ka daam aur udhaar par asar.<br>Din 40: roz rishte hilte hain - ek khele hue din me kam se kam ek rishta badalta hai.<br>Din 41: kasbe ka khazana - paisa daalo, kasbe me kaam banta hai.<br>Din 42: purane akhbaar - kasba apna itihaas yaad rakhta hai (pichhle 8 paper).<br>Din 43: kasba bada hota hai - naye log aate hain, ghar aur dukaan badhti hain.<br>Din 44: kasbe ki pehchan - kaam aur rishton se kasbe ka naam banta hai.<br>Din 45: HUD saaf - ek hi arrival toast, portrait me chips kata nahi.<br>Din 46: banaya kaam roz kaam aata hai - path se speed, chabutra se rishta, kuan se energy.<br>Din 47: HUD par Aaj: line - din ki sabse badi baat.<br>Din 48: Rishte se aadmi ka card - uske saath ka hisaab aur wo tumhare baare me kya sochta hai.<br>Din 49: yaadein saaf - card par us aadmi ki apni yaadein, do hisson me.<br>Din 50: is build me kya hai - ye list ab har batch me update hoti hai.<br>Din 51: kasbe ka panchayat - jhagda khud banta hai, agle din subah 10 baje panchayat baithti hai, dono bolte hain, tumhara faisla pakka (jeetne wale ka rishta badhta, haarne wale ka girta).<br>Din 52: faisle ka asar - jo haara wo 3 din mehnga bechta hai, 3 din tak koi faisla na ho to buzurg khud tay karte hain. Din 52: faisle ka asar - jo haara wo 3 din mehnga bechta hai, 3 din tak koi faisla na ho to buzurg khud tay karte hain.<br>Din 53: mehman ka ghar - bahar se aadmi aata hai aur kuch saath laata hai (hunar: daam 12% kam, sauda: bazaar 15% sasta, afwah: kasbe me dar). Asar asli daam aur mood me dikhta hai.<br>Din 54: mehman bas bhi sakta hai (ghar do - Rs300 ya khaali ghar) aur wapas bhi ja sakta hai; basne par asar aadha pakka rehta hai, 3 din me jawab na do to khud chala jata hai. Din 54: mehman bas bhi sakta hai (ghar do - Rs300 ya khaali ghar) aur wapas bhi ja sakta hai; basne par asar aadha pakka rehta hai, 3 din me jawab na do to khud chala jata hai.<br>Din 55: mehman ka parivar - basne ke 3 din baad biwi/pati aur bachcha aate hain (ya wo akela reh jata hai). Ghar me kaam aur kharcha badhta hai, us aadmi ka tumse rishta gehra hota hai, par doosre log jalte hain.<br>Din 56: bachcha 18 din me bada hokar kasbe ka kaam karne lagta hai - ek nayi peedhi. Din 56 (ab): ye list Din 56 tak.</p>';
         body.appendChild(p);
         var lim = el('div', 'card');
         lim.innerHTML = '<b>Jo abhi nahi hai</b><p class="muted">' +
@@ -13170,6 +13371,7 @@ window.PE = window.PE || {};
         else if (ev.kind === 'wage') PE.UI.toast(ev.text, 4600);
         else if (ev.kind === 'bahar') { if (PE.Bahar && PE.Bahar.active()) PE.UI.showBahar(PE.Bahar.active()); }
         else if (ev.kind === 'mehman') PE.UI.toast(ev.text, 4600);
+        else if (ev.kind === 'parivar') PE.UI.toast(ev.text, 4800);
       };
 
       this.bindInput();
