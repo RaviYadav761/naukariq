@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v523";</script>
+<script>window.NC_VERSION="v525";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -25577,6 +25577,19 @@ class Game {
           localStorage.setItem('nc-rankcar', '1');
           if (this.hud && this.hud.toast) this.hud.toast('Rank 3 inaam: ek Sports gaadi garage me khadi hai', 5);
         }
+        /* rank 5: the fast one, plus cash to tune it */
+        const gotMuscle = +(localStorage.getItem('nc-rankcar5') || 0) || 0;
+        if (after >= 5 && !gotMuscle && this.player) {
+          const id = 'muscle';
+          if (this.player.owned.indexOf(id) < 0) {
+            this.player.owned.push(id);
+            this.player.ownedPick = this.player.owned.length - 1;
+          }
+          this.player.money += 300;
+          if (this.hud && this.hud.setCash) this.hud.setCash(this.player.money);
+          localStorage.setItem('nc-rankcar5', '1');
+          if (this.hud && this.hud.toast) this.hud.toast('Rank 5 inaam: Muscle gaadi + $300', 5);
+        }
       } catch (e) {}
       if (this.audio && this.audio.blip) this.audio.blip(1040, 0.18, 'sine', 0.07);
     }
@@ -25643,7 +25656,19 @@ class Game {
           if (this.hud.toast) this.hud.toast('Daily bonus  +$250', 4.5);
         }
       }
+      /* "aaj ka kaam" has to mean today: a new day brings the six jobs back.
+         At load the goals are not built yet, so park the request until they are. */
+      this.goalResetPending = true;
     }
+    this.applyGoalReset();
+  }
+
+  applyGoalReset() {
+    if (!this.goalResetPending || !this.goals || !this.goals.length) return;
+    for (const gl of this.goals) gl.done = false;
+    this.goalStartMoney = this.player ? this.player.money : 0;
+    this.goalResetPending = false;
+    if (this.hud && this.hud.toast) this.hud.toast('Naya din, naye kaam', 4.5);
   }
 
   updateGoals() {

@@ -37,6 +37,14 @@ export default function FreePage() {
           </Link>
         ))}
       </nav>
+      <p className="mt-4 flex flex-wrap gap-1.5">
+        <Link href="/games-like/" className="inline-flex min-h-[44px] items-center rounded-full border border-line bg-surf2 px-4 text-[12.5px] text-mut hover:text-txt">
+          Games like the ones you already play
+        </Link>
+        <Link href="/free/puzzle-games/" className="inline-flex min-h-[44px] items-center rounded-full border border-line bg-surf2 px-4 text-[12.5px] text-mut hover:text-txt">
+          Free puzzle games
+        </Link>
+      </p>
       <div className="mt-4"><RowList items={items} /></div>
       <Note>
         A free tier is not the same as free forever: a launch marked Free states a free price on its own site when this
