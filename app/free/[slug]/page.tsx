@@ -19,7 +19,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${page.title} | NaukriQ`,
     description: page.description.slice(0, 158),
-    alternates: { canonical: `/free/${page.slug}/` },
+    alternates:
+      page.slug === 'puzzle-games'
+        ? { canonical: `/free/${page.slug}/`, languages: { en: `/free/${page.slug}/`, hi: '/hi/puzzle-games/', 'x-default': `/free/${page.slug}/` } }
+        : { canonical: `/free/${page.slug}/` },
     openGraph: { title: page.title, description: page.description.slice(0, 158), url: `/free/${page.slug}/` },
   };
 }

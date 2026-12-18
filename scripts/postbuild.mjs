@@ -50,6 +50,15 @@ const gameCatalogPath = path.join(process.cwd(), 'public', 'games', 'games.json'
 const gameSitemapPath = path.join(process.cwd(), 'public', 'games', 'sitemap-games.xml');
 const gameCatalog = JSON.parse(fs.readFileSync(gameCatalogPath, 'utf8'));
 const gameList = Array.isArray(gameCatalog.games) ? gameCatalog.games : [];
+
+// Games delisted as duplicates stay online (old links keep working) but must not be
+// advertised in the sitemap; the page itself carries noindex.
+let delistedSlugs = [];
+try {
+  delistedSlugs = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'delisted.json'), 'utf8')).map((d) => d.slug);
+} catch {
+  delistedSlugs = [];
+}
 if (Number(gameCatalog.count) !== gameList.length) {
   throw new Error(`games.json count mismatch: ${gameCatalog.count} vs ${gameList.length} entries`);
 }
@@ -73,6 +82,7 @@ if (actualGamePaths.size !== gamePaths.length || actualGamePaths.size !== expect
   throw new Error(`games sitemap/catalog mismatch: ${actualGamePaths.size} sitemap URLs vs ${expectedGamePaths.size} expected`);
 }
 const allPages = new Set(pages);
+for (const slug of delistedSlugs) allPages.delete(`/games/${slug}/`);
 for (const gamePath of gamePaths) allPages.add(gamePath);
 pages.splice(0, pages.length, ...allPages);
 

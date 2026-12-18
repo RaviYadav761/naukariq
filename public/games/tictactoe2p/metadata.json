@@ -1,0 +1,52 @@
+{
+  "name": "Tic Tac Toe 2P",
+  "category": "Board",
+  "title": "Tic Tac Toe 2 Player - Free Same Phone Board Game",
+  "h1": "Tic Tac Toe 2P - Two Players, One Phone",
+  "tagline": "A five by five board, four in a row, and someone sitting next to you.",
+  "metaDescription": "Play Tic Tac Toe 2 Player free online. A bigger 5x5 board where you need four in a row, two players taking turns on the same phone. दो खिलाड़ियों वाला टिक टैक टो मुफ़्त खेलें।",
+  "keywords": [
+    "tic tac toe",
+    "2 player game",
+    "same phone game",
+    "board game",
+    "four in a row",
+    "free two player",
+    "दो खिलाड़ी गेम",
+    "टिक टैक टो"
+  ],
+  "related": [
+    "tictactoe",
+    "connectfour",
+    "dotsboxes"
+  ],
+  "controls": {
+    "mobile": "Tap an empty square. Players take turns.",
+    "desktop": "Click an empty square.",
+    "keyboard": "R starts a new round."
+  },
+  "howToPlay": [
+    "A five by five board.",
+    "Green plays first, then red.",
+    "You need four in a row to win.",
+    "Rows, columns and diagonals all count.",
+    "The score keeps running between rounds."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "tictactoe2p.best"
+  },
+  "features": [
+    "a 5x5 board, not the usual 3x3",
+    "four in a row to win",
+    "two players on one phone",
+    "a running score",
+    "rounds saved"
+  ],
+  "slug": "tictactoe2p",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

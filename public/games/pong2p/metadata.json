@@ -1,0 +1,52 @@
+{
+  "name": "Pong 2P",
+  "category": "Arcade",
+  "title": "Pong 2 Player - Free Same Phone Pong Game",
+  "h1": "Pong 2P - Top Player and Bottom Player",
+  "tagline": "One phone, two thumbs, and a ball that gets faster.",
+  "metaDescription": "Play Pong 2 Player free online. Two players on one phone: one drags on the top half, one on the bottom half, and the ball speeds up with every hit. पोंग गेम दो खिलाड़ियों के लिए मुफ़्त खेलें।",
+  "keywords": [
+    "pong",
+    "2 player game",
+    "same phone game",
+    "arcade game",
+    "two player pong",
+    "free pong",
+    "दो खिलाड़ी गेम",
+    "पोंग गेम"
+  ],
+  "related": [
+    "pong",
+    "pingpong",
+    "airhockey"
+  ],
+  "controls": {
+    "mobile": "Drag on the top half for the top paddle, bottom half for the bottom.",
+    "desktop": "Mouse for the bottom paddle, W/A/S/D for the top.",
+    "keyboard": "R restarts the match."
+  },
+  "howToPlay": [
+    "The top player defends the top edge.",
+    "The bottom player defends the bottom edge.",
+    "Each player drags on their own half of the screen.",
+    "The ball speeds up every time it is hit.",
+    "First to seven points wins."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "pong2p.best"
+  },
+  "features": [
+    "two players on one phone",
+    "separate touch zones",
+    "the ball speeds up every rally",
+    "first to seven",
+    "match results saved"
+  ],
+  "slug": "pong2p",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

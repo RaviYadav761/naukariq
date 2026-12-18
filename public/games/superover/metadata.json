@@ -1,0 +1,52 @@
+{
+  "name": "Super Over",
+  "category": "Sports",
+  "title": "Super Over - Free 6 Ball Cricket Chase Game",
+  "h1": "Super Over - Six Balls to Chase the Target",
+  "tagline": "One over, a target on the board, and no second innings.",
+  "metaDescription": "Play Super Over free online, a six ball cricket chase. The target is set, the bowler has six deliveries, and every ball has a different length. Chase it down or go down swinging. सुपर ओवर क्रिकेट गेम मुफ़्त खेलें।",
+  "keywords": [
+    "super over",
+    "cricket game",
+    "chase game",
+    "six balls",
+    "cricket online",
+    "free cricket game",
+    "क्रिकेट गेम",
+    "सुपर ओवर"
+  ],
+  "related": [
+    "gullycricket",
+    "cricket",
+    "penaltykick"
+  ],
+  "controls": {
+    "mobile": "Tap the screen or the SWING button.",
+    "desktop": "Click or press space.",
+    "keyboard": "Space swings, R restarts."
+  },
+  "howToPlay": [
+    "A target is set before you bat.",
+    "You get six balls to pass it.",
+    "Every delivery has a different length and speed.",
+    "Tap as the ball reaches the bat.",
+    "Run out of balls short of the target and you lose."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "superover.best"
+  },
+  "features": [
+    "a target you have to chase",
+    "six deliveries with different lengths",
+    "yorkers, full tosses and bouncers",
+    "a win or lose result, not just a score",
+    "best chase saved"
+  ],
+  "slug": "superover",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Klondike Solitaire",
+  "category": "Cards",
+  "title": "Klondike Solitaire - Free Classic Solitaire Card Game",
+  "h1": "Klondike Solitaire - Seven Columns, Four Foundations",
+  "tagline": "The card game everyone knows, with tap to move instead of drag.",
+  "metaDescription": "Play Klondike Solitaire free online. Deal seven columns, build down in alternating colours, and send every card up to the four foundations. Tap a card to pick it up, tap where it goes. क्लोंडाइक सॉलिटेयर मुफ़्त खेलें।",
+  "keywords": [
+    "solitaire",
+    "klondike",
+    "card game",
+    "patience",
+    "free solitaire",
+    "cards online",
+    "सॉलिटेयर",
+    "ताश का खेल"
+  ],
+  "related": [
+    "solitaire",
+    "freecell",
+    "spider-solitaire"
+  ],
+  "controls": {
+    "mobile": "Tap a card, then tap the place you want it.",
+    "desktop": "Click a card, then click the destination.",
+    "keyboard": "R deals again."
+  },
+  "howToPlay": [
+    "Seven columns, the first with one card, the last with seven.",
+    "Only the top card of each column is face up.",
+    "Build columns down in alternating colours.",
+    "Build the foundations up from Ace to King by suit.",
+    "Tap the stock to draw a new card."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "klondike.best"
+  },
+  "features": [
+    "a proper 52 card deal",
+    "tap to pick up and tap to place",
+    "alternating colour columns",
+    "four foundations",
+    "best score saved"
+  ],
+  "slug": "klondike",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

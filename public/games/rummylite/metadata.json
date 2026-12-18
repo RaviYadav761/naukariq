@@ -1,0 +1,53 @@
+{
+  "name": "Rummy Lite",
+  "category": "Cards",
+  "title": "Rummy Lite - Free Simple Rummy Card Game for Beginners",
+  "h1": "Rummy Lite - Thirteen Cards, Three Melds",
+  "tagline": "A short rummy: draw, discard, and get all thirteen cards into melds.",
+  "metaDescription": "Play Rummy Lite free online, a beginner friendly rummy. Draw a card, discard a card, and build sets and runs until all thirteen cards are in melds. रम्मी गेम मुफ़्त खेलें।",
+  "keywords": [
+    "rummy",
+    "card game",
+    "melds",
+    "sets and runs",
+    "indian rummy",
+    "free card game",
+    "रम्मी गेम",
+    "ताश का खेल"
+  ],
+  "related": [
+    "rummy",
+    "ginrummy",
+    "crazyeights"
+  ],
+  "controls": {
+    "mobile": "Tap a card in your hand to discard it. Tap the deck to draw.",
+    "desktop": "Click to draw, click a card to discard.",
+    "keyboard": "D draws, R restarts."
+  },
+  "howToPlay": [
+    "You hold thirteen cards.",
+    "Draw one card from the deck or the discard pile.",
+    "Discard one card back.",
+    "A set is three or four cards of the same rank.",
+    "A run is three or more in a row of the same suit.",
+    "Get all thirteen into melds and declare."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "rummylite.best"
+  },
+  "features": [
+    "a real meld checker, not a hint",
+    "sets and runs",
+    "draw from deck or discard",
+    "a turn count to beat",
+    "best score saved"
+  ],
+  "slug": "rummylite",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

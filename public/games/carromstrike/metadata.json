@@ -1,0 +1,52 @@
+{
+  "name": "Carrom Strike",
+  "category": "Board",
+  "title": "Carrom Strike - Free Carrom Board Game with Aim and Power",
+  "h1": "Carrom Strike - Aim, Pull Back, Let Go",
+  "tagline": "A striker, nineteen coins and four pockets. Pull back and let go.",
+  "metaDescription": "Play Carrom Strike free online, a carrom board game with real physics. Drag the striker to aim, pull back for power, and pocket the coins. Ten shots to clear the board. कैरम बोर्ड गेम मुफ़्त खेलें।",
+  "keywords": [
+    "carrom game",
+    "carrom board",
+    "striker game",
+    "board game",
+    "physics game",
+    "free carrom",
+    "कैरम गेम",
+    "कैरम बोर्ड"
+  ],
+  "related": [
+    "carrom-club",
+    "8ballpool",
+    "plinko"
+  ],
+  "controls": {
+    "mobile": "Drag anywhere near the striker to aim, pull back and release.",
+    "desktop": "Click, drag and release.",
+    "keyboard": "R restarts the board."
+  },
+  "howToPlay": [
+    "The striker sits on the baseline.",
+    "Drag back from the striker to aim and set power.",
+    "Release to shoot.",
+    "Pocket the coins in the four corner holes.",
+    "You have ten shots to score as much as you can."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "carromstrike.best"
+  },
+  "features": [
+    "real circle physics with friction",
+    "aim and power from one drag",
+    "nineteen coins and a queen",
+    "four corner pockets",
+    "best score saved"
+  ],
+  "slug": "carromstrike",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

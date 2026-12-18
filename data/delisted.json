@@ -1,0 +1,7 @@
+[
+ { "slug": "gullycricket", "keep": "cricket", "why": "same cricket batting game as Cricket Blitz, which has levels and a bigger build" },
+ { "slug": "ludo-dash", "keep": "ludoboard", "why": "ludoboard is the full four-token Ludo board; ludo-dash is a dice-and-ladders game under a Ludo name" },
+ { "slug": "carrom-club", "keep": "carromstrike", "why": "carromstrike is the full nineteen-coin board; carrom-club is a six-shot version of it" },
+ { "slug": "klondike", "keep": "solitaire", "why": "both are Klondike; the existing page is the bigger build and already indexed" },
+ { "slug": "rummylite", "keep": "rummy", "why": "same game family; the existing rummy page is the fuller build" }
+]

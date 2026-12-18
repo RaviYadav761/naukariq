@@ -1,0 +1,52 @@
+{
+  "name": "Snake and Ladder",
+  "category": "Board",
+  "title": "Snake and Ladder - Free 100 Square Dice Board Game",
+  "h1": "Snake and Ladder - The Board You Grew Up With",
+  "tagline": "A hundred squares, eight snakes, eight ladders, three bots.",
+  "metaDescription": "Play Snake and Ladder free online with three bots. Roll the dice, climb the ladders, slide down the snakes and be the first to reach square 100. सांप सीढ़ी गेम मुफ़्त खेलें।",
+  "keywords": [
+    "snake and ladder",
+    "saanp seedhi",
+    "dice game",
+    "board game",
+    "100 squares",
+    "free board game",
+    "सांप सीढ़ी",
+    "बोर्ड गेम"
+  ],
+  "related": [
+    "ludoboard",
+    "ludo-dash",
+    "checkers"
+  ],
+  "controls": {
+    "mobile": "Tap Roll the dice.",
+    "desktop": "Click Roll, or press space.",
+    "keyboard": "Space rolls, R restarts."
+  },
+  "howToPlay": [
+    "Roll a six to leave square one.",
+    "Move forward by the number on the dice.",
+    "A ladder takes you up, a snake takes you down.",
+    "Three bots are racing you.",
+    "Reach exactly square 100 to win."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "snakeladder.best"
+  },
+  "features": [
+    "the full 100 square board",
+    "eight snakes and eight ladders",
+    "three bots",
+    "an exact roll to finish",
+    "wins saved"
+  ],
+  "slug": "snakeladder",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

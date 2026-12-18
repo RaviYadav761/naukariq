@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Carrom Strike - Free Carrom Board Game with Aim and Power</title>
+<meta name="description" content="Play Carrom Strike free online, a carrom board game with real physics. Drag the striker to aim, pull back for power, and pocket the coins. Ten shots to clear the board. कैरम बोर्ड गेम मुफ़्त खेलें।" />
+<meta name="keywords" content="carrom game, carrom board, striker game, board game, physics game, free carrom, कैरम गेम, कैरम बोर्ड" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/carromstrike/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Carrom Strike - Free Carrom Board Game with Aim and Power" />
+<meta property="og:description" content="Play Carrom Strike free online, a carrom board game with real physics. Drag the striker to aim, pull back for power, and pocket the coins. Ten shots to clear the board. कैरम बोर्ड गेम मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/carromstrike/" />
+<meta property="og:image" content="https://naukriq.me/games/carromstrike/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/carromstrike/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .cs-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+  canvas#cv{width:100%;max-width:340px;border-radius:12px;display:block;touch-action:none}
+  .cs-msg{margin:0;min-height:18px;font-size:12px;color:#93a1bd;text-align:center}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Carrom Strike",
+  "description": "Play Carrom Strike free online, a carrom board game with real physics. Drag the striker to aim, pull back for power, and pocket the coins. Ten shots to clear the board. कैरम बोर्ड गेम मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/carromstrike/",
+  "image": "https://naukriq.me/games/carromstrike/logo.svg",
+  "genre": [
+    "Board",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Carrom Strike",
+      "item": "https://naukriq.me/games/carromstrike/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/carromstrike/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Carrom Strike - Aim, Pull Back, Let Go</h1>
+      <p class="tagline">A striker, nineteen coins and four pockets. Pull back and let go.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Score</div><div class="v" id="score">0</div></div>
+        <div class="stat"><div class="k">Coins</div><div class="v" id="coins">19</div></div>
+        <div class="stat"><div class="k">Shots</div><div class="v" id="shots">10</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="cs-wrap">
+            <canvas id="cv" width="340" height="340" aria-label="Carrom board"></canvas>
+            <p class="cs-msg" id="msg">Drag back from the striker and let go.</p>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">New board</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Drag back from the striker and let go to shoot.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Carrom Strike</h2>
+        <p>A carrom board with real physics: coins that collide, bounce off the sides, and slow down the way real coins do. You have a striker on the baseline and ten shots to put as many coins in the pockets as you can.</p>
+        <p>Aim by dragging back from the striker. The further you pull, the harder the shot, and the line you pull along is the line the striker travels. Release to shoot.</p>
+        <ol>
+          <li>Press on the striker.</li>
+          <li>Drag back to aim and set power.</li>
+          <li>Release to shoot.</li>
+          <li>Pocket coins in the corners.</li>
+          <li>Ten shots, then the board is counted.</li>
+        </ol>
+
+        <h3>How to score more</h3>
+        <ul>
+          <li><strong>Soft shots for the near coins.</strong> A coin sitting next to a pocket needs a tap, not a smash. Power is for the ones in the middle.</li>
+          <li><strong>Aim through the centre.</strong> The coins are packed in the middle, so a shot through the cluster scatters more of them than a shot at the edge.</li>
+          <li><strong>Use the walls.</strong> A coin against the side can be banked into a pocket that is not in line with it.</li>
+          <li><strong>The queen is worth the most.</strong> The red coin in the centre is fifty points. If you can only hit one thing, hit that.</li>
+          <li><strong>Leave the striker on the board.</strong> If the striker goes in a pocket, the shot is wasted.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> drag back from the striker and release.</li>
+          <li><strong>Desktop:</strong> click, drag, release.</li>
+          <li><strong>Keys:</strong> R restarts.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>Your best score is kept in this browser.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/carrom-club/"><img src="/games/carrom-club/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Carrom Club</strong><span>Six shots. Pull back the striker, aim, and pot the coins.</span></span></a>
+          <a class="card-link" href="/games/8ballpool/"><img src="/games/8ballpool/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>8 Ball Pool</strong><span>Drag back, aim, release. Clear the table in as few shots as you can.</span></span></a>
+          <a class="card-link" href="/games/plinko/"><img src="/games/plinko/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Plinko</strong><span>Ten drops. Pick your spot and let the pegs decide.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var msgEl = document.getElementById('msg');
+  var scoreEl = document.getElementById('score');
+  var coinsEl = document.getElementById('coins');
+  var shotsEl = document.getElementById('shots');
+  var BEST = 'carromstrike.best';
+
+  var PAD = 26;
+  var POCKET_R = 15;
+  var POCKETS = [[PAD, PAD], [W - PAD, PAD], [PAD, H - PAD], [W - PAD, H - PAD]];
+  var COIN_R = 8, STRIKER_R = 10;
+  var FRICTION = 0.988, MIN_V = 0.12;
+
+  var coins, striker, score, shotsLeft, aiming, aimStart, aimNow, raf, last, moving;
+
+  function newBoard(){
+    coins = [];
+    var cx = W / 2, cy = H / 2 - 6;
+    var ring = 0, placed = 0;
+    var order = [];
+    for (var i = 0; i < 6; i++) order.push('white');
+    for (var j = 0; j < 6; j++) order.push('black');
+    for (var k = 0; k < 6; k++) order.push(i % 2 ? 'white' : 'black');
+    var positions = [[0, 0]];
+    var d = COIN_R * 2 + 1;
+    var rings = [[0, 0]];
+    for (var a = 0; a < 6; a++) rings.push([Math.cos(a * Math.PI / 3) * d, Math.sin(a * Math.PI / 3) * d]);
+    for (var b = 0; b < 12; b++) rings.push([Math.cos(b * Math.PI / 6) * d * 1.75, Math.sin(b * Math.PI / 6) * d * 1.75]);
+    var idx = 0;
+    rings.forEach(function(r, n){
+      if (n === 0) coins.push({ x: cx, y: cy, vx: 0, vy: 0, type: 'queen', alive: true });
+      else {
+        var t = order[idx % order.length];
+        idx++;
+        coins.push({ x: cx + r[0], y: cy + r[1], vx: 0, vy: 0, type: t, alive: true });
+      }
+    });
+    striker = { x: W / 2, y: H - 46, vx: 0, vy: 0 };
+    score = 0; shotsLeft = 10;
+    aiming = false; aimStart = null; aimNow = null; moving = false;
+    scoreEl.textContent = '0';
+    coinsEl.textContent = '19';
+    shotsEl.textContent = '10';
+    msgEl.textContent = 'Drag back from the striker and let go.';
+    NQ.hide();
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  function aliveCoins(){ return coins.filter(function(c){ return c.alive; }); }
+
+  function shoot(){
+    if (!aimStart || !aimNow) return;
+    var dx = aimStart.x - aimNow.x;
+    var dy = aimStart.y - aimNow.y;
+    var len = Math.hypot(dx, dy);
+    if (len < 8) return;
+    var power = Math.min(20, len / 6);
+    striker.vx = (dx / len) * power;
+    striker.vy = (dy / len) * power;
+    shotsLeft--;
+    shotsEl.textContent = String(shotsLeft);
+    moving = true;
+    msgEl.textContent = 'Shot away.';
+    aimStart = null; aimNow = null;
+  }
+
+  function step(){
+    var objs = aliveCoins().concat([striker]);
+    objs.forEach(function(o){
+      o.x += o.vx;
+      o.y += o.vy;
+      o.vx *= FRICTION;
+      o.vy *= FRICTION;
+      if (Math.abs(o.vx) < MIN_V) o.vx = 0;
+      if (Math.abs(o.vy) < MIN_V) o.vy = 0;
+      var r = o === striker ? STRIKER_R : COIN_R;
+      if (o.x < PAD + r){ o.x = PAD + r; o.vx = -o.vx * 0.7; }
+      if (o.x > W - PAD - r){ o.x = W - PAD - r; o.vx = -o.vx * 0.7; }
+      if (o.y < PAD + r){ o.y = PAD + r; o.vy = -o.vy * 0.7; }
+      if (o.y > H - PAD - r){ o.y = H - PAD - r; o.vy = -o.vy * 0.7; }
+    });
+
+    for (var i = 0; i < objs.length; i++){
+      for (var j = i + 1; j < objs.length; j++){
+        var a = objs[i], b = objs[j];
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var dist = Math.hypot(dx, dy) || 0.01;
+        var min = (a === striker ? STRIKER_R : COIN_R) + (b === striker ? STRIKER_R : COIN_R);
+        if (dist < min){
+          var nx = dx / dist, ny = dy / dist;
+          var overlap = min - dist;
+          a.x -= nx * overlap / 2; a.y -= ny * overlap / 2;
+          b.x += nx * overlap / 2; b.y += ny * overlap / 2;
+          var p = (a.vx * nx + a.vy * ny) - (b.vx * nx + b.vy * ny);
+          if (p > 0){
+            a.vx -= p * nx; a.vy -= p * ny;
+            b.vx += p * nx; b.vy += p * ny;
+          }
+        }
+      }
+    }
+
+    coins.forEach(function(c){
+      if (!c.alive) return;
+      POCKETS.forEach(function(pk){
+        if (Math.hypot(c.x - pk[0], c.y - pk[1]) < POCKET_R){
+          c.alive = false;
+          c.vx = 0; c.vy = 0;
+          var pts = c.type === 'queen' ? 50 : c.type === 'white' ? 10 : 20;
+          score += pts;
+          scoreEl.textContent = String(score);
+          coinsEl.textContent = String(aliveCoins().length);
+          msgEl.textContent = (c.type === 'queen' ? 'Queen' : c.type) + ' in. +' + pts;
+        }
+      });
+    });
+
+    var still = objs.every(function(o){ return o.vx === 0 && o.vy === 0; });
+    if (still && moving){
+      moving = false;
+      if (shotsLeft <= 0 || aliveCoins().length === 0){
+        if (score > (NQ.best(BEST) || 0)) NQ.save(BEST, score);
+        NQ.show(aliveCoins().length === 0 ? 'Board cleared' : 'Out of shots',
+          score + ' points with ' + (19 - aliveCoins().length) + ' coins in.', 'New board', newBoard);
+      } else {
+        msgEl.textContent = 'Drag back from the striker and let go.';
+      }
+    }
+  }
+
+  function draw(){
+    ctx.fillStyle = '#1a1208';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#c8a06a';
+    ctx.fillRect(PAD - 10, PAD - 10, W - 2 * (PAD - 10), H - 2 * (PAD - 10));
+    ctx.fillStyle = '#8a6a3f';
+    ctx.fillRect(PAD, PAD, W - 2 * PAD, H - 2 * PAD);
+    ctx.strokeStyle = 'rgba(233,238,251,.18)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(PAD + 8, PAD + 8, W - 2 * PAD - 16, H - 2 * PAD - 16);
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2 - 6, 34, 0, 7);
+    ctx.stroke();
+
+    POCKETS.forEach(function(p){
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], POCKET_R, 0, 7);
+      ctx.fillStyle = '#0b0f1a';
+      ctx.fill();
+    });
+
+    coins.forEach(function(c){
+      if (!c.alive) return;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, COIN_R, 0, 7);
+      ctx.fillStyle = c.type === 'queen' ? '#e2566a' : c.type === 'white' ? '#e9eefb' : '#232c3a';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(11,15,26,.4)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+
+    if (aiming && aimStart && aimNow){
+      ctx.strokeStyle = 'rgba(110,231,255,.85)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(striker.x, striker.y);
+      ctx.lineTo(striker.x + (aimStart.x - aimNow.x), striker.y + (aimStart.y - aimNow.y));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.beginPath();
+    ctx.arc(striker.x, striker.y, STRIKER_R, 0, 7);
+    ctx.fillStyle = '#6ee7ff';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(11,15,26,.6)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  function loop(t){
+    raf = requestAnimationFrame(loop);
+    if (!last) last = t;
+    var dt = Math.min(0.05, (t - last) / 1000);
+    last = t;
+    if (!NQ.isPaused()){
+      for (var s = 0; s < 2; s++) step();
+    }
+    draw();
+  }
+
+  function pos(e){
+    var r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+  }
+  cv.addEventListener('pointerdown', function(e){
+    if (moving) return;
+    var p = pos(e);
+    if (Math.hypot(p.x - striker.x, p.y - striker.y) < 46 || p.y > H - 90){
+      aiming = true;
+      aimStart = { x: striker.x, y: striker.y };
+      aimNow = p;
+      if (p.y < H - 90){ striker.x = Math.max(PAD + STRIKER_R, Math.min(W - PAD - STRIKER_R, p.x)); }
+    }
+  });
+  cv.addEventListener('pointermove', function(e){
+    if (!aiming) return;
+    aimNow = pos(e);
+  });
+  cv.addEventListener('pointerup', function(){
+    if (!aiming) return;
+    aiming = false;
+    shoot();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'r' || e.key === 'R') newBoard();
+  });
+
+  NQ.onRestart(newBoard);
+  newBoard();
+})();
+</script>
+</body>
+</html>

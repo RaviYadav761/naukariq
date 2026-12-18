@@ -1,0 +1,52 @@
+{
+  "name": "Ludo Board",
+  "category": "Board",
+  "title": "Ludo Board - Free 4 Player Ludo Game with Smart Bots",
+  "h1": "Ludo Board - Four Players, Three of Them Think",
+  "tagline": "The full board, four tokens each, and bots that take your pieces when they can.",
+  "metaDescription": "Play Ludo Board free online against three bots that actually plan: they come out of the base on a six, take your tokens when the dice allows it, and run for home. चार खिलाड़ियों वाला लूडो मुफ़्त खेलें।",
+  "keywords": [
+    "ludo game",
+    "ludo board",
+    "4 player ludo",
+    "dice game",
+    "board game",
+    "free ludo",
+    "लूडो गेम",
+    "लूडो बोर्ड"
+  ],
+  "related": [
+    "ludo-dash",
+    "snakeladder",
+    "checkers"
+  ],
+  "controls": {
+    "mobile": "Tap Roll, then tap the token you want to move.",
+    "desktop": "Click Roll, then click a token.",
+    "keyboard": "Space rolls, R restarts."
+  },
+  "howToPlay": [
+    "Four players, four tokens each.",
+    "Roll a six to bring a token out of its base.",
+    "Tap a token to move it that many squares.",
+    "Landing on an opponent sends their token back to base.",
+    "Get all four tokens home to win."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "ludoboard.best"
+  },
+  "features": [
+    "the full 52 square board",
+    "three bots that pick moves properly",
+    "captures, safe squares and home columns",
+    "an exact roll needed to finish",
+    "games progress saved"
+  ],
+  "slug": "ludoboard",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

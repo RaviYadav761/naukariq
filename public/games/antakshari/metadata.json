@@ -1,0 +1,52 @@
+{
+  "name": "Antakshari",
+  "category": "Word",
+  "title": "Antakshari - Free Hindi Word Chain Game with a Bot",
+  "h1": "Antakshari - Hindi Word Chain Against a Bot",
+  "tagline": "The last letter of one word starts the next. In Hindi.",
+  "metaDescription": "Play Antakshari free online, the Hindi word chain game. The bot says a word, you pick one that starts with its last letter, and the chain keeps going. तीन ज़िंदगी, हिंदी अंताक्षरी मुफ़्त खेलें।",
+  "keywords": [
+    "antakshari",
+    "hindi game",
+    "word chain",
+    "shabd khel",
+    "hindi words",
+    "free word game",
+    "अंताक्षरी",
+    "हिंदी खेल"
+  ],
+  "related": [
+    "wordchain",
+    "hindityping",
+    "wordguess"
+  ],
+  "controls": {
+    "mobile": "Tap the word that fits the chain.",
+    "desktop": "Click the word that fits.",
+    "keyboard": "1-4 pick, R restarts."
+  },
+  "howToPlay": [
+    "The bot says a Hindi word.",
+    "Your word has to start with its last letter.",
+    "Pick from the four words on screen.",
+    "One of them fits the chain, the others do not.",
+    "A wrong answer costs a life. Three lives each."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "antakshari.best"
+  },
+  "features": [
+    "a real Hindi word chain",
+    "eighty words across the alphabet",
+    "the bot answers with its own word",
+    "three lives each side",
+    "best round saved"
+  ],
+  "slug": "antakshari",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

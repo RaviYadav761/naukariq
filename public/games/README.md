@@ -17,6 +17,17 @@ Newest game is first in the hub, in `games.json` and in the table below.
 
 | Game | Slug | Category | Hook |
 |---|---|---|---|
+| Gully Cricket | `gullycricket` | Sports | Two overs, three wickets, and a bat that only works if you time it. |
+| Super Over | `superover` | Sports | One over, a target on the board, and no second innings. |
+| Ludo Board | `ludoboard` | Board | The full board, four tokens each, and bots that take your pieces when they can. |
+| Carrom Strike | `carromstrike` | Board | A striker, nineteen coins and four pockets. Pull back and let go. |
+| Snake and Ladder | `snakeladder` | Board | A hundred squares, eight snakes, eight ladders, three bots. |
+| Klondike Solitaire | `klondike` | Cards | The card game everyone knows, with tap to move instead of drag. |
+| Rummy Lite | `rummylite` | Cards | A short rummy: draw, discard, and get all thirteen cards into melds. |
+| Bluff Cards | `bluffcards` | Cards | Claim the rank, hide the cards, and hope nobody calls you. |
+| Tic Tac Toe 2P | `tictactoe2p` | Board | A five by five board, four in a row, and someone sitting next to you. |
+| Pong 2P | `pong2p` | Arcade | One phone, two thumbs, and a ball that gets faster. |
+| Antakshari | `antakshari` | Word | The last letter of one word starts the next. In Hindi. |
 | Arena FPS | `arenafps` | Action | A first person arena shooter built for a phone: left thumb moves, right thumb aims. |
 | Zombie Hall | `zombiehall` | Action | A corridor maze and zombies that only want to get close. |
 | Target Range | `targetrange` | Action | No enemies shooting back. Just targets, a clock, and your accuracy. |

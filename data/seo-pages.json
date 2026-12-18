@@ -1452,5 +1452,85 @@
     "deduction"
    ]
   }
+ },
+ {
+  "slug": "board-games-online",
+  "label": "Board games",
+  "title": "Free board games online: Ludo, carrom, snakes and ladders",
+  "description": "Free board games in the browser: Ludo Board, Carrom Strike, Snakes and Ladders and Tic Tac Toe 2P. Play on one phone or against the computer, no download.",
+  "h1": "Free board games in the browser",
+  "lede": "Four board games you can play on one screen: a full Ludo board, carrom, snakes and ladders, and a five by five tic tac toe for two players.",
+  "sections": [
+   {
+    "h": "What is here",
+    "p": "Ludo Board is the full game: four tokens each, the board, and bots that take your pieces when you leave them open. Carrom Strike is the striker game - nineteen coins, four pockets, and a pull-back shot. Snakes and Ladders is the dice game everyone knows, and Tic Tac Toe 2P is the five by five version where four in a row wins, played by two people on one phone."
+   },
+   {
+    "h": "Playing on one device",
+    "p": "All four are designed for a phone held between two people: pass it after your turn. There is no lobby, no account and no waiting for a server, so a game starts the moment the page opens."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Can two people play on one phone?",
+    "a": "Yes. Tic Tac Toe 2P is built for it, and the others alternate turns."
+   },
+   {
+    "q": "Is Ludo the full board?",
+    "a": "Yes, four tokens each on the standard board."
+   },
+   {
+    "q": "Do these need a download?",
+    "a": "No, each one runs in the browser tab you open."
+   }
+  ],
+  "filter": {
+   "kind": "tags",
+   "values": [
+    "board"
+   ]
+  }
+ },
+ {
+  "slug": "card-games-online",
+  "label": "Card games",
+  "title": "Free card games online: solitaire, rummy, poker and more",
+  "description": "Nineteen free card games in the browser: Solitaire, Spider, FreeCell, Rummy, Cribbage, Blackjack, Poker, Spades and more. No download, no account.",
+  "h1": "Free card games, nineteen decks",
+  "lede": "Nineteen card games that deal in a browser tab: the solitaire family, rummy, cribbage, the casino games, and the trick-taking games.",
+  "sections": [
+   {
+    "h": "Patience and solitaire",
+    "p": "Solitaire is Klondike, the seven-column game. Spider deals ten columns and two decks. FreeCell shows every card and gives you four cells. Pyramid, TriPeaks and Golf are the quicker layouts, and Mahjong Solitaire is the tile-matching version of the same instinct."
+   },
+   {
+    "h": "Rummy and trick-taking",
+    "p": "Rummy builds sets and runs until the hand fits together. Gin Rummy is the two-player version, Cribbage is the counting game with a crib, and Spades and Hearts are the trick games where the suit you cannot follow decides the hand."
+   },
+   {
+    "h": "Casino cards",
+    "p": "Blackjack, Texas Hold'em, Video Poker, Baccarat and Dice Poker are all here with play chips only - no payment, no deposit, and the page says so."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Is there any real money involved?",
+    "a": "No. Every chip is play money and nothing on the site takes a payment."
+   },
+   {
+    "q": "Which card game is best for one player?",
+    "a": "Any of the solitaire games, or Cribbage and Gin Rummy against the computer."
+   },
+   {
+    "q": "Do these work on a phone?",
+    "a": "Yes, all nineteen are tap and drag."
+   }
+  ],
+  "filter": {
+   "kind": "tags",
+   "values": [
+    "cards"
+   ]
+  }
  }
 ]

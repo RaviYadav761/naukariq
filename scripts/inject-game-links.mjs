@@ -45,4 +45,16 @@ for (const g of games) {
   fs.writeFileSync(file, html);
   written += 1;
 }
+// The hub is a static page owned by the games deployer, so its hreflang pair with the
+// Hindi free-games page is written here too, the same way.
+const hub = path.join(root, 'public', 'games', 'index.html');
+if (fs.existsSync(hub)) {
+  const tag = '<link rel="alternate" hreflang="hi" href="https://naukriq.me/hi/free-games/" />';
+  let html = fs.readFileSync(hub, 'utf8');
+  if (!html.includes('hreflang="hi"')) {
+    html = html.replace('</head>', tag + '\n</head>');
+    fs.writeFileSync(hub, html);
+  }
+}
+
 console.log(`game links: ${written} pages updated, ${skipped} skipped`);

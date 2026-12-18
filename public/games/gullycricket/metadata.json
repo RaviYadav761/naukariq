@@ -1,0 +1,52 @@
+{
+  "name": "Gully Cricket",
+  "category": "Sports",
+  "title": "Gully Cricket - Free Timing Based Cricket Batting Game",
+  "h1": "Gully Cricket - Time the Swing, Hit the Gap",
+  "tagline": "Two overs, three wickets, and a bat that only works if you time it.",
+  "metaDescription": "Play Gully Cricket free online, a timing based cricket batting game. Watch the ball's line and length, tap at the right moment, and score from ones to sixes. Two overs to make your runs. गली क्रिकेट मुफ़्त खेलें।",
+  "keywords": [
+    "cricket game",
+    "gully cricket",
+    "batting game",
+    "cricket online",
+    "free cricket game",
+    "timing game",
+    "क्रिकेट गेम",
+    "बैटिंग गेम"
+  ],
+  "related": [
+    "superover",
+    "cricket",
+    "penaltykick"
+  ],
+  "controls": {
+    "mobile": "Tap the screen to swing the bat.",
+    "desktop": "Click or press space to swing.",
+    "keyboard": "Space swings, R restarts."
+  },
+  "howToPlay": [
+    "A bowler runs in and bowls.",
+    "The ball travels towards your bat.",
+    "Tap at the moment it reaches you.",
+    "Perfect timing is a six, good timing is a four.",
+    "You have two overs and three wickets."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "gullycricket.best"
+  },
+  "features": [
+    "a real timing window, not a guess",
+    "sixes, fours, singles and edges",
+    "two overs and three wickets",
+    "the ball's line changes every delivery",
+    "best score saved"
+  ],
+  "slug": "gullycricket",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

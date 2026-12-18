@@ -1,0 +1,53 @@
+{
+  "name": "Bluff Cards",
+  "category": "Cards",
+  "title": "Bluff Cards - Free Bluffing Card Game Against 3 Bots",
+  "h1": "Bluff Cards - Play Cards You Do Not Have",
+  "tagline": "Claim the rank, hide the cards, and hope nobody calls you.",
+  "metaDescription": "Play Bluff Cards free online, the card game of lying. Play cards face down claiming a rank, call bluff on the bots, and be the first to empty your hand. झूठ बोलने वाला ताश का खेल मुफ़्त खेलें।",
+  "keywords": [
+    "bluff card game",
+    "bluffing game",
+    "cheat card game",
+    "card game bots",
+    "liar card game",
+    "free card game",
+    "ताश का खेल",
+    "ब्लफ गेम"
+  ],
+  "related": [
+    "rummylite",
+    "liarsdice",
+    "poker"
+  ],
+  "controls": {
+    "mobile": "Tap cards to select them, then Play. Or tap Bluff.",
+    "desktop": "Click cards, then Play or Bluff.",
+    "keyboard": "Enter plays, B calls bluff, R restarts."
+  },
+  "howToPlay": [
+    "The game starts with everyone claiming aces.",
+    "Play one to three cards face down and claim they are that rank.",
+    "You are allowed to lie.",
+    "The next player can call bluff instead of playing.",
+    "Whoever is caught takes the whole pile.",
+    "Empty your hand first to win."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "bluffcards.best"
+  },
+  "features": [
+    "three bots that bluff and call bluffs",
+    "the pile grows until someone is caught",
+    "rank order from ace to king",
+    "bluff calls that reveal the cards",
+    "wins saved"
+  ],
+  "slug": "bluffcards",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

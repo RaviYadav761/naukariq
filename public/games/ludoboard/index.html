@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Ludo Board - Free 4 Player Ludo Game with Smart Bots</title>
+<meta name="description" content="Play Ludo Board free online against three bots that actually plan: they come out of the base on a six, take your tokens when the dice allows it, and run for home. चार खिलाड़ियों वाला लूडो मुफ़्त खेलें।" />
+<meta name="keywords" content="ludo game, ludo board, 4 player ludo, dice game, board game, free ludo, लूडो गेम, लूडो बोर्ड" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/ludoboard/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Ludo Board - Free 4 Player Ludo Game with Smart Bots" />
+<meta property="og:description" content="Play Ludo Board free online against three bots that actually plan: they come out of the base on a six, take your tokens when the dice allows it, and run for home. चार खिलाड़ियों वाला लूडो मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/ludoboard/" />
+<meta property="og:image" content="https://naukriq.me/games/ludoboard/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/ludoboard/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .lb-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+  canvas#cv{width:100%;max-width:342px;border-radius:12px;display:block;touch-action:manipulation}
+  .lb-bar{display:flex;align-items:center;gap:10px;width:100%;max-width:342px}
+  .lb-roll{appearance:none;font:inherit;font-size:15px;font-weight:800;flex:1;height:46px;border-radius:11px;
+    background:#1d3a34;border:1px solid rgba(45,212,191,.5);color:#9ff3e4;cursor:pointer}
+  .lb-roll:disabled{background:#1b2437;border-color:rgba(255,255,255,.1);color:#5c6a85}
+  .lb-dice{width:46px;height:46px;border-radius:11px;background:#141c2e;border:1px solid rgba(255,255,255,.1);
+    display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#e9eefb}
+  .lb-msg{margin:0;min-height:18px;font-size:12px;color:#93a1bd;text-align:center}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Ludo Board",
+  "description": "Play Ludo Board free online against three bots that actually plan: they come out of the base on a six, take your tokens when the dice allows it, and run for home. चार खिलाड़ियों वाला लूडो मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/ludoboard/",
+  "image": "https://naukriq.me/games/ludoboard/logo.svg",
+  "genre": [
+    "Board",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Ludo Board",
+      "item": "https://naukriq.me/games/ludoboard/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/ludoboard/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Ludo Board - Four Players, Three of Them Think</h1>
+      <p class="tagline">The full board, four tokens each, and bots that take your pieces when they can.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">You</div><div class="v" id="you">0/4</div></div>
+        <div class="stat"><div class="k">Turn</div><div class="v" id="turn">You</div></div>
+        <div class="stat"><div class="k">Dice</div><div class="v" id="dice">-</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="lb-wrap">
+            <canvas id="cv" width="342" height="342" aria-label="Ludo board"></canvas>
+            <div class="lb-bar">
+              <button class="lb-roll" type="button" id="roll">Roll the dice</button>
+              <span class="lb-dice" id="dicebox">-</span>
+            </div>
+            <p class="lb-msg" id="msg">Tap Roll to start. You are the green player.</p>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">New game</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Roll a six to bring a token out. Tap a token to move it.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Ludo Board</h2>
+        <p>The full board, the full rules, and three bots that are not rolling dice at random. Each one looks at every legal move and picks the one that helps it most: a capture if there is one, a token home if it is close, a safe square if it is in danger.</p>
+        <p>Four tokens each, and you need an exact roll to finish. Roll a six to bring a token out of your base, and a six also earns you another roll, which is how a good turn turns into a great one.</p>
+        <ol>
+          <li>Tap Roll.</li>
+          <li>A six brings a token out of your base.</li>
+          <li>Tap the token you want to move.</li>
+          <li>Land on an opponent and they go back to base.</li>
+          <li>All four tokens home wins the game.</li>
+        </ol>
+
+        <h3>How to play it well</h3>
+        <ul>
+          <li><strong>Spread your tokens out.</strong> Four tokens on one square is four tokens lost to one bad roll.</li>
+          <li><strong>Sit on safe squares.</strong> The marked squares cannot be captured. A token parked there is a token you keep.</li>
+          <li><strong>Take the capture.</strong> Sending an opponent home costs them more than the move gains you, so take it when it is offered.</li>
+          <li><strong>Do not rush the last token.</strong> You need the exact number to get home. A token one square short is stuck until you roll a one.</li>
+          <li><strong>Watch the bot behind you.</strong> A bot six squares back is a bot that captures you next turn.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> Roll, then tap a token.</li>
+          <li><strong>Desktop:</strong> Roll, then click a token.</li>
+          <li><strong>Keys:</strong> space rolls, R restarts.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>Games are saved in this browser between visits.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/ludo-dash/"><img src="/games/ludo-dash/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Ludo Dash</strong><span>Roll the dice, climb the ladders, dodge the snakes. First home wins.</span></span></a>
+          <a class="card-link" href="/games/snakeladder/"><img src="/games/snakeladder/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Snake and Ladder</strong><span>A hundred squares, eight snakes, eight ladders, three bots.</span></span></a>
+          <a class="card-link" href="/games/checkers/"><img src="/games/checkers/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Checkers</strong><span>Jump, capture, crown a king.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var rollBtn = document.getElementById('roll');
+  var diceEl = document.getElementById('dice');
+  var diceBox = document.getElementById('dicebox');
+  var msgEl = document.getElementById('msg');
+  var youEl = document.getElementById('you');
+  var turnEl = document.getElementById('turn');
+  var BEST = 'ludoboard.best';
+
+  var TRACK = [];
+  (function(){
+    var i;
+    for (i = 0; i <= 5; i++) TRACK.push([6, i]);
+    for (i = 5; i >= 0; i--) TRACK.push([i, 6]);
+    TRACK.push([0, 7]);
+    for (i = 0; i <= 5; i++) TRACK.push([i, 8]);
+    for (i = 9; i <= 14; i++) TRACK.push([6, i]);
+    TRACK.push([7, 14]);
+    for (i = 14; i >= 9; i--) TRACK.push([8, i]);
+    for (i = 9; i <= 14; i++) TRACK.push([i, 8]);
+    TRACK.push([14, 7]);
+    for (i = 14; i >= 9; i--) TRACK.push([i, 6]);
+    for (i = 5; i >= 0; i--) TRACK.push([8, i]);
+    TRACK.push([7, 0]);
+  })();
+
+  var HOME_COL = [
+    [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
+    [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+    [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
+    [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
+  ];
+  var BASE = [[[1,1],[1,2],[2,1],[2,2]], [[1,12],[1,13],[2,12],[2,13]], [[12,12],[12,13],[13,12],[13,13]], [[12,1],[12,2],[13,1],[13,2]]];
+  var BASE_CELL = [[0,0],[0,9],[9,9],[9,0]];
+  var START = [1, 14, 27, 40];
+  var SAFE = {};
+  [1, 9, 14, 22, 27, 35, 40, 48].forEach(function(i){ SAFE[i] = true; });
+  var COLOURS = ['#7dfba8', '#e2566a', '#f6c453', '#6ee7ff'];
+  var NAMES = ['You', 'Red', 'Yellow', 'Blue'];
+  var CS = 342 / 15;
+
+  var tokens, turn, dice, waiting, over, rolled, anim;
+
+  function newGame(){
+    tokens = [];
+    for (var p = 0; p < 4; p++){
+      var t = [];
+      for (var k = 0; k < 4; k++) t.push({ p: p, pos: -1, id: k });
+      tokens.push(t);
+    }
+    turn = 0; dice = 0; waiting = false; over = false; rolled = false;
+    diceEl.textContent = '-';
+    if (diceBox) diceBox.textContent = '-';
+    msgEl.textContent = 'Tap Roll to start. You are the green player.';
+    rollBtn.disabled = false;
+    updateHud();
+    NQ.hide();
+  }
+
+  function updateHud(){
+    var home = tokens[0].filter(function(t){ return t.pos === 57; }).length;
+    youEl.textContent = home + '/4';
+    turnEl.textContent = NAMES[turn];
+  }
+
+  function cellFor(t){
+    if (t.pos === -1) return null;
+    if (t.pos === 57) return [[7,7],[7,7],[7,7],[7,7]][t.id];
+    if (t.pos >= 51){
+      var hc = HOME_COL[t.p][t.pos - 51];
+      return hc;
+    }
+    var idx = (START[t.p] + t.pos) % 52;
+    return TRACK[idx];
+  }
+
+  function trackIndex(t){
+    return (START[t.p] + t.pos) % 52;
+  }
+
+  function legalMoves(p, d){
+    var out = [];
+    tokens[p].forEach(function(t){
+      if (t.pos === 57) return;
+      if (t.pos === -1){ if (d === 6) out.push(t); return; }
+      if (t.pos + d <= 57) out.push(t);
+    });
+    return out;
+  }
+
+  function occupantAt(cell, except){
+    var found = null;
+    tokens.forEach(function(group){
+      group.forEach(function(t){
+        if (t === except || t.pos < 0 || t.pos === 57) return;
+        var c = cellFor(t);
+        if (c && c[0] === cell[0] && c[1] === cell[1]) found = t;
+      });
+    });
+    return found;
+  }
+
+  function moveToken(t, d){
+    if (t.pos === -1) t.pos = 0;
+    else t.pos += d;
+    var cell = cellFor(t);
+    if (t.pos < 51 && cell){
+      var idx = trackIndex(t);
+      if (!SAFE[idx]){
+        var hit = occupantAt(cell, t);
+        if (hit && hit.p !== t.p){ hit.pos = -1; }
+      }
+    }
+    updateHud();
+    if (tokens[t.p].every(function(x){ return x.pos === 57; })){
+      over = true;
+      if (t.p === 0){
+        var wins = (NQ.best(BEST) || 0) + 1;
+        NQ.save(BEST, wins);
+        NQ.show('You won', 'All four home.', 'New game', newGame);
+      } else {
+        NQ.show(NAMES[t.p] + ' won', 'Better luck next game.', 'New game', newGame);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function roll(){
+    if (over || waiting || turn !== 0) return;
+    dice = 1 + Math.floor(Math.random() * 6);
+    diceEl.textContent = String(dice);
+    if (diceBox) diceBox.textContent = String(dice);
+    var moves = legalMoves(0, dice);
+    if (!moves.length){
+      msgEl.textContent = 'No move for a ' + dice + '.';
+      setTimeout(function(){ nextTurn(); }, 550);
+      return;
+    }
+    waiting = true;
+    msgEl.textContent = 'Tap the token you want to move.';
+  }
+
+  function nextTurn(){
+    waiting = false;
+    rolled = false;
+    if (over) return;
+    if (dice === 6 && Math.random() < 1){
+    }
+    turn = (turn + 1) % 4;
+    updateHud();
+    if (turn === 0){
+      msgEl.textContent = 'Your turn. Tap Roll.';
+      rollBtn.disabled = false;
+    } else {
+      rollBtn.disabled = true;
+      msgEl.textContent = NAMES[turn] + ' is rolling...';
+      setTimeout(botTurn, 520);
+    }
+  }
+
+  function scoreMove(t, d){
+    var s = 0;
+    var target = t.pos === -1 ? 0 : t.pos + d;
+    if (target === 57) s += 100;
+    if (t.pos === -1) s += 30;
+    if (target >= 51) s += 45;
+    var cell = null;
+    if (target <= 50){
+      var idx = (START[t.p] + target) % 52;
+      cell = TRACK[idx];
+      if (SAFE[idx]) s += 18;
+      var hit = occupantAt(cell, t);
+      if (hit && hit.p !== t.p) s += 70;
+      var danger = 0;
+      tokens.forEach(function(group){
+        group.forEach(function(o){
+          if (o.p === t.p || o.pos < 0 || o.pos > 50) return;
+          var oi = (START[o.p] + o.pos) % 52;
+          var gap = (idx - oi + 52) % 52;
+          if (gap >= 1 && gap <= 6) danger += 1;
+        });
+      });
+      s -= danger * 9;
+    }
+    s += target * 0.25;
+    return s;
+  }
+
+  function botTurn(){
+    if (over) return;
+    dice = 1 + Math.floor(Math.random() * 6);
+    diceEl.textContent = String(dice);
+    if (diceBox) diceBox.textContent = String(dice);
+    var moves = legalMoves(turn, dice);
+    if (!moves.length){
+      msgEl.textContent = NAMES[turn] + ' rolled ' + dice + ', no move.';
+      setTimeout(nextTurn, 480);
+      return;
+    }
+    var best = moves[0], bestScore = -1e9;
+    moves.forEach(function(m){
+      var sc = scoreMove(m, dice);
+      if (sc > bestScore){ bestScore = sc; best = m; }
+    });
+    msgEl.textContent = NAMES[turn] + ' rolled ' + dice + ' and moved.';
+    var ended = moveToken(best, dice);
+    if (ended) return;
+    setTimeout(nextTurn, 480);
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0b0f1a';
+    ctx.fillRect(0, 0, 342, 342);
+
+    for (var p = 0; p < 4; p++){
+      var b = BASE_CELL[p];
+      ctx.fillStyle = COLOURS[p];
+      ctx.globalAlpha = 0.16;
+      ctx.fillRect(b[1] * CS, b[0] * CS, 6 * CS, 6 * CS);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = COLOURS[p];
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(b[1] * CS, b[0] * CS, 6 * CS, 6 * CS);
+    }
+
+    TRACK.forEach(function(c, i){
+      ctx.fillStyle = SAFE[i] ? '#2a3550' : '#1b2437';
+      ctx.fillRect(c[1] * CS + 1, c[0] * CS + 1, CS - 2, CS - 2);
+    });
+
+    for (var p2 = 0; p2 < 4; p2++){
+      HOME_COL[p2].forEach(function(c){
+        ctx.fillStyle = COLOURS[p2];
+        ctx.globalAlpha = 0.42;
+        ctx.fillRect(c[1] * CS + 1, c[0] * CS + 1, CS - 2, CS - 2);
+        ctx.globalAlpha = 1;
+      });
+      var st = TRACK[START[p2]];
+      ctx.fillStyle = COLOURS[p2];
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(st[1] * CS + 2, st[0] * CS + 2, CS - 4, CS - 4);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.fillStyle = '#e9eefb';
+    ctx.globalAlpha = 0.1;
+    ctx.fillRect(6 * CS, 6 * CS, 3 * CS, 3 * CS);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#93a1bd';
+    ctx.font = 'bold 9px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('HOME', 7.5 * CS, 7.9 * CS);
+    ctx.textAlign = 'start';
+
+    for (var pi = 0; pi < 4; pi++){
+      var stack = {};
+      tokens[pi].forEach(function(t){
+        var c = t.pos === -1 ? BASE[pi][t.id] : cellFor(t);
+        if (!c) return;
+        var key = c[0] + ':' + c[1];
+        stack[key] = stack[key] || { c: c, n: 0, list: [] };
+        stack[key].n++;
+        stack[key].list.push(t);
+      });
+      Object.keys(stack).forEach(function(k){
+        var s = stack[k];
+        s.list.forEach(function(t, i){
+          var cx = s.c[1] * CS + CS / 2 + (s.n > 1 ? (i - (s.n - 1) / 2) * 5 : 0);
+          var cy = s.c[0] * CS + CS / 2 + (s.n > 1 ? (i % 2 ? 3 : -3) : 0);
+          ctx.beginPath();
+          ctx.arc(cx, cy, CS * 0.3, 0, 7);
+          ctx.fillStyle = COLOURS[pi];
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(11,15,26,.75)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          if (pi === 0 && waiting && turn === 0 && legalMoves(0, dice).indexOf(t) >= 0){
+            ctx.beginPath();
+            ctx.arc(cx, cy, CS * 0.42, 0, 7);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+        });
+      });
+    }
+  }
+
+  function tap(px, py){
+    if (over || !waiting || turn !== 0) return;
+    var moves = legalMoves(0, dice);
+    var best = null, bestD = 1e9;
+    moves.forEach(function(t){
+      var c = t.pos === -1 ? BASE[0][t.id] : cellFor(t);
+      if (!c) return;
+      var cx = c[1] * CS + CS / 2, cy = c[0] * CS + CS / 2;
+      var d = Math.hypot(px - cx, py - cy);
+      if (d < bestD){ bestD = d; best = t; }
+    });
+    if (best && bestD < CS * 1.1){
+      waiting = false;
+      msgEl.textContent = 'You moved ' + dice + '.';
+      var ended = moveToken(best, dice);
+      if (ended) return;
+      if (dice === 6){
+        setTimeout(function(){ msgEl.textContent = 'Six! Roll again.'; rollBtn.disabled = false; }, 320);
+      } else {
+        setTimeout(nextTurn, 420);
+      }
+    }
+  }
+
+  function pos(e){
+    var r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * 342 / r.width, y: (e.clientY - r.top) * 342 / r.height };
+  }
+  cv.addEventListener('pointerdown', function(e){ var p = pos(e); tap(p.x, p.y); });
+  rollBtn.addEventListener('click', roll);
+  document.addEventListener('keydown', function(e){
+    if (e.key === ' '){ e.preventDefault(); roll(); }
+    if (e.key === 'r' || e.key === 'R') newGame();
+  });
+
+  NQ.onRestart(newGame);
+  newGame();
+  function loop(){ requestAnimationFrame(loop); draw(); }
+  loop();
+})();
+</script>
+</body>
+</html>

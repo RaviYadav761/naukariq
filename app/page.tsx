@@ -28,7 +28,11 @@ const REPO_COUNT = (repoData as { repos: unknown[] }).repos.length;
 export const metadata = {
   title: 'NaukriQ: new launches, ranked by launch traction',
   description: `${ROWS.length} newly launched websites, AI tools and developer tools, ordered by the traction each one got at launch: Hacker News points, GitHub stars and platform buzz scores, with Tranco domain popularity rank where a launch owns its domain.`,
-  alternates: { canonical: '/', types: { 'application/rss+xml': '/feed.xml' } },
+  alternates: {
+    canonical: '/',
+    types: { 'application/rss+xml': '/feed.xml' },
+    languages: { en: '/', hi: '/hi/', 'x-default': '/' },
+  },
 };
 
 // Source counts are counted from the rows, never typed in.

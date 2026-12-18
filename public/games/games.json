@@ -2,8 +2,200 @@
   "section": "games",
   "basePath": "/games/",
   "updated": "2026-12-18",
-  "count": 216,
+  "count": 222,
   "games": [
+    {
+      "slug": "superover",
+      "name": "Super Over",
+      "category": "Sports",
+      "path": "/games/superover/",
+      "entry": "index.html",
+      "logo": "/games/superover/logo.svg",
+      "screenshot": "/games/superover/screenshot-1.webp",
+      "metaFile": "superover/metadata.json",
+      "tagline": "One over, a target on the board, and no second innings.",
+      "searchTerms": [
+        "super over",
+        "cricket game",
+        "chase game",
+        "six balls",
+        "cricket online",
+        "free cricket game"
+      ],
+      "tags": [
+        "cricket",
+        "sports",
+        "timing"
+      ]
+    },
+    {
+      "slug": "ludoboard",
+      "name": "Ludo Board",
+      "category": "Board",
+      "path": "/games/ludoboard/",
+      "entry": "index.html",
+      "logo": "/games/ludoboard/logo.svg",
+      "screenshot": "/games/ludoboard/screenshot-1.webp",
+      "metaFile": "ludoboard/metadata.json",
+      "tagline": "The full board, four tokens each, and bots that take your pieces when they can.",
+      "searchTerms": [
+        "ludo game",
+        "ludo board",
+        "4 player ludo",
+        "dice game",
+        "board game",
+        "free ludo"
+      ],
+      "tags": [
+        "board",
+        "ludo",
+        "dice"
+      ]
+    },
+    {
+      "slug": "carromstrike",
+      "name": "Carrom Strike",
+      "category": "Board",
+      "path": "/games/carromstrike/",
+      "entry": "index.html",
+      "logo": "/games/carromstrike/logo.svg",
+      "screenshot": "/games/carromstrike/screenshot-1.webp",
+      "metaFile": "carromstrike/metadata.json",
+      "tagline": "A striker, nineteen coins and four pockets. Pull back and let go.",
+      "searchTerms": [
+        "carrom game",
+        "carrom board",
+        "striker game",
+        "board game",
+        "physics game",
+        "free carrom"
+      ],
+      "tags": [
+        "board",
+        "carrom",
+        "physics"
+      ]
+    },
+    {
+      "slug": "snakeladder",
+      "name": "Snake and Ladder",
+      "category": "Board",
+      "path": "/games/snakeladder/",
+      "entry": "index.html",
+      "logo": "/games/snakeladder/logo.svg",
+      "screenshot": "/games/snakeladder/screenshot-1.webp",
+      "metaFile": "snakeladder/metadata.json",
+      "tagline": "A hundred squares, eight snakes, eight ladders, three bots.",
+      "searchTerms": [
+        "snake and ladder",
+        "saanp seedhi",
+        "dice game",
+        "board game",
+        "100 squares",
+        "free board game"
+      ],
+      "tags": [
+        "board",
+        "dice",
+        "classic"
+      ]
+    },
+    {
+      "slug": "bluffcards",
+      "name": "Bluff Cards",
+      "category": "Cards",
+      "path": "/games/bluffcards/",
+      "entry": "index.html",
+      "logo": "/games/bluffcards/logo.svg",
+      "screenshot": "/games/bluffcards/screenshot-1.webp",
+      "metaFile": "bluffcards/metadata.json",
+      "tagline": "Claim the rank, hide the cards, and hope nobody calls you.",
+      "searchTerms": [
+        "bluff card game",
+        "bluffing game",
+        "cheat card game",
+        "card game bots",
+        "liar card game",
+        "free card game"
+      ],
+      "tags": [
+        "cards",
+        "bluff",
+        "bluffing"
+      ]
+    },
+    {
+      "slug": "tictactoe2p",
+      "name": "Tic Tac Toe 2P",
+      "category": "Board",
+      "path": "/games/tictactoe2p/",
+      "entry": "index.html",
+      "logo": "/games/tictactoe2p/logo.svg",
+      "screenshot": "/games/tictactoe2p/screenshot-1.webp",
+      "metaFile": "tictactoe2p/metadata.json",
+      "tagline": "A five by five board, four in a row, and someone sitting next to you.",
+      "searchTerms": [
+        "tic tac toe",
+        "2 player game",
+        "same phone game",
+        "board game",
+        "four in a row",
+        "free two player"
+      ],
+      "tags": [
+        "twoplayer",
+        "board",
+        "strategy"
+      ]
+    },
+    {
+      "slug": "pong2p",
+      "name": "Pong 2P",
+      "category": "Arcade",
+      "path": "/games/pong2p/",
+      "entry": "index.html",
+      "logo": "/games/pong2p/logo.svg",
+      "screenshot": "/games/pong2p/screenshot-1.webp",
+      "metaFile": "pong2p/metadata.json",
+      "tagline": "One phone, two thumbs, and a ball that gets faster.",
+      "searchTerms": [
+        "pong",
+        "2 player game",
+        "same phone game",
+        "arcade game",
+        "two player pong",
+        "free pong"
+      ],
+      "tags": [
+        "twoplayer",
+        "arcade",
+        "pong"
+      ]
+    },
+    {
+      "slug": "antakshari",
+      "name": "Antakshari",
+      "category": "Word",
+      "path": "/games/antakshari/",
+      "entry": "index.html",
+      "logo": "/games/antakshari/logo.svg",
+      "screenshot": "/games/antakshari/screenshot-1.webp",
+      "metaFile": "antakshari/metadata.json",
+      "tagline": "The last letter of one word starts the next. In Hindi.",
+      "searchTerms": [
+        "antakshari",
+        "hindi game",
+        "word chain",
+        "shabd khel",
+        "hindi words",
+        "free word game"
+      ],
+      "tags": [
+        "hindi",
+        "word",
+        "wordchain"
+      ]
+    },
     {
       "slug": "arenafps",
       "name": "Arena FPS",
@@ -3411,54 +3603,6 @@
       "tags": [
         "word",
         "wordpuzzle"
-      ]
-    },
-    {
-      "slug": "carrom-club",
-      "name": "Carrom Club",
-      "category": "Aim",
-      "path": "/games/carrom-club/",
-      "entry": "index.html",
-      "logo": "/games/carrom-club/logo.svg",
-      "screenshot": "/games/carrom-club/screenshot-1.webp",
-      "metaFile": "carrom-club/metadata.json",
-      "tagline": "Six shots. Pull back the striker, aim, and pot the coins.",
-      "searchTerms": [
-        "carrom club",
-        "aim",
-        "free game",
-        "online game",
-        "no download",
-        "carrom",
-        "carrom board",
-        "striker game"
-      ],
-      "tags": [
-        "aim"
-      ]
-    },
-    {
-      "slug": "ludo-dash",
-      "name": "Ludo Dash",
-      "category": "Luck",
-      "path": "/games/ludo-dash/",
-      "entry": "index.html",
-      "logo": "/games/ludo-dash/logo.svg",
-      "screenshot": "/games/ludo-dash/screenshot-1.webp",
-      "metaFile": "ludo-dash/metadata.json",
-      "tagline": "Roll the dice, climb the ladders, dodge the snakes. First home wins.",
-      "searchTerms": [
-        "ludo dash",
-        "luck",
-        "free game",
-        "online game",
-        "no download",
-        "ludo",
-        "snakes and ladders",
-        "saap seedhi"
-      ],
-      "tags": [
-        "luck"
       ]
     },
     {
