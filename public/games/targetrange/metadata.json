@@ -1,0 +1,52 @@
+{
+  "name": "Target Range",
+  "category": "Action",
+  "title": "Target Range - Free FPS Aim Trainer Shooting Game",
+  "h1": "Target Range - Sixty Seconds of Aim Practice",
+  "tagline": "No enemies shooting back. Just targets, a clock, and your accuracy.",
+  "metaDescription": "Play Target Range free online, a first person aim trainer. Turn, find the targets and shoot them before the clock runs out. Your accuracy is scored, so spray is not a strategy. एफपीएस एम ट्रेनर मुफ़्त खेलें।",
+  "keywords": [
+    "aim trainer",
+    "fps practice",
+    "shooting game",
+    "target practice",
+    "fps game",
+    "free shooting game",
+    "निशाना गेम",
+    "शूटिंग प्रैक्टिस"
+  ],
+  "related": [
+    "arenafps",
+    "zombiehall",
+    "aimtrainer"
+  ],
+  "controls": {
+    "mobile": "Drag the right side to look, fire button to shoot.",
+    "desktop": "Mouse look, click to fire.",
+    "keyboard": "Arrows look, space fires, R restarts."
+  },
+  "howToPlay": [
+    "Targets appear around a walled range.",
+    "Turn to find them and shoot.",
+    "Every shot is counted, hit or miss.",
+    "You have sixty seconds.",
+    "Score and accuracy are shown at the end."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "targetrange.best"
+  },
+  "features": [
+    "a walled practice range",
+    "sixty second runs",
+    "accuracy tracked",
+    "targets that respawn",
+    "best score saved"
+  ],
+  "slug": "targetrange",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

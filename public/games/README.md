@@ -17,6 +17,19 @@ Newest game is first in the hub, in `games.json` and in the table below.
 
 | Game | Slug | Category | Hook |
 |---|---|---|---|
+| Arena FPS | `arenafps` | Action | A first person arena shooter built for a phone: left thumb moves, right thumb aims. |
+| Zombie Hall | `zombiehall` | Action | A corridor maze and zombies that only want to get close. |
+| Target Range | `targetrange` | Action | No enemies shooting back. Just targets, a clock, and your accuracy. |
+| Bunker Bots | `bunkerbots` | Action | They are not coming for you. They are coming for the core. |
+| Slide 2048 | `slide2048` | Puzzle | Swipe the board, join the twos, and get to 2048. |
+| Merge Gems | `mergegems` | Puzzle | Slide the board, merge two of a kind into the next gem up. |
+| Slide Five | `slidefive` | Puzzle | Same rules, bigger board, more ways to get stuck. |
+| Voxel Build | `voxelbuild` | Casual | An empty grid, a palette, and as many blocks as you want to stack. |
+| Town Plan | `townplan` | Strategy | A budget of tiles and a grid. Every building scores by what is next to it. |
+| Bridge Build | `bridgebuild` | Puzzle | A river, two banks, and a fixed number of planks. |
+| Imposter Hunt | `imposterhunt` | Deduction | Read the evidence, read four statements, and name the one who was never there. |
+| Odd Shape | `oddshape` | Deduction | A grid of shapes, one of them slightly wrong, and no time to think. |
+| Who Lies | `wholies` | Deduction | Cross check the statements against the facts and find the one who is lying. |
 | Gem Cascade | `gemcascade` | Puzzle | Swap two gems, match three, and clear the target before your moves run out. |
 | Jewel Rush | `jewelrush` | Puzzle | The same swap, but against a clock instead of a move limit. |
 | Block Cascade | `blockcascade` | Puzzle | Every level asks for one colour. Clear enough of it before the moves run out. |

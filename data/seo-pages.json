@@ -1292,5 +1292,165 @@
     "wordpuzzle"
    ]
   }
+ },
+ {
+  "slug": "fps-games",
+  "label": "FPS games",
+  "title": "Free FPS games in the browser: arena, zombie and target shooting",
+  "description": "Four free first-person shooter games in the browser: Arena FPS, Zombie Hall, Bunker Bots and Target Range. No download, mouse or touch.",
+  "h1": "Free FPS games, playable in a tab",
+  "lede": "Four first-person shooters that run in the browser: two where something shoots back, one where you defend a corridor, and one that is only targets and a clock.",
+  "sections": [
+   {
+    "h": "Arena shooting",
+    "p": "Arena FPS is the head-to-head one: left thumb moves, right thumb aims, and it is built for a phone first, which is unusual for the genre. Zombie Hall is the corridor version - the zombies only want to get close, so the skill is spacing rather than aim, and the maze means you are always choosing between a long lane and a short corner."
+   },
+   {
+    "h": "Defence",
+    "p": "Bunker Bots flips the usual shape: they are not coming for you, they are coming for the core behind you, so every second you spend shooting is a second you are not repositioning. It plays more like a tower defence with a gun than a deathmatch."
+   },
+   {
+    "h": "Practice",
+    "p": "Target Range has no enemies shooting back - just targets, a clock and your accuracy. It is the one to warm up on, and the score at the end is honest about your aim without the noise of a fight."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Do these FPS games work on a phone?",
+    "a": "Yes. Arena FPS is built for touch with a move stick and an aim stick; the others accept tap and drag."
+   },
+   {
+    "q": "Is anything to download?",
+    "a": "No. Each game runs in the tab you open."
+   },
+   {
+    "q": "Which one is easiest to start with?",
+    "a": "Target Range: no enemies, no pressure, just aim and a clock."
+   }
+  ],
+  "filter": {
+   "kind": "tags",
+   "values": [
+    "fps"
+   ]
+  }
+ },
+ {
+  "slug": "merge-games",
+  "label": "Merge games",
+  "title": "Free merge games: 2048 style sliding number puzzles",
+  "description": "Three free merge games in the browser: Slide 2048, Merge Gems and Slide Five. Swipe, join two of a kind, and keep the board alive.",
+  "h1": "Free merge games, 2048 style",
+  "lede": "Three sliding merge games: swipe the board, join two of a kind, and try not to fill it up. The rules take ten seconds; the board takes a while to beat.",
+  "sections": [
+   {
+    "h": "The same move, three boards",
+    "p": "Slide 2048 is the classic: join the twos until you reach 2048. Merge Gems swaps numbers for gems, so the same merge runs up a chain of stone, bronze and better. Slide Five keeps the rules but gives you a bigger board, which sounds easier and is not - there are more ways to get stuck."
+   },
+   {
+    "h": "How to stay alive",
+    "p": "Keep your biggest tile in one corner and never swipe away from it. Build along the two edges next to that corner, and treat the middle of the board as the place tiles go to die. If you have to break the corner, you have usually already lost."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Are these the same as 2048?",
+    "a": "Slide 2048 and Slide Five follow the same rules. Merge Gems uses the same mechanic with gems instead of numbers."
+   },
+   {
+    "q": "Do they work on a phone?",
+    "a": "Yes, all three are swipe controlled."
+   },
+   {
+    "q": "Is there a move limit?",
+    "a": "No, you play until the board fills."
+   }
+  ],
+  "filter": {
+   "kind": "tags",
+   "values": [
+    "merge2048"
+   ]
+  }
+ },
+ {
+  "slug": "building-games",
+  "label": "Building games",
+  "title": "Free building games: voxel building, town planning, bridges",
+  "description": "Three free building games in the browser: Voxel Build, Town Plan and Bridge Build. Build with blocks, plan a town on a budget, or span a river with planks.",
+  "h1": "Free building games in the browser",
+  "lede": "Three building games with different ideas of what building means: an empty voxel grid, a town on a tile budget, and a river that needs a bridge strong enough to cross.",
+  "sections": [
+   {
+    "h": "Build freely",
+    "p": "Voxel Build gives you an empty grid, a palette and as many blocks as you want. There is no score and no target: it is the sandbox of the set, closest to the block-building games people know."
+   },
+   {
+    "h": "Build to a budget",
+    "p": "Town Plan gives you a fixed number of tiles and a grid, and every building scores by what is next to it, so the puzzle is placement rather than construction. Bridge Build is the tightest of the three: a river, two banks and a fixed number of planks, and the bridge either holds or it does not."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Which one is closest to Minecraft style building?",
+    "a": "Voxel Build: an empty grid, a palette, and blocks you place one at a time."
+   },
+   {
+    "q": "Do these games have goals?",
+    "a": "Voxel Build is a free sandbox. Town Plan and Bridge Build give you a budget and a target."
+   },
+   {
+    "q": "Do they work on a phone?",
+    "a": "Yes, all three are tap and drag."
+   }
+  ],
+  "filter": {
+   "kind": "tags",
+   "values": [
+    "sandbox"
+   ]
+  }
+ },
+ {
+  "slug": "deduction-games",
+  "label": "Deduction games",
+  "title": "Free deduction games: logic puzzles, liars and code breaking",
+  "description": "Five free deduction games in the browser: Imposter Hunt, Who Lies, Odd Shape, Odd One Out and Code Breaker. Read the clues, find the answer.",
+  "h1": "Free deduction games that give you the clues",
+  "lede": "Five games built on reading evidence: statements that contradict each other, a grid with one wrong shape, or four digits and eight guesses to find them.",
+  "sections": [
+   {
+    "h": "Read the statements",
+    "p": "Imposter Hunt gives you the evidence and four statements, and exactly one of them is a lie - your job is to name who. Who Lies does the same with a set of facts to cross-check, so the answer is always reachable without guessing, and the game is honest about which statement ruled out which suspect."
+   },
+   {
+    "h": "Look harder",
+    "p": "Odd One Out gives you four things and asks which does not belong, which is a deduction about categories rather than people. Odd Shape is the visual version: a grid of shapes with one slightly wrong, and no timer to rush you."
+   },
+   {
+    "h": "Break the code",
+    "p": "Code Breaker is the classic Mastermind: four digits, eight guesses, and a clue after every attempt telling you how many are right and how many are in the right place. It is the purest deduction game here, because there is nothing to read but the feedback."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Can these be solved without guessing?",
+    "a": "Yes. Every puzzle here is built so the clues narrow to one answer."
+   },
+   {
+    "q": "Do they work on a phone?",
+    "a": "Yes, all five are tap based."
+   },
+   {
+    "q": "Which is the hardest?",
+    "a": "Code Breaker: eight guesses is enough, but only if you use the feedback properly."
+   }
+  ],
+  "filter": {
+   "kind": "tags",
+   "values": [
+    "deduction"
+   ]
+  }
  }
 ]

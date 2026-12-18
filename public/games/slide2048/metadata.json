@@ -1,0 +1,52 @@
+{
+  "name": "Slide 2048",
+  "category": "Puzzle",
+  "title": "Slide 2048 - Free 2048 Number Merge Puzzle Game",
+  "h1": "Slide 2048 - Swipe, Merge, Double the Number",
+  "tagline": "Swipe the board, join the twos, and get to 2048.",
+  "metaDescription": "Play Slide 2048 free online, the classic 2048 number puzzle. Swipe or use the arrow keys to slide the tiles, merge matching numbers and build up to 2048. Slide 2048 मुफ़्त खेलें।",
+  "keywords": [
+    "2048 game",
+    "number merge",
+    "slide puzzle",
+    "2048 online",
+    "merge tiles",
+    "free puzzle game",
+    "2048 गेम",
+    "नंबर गेम"
+  ],
+  "related": [
+    "slidefive",
+    "mergegems",
+    "2048"
+  ],
+  "controls": {
+    "mobile": "Swipe the board, or use the arrow buttons.",
+    "desktop": "Arrow keys or WASD.",
+    "keyboard": "Arrows or WASD slide, R restarts."
+  },
+  "howToPlay": [
+    "Every tile on the board slides as far as it can in the direction you choose.",
+    "Two tiles with the same number merge into one tile with double the value.",
+    "A new tile appears after every move.",
+    "The board fills up when you run out of merges.",
+    "The goal is the 2048 tile."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "slide2048.best"
+  },
+  "features": [
+    "the classic 4x4 board",
+    "swipe or arrow keys",
+    "score and best tile tracked",
+    "undo-free pure puzzle",
+    "best score saved"
+  ],
+  "slug": "slide2048",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

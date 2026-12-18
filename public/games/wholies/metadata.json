@@ -1,0 +1,52 @@
+{
+  "name": "Who Lies",
+  "category": "Deduction",
+  "title": "Who Lies - Free Witness Statement Logic Puzzle Game",
+  "h1": "Who Lies - Three Witnesses, One Liar",
+  "tagline": "Cross check the statements against the facts and find the one who is lying.",
+  "metaDescription": "Play Who Lies free online, a logic puzzle about witness statements. Three people describe the same event, the facts are on the table, and one account cannot be true. तीन गवाह, एक झूठ - गेम मुफ़्त खेलें।",
+  "keywords": [
+    "logic puzzle",
+    "deduction game",
+    "find the liar",
+    "witness game",
+    "mystery game",
+    "free puzzle game",
+    "पहेली गेम",
+    "तर्क गेम"
+  ],
+  "related": [
+    "imposterhunt",
+    "oddshape",
+    "mastermind"
+  ],
+  "controls": {
+    "mobile": "Tap the witness you think is lying.",
+    "desktop": "Click the witness.",
+    "keyboard": "1-3 pick, R restarts."
+  },
+  "howToPlay": [
+    "Each level gives you a list of facts.",
+    "Three witnesses describe what they saw.",
+    "Two are telling the truth and one is lying.",
+    "The liar is the one whose statement contradicts a fact.",
+    "Pick the liar to move on."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "wholies.best"
+  },
+  "features": [
+    "twenty five generated cases",
+    "statements that have to be cross checked",
+    "one mistake restarts the level",
+    "level progress saved",
+    "no timer, pure deduction"
+  ],
+  "slug": "wholies",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

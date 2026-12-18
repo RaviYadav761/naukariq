@@ -1,0 +1,52 @@
+{
+  "name": "Bridge Build",
+  "category": "Puzzle",
+  "title": "Bridge Build - Free Bridge and Road Building Puzzle Game",
+  "h1": "Bridge Build - Connect the Two Sides on a Budget",
+  "tagline": "A river, two banks, and a fixed number of planks.",
+  "metaDescription": "Play Bridge Build free online, a bridge building puzzle. Place planks across the water to connect the two banks without running out of material, then test the crossing. Ten levels of river. ब्रिज बिल्डिंग गेम मुफ़्त खेलें।",
+  "keywords": [
+    "bridge building",
+    "building puzzle",
+    "road building",
+    "connect puzzle",
+    "strategy game",
+    "free puzzle game",
+    "ब्रिज गेम",
+    "पहेली गेम"
+  ],
+  "related": [
+    "townplan",
+    "voxelbuild",
+    "pathfinder"
+  ],
+  "controls": {
+    "mobile": "Tap a square to put a plank there.",
+    "desktop": "Click a square.",
+    "keyboard": "R restarts the level."
+  },
+  "howToPlay": [
+    "A grid with a river running through it.",
+    "You can only build on water.",
+    "Each level gives you a fixed number of planks.",
+    "The bridge has to reach from one bank to the other.",
+    "Test the crossing when you think it is done."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "bridgebuild.best"
+  },
+  "features": [
+    "ten levels of river",
+    "a fixed plank budget",
+    "a real connectivity test",
+    "shorter crossings score better",
+    "level progress saved"
+  ],
+  "slug": "bridgebuild",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

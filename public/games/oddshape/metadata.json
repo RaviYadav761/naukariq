@@ -1,0 +1,52 @@
+{
+  "name": "Odd Shape",
+  "category": "Deduction",
+  "title": "Odd Shape - Free Spot the Odd One Out Visual Game, 30 Levels",
+  "h1": "Odd Shape - One of These Is Not Like the Others",
+  "tagline": "A grid of shapes, one of them slightly wrong, and no time to think.",
+  "metaDescription": "Play Odd Shape free online, a visual odd one out game with thirty levels. One shape in the grid is turned, coloured or sized differently, and the difference gets smaller as you go. विषम आकृति खोजें मुफ़्त खेलें।",
+  "keywords": [
+    "odd one out",
+    "spot the difference",
+    "visual puzzle",
+    "attention game",
+    "brain game",
+    "free puzzle game",
+    "अंतर खोजें",
+    "दिमाग़ी खेल"
+  ],
+  "related": [
+    "oddoneout",
+    "spotdifference",
+    "gridflash"
+  ],
+  "controls": {
+    "mobile": "Tap the shape that is different.",
+    "desktop": "Click the shape that is different.",
+    "keyboard": "R restarts the level."
+  },
+  "howToPlay": [
+    "A grid of identical shapes appears.",
+    "Exactly one of them is different.",
+    "It might be turned slightly, a slightly different colour, or a slightly different size.",
+    "Tap it to move on.",
+    "The grids get bigger and the differences get smaller."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "oddshape.best"
+  },
+  "features": [
+    "thirty levels",
+    "rotation, colour and size differences",
+    "grids that grow from 3x3 to 5x5",
+    "a speed bonus",
+    "level progress saved"
+  ],
+  "slug": "oddshape",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

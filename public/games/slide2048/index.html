@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Slide 2048 - Free 2048 Number Merge Puzzle Game</title>
+<meta name="description" content="Play Slide 2048 free online, the classic 2048 number puzzle. Swipe or use the arrow keys to slide the tiles, merge matching numbers and build up to 2048. Slide 2048 मुफ़्त खेलें।" />
+<meta name="keywords" content="2048 game, number merge, slide puzzle, 2048 online, merge tiles, free puzzle game, 2048 गेम, नंबर गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/slide2048/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Slide 2048 - Free 2048 Number Merge Puzzle Game" />
+<meta property="og:description" content="Play Slide 2048 free online, the classic 2048 number puzzle. Swipe or use the arrow keys to slide the tiles, merge matching numbers and build up to 2048. Slide 2048 मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/slide2048/" />
+<meta property="og:image" content="https://naukriq.me/games/slide2048/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/slide2048/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .s2-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+  .s2-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:320px;aspect-ratio:1;
+    background:#141c2e;padding:8px;border-radius:12px;touch-action:none}
+  .s2-cell{border-radius:8px;background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;
+    font-size:20px;font-weight:800;color:#0b0f1a}
+  .s2-ctrls{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,44px);gap:6px;width:170px}
+  .s2-btn{appearance:none;font:inherit;font-size:14px;border-radius:10px;background:#1b2437;border:1px solid rgba(255,255,255,.12);
+    color:#e9eefb;cursor:pointer;padding:0}
+  .s2-btn.up{grid-column:2;grid-row:1}
+  .s2-btn.left{grid-column:1;grid-row:2}
+  .s2-btn.down{grid-column:2;grid-row:2}
+  .s2-btn.right{grid-column:3;grid-row:2}
+  .s2-btn:active{transform:translateY(1px)}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Slide 2048",
+  "description": "Play Slide 2048 free online, the classic 2048 number puzzle. Swipe or use the arrow keys to slide the tiles, merge matching numbers and build up to 2048. Slide 2048 मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/slide2048/",
+  "image": "https://naukriq.me/games/slide2048/logo.svg",
+  "genre": [
+    "Puzzle",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Slide 2048",
+      "item": "https://naukriq.me/games/slide2048/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/slide2048/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Slide 2048 - Swipe, Merge, Double the Number</h1>
+      <p class="tagline">Swipe the board, join the twos, and get to 2048.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Score</div><div class="v" id="score">0</div></div>
+        <div class="stat"><div class="k">Best tile</div><div class="v" id="besttile">2</div></div>
+        <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="s2-wrap">
+            <div class="s2-grid" id="grid"></div>
+            <div class="s2-ctrls">
+              <button class="s2-btn up" type="button" data-dir="up">&#9650;</button>
+              <button class="s2-btn left" type="button" data-dir="left">&#9664;</button>
+              <button class="s2-btn down" type="button" data-dir="down">&#9660;</button>
+              <button class="s2-btn right" type="button" data-dir="right">&#9654;</button>
+            </div>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">New game</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Swipe to slide every tile. Two equal numbers merge into one.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Slide 2048</h2>
+        <p>Four by four, and one rule: everything slides. Swipe in a direction and every tile on the board moves as far as it can go, merging with an equal neighbour on the way. A new tile drops in after each move, and the board gets fuller.</p>
+        <p>It looks like a game of luck and it is not. The tiles you keep in the corners, the row you refuse to break, and the direction you never swipe are the whole game. Anyone can get to 256 by swiping at random; getting past 512 is a matter of discipline.</p>
+        <ol>
+          <li>Swipe or use the arrows.</li>
+          <li>Every tile slides that way.</li>
+          <li>Equal numbers merge and double.</li>
+          <li>A new tile appears.</li>
+          <li>Reach 2048 without filling the board.</li>
+        </ol>
+
+        <h3>How to actually reach 2048</h3>
+        <ul>
+          <li><strong>Pick a corner and keep your biggest tile in it.</strong> That single habit is the difference between 256 and 2048.</li>
+          <li><strong>Use only two directions.</strong> Most strong runs use two adjacent directions, for example left and up, and never touch the other two.</li>
+          <li><strong>Keep one row clear.</strong> The bottom row is your working row. If it fills, you have nowhere to merge.</li>
+          <li><strong>Build in a staircase.</strong> Big numbers in one corner, decreasing towards the far side. A staircase merges cleanly; a scattered board does not.</li>
+          <li><strong>Do not chase small merges at the edge.</strong> A merge that breaks your staircase costs more than it gains.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> swipe the board, or use the arrow buttons.</li>
+          <li><strong>Desktop:</strong> arrow keys or WASD.</li>
+          <li><strong>Keys:</strong> arrows, R restarts.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>Your best score and best tile are kept in this browser.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/slidefive/"><img src="/games/slidefive/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Slide Five</strong><span>Same rules, bigger board, more ways to get stuck.</span></span></a>
+          <a class="card-link" href="/games/mergegems/"><img src="/games/mergegems/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Merge Gems</strong><span>Slide the board, merge two of a kind into the next gem up.</span></span></a>
+          <a class="card-link" href="/games/2048/"><img src="/games/2048/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>2048</strong><span>Slide tiles, merge numbers</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    <!-- nq-more -->
+<section class="nq-more"><style>.nq-more{margin:2rem 0 1rem;padding-top:1rem;border-top:1px solid rgba(128,128,128,.3)}.nq-more h3{margin:0 0 .6rem;font-size:1rem}.nq-more ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.5rem}.nq-more a{display:inline-block;padding:.5rem .8rem;border:1px solid rgba(128,128,128,.35);border-radius:999px;text-decoration:none;font-size:.85rem}</style><h3>More free games like this</h3><ul><li><a href="/free/puzzle-games/">Puzzle games (28)</a></li><li><a href="/free/number-puzzles/">Number puzzles (18)</a></li><li><a href="/free/brain-training-games/">Brain training (47)</a></li><li><a href="/free/kids-games/">Games for kids (61)</a></li><li><a href="/games/">All 216 browser games</a></li></ul></section>
+<!-- /nq-more -->
+</main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var gridEl = document.getElementById('grid');
+  var scoreEl = document.getElementById('score');
+  var bestTileEl = document.getElementById('besttile');
+  var bestEl = document.getElementById('best');
+  var BEST = 'slide2048.best';
+
+  var N = 4, TARGET = 2048;
+  var COLOURS = { 2:'#93c5fd', 4:'#6ee7ff', 8:'#7dfba8', 16:'#f6c453', 32:'#f97316',
+                  64:'#e2566a', 128:'#a78bfa', 256:'#c084fc', 512:'#f472b6', 1024:'#facc15', 2048:'#4ade80' };
+
+  var board, score, over, won;
+
+  function empty(){
+    var out = [];
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) if (!board[r][c]) out.push([r, c]);
+    return out;
+  }
+
+  function addTile(){
+    var e = empty();
+    if (!e.length) return;
+    var p = e[Math.floor(Math.random() * e.length)];
+    board[p[0]][p[1]] = Math.random() < 0.9 ? 2 : 4;
+  }
+
+  function reset(){
+    board = [];
+    for (var r = 0; r < N; r++){ var row = []; for (var c = 0; c < N; c++) row.push(0); board.push(row); }
+    score = 0; over = false; won = false;
+    addTile(); addTile();
+    NQ.hide();
+    render();
+  }
+
+  function line(dir){
+    var out = [];
+    for (var i = 0; i < N; i++){
+      var vals = [];
+      for (var j = 0; j < N; j++){
+        var r, c;
+        if (dir === 'left'){ r = i; c = j; }
+        else if (dir === 'right'){ r = i; c = N - 1 - j; }
+        else if (dir === 'up'){ r = j; c = i; }
+        else { r = N - 1 - j; c = i; }
+        vals.push([r, c]);
+      }
+      out.push(vals);
+    }
+    return out;
+  }
+
+  function move(dir){
+    if (over) return;
+    var moved = false;
+    line(dir).forEach(function(cells){
+      var vals = cells.map(function(p){ return board[p[0]][p[1]]; }).filter(function(v){ return v; });
+      var merged = [];
+      for (var i = 0; i < vals.length; i++){
+        if (i + 1 < vals.length && vals[i] === vals[i+1]){
+          merged.push(vals[i] * 2);
+          score += vals[i] * 2;
+          if (vals[i] * 2 >= TARGET && !won){ won = true; }
+          i++;
+        } else merged.push(vals[i]);
+      }
+      while (merged.length < N) merged.push(0);
+      cells.forEach(function(p, i){
+        if (board[p[0]][p[1]] !== merged[i]) moved = true;
+        board[p[0]][p[1]] = merged[i];
+      });
+    });
+    if (!moved) return;
+    addTile();
+    render();
+    if (won){
+      over = true;
+      save();
+      NQ.show('2048', 'You built the 2048 tile with ' + score + ' points.', 'New game', reset);
+      return;
+    }
+    if (!empty().length){
+      var any = false;
+      for (var r = 0; r < N; r++) for (var c = 0; c < N; c++){
+        var v = board[r][c];
+        if ((r+1 < N && board[r+1][c] === v) || (c+1 < N && board[r][c+1] === v)) any = true;
+      }
+      if (!any){ over = true; save(); NQ.show('Board full', 'No moves left. Score ' + score + '.', 'New game', reset); }
+    }
+  }
+
+  function save(){
+    if (score > (NQ.best(BEST) || 0)) NQ.save(BEST, score);
+    bestEl.textContent = String(NQ.best(BEST) || 0);
+  }
+
+  function render(){
+    var max = 0;
+    board.forEach(function(row){ row.forEach(function(v){ if (v > max) max = v; }); });
+    bestTileEl.textContent = String(max || 2);
+    scoreEl.textContent = String(score);
+    bestEl.textContent = String(NQ.best(BEST) || 0);
+    gridEl.style.gridTemplateColumns = 'repeat(' + N + ', 1fr)';
+    gridEl.innerHTML = '';
+    for (var r = 0; r < N; r++){
+      for (var c = 0; c < N; c++){
+        var v = board[r][c];
+        var d = document.createElement('div');
+        d.className = 's2-cell';
+        d.textContent = v ? String(v) : '';
+        if (v){
+          d.style.background = COLOURS[v] || '#4ade80';
+          d.style.fontSize = v >= 1000 ? '15px' : v >= 100 ? '17px' : '20px';
+        }
+        gridEl.appendChild(d);
+      }
+    }
+  }
+
+  var sx = 0, sy = 0, tracking = false;
+  gridEl.addEventListener('touchstart', function(e){
+    var t = e.changedTouches[0];
+    sx = t.clientX; sy = t.clientY; tracking = true;
+  }, { passive: true });
+  gridEl.addEventListener('touchend', function(e){
+    if (!tracking) return;
+    tracking = false;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 22 && Math.abs(dy) < 22) return;
+    if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
+    else move(dy > 0 ? 'down' : 'up');
+  }, { passive: true });
+
+  document.querySelectorAll('.s2-btn').forEach(function(b){
+    b.addEventListener('click', function(){ move(b.dataset.dir); });
+  });
+
+  document.addEventListener('keydown', function(e){
+    var k = e.key.toLowerCase();
+    if (k === 'arrowleft' || k === 'a') move('left');
+    else if (k === 'arrowright' || k === 'd') move('right');
+    else if (k === 'arrowup' || k === 'w') move('up');
+    else if (k === 'arrowdown' || k === 's') move('down');
+    else if (k === 'r') reset();
+    if (k.indexOf('arrow') === 0) e.preventDefault();
+  });
+
+  NQ.onRestart(reset);
+  reset();
+})();
+</script>
+</body>
+</html>

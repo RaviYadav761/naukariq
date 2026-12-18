@@ -1,0 +1,52 @@
+{
+  "name": "Voxel Build",
+  "category": "Casual",
+  "title": "Voxel Build - Free 3D Block Building Sandbox Game",
+  "h1": "Voxel Build - Stack Blocks on an Isometric Grid",
+  "tagline": "An empty grid, a palette, and as many blocks as you want to stack.",
+  "metaDescription": "Play Voxel Build free online, a 3D block building sandbox. Place and remove blocks on an isometric grid, rotate the view, and stack whatever you like. No timer, no score, just building. वोक्सल बिल्ड मुफ़्त खेलें।",
+  "keywords": [
+    "voxel game",
+    "block builder",
+    "sandbox game",
+    "3d building",
+    "minecraft style",
+    "free building game",
+    "ब्लॉक गेम",
+    "बिल्डिंग गेम"
+  ],
+  "related": [
+    "blockfall",
+    "towerstack",
+    "2048"
+  ],
+  "controls": {
+    "mobile": "Tap a square to build. Use the buttons to change colour, remove or rotate.",
+    "desktop": "Click a square. Buttons for colour, remove and rotate.",
+    "keyboard": "R clears the grid."
+  },
+  "howToPlay": [
+    "The grid is isometric, so it looks three dimensional.",
+    "Tap a square to stack a block on it.",
+    "Switch to Remove and tap to take a block away.",
+    "Pick a colour from the palette.",
+    "Rotate the view to build from another side."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "voxelbuild.best"
+  },
+  "features": [
+    "an 8 by 8 isometric grid",
+    "six block heights",
+    "five block colours",
+    "view rotation",
+    "build saved in the browser"
+  ],
+  "slug": "voxelbuild",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

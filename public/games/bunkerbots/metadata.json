@@ -1,0 +1,52 @@
+{
+  "name": "Bunker Bots",
+  "category": "Action",
+  "title": "Bunker Bots - Free FPS Base Defense Shooting Game",
+  "h1": "Bunker Bots - Hold the Core",
+  "tagline": "They are not coming for you. They are coming for the core.",
+  "metaDescription": "Play Bunker Bots free online, a first person defence shooter. Bots cross the bunker to reach the core in the middle, and you have to stop them before they get there. कोर डिफेंस गेम मुफ़्त खेलें।",
+  "keywords": [
+    "defense game",
+    "fps game",
+    "base defense",
+    "shooter game",
+    "survival game",
+    "free fps game",
+    "डिफेंस गेम",
+    "शूटिंग गेम"
+  ],
+  "related": [
+    "arenafps",
+    "zombiehall",
+    "towerdefense"
+  ],
+  "controls": {
+    "mobile": "Left thumb moves, right thumb looks, fire button shoots.",
+    "desktop": "WASD, mouse look, click to fire.",
+    "keyboard": "WASD move, arrows look, space fires, R restarts."
+  },
+  "howToPlay": [
+    "A core sits in the middle of the bunker.",
+    "Bots come in from the walls and walk towards it.",
+    "They ignore you and attack the core.",
+    "Shoot them before they arrive.",
+    "The core has a health bar. When it is gone, the run is over."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "bunkerbots.best"
+  },
+  "features": [
+    "a core you have to defend",
+    "bots that ignore you and go for it",
+    "waves that grow",
+    "dual thumb controls",
+    "best wave saved"
+  ],
+  "slug": "bunkerbots",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

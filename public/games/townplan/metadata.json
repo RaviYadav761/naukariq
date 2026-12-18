@@ -1,0 +1,52 @@
+{
+  "name": "Town Plan",
+  "category": "Strategy",
+  "title": "Town Plan - Free City Building Placement Puzzle Game",
+  "h1": "Town Plan - Place the Buildings, Live with the Layout",
+  "tagline": "A budget of tiles and a grid. Every building scores by what is next to it.",
+  "metaDescription": "Play Town Plan free online, a city building puzzle where placement is the whole game. Houses need a road, shops need houses, parks raise the value of everything near them. Budget limited, score kept. शहर बनाने का गेम मुफ़्त खेलें।",
+  "keywords": [
+    "city builder",
+    "building game",
+    "town planner",
+    "placement puzzle",
+    "strategy game",
+    "free city game",
+    "शहर गेम",
+    "बिल्डिंग गेम"
+  ],
+  "related": [
+    "citybuilder",
+    "voxelbuild",
+    "bridgebuild"
+  ],
+  "controls": {
+    "mobile": "Pick a building, then tap a square.",
+    "desktop": "Pick a building, then click a square.",
+    "keyboard": "1-4 pick, R restarts."
+  },
+  "howToPlay": [
+    "You have a grid and a limited number of building tiles.",
+    "Pick a building type, then tap an empty square.",
+    "Houses need a road next to them or they score nothing.",
+    "Shops score more the more houses are near them.",
+    "Parks add value to every building around them."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "townplan.best"
+  },
+  "features": [
+    "five levels with rising targets",
+    "adjacency scoring that rewards planning",
+    "a limited tile budget",
+    "roads, houses, shops and parks",
+    "best score saved"
+  ],
+  "slug": "townplan",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

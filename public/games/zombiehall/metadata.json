@@ -1,0 +1,52 @@
+{
+  "name": "Zombie Hall",
+  "category": "Action",
+  "title": "Zombie Hall - Free First Person Zombie Shooter Game",
+  "h1": "Zombie Hall - Corridors, and Something in Them",
+  "tagline": "A corridor maze and zombies that only want to get close.",
+  "metaDescription": "Play Zombie Hall free online, a first person zombie shooter in a corridor maze. Left thumb to move, right thumb to look, fire button to shoot. They do not shoot back, they just keep coming. ज़ॉम्बी गेम मुफ़्त खेलें।",
+  "keywords": [
+    "zombie game",
+    "fps game",
+    "zombie shooter",
+    "survival game",
+    "browser fps",
+    "free zombie game",
+    "ज़ॉम्बी गेम",
+    "शूटिंग गेम"
+  ],
+  "related": [
+    "arenafps",
+    "bunkerbots",
+    "targetrange"
+  ],
+  "controls": {
+    "mobile": "Left half is the joystick, right half looks, fire button bottom right.",
+    "desktop": "WASD, mouse look, click to fire.",
+    "keyboard": "WASD move, arrows look, space fires, R restarts."
+  },
+  "howToPlay": [
+    "You are in a maze of corridors.",
+    "Zombies come at you and only want to get close.",
+    "They do not shoot, but they take a lot of hits.",
+    "Move with the left thumb, look with the right, fire with the button.",
+    "Clear a wave and more arrive."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "zombiehall.best"
+  },
+  "features": [
+    "a corridor maze to fight in",
+    "zombies that only charge",
+    "waves that grow",
+    "dual thumb mobile controls",
+    "best wave saved"
+  ],
+  "slug": "zombiehall",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

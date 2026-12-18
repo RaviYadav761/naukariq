@@ -1,0 +1,52 @@
+{
+  "name": "Slide Five",
+  "category": "Puzzle",
+  "title": "Slide Five - Free 5x5 2048 Merge Puzzle Game",
+  "h1": "Slide Five - 2048 on a Five by Five Board",
+  "tagline": "Same rules, bigger board, more ways to get stuck.",
+  "metaDescription": "Play Slide Five free online, a 2048 merge puzzle on a 5x5 board. Bigger grid, longer games and a much harder job keeping the board ordered. 5x5 2048 गेम मुफ़्त खेलें।",
+  "keywords": [
+    "2048 5x5",
+    "2048 game",
+    "number merge",
+    "slide puzzle",
+    "bigger board",
+    "free puzzle game",
+    "2048 गेम",
+    "नंबर गेम"
+  ],
+  "related": [
+    "slide2048",
+    "mergegems",
+    "2048"
+  ],
+  "controls": {
+    "mobile": "Swipe the board, or use the arrow buttons.",
+    "desktop": "Arrow keys or WASD.",
+    "keyboard": "Arrows or WASD slide, R restarts."
+  },
+  "howToPlay": [
+    "Five by five, not four by four.",
+    "Everything slides the way you swipe.",
+    "Equal numbers merge and double.",
+    "A new tile appears after each move.",
+    "The 2048 tile is still the goal."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "slidefive.best"
+  },
+  "features": [
+    "a 5x5 board",
+    "twenty five tiles to manage",
+    "swipe or arrow keys",
+    "best tile tracked",
+    "best score saved"
+  ],
+  "slug": "slidefive",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Arena FPS",
+  "category": "Action",
+  "title": "Arena FPS - Free First Person Shooter Game in Your Browser",
+  "h1": "Arena FPS - Two Thumbs, One Arena",
+  "tagline": "A first person arena shooter built for a phone: left thumb moves, right thumb aims.",
+  "metaDescription": "Play Arena FPS free online, a browser first person shooter with mobile controls. Left thumb to move, right thumb to look, tap to shoot. Waves of bots, and each wave brings more. ब्राउज़र FPS गेम मुफ़्त खेलें।",
+  "keywords": [
+    "fps game",
+    "first person shooter",
+    "shooter game",
+    "browser fps",
+    "mobile fps",
+    "free fps game",
+    "शूटिंग गेम",
+    "एफपीएस गेम"
+  ],
+  "related": [
+    "zombiehall",
+    "bunkerbots",
+    "targetrange"
+  ],
+  "controls": {
+    "mobile": "Left side of the screen is a joystick. Drag on the right side to look. Fire button bottom right.",
+    "desktop": "WASD to move, mouse to look, click to shoot.",
+    "keyboard": "WASD move, arrow keys look, space shoots, R restarts."
+  },
+  "howToPlay": [
+    "You are in a walled arena.",
+    "Bots come at you from the other side.",
+    "Move with the left thumb, look with the right.",
+    "Fire with the button.",
+    "Clear every bot in a wave and the next wave starts with more."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "arenafps.best"
+  },
+  "features": [
+    "a real 3D view built with a ray caster",
+    "dual thumb controls",
+    "waves that grow",
+    "bots that shoot back",
+    "best wave saved"
+  ],
+  "slug": "arenafps",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Merge Gems",
+  "category": "Puzzle",
+  "title": "Merge Gems - Free 2048 Style Gem Merge Game",
+  "h1": "Merge Gems - The Same Slide, in Gemstones",
+  "tagline": "Slide the board, merge two of a kind into the next gem up.",
+  "metaDescription": "Play Merge Gems free online, a 2048 style merge puzzle with gemstones instead of numbers. Slide the board, join two of the same stone into the next one, and climb from quartz to diamond. जेम मर्ज गेम मुफ़्त खेलें।",
+  "keywords": [
+    "2048 game",
+    "merge game",
+    "gem merge",
+    "slide puzzle",
+    "matching tiles",
+    "free puzzle game",
+    "जेम गेम",
+    "मर्ज गेम"
+  ],
+  "related": [
+    "slide2048",
+    "slidefive",
+    "gemcascade"
+  ],
+  "controls": {
+    "mobile": "Swipe the board, or use the arrow buttons.",
+    "desktop": "Arrow keys or WASD.",
+    "keyboard": "Arrows or WASD slide, R restarts."
+  },
+  "howToPlay": [
+    "Every gem slides as far as it can in the direction you swipe.",
+    "Two gems of the same kind merge into the next one up the chain.",
+    "A new gem appears after every move.",
+    "The board fills up when you stop making merges.",
+    "The goal is the diamond at the top of the chain."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "mergegems.best"
+  },
+  "features": [
+    "the 2048 rules with gemstones",
+    "eleven gems from quartz to diamond",
+    "swipe or arrow keys",
+    "best gem tracked",
+    "best score saved"
+  ],
+  "slug": "mergegems",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -200,5 +200,139 @@
     "a": "Yes, all four are one-tap games, which suits a phone."
    }
   ]
+ },
+ {
+  "slug": "krunker",
+  "target": "Krunker",
+  "title": "Games Like Krunker - 4 Free Browser FPS Games",
+  "description": "Four free browser games like Krunker: Arena FPS, Zombie Hall, Bunker Bots and Target Range. First-person shooting with no download.",
+  "intro": "Krunker is a browser FPS built around speed: small maps, fast movement, and aiming that rewards reflex over planning. There is no big-budget shooter here, but four browser games cover the same ground in different shapes - one is a straight arena shooter, one is a corridor of zombies, one is a defence, and one is pure aim practice with a clock.",
+  "games": [
+   "arenafps",
+   "zombiehall",
+   "bunkerbots",
+   "targetrange"
+  ],
+  "faq": [
+   {
+    "q": "Which is closest to Krunker?",
+    "a": "Arena FPS: first person, a move stick and an aim stick, and enemies that shoot back."
+   },
+   {
+    "q": "Can I play these on a phone?",
+    "a": "Yes, Arena FPS is built for touch. The others work with tap and drag."
+   },
+   {
+    "q": "Are these multiplayer?",
+    "a": "No, they are single-player rounds against computer opponents."
+   }
+  ]
+ },
+ {
+  "slug": "shell-shockers",
+  "target": "Shell Shockers",
+  "title": "Games Like Shell Shockers - 4 Free Egg FPS Games",
+  "description": "Four free browser FPS games like Shell Shockers: Arena FPS, Zombie Hall, Bunker Bots and Target Range. Light, fast first-person shooting, no download.",
+  "intro": "Shell Shockers is the egg shooter: a silly skin over a real FPS, which is why it works for people who do not usually play shooters. The four games here are the same idea in a browser tab - a first-person view, a simple weapon, and a round short enough to play between other things. None of them takes itself seriously and none needs an install.",
+  "games": [
+   "arenafps",
+   "zombiehall",
+   "bunkerbots",
+   "targetrange"
+  ],
+  "faq": [
+   {
+    "q": "Are these as light-hearted as Shell Shockers?",
+    "a": "They are simple browser shooters rather than comedy games, but the rounds are just as short."
+   },
+   {
+    "q": "Which one has enemies shooting back?",
+    "a": "Arena FPS and Bunker Bots. Zombie Hall has enemies that only charge, and Target Range has none."
+   },
+   {
+    "q": "Do they need a download?",
+    "a": "No, each runs in the tab you open."
+   }
+  ]
+ },
+ {
+  "slug": "2048",
+  "target": "2048",
+  "title": "Games Like 2048 - 3 Free Merge Puzzle Games",
+  "description": "Three free merge puzzle games like 2048: Slide 2048, Merge Gems and Slide Five. Swipe, merge, and keep the board from filling up.",
+  "intro": "2048 is the game that made sliding merge puzzles mainstream: swipe, two equal tiles join, and the board keeps filling until it beats you. Three browser games here use the same rule. One is the classic numbers board, one swaps numbers for gems, and one gives you a bigger board that is harder than it sounds.",
+  "games": [
+   "slide2048",
+   "mergegems",
+   "slidefive"
+  ],
+  "faq": [
+   {
+    "q": "Which one plays exactly like 2048?",
+    "a": "Slide 2048: same rules, same 2048 target."
+   },
+   {
+    "q": "Do these work on a phone?",
+    "a": "Yes, all three are swipe controlled and fit a phone screen."
+   },
+   {
+    "q": "Is there a time limit?",
+    "a": "No, you play until the board fills."
+   }
+  ]
+ },
+ {
+  "slug": "minecraft",
+  "target": "Minecraft",
+  "title": "Games Like Minecraft - 3 Free Building Games",
+  "description": "Three free browser building games like Minecraft: Voxel Build, Town Plan and Bridge Build. Place blocks, plan a town, or span a river.",
+  "intro": "Minecraft is a sandbox first: an empty world, blocks, and no one telling you what to make. Nothing in a browser tab replaces that, and these three games do not pretend to. What they share is the act of building - a voxel grid you fill yourself, a town you lay out on a budget, and a bridge that has to actually hold.",
+  "games": [
+   "voxelbuild",
+   "townplan",
+   "bridgebuild"
+  ],
+  "faq": [
+   {
+    "q": "Is there a true Minecraft-like sandbox here?",
+    "a": "Voxel Build is the closest: an empty grid and as many blocks as you want, with no score."
+   },
+   {
+    "q": "Are these survival games?",
+    "a": "No. These are building and planning games, without mobs or crafting trees."
+   },
+   {
+    "q": "Do they work on a phone?",
+    "a": "Yes, all three are tap and drag."
+   }
+  ]
+ },
+ {
+  "slug": "among-us",
+  "target": "Among Us",
+  "title": "Games Like Among Us - 5 Free Deduction Games",
+  "description": "Five free deduction games like Among Us: Imposter Hunt, Who Lies, Odd Shape, Odd One Out and Code Breaker. Read the evidence and name the liar.",
+  "intro": "Among Us is a social deduction game: someone in the group is lying, and the fun is in the argument. Single-player browser games cannot reproduce the argument, but they can reproduce the reasoning - five games here give you evidence, statements and one wrong answer to find, without needing a lobby or a voice chat.",
+  "games": [
+   "imposterhunt",
+   "wholies",
+   "oddshape",
+   "oddoneout",
+   "mastermind"
+  ],
+  "faq": [
+   {
+    "q": "Are these multiplayer like Among Us?",
+    "a": "No. They are single-player deduction puzzles: the clues are written, and you work out who or what is wrong."
+   },
+   {
+    "q": "Which is closest to the Among Us feeling?",
+    "a": "Imposter Hunt: evidence, four statements, and one of them is a lie."
+   },
+   {
+    "q": "Do they work on a phone?",
+    "a": "Yes, all five are tap based."
+   }
+  ]
  }
 ]

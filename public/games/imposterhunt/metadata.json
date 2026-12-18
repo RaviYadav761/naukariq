@@ -1,0 +1,52 @@
+{
+  "name": "Imposter Hunt",
+  "category": "Deduction",
+  "title": "Imposter Hunt - Free Find the Imposter Deduction Game",
+  "h1": "Imposter Hunt - Four Crew, One Lie",
+  "tagline": "Read the evidence, read four statements, and name the one who was never there.",
+  "metaDescription": "Play Imposter Hunt free online, a single player social deduction game. Read the evidence, compare four crew statements, and find the one that contradicts the facts. Twenty cases, each one harder. इम्पोस्टर गेम मुफ़्त खेलें।",
+  "keywords": [
+    "imposter game",
+    "among us style",
+    "deduction game",
+    "find the liar",
+    "mystery game",
+    "free deduction game",
+    "इम्पोस्टर गेम",
+    "पहेली गेम"
+  ],
+  "related": [
+    "wholies",
+    "oddshape",
+    "mastermind"
+  ],
+  "controls": {
+    "mobile": "Tap a crew member to accuse them.",
+    "desktop": "Click a crew member.",
+    "keyboard": "1-4 accuse, R restarts the case."
+  },
+  "howToPlay": [
+    "Every case gives you two or three pieces of evidence.",
+    "Four crew members each make a statement.",
+    "Three of them are telling the truth.",
+    "One statement contradicts the evidence.",
+    "Accuse the one who lied."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "imposterhunt.best"
+  },
+  "features": [
+    "twenty hand written cases",
+    "evidence you have to cross check",
+    "one mistake ends the case",
+    "case progress saved",
+    "short rounds, one or two minutes each"
+  ],
+  "slug": "imposterhunt",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}
