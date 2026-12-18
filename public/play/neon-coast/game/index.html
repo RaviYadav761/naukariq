@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v518";</script>
+<script>window.NC_VERSION="v522";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -20345,6 +20345,26 @@ class PickupField {
     inst.instanceMatrix.needsUpdate = true;
     this.mesh = inst;
     this.game.scene.add(inst);
+    /* three beams over the nearest packages still out there: a collectible you
+       cannot find is a chore, and the counter alone gave no direction */
+    this.markers = [];
+    const beamMat = new T.MeshBasicMaterial({ color: 0x39e0ff, transparent: true, opacity: 0.26,
+      blending: T.AdditiveBlending, depthWrite: false, depthTest: false, side: T.DoubleSide });
+    const ringMat = new T.MeshBasicMaterial({ color: 0x39e0ff, transparent: true, opacity: 0.5,
+      blending: T.AdditiveBlending, depthWrite: false, depthTest: false, side: T.DoubleSide });
+    for (let k = 0; k < 3; k++) {
+      const grp = new T.Group();
+      for (const r of [0, Math.PI / 2]) {
+        const pl = new T.Mesh(new T.PlaneGeometry(0.8, 7), beamMat);
+        pl.position.y = 3.5; pl.rotation.y = r; grp.add(pl);
+      }
+      const ring = new T.Mesh(new T.RingGeometry(0.8, 1.15, 20), ringMat);
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.18; grp.add(ring);
+      grp.renderOrder = 8;
+      grp.visible = false;
+      this.game.scene.add(grp);
+      this.markers.push(grp);
+    }
   }
 
   makeHud() {
@@ -20388,6 +20408,20 @@ class PickupField {
       if (g.audio && g.audio.blip) g.audio.blip(720, 0.1, 'triangle', 0.05);
     }
     if (changed) this.mesh.instanceMatrix.needsUpdate = true;
+    /* keep the three beams on the nearest packages the player has not taken */
+    this.markClock = (this.markClock || 0) + dt;
+    if (this.markClock > 0.5 && this.markers) {
+      this.markClock = 0;
+      const left = [];
+      for (const s of this.spots) if (!s.got) left.push(s);
+      left.sort((a, b) => (a.x - p.x) ** 2 + (a.z - p.z) ** 2 - ((b.x - p.x) ** 2 + (b.z - p.z) ** 2));
+      for (let k = 0; k < this.markers.length; k++) {
+        const mk = this.markers[k], sp = left[k];
+        if (!sp) { mk.visible = false; continue; }
+        mk.visible = true;
+        mk.position.set(sp.x, 0, sp.z);
+      }
+    }
   }
 
   serialize() { return { taken: this.taken, got: this.spots.map((s) => (s.got ? 1 : 0)).join('') }; }
@@ -25523,10 +25557,65 @@ class Game {
     r.xp += n;
     try { localStorage.setItem('nc-xp', String(r.xp)); } catch (e) {}
     const before = Math.floor((r.xp - n) / 100) + 1, after = Math.floor(r.xp / 100) + 1;
-    if (after > before && this.hud && this.hud.toast) this.hud.toast('Rank up: ' + after, 4);
+    if (after > before) {
+      /* a rank that pays is a rank worth chasing */
+      const bonus = 150 * (after - before);
+      if (this.player) {
+        this.player.money += bonus;
+        if (this.hud && this.hud.setCash) this.hud.setCash(this.player.money);
+      }
+      if (this.hud && this.hud.toast) this.hud.toast('Rank up: ' + after + '   +$' + bonus, 4.5);
+      if (this.audio && this.audio.blip) this.audio.blip(1040, 0.18, 'sine', 0.07);
+    }
   }
 
   rankOf() { return Math.floor(this.loadRank().xp / 100) + 1; }
+
+  /* ---------- the long goal ----------
+     A job that takes days, not minutes: rank, packages, missions, stunt points
+     or cash. It is saved, it shows its progress next to the day's task, and when
+     it is done a new one is picked, so finishing it never leaves the game with
+     nothing to aim at. */
+  longGoalList() {
+    return [
+      { id: 'rank5', text: 'Rank 5 tak pahuncho', target: 5, get: () => this.rankOf() },
+      { id: 'packages12', text: '12 packages collect karo', target: 12, get: () => (this.freeroam && this.freeroam.taken) || 0 },
+      { id: 'missions12', text: '12 mission poore karo', target: 12, get: () => (this.mission && this.mission.completed) || 0 },
+      { id: 'stunt1000', text: '1000 stunt points kamao', target: 1000, get: () => Math.round(this.stuntScore || 0) },
+      { id: 'money10k', text: '$10,000 kamao', target: 10000, get: () => (this.player && this.player.money) || 0 }
+    ];
+  }
+
+  loadLongGoal() {
+    if (this.longGoal) return this.longGoal;
+    let idx = 0, done = 0;
+    try { idx = +(localStorage.getItem('nc-long-idx') || 0) || 0; done = +(localStorage.getItem('nc-long-done') || 0) || 0; } catch (e) {}
+    const list = this.longGoalList();
+    this.longGoal = { idx: idx % list.length, done };
+    return this.longGoal;
+  }
+
+  updateLongGoal() {
+    const lg = this.loadLongGoal();
+    const list = this.longGoalList();
+    const g = list[lg.idx % list.length];
+    if (!g) return;
+    const cur = Math.min(g.target, Math.max(0, Math.round(g.get())));
+    this.longGoalNow = { text: g.text, cur, target: g.target };
+    if (cur >= g.target) {
+      lg.done += 1;
+      lg.idx = (lg.idx + 1) % list.length;
+      try { localStorage.setItem('nc-long-idx', String(lg.idx)); localStorage.setItem('nc-long-done', String(lg.done)); } catch (e) {}
+      if (this.player) {
+        this.player.money += 500;
+        if (this.hud && this.hud.setCash) this.hud.setCash(this.player.money);
+      }
+      if (this.hud && this.hud.toast) this.hud.toast('Lamba lakshya poora: ' + g.text + '   +$500', 5);
+      if (this.audio && this.audio.blip) this.audio.blip(1180, 0.2, 'sine', 0.08);
+      const nx = list[lg.idx];
+      if (this.hud && this.hud.toast && nx) this.hud.toast('Naya lakshya: ' + nx.text, 5);
+    }
+  }
 
   updateRetention() {
     const r = this.loadRank();
@@ -25559,7 +25648,7 @@ class Game {
       box.id = 'goalBox';
       box.style.cssText = 'position:fixed;left:14px;top:96px;z-index:9998;background:rgba(8,12,20,0.62);' +
         'border:1px solid rgba(120,220,255,0.25);border-radius:10px;padding:7px 11px;' +
-        'font:600 12px system-ui;color:#dff;max-width:250px;line-height:1.35';
+        'font:600 12px system-ui;color:#dff;max-width:235px;line-height:1.35;white-space:pre-line';
       document.body.appendChild(box);
       this.goalBox = box;
     }
@@ -25570,8 +25659,10 @@ class Game {
     const cur = this.goals.find((g) => !g.done);
     const done = this.goals.filter((g) => g.done).length;
     const rank = this.rankOf ? this.rankOf() : 1;
-    const txt = cur ? ('KAAM: ' + cur.text + '   (' + done + '/' + this.goals.length + ')   ·  Rank ' + rank)
-      : ('Aaj ka kaam poora   ·  Rank ' + rank);
+    const lg = this.longGoalNow;
+    const longLine = lg ? ('\nLAKSHYA: ' + lg.text + '   (' + lg.cur + '/' + lg.target + ')') : '';
+    const txt = (cur ? ('KAAM: ' + cur.text + '   (' + done + '/' + this.goals.length + ')   ·  Rank ' + rank)
+      : ('Aaj ka kaam poora   ·  Rank ' + rank)) + longLine;
     if (this.goalBox && this.goalBox.textContent !== txt) this.goalBox.textContent = txt;
     if (this.goalBox) this.goalBox.style.display = this.offlineRendering ? 'none' : 'block';
   }
@@ -27352,6 +27443,7 @@ class Game {
     this.updateGoals();
     this.updateMissionFlow(dt);
     this.updateRetention();
+    this.updateLongGoal();
     this.sky.update(dt, this.player.vehicle ? this.player.vehicle.pos : this.player.pos, false);
     this.city.setNight(this.sky.night);
     this.setEnvBand(this.sky.hour);
@@ -27722,6 +27814,14 @@ class Game {
     if (!info || info.points <= 0) return 0;
     this.stuntScore = (this.stuntScore || 0) + info.points;
     if (this.goalDone) this.goalDone(2);
+    /* the best single jump survives a reload: a number to beat next time */
+    try {
+      const best = +(localStorage.getItem('nc-beststunt') || 0) || 0;
+      if (info.points > best) {
+        localStorage.setItem('nc-beststunt', String(info.points));
+        if (best > 0 && this.hud && this.hud.toast) this.hud.toast('Naya best stunt: ' + info.points + ' (pehle ' + best + ')', 4);
+      }
+    } catch (e) {}
     this.stuntBest = Math.max(this.stuntBest || 0, info.points);
     if (this.hud) {
       if (this.hud.toast) {
