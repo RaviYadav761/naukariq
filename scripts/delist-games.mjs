@@ -32,8 +32,20 @@ if (fs.existsSync(hubPath)) {
   for (const slug of slugs) {
     html = html.replace(new RegExp('\\s*<a class="gcard" href="/games/' + slug + '/"[\\s\\S]*?</a>', 'g'), '');
   }
+  // the ItemList JSON-LD carries every game too: cut the object that names the URL
   for (const slug of slugs) {
-    html = html.replace(new RegExp('\\{"@type":"ListItem","position":\\d+,"url":"https://naukriq\\.me/games/' + slug + '/","name":"[^"]*"\\},?', 'g'), '');
+    const needle = `"url":"https://naukriq.me/games/${slug}/"`;
+    let at = html.indexOf(needle);
+    while (at !== -1) {
+      const start = html.lastIndexOf('{', at);
+      const end = html.indexOf('}', at) + 1;
+      let from = start;
+      let to = end;
+      if (html[to] === ',') to += 1;
+      else if (html[from - 1] === ',') from -= 1;
+      html = html.slice(0, from) + html.slice(to);
+      at = html.indexOf(needle);
+    }
   }
   const cards = [...html.matchAll(/<a class="gcard"[^>]*data-cat="([^"]+)"/g)].map((m) => m[1]);
   html = html.replace(/(<p class="count" id="count">Showing )\d+( games<\/p>)/, `$1${cards.length}$2`);
