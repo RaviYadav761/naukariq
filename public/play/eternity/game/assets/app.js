@@ -1,4 +1,4 @@
-/* Project Eternity v0.37.2 build haal-panel-fix */
+/* Project Eternity v0.37.3 build theek-card */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -9079,7 +9079,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.37.2';
+  var VERSION = '0.37.3';
 
   var Save = {
     KEY: 'slot1',
@@ -10766,14 +10766,22 @@ window.PE = window.PE || {};
         // Din 37: menu se seedha har dukaan ka haal (3D me jaane ki zaroorat nahi)
         title.textContent = 'Dukaan ka haal';
         var H37 = PE.DukaanHaal;
-        // pehle "SABSE KAMZOR" - 8 dukaanon ke baad neeche chhup na jaye
+        // pehle "SABSE KAMZOR" - 8 dukaanon ke baad neeche chhup na jaye.
+        // Koi dukaan kamzor na ho to yahi jagah khaali na dikhe - neutral card aata hai.
         var weak37a = H37 ? H37.weakestAny(PE.Sim.clock.day) : null;
-        if (weak37a) {
-          var wc37a = el('div', 'card');
+        var weak37aRec = weak37a ? weak37a.rec : null;
+        var isWeak37 = !!(weak37aRec && (weak37aRec.closed || weak37aRec.stock <= 0 || weak37aRec.munafa < 0 ||
+          (H37.LOW_STOCK && weak37aRec.stock < H37.LOW_STOCK)));
+        var wc37a = el('div', 'card');
+        if (isWeak37) {
           wc37a.innerHTML = '<div class="muted" style="font-size:10px">SABSE KAMZOR DUKAAN</div><b>' + U.esc(weak37a.shop.label) + '</b>' +
             '<div class="muted">' + U.esc(H37.line(weak37a.shop) || '') + '</div>';
-          body.appendChild(wc37a);
+        } else {
+          wc37a.innerHTML = '<div class="muted" style="font-size:10px">ABHI SAB THEEK</div>' +
+            '<b style="color:#cfd6e0">koi dukaan kamzor nahi</b>' +
+            '<div class="muted" style="font-size:11px">Kisi dukaan me maal khatam nahi, koi ghate me nahi.</div>';
         }
+        body.appendChild(wc37a);
         var list37 = el('div', 'card');
         list37.style.marginTop = '8px';
         var rows37 = (PE.Econ.shops || []).filter(function (sh) { return !sh.town || sh.town === 'A'; }).map(function (sh) {
