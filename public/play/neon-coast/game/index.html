@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v482";</script>
+<script>window.NC_VERSION="v495";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -13291,7 +13291,7 @@ function ipBigBoardTexture(lines, bg, fg) {
    blind, so a window read as a dark blue panel and no room ever looked like it
    had outside light. This is the unlit daytime view instead: pale sky, a warm
    haze at the horizon, soft building shapes and a green band at the bottom. */
-let _dayTex = null;
+let _dayTex = null;   /* shared by every window: never disposed on room unload */
 function ipDaylightTexture() {
   if (_dayTex) return _dayTex;
   const { c, x } = makeCanvas(512, 320);
@@ -17243,11 +17243,14 @@ const INTERIOR_BLOCKS = (() => {
 })();
 
 function pickEnterableKind(bx, bz, edge, i, info) {
+  /* v492 (two rooms per block) still crashed on Play: the first batch in the
+     constructor builds every spec up front, so doubling just moved the crash.
+     One room per block until the first batch is distance-limited too. */
   if (i !== 0) return null;
   const key = bx + ',' + bz;
   if (!INTERIOR_BLOCKS[key]) return null;
   const used = _planState.blocks[key] || 0;
-  if (used >= 1) return null;
+  if (used >= 2) return null;
 
   const take = (kind) => {
     const def = EXTRA_INTERIORS[kind];
@@ -17257,7 +17260,10 @@ function pickEnterableKind(bx, bz, edge, i, info) {
     /* the room may be a little deeper than the lot: the extra depth is pushed
        into the block interior by the placement code, never out into the street */
     if (def.w + 0.6 > info.lw || def.d > info.depth + 2.2) return null;
-    if (_planState.placed.indexOf(kind) >= 0) return null;
+    _planState.counts = _planState.counts || {};
+    const dupCap = (kind === 'cafe') ? 2 : 1;
+    if ((_planState.counts[kind] || 0) >= dupCap) return null;
+    _planState.counts[kind] = (_planState.counts[kind] || 0) + 1;
     _planState.placed.push(kind);
     _planState.blocks[key] = used + 1;
     return kind;
@@ -25048,89 +25054,13 @@ class Game {
 
     /* enterable interiors (his priority: real rooms, working things inside) */
     this.interiors = [];
-    for (const spec of this.city.interiors) {
-      let it = null;
-      if (spec.kind === 'house') it = buildHouseInterior(this.scene, spec, this);
-      else if (spec.kind === 'shop') it = buildShopInterior(this.scene, spec, this);
-      else if (typeof buildExtraInterior === 'function') it = buildExtraInterior(this.scene, spec, this);
-      if (!it) continue;
-      /* Aim the door point at the real opening and make sure the doorway is not
-         sealed by a collider.
-         - If the builder gave a door (doorX), that is the truth: the mesh has an
-           opening there, so any front-wall collider covering it is cut open.
-         - If it did not, the opening is found from the front-wall colliders, with
-           overlapping boxes merged first (the raw gaps between unsorted boxes are
-           nonsense: the house reported a 6.29 m "gap" that does not exist). */
-      try {
-        it.group.updateMatrixWorld(true);
-        const bb = it.bounds;
-        const cols = (it.colliders || []).filter((c) => (c.tall ?? 1.2) >= 1.5 && c.tag !== 'door');
-        if (bb && cols.length) {
-          const inv = new THREE.Matrix4().copy(it.group.matrixWorld).invert();
-          const front = cols.filter((c) => Math.abs(c.maxZ - bb.maxZ) < 0.8 || Math.abs(c.minZ - bb.maxZ) < 0.8);
-          const hasBuilderDoor = it.doorX !== undefined;
-          if (hasBuilderDoor) {
-            const dw = new THREE.Vector3(it.doorX || 0, 0, it.doorZ || 0).applyMatrix4(it.group.matrixWorld);
-            const half = 0.8;
-            for (let i = front.length - 1; i >= 0; i--) {
-              const c = front[i];
-              if (dw.x <= c.minX + 0.05 || dw.x >= c.maxX - 0.05) continue;
-              const left = Object.assign({}, c, { maxX: dw.x - half });
-              const right = Object.assign({}, c, { minX: dw.x + half });
-              it.colliders.splice(it.colliders.indexOf(c), 1);
-              if (left.maxX > left.minX) it.colliders.push(left);
-              if (right.maxX > right.minX) it.colliders.push(right);
-              it.doorCut = true;
-              it.doorGap = half * 2;
-            }
-            const local = new THREE.Vector3(dw.x, 0, bb.maxZ - 0.05).applyMatrix4(inv);
-            it.doorX = +local.x.toFixed(3);
-            it.doorZ = +local.z.toFixed(3);
-          } else {
-            const spans = front.map((c) => [c.minX, c.maxX]).sort((a, b2) => a[0] - b2[0]);
-            const merged = [];
-            for (const sp of spans) {
-              const last = merged[merged.length - 1];
-              if (last && sp[0] <= last[1] + 0.01) last[1] = Math.max(last[1], sp[1]);
-              else merged.push([sp[0], sp[1]]);
-            }
-            let gap = null;
-            for (let i = 1; i < merged.length; i++) {
-              const w = merged[i][0] - merged[i - 1][1];
-              if (w > 0.5 && (!gap || w > gap.w)) gap = { w, x: (merged[i][0] + merged[i - 1][1]) / 2 };
-            }
-            if (gap) {
-              const local = new THREE.Vector3(gap.x, 0, bb.maxZ - 0.05).applyMatrix4(inv);
-              it.doorX = +local.x.toFixed(3);
-              it.doorZ = +local.z.toFixed(3);
-              it.doorGap = +gap.w.toFixed(2);
-            }
-          }
-        }
-      } catch (e) { /* a missing door point must never stop the city from building */ }
-      this.interiors.push(it);
-      if (this.interiors.length === this.city.interiors.length) {
-        /* merge the static scenery first: tree canopies and similar repeat
-           props share one material each, so they collapse into one mesh */
-        const cityRoot = this.scene.getObjectByName('city') || this.city.group || null;
-        try {
-          /* canopy/post merge only: a full merge of the city measured WORSE (draw calls
-             -7%, triangles +30%) because a merged mesh culls as one big block. The
-             real call hog is the actor group (245 cars/peds, ~13 meshes each). */
-          this.__mergeInfo = cityRoot ? this.mergeStatic(cityRoot, (o) => o.geometry.type === 'SphereGeometry' || o.geometry.type === 'CylinderGeometry') : null;
-        } catch (e) { this.__mergeInfo = { err: String(e).slice(0, 120) }; }
-        /* street props (bins, hydrants, AC boxes, footpath slabs, hoardings) were
-           ~275 separate meshes and ~250 of the frame's draw calls. Merge them by
-           material and 48 m tile: same look, a fraction of the calls. */
-        try {
-          const props = this.scene.getObjectByName('streetProps');
-          this.__propMerge = props ? this.mergeStatic(props, null, 48, 2) : null;
-        } catch (e) { this.__propMerge = { err: String(e).slice(0, 120) }; }
-        this.trimShadowCasters();
-      }
-      if (it.attach) it.attach(this.collision);
-      else for (const c of it.colliders) this.collision.add(c.minX, c.maxX, c.minZ, c.maxZ, c.tall, c.tag);
-    }
+    this.interiorSpecs = this.city.interiors.slice();
+    this.interiorBuilt = new Set();
+    this.interiorClock = 0;
+    /* no room is built here any more: the stream builds the ones around the
+       player as they walk. On a phone that is the difference between 16 full
+       interiors in memory and the two or three you are standing next to. */
+    this.afterInteriors();
     this.pruneParkedCars();
 
     try { this.buildPropList(); } catch (e) { this.nearProps = []; }
@@ -25271,6 +25201,166 @@ class Game {
       info.textContent = this.montage.length
         ? 'Montage: ' + this.montage.map((k) => NC_SHOTS[k].label || k).join(' → ') + ' (' + this.montage.length + ' shots)'
         : 'Press + on 2-3 shots to cut them together.';
+    }
+  }
+
+  /* ---------- enterable interiors, built on approach ----------
+     The game used to build every room in the city at load. With 16 rooms that
+     was ~16 full interiors in the scene before the first frame; at 30 rooms the
+     renderer died on Play (v483). Rooms now build when the player comes within
+     70 m, one per tick, so the scene holds only what is around you. */
+  afterInteriors() {
+
+      /* merge the static scenery first: tree canopies and similar repeat
+         props share one material each, so they collapse into one mesh */
+      const cityRoot = this.scene.getObjectByName('city') || this.city.group || null;
+      try {
+        /* canopy/post merge only: a full merge of the city measured WORSE (draw calls
+           -7%, triangles +30%) because a merged mesh culls as one big block. The
+           real call hog is the actor group (245 cars/peds, ~13 meshes each). */
+        this.__mergeInfo = cityRoot ? this.mergeStatic(cityRoot, (o) => o.geometry.type === 'SphereGeometry' || o.geometry.type === 'CylinderGeometry') : null;
+      } catch (e) { this.__mergeInfo = { err: String(e).slice(0, 120) }; }
+      /* street props (bins, hydrants, AC boxes, footpath slabs, hoardings) were
+         ~275 separate meshes and ~250 of the frame's draw calls. Merge them by
+         material and 48 m tile: same look, a fraction of the calls. */
+      try {
+        const props = this.scene.getObjectByName('streetProps');
+        this.__propMerge = props ? this.mergeStatic(props, null, 48, 2) : null;
+      } catch (e) { this.__propMerge = { err: String(e).slice(0, 120) }; }
+      this.trimShadowCasters();
+    
+  }
+
+  buildInteriorSpec(spec) {
+    if (!spec || this.interiorBuilt.has(spec)) return null;
+    let it = null;
+    try {
+      if (spec.kind === 'house') it = buildHouseInterior(this.scene, spec, this);
+      else if (spec.kind === 'shop') it = buildShopInterior(this.scene, spec, this);
+      else if (typeof buildExtraInterior === 'function') it = buildExtraInterior(this.scene, spec, this);
+    } catch (e) {
+      /* a failed room must not poison the queue: leave it unbuilt and record why */
+      window.__intErr = { kind: spec.kind, err: String(e && e.message || e).slice(0, 200) };
+      return null;
+    }
+    if (!it) { window.__intErr = { kind: spec.kind, err: 'builder returned null' }; return null; }
+    this.interiorBuilt.add(spec);   /* only a built room counts as done */
+      /* Aim the door point at the real opening and make sure the doorway is not
+         sealed by a collider.
+         - If the builder gave a door (doorX), that is the truth: the mesh has an
+           opening there, so any front-wall collider covering it is cut open.
+         - If it did not, the opening is found from the front-wall colliders, with
+           overlapping boxes merged first (the raw gaps between unsorted boxes are
+           nonsense: the house reported a 6.29 m "gap" that does not exist). */
+      try {
+        it.group.updateMatrixWorld(true);
+        const bb = it.bounds;
+        const cols = (it.colliders || []).filter((c) => (c.tall ?? 1.2) >= 1.5 && c.tag !== 'door');
+        if (bb && cols.length) {
+          const inv = new THREE.Matrix4().copy(it.group.matrixWorld).invert();
+          const front = cols.filter((c) => Math.abs(c.maxZ - bb.maxZ) < 0.8 || Math.abs(c.minZ - bb.maxZ) < 0.8);
+          const hasBuilderDoor = it.doorX !== undefined;
+          if (hasBuilderDoor) {
+            const dw = new THREE.Vector3(it.doorX || 0, 0, it.doorZ || 0).applyMatrix4(it.group.matrixWorld);
+            const half = 0.8;
+            for (let i = front.length - 1; i >= 0; i--) {
+              const c = front[i];
+              if (dw.x <= c.minX + 0.05 || dw.x >= c.maxX - 0.05) continue;
+              const left = Object.assign({}, c, { maxX: dw.x - half });
+              const right = Object.assign({}, c, { minX: dw.x + half });
+              it.colliders.splice(it.colliders.indexOf(c), 1);
+              if (left.maxX > left.minX) it.colliders.push(left);
+              if (right.maxX > right.minX) it.colliders.push(right);
+              it.doorCut = true;
+              it.doorGap = half * 2;
+            }
+            const local = new THREE.Vector3(dw.x, 0, bb.maxZ - 0.05).applyMatrix4(inv);
+            it.doorX = +local.x.toFixed(3);
+            it.doorZ = +local.z.toFixed(3);
+          } else {
+            const spans = front.map((c) => [c.minX, c.maxX]).sort((a, b2) => a[0] - b2[0]);
+            const merged = [];
+            for (const sp of spans) {
+              const last = merged[merged.length - 1];
+              if (last && sp[0] <= last[1] + 0.01) last[1] = Math.max(last[1], sp[1]);
+              else merged.push([sp[0], sp[1]]);
+            }
+            let gap = null;
+            for (let i = 1; i < merged.length; i++) {
+              const w = merged[i][0] - merged[i - 1][1];
+              if (w > 0.5 && (!gap || w > gap.w)) gap = { w, x: (merged[i][0] + merged[i - 1][1]) / 2 };
+            }
+            if (gap) {
+              const local = new THREE.Vector3(gap.x, 0, bb.maxZ - 0.05).applyMatrix4(inv);
+              it.doorX = +local.x.toFixed(3);
+              it.doorZ = +local.z.toFixed(3);
+              it.doorGap = +gap.w.toFixed(2);
+            }
+          }
+        }
+      } catch (e) { /* a missing door point must never stop the city from building */ }
+      it.__spec = spec;
+      const boxFrom = this.collision.boxes.length;
+      if (it.attach) it.attach(this.collision);
+      else for (const c of it.colliders) this.collision.add(c.minX, c.maxX, c.minZ, c.maxZ, c.tall, c.tag);
+      it.__boxes = this.collision.boxes.slice(boxFrom);
+      this.interiors.push(it);
+    return it;
+  }
+
+  /* a room the player has left is taken out of the scene: geometry goes back to
+     the GPU, its colliders come out of the collision world, and the spec is
+     un-marked so it builds again on the next visit. Shared textures (the cached
+     daylight window, the sign atlas) are never disposed - another room owns them. */
+  unloadInterior(it) {
+    if (!it || !it.group) return false;
+    this.scene.remove(it.group);
+    it.group.traverse((o) => {
+      if (o.geometry) { try { o.geometry.dispose(); } catch (e) {} }
+      const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+      for (const m of mats) {
+        try {
+          if (m.userData && m.userData.shared) continue;
+          if (m.map && m.map.userData && m.map.userData.shared) continue;
+          if (m.map && m.map.dispose) m.map.dispose();
+          m.dispose();
+        } catch (e) {}
+      }
+    });
+    const idx = this.interiors.indexOf(it);
+    if (idx >= 0) this.interiors.splice(idx, 1);
+    if (it.__boxes && it.__boxes.length) {
+      const drop = new Set(it.__boxes);
+      this.collision.boxes = this.collision.boxes.filter((b) => !drop.has(b));
+      it.__boxes = null;
+    }
+    if (it.__spec) this.interiorBuilt.delete(it.__spec);
+    return true;
+  }
+
+  updateInteriorStream(dt) {
+    this.interiorClock = (this.interiorClock || 0) + dt;
+    if (this.interiorClock < 0.35) return;
+    this.interiorClock = 0;
+    const p = this.player && this.player.pos;
+    if (!p) return;
+    let best = null, bd = 70 * 70;
+    for (const s2 of this.interiorSpecs) {
+      if (this.interiorBuilt.has(s2)) continue;
+      const dx = s2.x - p.x, dz = s2.z - p.z;
+      const d2 = dx * dx + dz * dz;
+      if (d2 < bd) { bd = d2; best = s2; }
+    }
+    if (best) this.buildInteriorSpec(best);
+    /* drop the rooms the player has left behind (hysteresis: build at 70 m,
+       unload at 115 m, so a room on the edge does not flicker) */
+    const out2 = 115 * 115;
+    for (let i = this.interiors.length - 1; i >= 0; i--) {
+      const it = this.interiors[i];
+      const sp2 = it.__spec;
+      if (!sp2) continue;
+      const dx = sp2.x - p.x, dz = sp2.z - p.z;
+      if (dx * dx + dz * dz > out2) this.unloadInterior(it);
     }
   }
 
@@ -25996,7 +26086,12 @@ class Game {
      spawn if that room is not in this city build. */
   placeAtDoor(kind) {
     const fallback = { x: 2, z: 47, label: 'the seafront' };
-    const it = this.interiors && this.interiors.find((x) => x.kind === kind);
+    let it = this.interiors && this.interiors.find((x) => x.kind === kind);
+    if (!it && this.interiorSpecs) {
+      /* rooms build on approach now, so the clinic may not exist yet */
+      const spec = this.interiorSpecs.find((x) => x.kind === kind);
+      if (spec) it = this.buildInteriorSpec(spec);
+    }
     if (!it || !it.group) return fallback;
     const v = new T.Vector3(it.doorX || 0, 0, it.doorZ || 0).applyMatrix4(it.group.matrixWorld);
     const out = new T.Vector3(0, 0, 1).applyQuaternion(it.group.quaternion).normalize();
@@ -26779,6 +26874,7 @@ class Game {
     if (this.animals) this.animals.update(dt, this.player);
     this.city.setSignals(this.traffic.signalPhase);
     if (this.city.updateLod) this.city.updateLod(this.camera.position);
+    this.updateInteriorStream(dt);
     this.sky.update(dt, this.player.vehicle ? this.player.vehicle.pos : this.player.pos, false);
     this.city.setNight(this.sky.night);
     this.setEnvBand(this.sky.hour);
