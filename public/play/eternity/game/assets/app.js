@@ -1,4 +1,4 @@
-/* Project Eternity v0.39.0 build rishta */
+/* Project Eternity v0.40.0 build rishta-hilta */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -3777,7 +3777,7 @@ window.PE = window.PE || {};
       // Din 38: purane faisle wapas aate hain
       if (PE.Hisaab) PE.Hisaab.onNewDay(this.clock.day, this);
       // Din 39: rishta badalta hai
-      if (PE.Rishta) PE.Rishta.onNewDay(this.clock.day, this);
+      if (PE.Rishta) { PE.Rishta.milna(this.clock.day, this); PE.Rishta.onNewDay(this.clock.day, this); }
       if (PE.Events) PE.Events.onDay();
       if (PE.Drift) PE.Drift.onNewDay(this.clock.day);
       // Din 25: sehat ke hadse - kal ke kaam ki thakan se khatra (Health.tick se pehle,
@@ -9276,13 +9276,14 @@ window.PE = window.PE || {};
 (function (PE) {
   'use strict';
 
+  // Din 40: chinar thode chhote kiye, taaki roz ka mel-jol bhi rishta hila de
   var STAGES = [
-    { id: 'dushman', min: -100, max: -31, label: 'dushman', warm: false },
-    { id: 'thanda', min: -30, max: -1, label: 'thanDa', warm: false },
-    { id: 'anjaan', min: 0, max: 15, label: 'anjaan', warm: false },
-    { id: 'pehchan', min: 16, max: 40, label: 'jaan-pehchan', warm: true },
-    { id: 'dost', min: 41, max: 70, label: 'dost', warm: true },
-    { id: 'apna', min: 71, max: 100, label: 'apna', warm: true }
+    { id: 'dushman', min: -100, max: -21, label: 'dushman', warm: false },
+    { id: 'thanda', min: -20, max: -1, label: 'thanDa', warm: false },
+    { id: 'anjaan', min: 0, max: 9, label: 'anjaan', warm: false },
+    { id: 'pehchan', min: 10, max: 24, label: 'jaan-pehchan', warm: true },
+    { id: 'dost', min: 25, max: 49, label: 'dost', warm: true },
+    { id: 'apna', min: 50, max: 100, label: 'apna', warm: true }
   ];
 
   var Rishta = {
@@ -9314,6 +9315,31 @@ window.PE = window.PE || {};
 
     warmFor: function (agent) {
       return this.stageOf((agent && agent.rel && agent.rel.player) || 0).warm;
+    },
+
+    // Din 40: roz 2-3 log tumse milte hain - baat, salaam, chai. Chhota asar par roz.
+    milna: function (day, sim) {
+      sim = sim || PE.Sim;
+      var self = this;
+      var agents = (sim.agents || []).filter(function (a) { return a && a.pos; });
+      if (!agents.length) return [];
+      var n = 3 + ((day % 2) === 0 ? 1 : 0);   // roz 3-4 log milte hain
+      var out = [], used = {};
+      for (var i = 0; i < n; i++) {
+        var idx = (day * 3 + i * 5 + (sim.seed || 1)) % agents.length;
+        var a = agents[idx];
+        if (!a || used[a.id]) continue;
+        used[a.id] = true;
+        var mood = (a.mood === undefined) ? 50 : a.mood;
+        var delta = mood < 30 ? -2 : 3;
+        if (a.relShift) a.relShift('player', delta);
+        var txt = mood < 30
+          ? (a.short + ' aaj udaas tha - baat adhoori chhod kar chala gaya')
+          : (a.short + ' ne tumse baat ki - "' + (PE.util.pick(a.rnd, ['Kaise ho?', 'Aaj kaam par aa rahe ho?', 'Chai pi lo saath me.', 'Kasbe me sab theek?']) || 'Kaise ho?') + '"');
+        if (sim.pushEvent) sim.pushEvent({ kind: 'rishta', text: txt, icon: 'khabar' });
+        out.push({ agent: a, delta: delta });
+      }
+      return out;
     },
 
     // roz: har aadmi ka stage dekho, badla ho to khabar
@@ -9389,7 +9415,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.39.0';
+  var VERSION = '0.40.0';
 
   var Save = {
     KEY: 'slot1',
@@ -14162,15 +14188,16 @@ window.PE = window.PE || {};
       var rsSnap = JSON.parse(JSON.stringify(RS.state));
       var relSnap39 = PE.Sim.agents.map(function (a) { return a.rel.player || 0; });
       RS.reset();
-      check('rishta ke chinar bante hain', RS.stageOf(-50).id === 'dushman' && RS.stageOf(10).id === 'anjaan' && RS.stageOf(50).id === 'dost' && RS.stageOf(80).id === 'apna',
-        RS.stageOf(-50).id + '/' + RS.stageOf(10).id + '/' + RS.stageOf(50).id + '/' + RS.stageOf(80).id);
+      check('rishta ke chinar bante hain', RS.stageOf(-50).id === 'dushman' && RS.stageOf(5).id === 'anjaan' && RS.stageOf(30).id === 'dost' && RS.stageOf(60).id === 'apna',
+        RS.stageOf(-50).id + '/' + RS.stageOf(5).id + '/' + RS.stageOf(30).id + '/' + RS.stageOf(60).id);
       var ag39 = PE.Sim.agents[0];
       ag39.rel.player = 5;
       RS.onNewDay(PE.Sim.clock.day, PE.Sim);      // pehla din - sirf note, khabar nahi
       var ch39a = RS.state.changes.length;
-      ag39.rel.player = 50;
+      ag39.rel.player = 30;
       var ch39 = RS.onNewDay(PE.Sim.clock.day + 1, PE.Sim);
-      check('rishta badalne par khabar banti hai', ch39.length === 1 && ch39[0].to === 'dost' && ch39a === 0, JSON.stringify(ch39));
+      var mine39 = ch39.filter(function (c) { return c.agentId === ag39.id; })[0];
+      check('rishta badalne par khabar banti hai', !!mine39 && mine39.to === 'dost' && ch39a === 0, JSON.stringify(mine39));
       check('rishte ka event banta hai', (PE.Sim.log || []).filter(function (e) { return e.kind === 'rishta'; }).length > 0);
       // daam par asar: dost sasta, dushman mehnga
       var shop39 = PE.Econ.shops[0];

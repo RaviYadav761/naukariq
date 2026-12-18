@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v541";</script>
+<script>window.NC_VERSION="v543";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -18107,6 +18107,9 @@ const PED_SKIN = [0xf1c9a5, 0xe0ac82, 0xc98a5e, 0xa9683f, 0x8a5230, 0xf6d7bd];
 const PED_SHIRT = [0x3f6fa8, 0xa83f4a, 0x4a8a5c, 0xe0c060, 0x8a4aa8, 0xd8d8d8, 0x2f2f33, 0xe07a3a, 0x3fa8a0];
 const PED_PANTS = [0x2b3a55, 0x33383d, 0x6b4a35, 0x4a4a4a, 0x8a8478, 0x1f2a3a];
 const PED_HAIR = [0x1a1a1c, 0x3a2a1e, 0x6b4a2a, 0x8a6a3f, 0x101014];
+/* a street of identical cars reads as a diorama, so each AI car takes a paint
+   from this list instead of the model's own colour */
+const CAR_PAINT = [0x8a2f1f, 0x2f5a8a, 0xd8d8d8, 0x2f2f33, 0x6a8a3f, 0xc9a227, 0x8a3f6a, 0x3f8a86];
 
 const PED_WHO = [
   { name: 'Ravi', job: 'chai wala', home: 'Bandra side', worry: 'Bhai, doodh ka daam phir badh gaya. Chai ka rate badhana padega.' },
@@ -18189,6 +18192,19 @@ class TrafficSystem {
     v.aiDriver = true;
     v.reset(x, z, yaw);
     v.mesh.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
+    /* repaint the body panels: the material is cloned so one car's paint never
+       bleeds into another car that shares the model */
+    try {
+      const paint = new T.Color(CAR_PAINT[(Math.random() * CAR_PAINT.length) | 0]);
+      const base = v.spec.color;
+      v.mesh.traverse((o) => {
+        if (!o.isMesh || !o.material || !o.material.color) return;
+        if (o.material.color.getHex() !== base) return;
+        o.material = o.material.clone();
+        o.material.color.copy(paint);
+      });
+      v.paint = paint.getHex();
+    } catch (e) {}
     /* contact shadow, sized to the car and glued to it so it follows the body */
     try {
       const b = BlobShadow.make(v.spec.len * 0.52, v.spec.wid * 0.62, 0.03);
@@ -25816,28 +25832,40 @@ class Game {
      or cash. It is saved, it shows its progress next to the day's task, and when
      it is done a new one is picked, so finishing it never leaves the game with
      nothing to aim at. */
-  longGoalList() {
-    return [
-      { id: 'rank5', text: 'Rank 5 tak pahuncho', target: 5, get: () => this.rankOf() },
-      { id: 'packages12', text: '12 packages collect karo', target: 12, get: () => (this.freeroam && this.freeroam.taken) || 0 },
-      { id: 'missions12', text: '12 mission poore karo', target: 12, get: () => (this.mission && this.mission.completed) || 0 },
-      { id: 'stunt1000', text: '1000 stunt points kamao', target: 1000, get: () => Math.round(this.stuntScore || 0) },
-      { id: 'money10k', text: '$10,000 kamao', target: 10000, get: () => (this.player && this.player.money) || 0 }
+  longGoalList(doneCount) {
+    /* every full pass through the list doubles the targets, so the aim after
+       finishing everything is a harder version of the same aim, not nothing */
+    let done = doneCount;
+    if (done == null) {
+      try { done = +(localStorage.getItem('nc-long-done') || 0) || 0; } catch (e) { done = 0; }
+    }
+    const base = [
+      { id: 'rank', text: 'Rank {n} tak pahuncho', target: 5, get: () => this.rankOf() },
+      { id: 'packages', text: '{n} packages collect karo', target: 12, get: () => (this.freeroam && this.freeroam.taken) || 0 },
+      { id: 'missions', text: '{n} mission poore karo', target: 12, get: () => (this.mission && this.mission.completed) || 0 },
+      { id: 'stunt', text: '{n} stunt points kamao', target: 1000, get: () => Math.round(this.stuntScore || 0) },
+      { id: 'money', text: '${n} kamao', target: 10000, get: () => (this.player && this.player.money) || 0 }
     ];
+    const k = Math.pow(2, Math.floor(done / base.length));
+    return base.map((g) => {
+      const target = g.target * k;
+      const n = g.id === 'money' ? target.toLocaleString('en-US') : String(target);
+      return { id: g.id, text: g.text.replace('{n}', n), target, get: g.get };
+    });
   }
 
   loadLongGoal() {
     if (this.longGoal) return this.longGoal;
     let idx = 0, done = 0;
     try { idx = +(localStorage.getItem('nc-long-idx') || 0) || 0; done = +(localStorage.getItem('nc-long-done') || 0) || 0; } catch (e) {}
-    const list = this.longGoalList();
+    const list = this.longGoalList(done);
     this.longGoal = { idx: idx % list.length, done };
     return this.longGoal;
   }
 
   updateLongGoal() {
     const lg = this.loadLongGoal();
-    const list = this.longGoalList();
+    const list = this.longGoalList(lg.done);
     const g = list[lg.idx % list.length];
     if (!g) return;
     const cur = Math.min(g.target, Math.max(0, Math.round(g.get())));
