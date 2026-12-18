@@ -1,4 +1,4 @@
-/* Project Eternity v0.42.0 build batch-41-42 */
+/* Project Eternity v0.44.0 build batch-43-44 */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -3780,6 +3780,10 @@ window.PE = window.PE || {};
       if (PE.Rishta) { PE.Rishta.milna(this.clock.day, this); PE.Rishta.onNewDay(this.clock.day, this); }
       // Din 41: kasbe ka khazana
       if (PE.Kasba) PE.Kasba.onNewDay(this.clock.day, this);
+      // Din 43: kasba bada hota hai
+      if (PE.Basti) PE.Basti.onNewDay(this.clock.day, this);
+      // Din 44: kasbe ki pehchan
+      if (PE.Pehchan) PE.Pehchan.onNewDay(this.clock.day, this);
       if (PE.Events) PE.Events.onDay();
       if (PE.Drift) PE.Drift.onNewDay(this.clock.day);
       // Din 25: sehat ke hadse - kal ke kaam ki thakan se khatra (Health.tick se pehle,
@@ -7917,8 +7921,16 @@ window.PE = window.PE || {};
     archive: function (issue) {
       if (!issue || !issue.headlines) return;
       this.state.past = this.state.past || [];
-      this.state.past.push({ day: issue.day, headlines: issue.headlines.slice(0, 3), numbers: issue.numbers || '' });
-      if (this.state.past.length > 8) this.state.past.shift();
+      // Din 42 FIX: ek din ka ek hi paper - wahi din dobara aaye to purani entry badal do
+      var rec = { day: issue.day, headlines: issue.headlines.slice(0, 3), numbers: issue.numbers || '' };
+      var found = -1;
+      for (var i = 0; i < this.state.past.length; i++) {
+        if (this.state.past[i] && this.state.past[i].day === issue.day) { found = i; break; }
+      }
+      if (found >= 0) this.state.past[found] = rec;
+      else this.state.past.push(rec);
+      this.state.past.sort(function (a, b) { return (a.day || 0) - (b.day || 0); });
+      while (this.state.past.length > 8) this.state.past.shift();
     },
 
     serialize: function () {
@@ -7989,6 +8001,8 @@ window.PE = window.PE || {};
         else if (ev.kind === 'hisaab') counts.hisaab++;
         else if (ev.kind === 'rishta') counts.rishta++;
         else if (ev.kind === 'kasba') counts.kasba = (counts.kasba || 0) + 1;
+        else if (ev.kind === 'basti') counts.basti = (counts.basti || 0) + 1;
+        else if (ev.kind === 'pehchan') counts.pehchan = (counts.pehchan || 0) + 1;
       });
       // Din 36 FIX: kind ka label aur event ka text ek saath na aaye ("Jhagda: ... jhagda hua")
       function withLabel(label, text) {
@@ -7997,6 +8011,16 @@ window.PE = window.PE || {};
         return label + ': ' + t;
       }
       // Din 38/39: civilization ki lines ko pahle jagah milti hai (ye game ka pitch hai)
+      // Din 44: kasbe ka naam badla
+      var ph44 = log.filter(function (e) { return e.kind === 'pehchan'; });
+      if (ph44.length && lines.length < MAX_LINES) lines.push(withLabel('Kasba', ph44[ph44.length - 1].text));
+      // Din 43: naya log kasbe me
+      // Din 43: naya log - record save me rehta hai, event log par nahi tika
+      var bs43 = (PE.Basti && PE.Basti.state.arrived || []).filter(function (a) { return a.day >= fromDayK && a.day <= toDayK; });
+      if (bs43.length && lines.length < MAX_LINES) {
+        var a43 = bs43[bs43.length - 1];
+        lines.push('Naya log: ' + a43.name + ' kasbe me bas gaya - ' + a43.job + ' ka kaam karega');
+      }
       // Din 41: kasba bana
       var kb41 = log.filter(function (e) { return e.kind === 'kasba'; });
       if (kb41.length && lines.length < MAX_LINES) lines.push(withLabel('Kasba', kb41[kb41.length - 1].text));
@@ -8104,8 +8128,7 @@ window.PE = window.PE || {};
       };
       this.state.issue = issue;
       // Din 42: har paper save me reh jata hai - purane hafte ka hisaab bhi dekha ja sakta hai
-      var last = (this.state.past || [])[(this.state.past || []).length - 1];
-      if (!last || last.day !== issue.day) this.archive(issue);
+      this.archive(issue);
       return issue;
     },
 
@@ -9538,6 +9561,202 @@ window.PE = window.PE || {};
   PE.Kasba = Kasba;
 })(window.PE);
 
+/* ===== basti.js ===== */
+/* Project Eternity - basti.js
+ * Din 43: KASBA BADA HOTA HAI. Jab kasba khush-haal ho (mood theek, kuch bana ho)
+ * to naye log aa kar baste hain - apne naam, kaam aur ghar ke saath. Wo tumhe tumhari
+ * izzat ke hisaab se pehchante hain, aur akhbaar me line aati hai.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var NEWCOMERS = [
+    { id: 'sunder', short: 'Sunder', name: 'Sunder Yadav', job: 'mistri', work: 'dukaan_ramesh' },
+    { id: 'kiran', short: 'Kiran', name: 'Kiran Devi', job: 'silai', work: 'dukaan_fatima' },
+    { id: 'lakhan', short: 'Lakhan', name: 'Lakhan Singh', job: 'kheti', work: 'khet' },
+    { id: 'babli', short: 'Babli', name: 'Babli', job: 'chai', work: 'stall_chai' },
+    { id: 'ishaq', short: 'Ishaq', name: 'Ishaq Ali', job: 'doodh', work: 'bazaar' },
+    { id: 'pooja', short: 'Pooja', name: 'Pooja Sharma', job: 'padhai', work: 'school_maidan' }
+  ];
+
+  var Basti = {
+    GAP_DAYS: 8,
+    MAX_AGENTS: 26,
+    MIN_MOOD: 52,
+    state: { lastDay: 0, arrived: [] },
+
+    reset: function () { this.state = { lastDay: 0, arrived: [] }; return this; },
+
+    serialize: function () { return { lastDay: this.state.lastDay, arrived: this.state.arrived.slice(-8) }; },
+
+    apply: function (data) {
+      this.reset();
+      if (!data) return;
+      if (typeof data.lastDay === 'number') this.state.lastDay = data.lastDay;
+      if (data.arrived && data.arrived.length) this.state.arrived = data.arrived.slice(-8);
+    },
+
+    moodAvg: function (sim) {
+      var a = (sim || PE.Sim).agents || [];
+      if (!a.length) return 50;
+      var s = 0;
+      for (var i = 0; i < a.length; i++) s += (a[i].mood === undefined ? 50 : a[i].mood);
+      return s / a.length;
+    },
+
+    // kis kaam ka ghar hai - data se
+    homeFor: function (work) {
+      var houses = (PE.DATA.HOUSES || []);
+      if (!houses.length) return null;
+      var key = 0;
+      for (var i = 0; i < String(work).length; i++) key = (key * 31 + String(work).charCodeAt(i)) % 9973;
+      return houses[key % houses.length].id;
+    },
+
+    ready: function (day, sim) {
+      sim = sim || PE.Sim;
+      if ((sim.agents || []).length >= this.MAX_AGENTS) return false;
+      if (day - this.state.lastDay < this.GAP_DAYS) return false;
+      if (this.moodAvg(sim) < this.MIN_MOOD) return false;
+      var built = (PE.Kasba && PE.Kasba.state.built.length) || 0;
+      return built >= 1;                     // kasba me kuch bana ho to hi log aate hain
+    },
+
+    onNewDay: function (day, sim) {
+      sim = sim || PE.Sim;
+      if (!this.ready(day, sim)) return null;
+      var self = this;
+      var taken = {};
+      (sim.agents || []).forEach(function (a) { taken[a.id] = true; });
+      var pool = NEWCOMERS.filter(function (n) { return !taken[n.id]; });
+      if (!pool.length) return null;
+      var pick = pool[(day + (sim.seed || 1)) % pool.length];
+      var izzat = (PE.Standing && PE.Standing.score) ? PE.Standing.score() : 50;
+      var def = {
+        id: pick.id, short: pick.short, name: pick.name, job: pick.job,
+        homeId: this.homeFor(pick.work), money: 180 + (day % 5) * 20,
+        personality: ['friendly', 'quiet', 'jolly', 'serious'][day % 4],
+        age: 24 + (day % 20), traits: ['mehnati'], likes: ['chai'], dislikes: ['jhooth'],
+        jobPlace: pick.work, color: 0x6a8ac0,
+        wake: 6, workStart: 8.5, lunch: 13.5, workEnd: 19, sleep: 22,
+        eveningSpot: 'mandir', voice: { pitch: 1.02, rate: 1 },
+        arrivalLine: pick.name + ' kasbe me basne aaya - ' + pick.job + ' ka kaam karega',
+        arrivalSelf: 'Main ' + pick.name + '. Kasba sun kar aaya - yahan kaam mile to yahin reh lunga.',
+        relPlan: []
+      };
+      var before = (sim.agents || []).length;
+      if (!sim.arriveNewcomer) return null;
+      sim.arriveNewcomer(def, false);
+      var added = (sim.agents || [])[(sim.agents || []).length - 1];
+      if (!added || (sim.agents || []).length === before) return null;
+      // naya aadmi tumhe izzat se pehchanta hai
+      if (added.relShift) added.relShift('player', 2 + Math.round(izzat / 12));
+      // izzat ke hisaab se shuruaati rishta (relShift se upar bhi set kar do)
+      added.rel.player = Math.max(added.rel.player || 0, 2 + Math.round(izzat / 12));
+      this.state.lastDay = day;
+      this.state.arrived.push({ day: day, id: pick.id, name: pick.name, job: pick.job });
+      if (this.state.arrived.length > 8) this.state.arrived.shift();
+      // toast pehle se aata hai (arriveNewcomer) - yahan sirf akhbaar ke liye record
+      this.state.lastName = pick.name;
+      return { def: def, agent: added };
+    },
+
+    line: function () {
+      if (!this.state.arrived.length) return 'Abhi kasba utna bada nahi hua ki naye log aayein.';
+      var last = this.state.arrived[this.state.arrived.length - 1];
+      return 'Aakhri baar Din ' + last.day + ' par ' + last.name + ' aaya (' + last.job + ').';
+    }
+  };
+
+  PE.Basti = Basti;
+})(window.PE);
+
+/* ===== pehchan.js ===== */
+/* Project Eternity - pehchan.js
+ * Din 44: KASBE KI PEHCHAN. Kasba apne haal se ek naam kamata hai - "Bazaar ka kasba",
+ * "Khush kasba", "Udaas kasba". Wo naam HUD me dikhta hai, log baat me dohrate hain,
+ * badalne par akhbaar me line aati hai.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var Pehchan = {
+    state: { title: '', day: 0 },
+
+    reset: function () { this.state = { title: '', day: 0 }; return this; },
+
+    serialize: function () { return { title: this.state.title, day: this.state.day }; },
+
+    apply: function (data) {
+      this.reset();
+      if (!data) return;
+      if (data.title) this.state.title = data.title;
+      if (typeof data.day === 'number') this.state.day = data.day;
+    },
+
+    moodAvg: function (sim) {
+      var a = (sim || PE.Sim).agents || [];
+      if (!a.length) return 50;
+      var s = 0;
+      for (var i = 0; i < a.length; i++) s += (a[i].mood === undefined ? 50 : a[i].mood);
+      return s / a.length;
+    },
+
+    compute: function (sim) {
+      sim = sim || PE.Sim;
+      var shops = 0, closed = 0;
+      (PE.Econ.shops || []).forEach(function (s) {
+        if (s.town && s.town !== 'A') return;
+        if (PE.Econ.isClosed(s)) closed++; else shops++;
+      });
+      var mood = this.moodAvg(sim);
+      var built = (PE.Kasba && PE.Kasba.state.built.length) || 0;
+      if (mood < 40) return 'Udaas kasba';
+      if (built >= 3) return 'Bada kasba';
+      if (built >= 1) return 'Naya ban raha kasba';
+      if (mood >= 62) return 'Khush kasba';
+      if (shops >= 5) return 'Bazaar ka kasba';
+      if (closed >= 2) return 'Thanda kasba';
+      return 'Chhota kasba';
+    },
+
+    onNewDay: function (day, sim) {
+      sim = sim || PE.Sim;
+      var now = this.compute(sim);
+      var prev = this.state.title;
+      if (!prev) { this.state.title = now; this.state.day = day; return null; }   // pehla naam turant
+      // ek din ka utar-chadhav naam na badle - do din lagatar wahi rahe to badlo
+      if (now !== prev) {
+        if (this.state.pending === now) this.state.pendingDays = (this.state.pendingDays || 1) + 1;
+        else { this.state.pending = now; this.state.pendingDays = 1; }
+        if ((this.state.pendingDays || 0) < 2) { this.state.day = day; return null; }
+      } else {
+        this.state.pending = null; this.state.pendingDays = 0;
+        this.state.day = day;
+        return null;
+      }
+      this.state.title = now;
+      this.state.pending = null; this.state.pendingDays = 0;
+      this.state.day = day;
+      if (!prev) return null;                  // pehli baar - khabar nahi
+      if (sim.pushEvent) sim.pushEvent({ kind: 'pehchan', text: 'kasbe ka naam badla - ab log ise "' + now + '" kehte hain (pehle "' + prev + '")', icon: 'khabar' });
+      return { from: prev, to: now };
+    },
+
+    // baat me kasbe ka naam
+    talkLine: function () {
+      if (!this.state.title) return null;
+      return 'Is kasbe ko log ab "' + this.state.title + '" kehte hain.';
+    },
+
+    line: function () { return this.state.title || 'Kasbe ka koi naam nahi bana.'; }
+  };
+
+  PE.Pehchan = Pehchan;
+})(window.PE);
+
 /* ===== save.js ===== */
 /* Project Eternity - save.js
  * Serialise / restore the whole world, autosave, JSON export & import.
@@ -9548,7 +9767,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.42.0';
+  var VERSION = '0.44.0';
 
   var Save = {
     KEY: 'slot1',
@@ -9605,6 +9824,8 @@ window.PE = window.PE || {};
         hisaab: (PE.Hisaab ? PE.Hisaab.serialize() : null),
         rishta: (PE.Rishta ? PE.Rishta.serialize() : null),
         kasba: (PE.Kasba ? PE.Kasba.serialize() : null),
+        basti: (PE.Basti ? PE.Basti.serialize() : null),
+        pehchan: (PE.Pehchan ? PE.Pehchan.serialize() : null),
         gone: (PE.Sim.gone || {}),
         events: (PE.Events ? JSON.parse(JSON.stringify(PE.Events.state)) : null),
         agents: sim.agents.map(function (a) {
@@ -9803,6 +10024,8 @@ window.PE = window.PE || {};
       if (PE.Hisaab) PE.Hisaab.apply(data.hisaab || null);
       if (PE.Rishta) PE.Rishta.apply(data.rishta || null);
       if (PE.Kasba) PE.Kasba.apply(data.kasba || null);
+      if (PE.Basti) PE.Basti.apply(data.basti || null);
+      if (PE.Pehchan) PE.Pehchan.apply(data.pehchan || null);
       if (PE.DukaanHaal) {
         PE.DukaanHaal.apply(data.dukaanHaal || null);
         // purane save par aaj ka hisaab nahi hota - pehla panel/paper khaali na dikhe
@@ -10301,6 +10524,15 @@ window.PE = window.PE || {};
       if (btn.style.display === 'none') btn.style.display = '';
       if (btn.textContent !== act.label) btn.textContent = act.label;
       btn.disabled = !!act.disabled;
+    },
+
+    // Din 44: kasbe ka naam HUD me
+    updatePehchan: function () {
+      var chip = $('pehchanChip');
+      if (!chip || !PE.Pehchan) return;
+      var t = PE.Pehchan.line();
+      chip.textContent = t;
+      chip.style.display = t ? '' : 'none';
     },
 
     setTown: function (town) {
@@ -12233,6 +12465,7 @@ window.PE = window.PE || {};
       if (PE.Akhbar) PE.Akhbar.markSeen(PE.Sim);   // Din 31: naya khel = akhbaar ka naya hisaab
       if (PE.Hafta && !PE.Hafta.state.goal) PE.Hafta.startWeek(PE.Sim.clock.day, PE.Sim);   // Din 34: pehle din hi hafta
       if (PE.UI && PE.UI.updateWeek) PE.UI.updateWeek();
+      if (PE.UI && PE.UI.updatePehchan) PE.UI.updatePehchan();
       PE.Save.saveNow(this, true);
     },
 
@@ -12267,6 +12500,7 @@ window.PE = window.PE || {};
       if (PE.Akhbar && elapsed <= 45000) PE.Akhbar.markSeen(PE.Sim);   // thodi der pehle hi dekha tha
       if (PE.Hafta && !PE.Hafta.state.goal) PE.Hafta.startWeek(PE.Sim.clock.day, PE.Sim);   // Din 34: hafta turant
       if (PE.UI && PE.UI.updateWeek) PE.UI.updateWeek();
+      if (PE.UI && PE.UI.updatePehchan) PE.UI.updatePehchan();
       PE.UI.toast('Wapas aa gaye, ' + this.player.name + '.', 3000);
       PE.Save.saveNow(this, true);
     },
@@ -14466,6 +14700,69 @@ window.PE = window.PE || {};
       var ser42 = PE.Save.serialize(this);
       check('save me purane akhbaar jate hain', !!ser42.akhbar && ser42.akhbar.past && ser42.akhbar.past.length === 2, ser42.akhbar && (ser42.akhbar.past || []).length);
       AK.state.past = pastSnap;
+
+      // Din 43: KASBA BADA HOTA HAI
+      var BS = PE.Basti;
+      check('basti module hai', !!BS);
+      var bsSnap = JSON.parse(JSON.stringify(BS.state));
+      var nAgents43 = PE.Sim.agents.length;
+      var mood43 = PE.Sim.agents.map(function (a) { return a.mood; });
+      BS.reset();
+      var kb43 = PE.Kasba.state.built.length;
+      PE.Kasba.state.built = [];
+      check('kasba bane bina naya log nahi aata', BS.ready(PE.Sim.clock.day + 30, PE.Sim) === false);
+      PE.Kasba.state.built = ['chabutra'];
+      PE.Sim.agents.forEach(function (a) { a.mood = 70; });
+      BS.state.lastDay = 0;
+      var came43 = BS.onNewDay(PE.Sim.clock.day + 30, PE.Sim);
+      check('kasba khush-haal ho to naya log aata hai', !!came43 && PE.Sim.agents.length === nAgents43 + 1, PE.Sim.agents.length - nAgents43);
+      check('naye aadmi ka naam aur kaam hai', !!came43 && !!(came43.def.name && came43.def.job), came43 && (came43.def.name + ' / ' + came43.def.job));
+      check('naya log tumhe pehchanta hai', !!came43 && (came43.agent.rel.player || 0) > 0, came43 && Math.round(came43.agent.rel.player || 0));
+      check('basti ka record save hota hai', PE.Basti.state.arrived.length > 0 && !!PE.Basti.state.arrived[PE.Basti.state.arrived.length - 1].name, PE.Basti.state.arrived.length);
+      var ser43 = PE.Save.serialize(this);
+      check('save me basti jati hai', !!ser43.basti && typeof ser43.basti.lastDay === 'number');
+      BS.apply(null);
+      check('purane save par basti khaali', BS.state.lastDay === 0 && BS.state.arrived.length === 0);
+      // safai: test se juda aadmi hatao
+      if (PE.Sim.agents.length > nAgents43) PE.Sim.agents.pop();
+      PE.Sim.agents.forEach(function (a, i) { if (typeof mood43[i] === 'number') a.mood = mood43[i]; });
+      PE.Kasba.state.built = kb43 ? ['chabutra'] : [];
+      BS.state = JSON.parse(JSON.stringify(bsSnap));
+
+      // Din 44: KASBE KI PEHCHAN
+      var PH = PE.Pehchan;
+      check('pehchan module hai', !!PH);
+      var phSnap = JSON.parse(JSON.stringify(PH.state));
+      PH.reset();
+      var moodPh = PE.Sim.agents.map(function (a) { return a.mood; });
+      var builtPh = PE.Kasba.state.built.slice();
+      var closedPh = PE.Econ.shops.map(function (sh) { return sh.closedUntil || 0; });
+      PE.Kasba.state.built = [];
+      PE.Econ.shops.forEach(function (sh) { sh.closedUntil = 0; });
+      // bazaar wale naam se bachne ke liye dukaanein band kar do (band ginti alag hai)
+      PE.Econ.shops.forEach(function (sh) { sh.closedUntil = PE.Sim.clock.day + 50; });
+      PE.Sim.agents.forEach(function (a) { a.mood = 70; });
+      var t44 = PH.compute(PE.Sim);
+      check('khush kasbe ka naam banta hai', t44 === 'Khush kasba', t44);
+      PE.Sim.agents.forEach(function (a) { a.mood = 25; });
+      var t44b = PH.compute(PE.Sim);
+      check('udaas kasbe ka naam alag hota hai', t44b === 'Udaas kasba', t44b);
+      PH.reset();
+      PE.Sim.agents.forEach(function (a) { a.mood = 70; });
+      PH.onNewDay(PE.Sim.clock.day, PE.Sim);            // pehla naam - khabar nahi
+      PE.Sim.agents.forEach(function (a) { a.mood = 25; });
+      PH.onNewDay(PE.Sim.clock.day + 1, PE.Sim);            // pehla din - sirf ummeed
+      var ch44 = PH.onNewDay(PE.Sim.clock.day + 2, PE.Sim);  // doosra din - naam badla
+      PE.Econ.shops.forEach(function (sh, i) { sh.closedUntil = closedPh[i]; });
+      PE.Kasba.state.built = builtPh.slice();
+      check('naam badalne par khabar banti hai', !!ch44 && ch44.to !== ch44.from, ch44 && (ch44.from + ' -> ' + ch44.to));
+      check('pehchan ka event banta hai', (PE.Sim.log || []).filter(function (e) { return e.kind === 'pehchan'; }).length > 0);
+      var ser44 = PE.Save.serialize(this);
+      check('save me pehchan jati hai', !!ser44.pehchan && typeof ser44.pehchan.title === 'string');
+      PH.apply(null);
+      check('purane save par pehchan khaali', PH.state.title === '');
+      PH.state = JSON.parse(JSON.stringify(phSnap));
+      PE.Sim.agents.forEach(function (a, i) { if (typeof moodPh[i] === 'number') a.mood = moodPh[i]; });
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));
