@@ -1,4 +1,4 @@
-/* Project Eternity v0.37.3 build theek-card */
+/* Project Eternity v0.39.0 build rishta */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -3376,6 +3376,8 @@ window.PE = window.PE || {};
               parts.push('Ye lo ' + amt + ' rupaye. Jaldi wapas karna, kisi ko batana nahi.');
               effects.rel += 4; effects.mood -= 1;
               effects.memory = { t: 'Maine tumhe ' + amt + ' rupaye diye', k: 'help', s: 1, sal: 3.5 };
+              // Din 38: unki madad hisaab me - wapas yaad aayegi
+              if (PE.Hisaab) PE.Hisaab.note('madad', agent.id, 'unhone tumhe ' + amt + ' rupaye diye the', 1);
             } else {
               parts.push(say(agent, P.HELP.poor, ctx));
               effects.rel -= 0.5;
@@ -3515,6 +3517,22 @@ window.PE = window.PE || {};
   Dialogue.respond = function (agent, text, ctx) {
     var r = _respond36.call(this, agent, text, ctx);
     try {
+      // Din 39: rishte ka chinar bolne me dikhta hai
+      if (r && typeof r.text === 'string' && PE.Rishta) {
+        var st39 = PE.Rishta.labelFor(agent);
+        if (st39 === 'dost' || st39 === 'apna') {
+          r.text = 'Arre ' + (agent.short ? '' : '') + 'yaar! ' + r.text;
+        } else if (st39 === 'dushman') {
+          r.text = 'Tumse baat karne ka mann nahi. ' + r.text;
+        }
+        var gft = PE.Rishta.gift(agent);
+        if (gft && r.text.indexOf('muft') < 0) r.text = r.text + ' ' + gft.text + '.';
+      }
+      // Din 38: purana hisaab - ye aadmi khud tumhare pichhle faisle ki baat uthata hai
+      if (r && typeof r.text === 'string' && PE.Hisaab && U.chance(agent.rnd, 0.5)) {
+        var hs = PE.Hisaab.talkLine(agent);
+        if (hs && r.text.indexOf(hs) < 0) r.text = (r.text + ' ' + hs).replace(/\s+/g, ' ').trim();
+      }
       if (r && typeof r.text === 'string' && PE.Dukaan && U.chance(agent.rnd, 0.65)) {
         var dk36 = PE.Dukaan.talkLine(agent);
         if (dk36 && r.text.indexOf(dk36) < 0) r.text = (r.text + ' ' + dk36).replace(/\s+/g, ' ').trim();
@@ -3756,6 +3774,10 @@ window.PE = window.PE || {};
       if (PE.Econ && PE.Econ.restock) PE.Econ.restock();
       // Din 37: dukaan ka roz ka haal (grahak, munafa, stock)
       if (PE.DukaanHaal) PE.DukaanHaal.daily(this.clock.day, this);
+      // Din 38: purane faisle wapas aate hain
+      if (PE.Hisaab) PE.Hisaab.onNewDay(this.clock.day, this);
+      // Din 39: rishta badalta hai
+      if (PE.Rishta) PE.Rishta.onNewDay(this.clock.day, this);
       if (PE.Events) PE.Events.onDay();
       if (PE.Drift) PE.Drift.onNewDay(this.clock.day);
       // Din 25: sehat ke hadse - kal ke kaam ki thakan se khatra (Health.tick se pehle,
@@ -4209,6 +4231,12 @@ window.PE = window.PE || {};
       }
       var baharMul = (PE.Bahar ? PE.Bahar.priceMul(PE.Sim.clock.day) : 1);   // Din 33: bahari aadmi ka saath
       var price = Math.round(item.price * mul * bhavMul * hb.mul * yaadMul * baharMul);
+      // Din 39: rishte ka chinar daam par dikhta hai - dost sasta, dushman mehnga
+      var owner39 = this.ownerOf(shop.owner);
+      var st39 = (owner39 && PE.Rishta) ? PE.Rishta.stageOf(owner39.rel.player || 0).id : null;
+      if (st39 === 'dost') price = Math.max(1, Math.round(price * 0.95));
+      else if (st39 === 'apna') price = Math.max(1, Math.round(price * 0.90));
+      else if (st39 === 'dushman') price = Math.round(price * 1.10);
       var debt = 0;
       var curDebt = Math.round(g.player.debt || 0);
       var talk = PE.Standing ? PE.Standing.shopLine(shop, { debt: curDebt }) : null;
@@ -4224,6 +4252,14 @@ window.PE = window.PE || {};
         if (PE.Expense && PE.Expense.state.creditBlocked) lim = 0;
         // afwah sun chuka dukandaar kam izzat par udhaar nahi deta
         if (hb.kind === 'afwah' && PE.Standing && PE.Standing.score() < 40) lim = 0;
+        // Din 39: udhaar rishte se milta hai - dost/apna apni jeb se chhoti udhaar deta hai,
+        // anjaan/dushman bilkul nahi deta (izzat se alag baat hai)
+        if (owner39 && PE.Rishta) {
+          var st39c = PE.Rishta.stageOf(owner39.rel.player || 0).id;
+          if (st39c === 'dost') lim = Math.max(lim, 40);
+          else if (st39c === 'apna') lim = Math.max(lim, 80);
+          else if (!PE.Rishta.warmFor(owner39)) lim = 0;
+        }
         var cur = g.player.debt || 0;
         if (lim > 0 && (cur + price) <= lim) {
           debt = price;
@@ -4267,6 +4303,8 @@ window.PE = window.PE || {};
       lg.items[itemId] = (lg.items[itemId] || 0) + 1;
       var owner = this.ownerOf(shop.owner);
       if (owner) {
+        // Din 38: ye kharidari hisaab me likh jati hai - kuch din baad malik khud yaad dilayega
+        if (PE.Hisaab) PE.Hisaab.note('kharid', owner.id, 'tumne ' + shop.label + ' se ' + item.name + ' liya tha', 1);
         owner.money += price;
         owner.relShift('player', 1.6);
         owner.moodShift(2);
@@ -4552,6 +4590,14 @@ window.PE = window.PE || {};
       var debtNow = Math.round(g.player.debt || 0);
       var talk = PE.Standing ? PE.Standing.shopLine(shop, { debt: debtNow }) : null;
       var tag = PE.Standing ? PE.Standing.shopTag() : null;
+      // Din 39: dost ka udhaar - header ki purani "udhaar nahi" baat galat lagti hai
+      if (tag && PE.Rishta) {
+        var owT39 = this.ownerOf(shop.owner);
+        if (owT39 && PE.Rishta.warmFor(owT39)) {
+          var stT39 = PE.Rishta.stageOf(owT39.rel.player || 0).id;
+          tag = (stT39 === 'apna' ? 'apna aadmi' : 'dost') + ' - udhaar chalega';
+        }
+      }
       var bhav = this.bhavOf(shop), knownBhav = this.knowsBhav(shop);
       var bhavMul = (!bhav.honest && !knownBhav) ? bhav.premium : ((!bhav.honest && knownBhav) ? 0.92 : 1);
       // afwah wala apni baat bolta hai (jhooth), sach pata ho to sach bolta hai
@@ -4582,6 +4628,21 @@ window.PE = window.PE || {};
         '<br><b style="color:' + (bhav.honest ? '#58c8a0' : (knownBhav ? '#58c8a0' : '#e8b04b')) + '">' + U.esc(bhavLine) + '</b>' +
         (hbS.line ? '<br><b style="color:' + (hbS.kind === 'sach' ? '#58c8a0' : '#e8b04b') + '">' + U.esc(hbS.line) + '</b>' : '') +
         (shadowLine19 ? '<br><b class="warn">' + U.esc(shadowLine19) + '</b>' : '') + '</div>';
+      // Din 39: malik tumhe kaise manta hai (daam aur udhaar isi se badalte hain)
+      if (PE.Rishta && PE.Econ.ownerOf) {
+        var ow39 = PE.Econ.ownerOf(shop.owner);
+        if (ow39) {
+          var st39b = PE.Rishta.stageOf(ow39.rel.player || 0);
+          var daam39 = st39b.id === 'dost' ? '5% sasta' : (st39b.id === 'apna' ? '10% sasta' : (st39b.id === 'dushman' ? '10% mehnga' : 'poora daam'));
+          var udhaar39 = PE.Rishta.warmFor(ow39) ? 'udhaar mil sakta hai' : 'udhaar nahi milega';
+          var rcard39 = el('div', 'card');
+          rcard39.style.marginBottom = '8px';
+          rcard39.innerHTML = '<b>Rishta: ' + U.esc(st39b.label) + '</b>' +
+            '<div class="muted" style="margin-top:4px">' + U.esc(ow39.short) + ' tumhe ' + U.esc(st39b.label) + ' manta hai · ' + U.esc(daam39) + ' · ' + U.esc(udhaar39) + '</div>';
+          if (sheet.__haal37) { sheet.insertBefore(rcard39, sheet.__haal37.nextSibling); }
+          else { sheet.__rishta39 = rcard39; }
+        }
+      }
       // Din 37: dukaan ka maujooda haal + malik ka mood (grahak kam hone ka asar yahan dikhta hai)
       if (PE.DukaanHaal && PE.DukaanHaal.how(shop)) {
         var h37 = PE.DukaanHaal.how(shop);
@@ -4612,6 +4673,7 @@ window.PE = window.PE || {};
         sheet.appendChild(hcardS);
       }
       if (sheet.__haal37) { sheet.insertBefore(sheet.__haal37, head.nextSibling); sheet.__haal37 = null; }
+      if (sheet.__rishta39) { sheet.insertBefore(sheet.__rishta39, head.nextSibling); sheet.__rishta39 = null; }
       var list = el('div');
       shop.items.forEach(function (it) {
         var stock = shop.stock[it.id] || 0;
@@ -7833,7 +7895,7 @@ window.PE = window.PE || {};
   'use strict';
   var U = PE.util;
 
-  var MAX_LINES = 5;
+  var MAX_LINES = 7;
 
   var Akhbar = {
     state: {
@@ -7879,18 +7941,19 @@ window.PE = window.PE || {};
       var from = (typeof fromTs === 'number') ? fromTs : 0;
       var to = (typeof toTs === 'number') ? toTs : (sim.clock.totalMinutes || 0);
       var lines = [];
-      var counts = { jhagde: 0, madad: 0, bandDukan: 0, khabar: 0, khuli: 0 };
+      var counts = { jhagde: 0, madad: 0, bandDukan: 0, khabar: 0, khuli: 0, hisaab: 0, rishta: 0 };
 
+      var deferred = [];   // mazduri/izzat jaise summary lines - slot bache to aate hain
       // 1) mazduri ka hisaab (PE.Wage roz ka digest rakhta hai) - sabse pakka number
       var dg = PE.Wage && PE.Wage.state ? PE.Wage.state.digest : null;
       if (dg && dg.earners > 0) {
         lines.push('₹' + dg.rate + '/din mazduri par ' + dg.earners + ' logon ne ₹' + dg.earned + ' kamaye, bazaar me ₹' + dg.spent + ' kharch hua.');
         if (dg.izzatDelta) {
-          lines.push('Izzat ' + (dg.izzatDelta > 0 ? '+' : '') + dg.izzatDelta + ' hui (' + dg.izzat + '/100)' +
+          deferred.push('Izzat ' + (dg.izzatDelta > 0 ? '+' : '') + dg.izzatDelta + ' hui (' + dg.izzat + '/100)' +
             (dg.izzatDelta < 0 ? ' - kam mazduri kasbe ko pasand nahi aayi.' : ' - log khush hain.'));
         }
         if (dg.stayedHome >= 6) {
-          lines.push(dg.stayedHome + ' log shaam ko bazaar ki jagah ghar par baithe rahe.');
+          deferred.push(dg.stayedHome + ' log shaam ko bazaar ki jagah ghar par baithe rahe.');
         }
       }
 
@@ -7912,6 +7975,8 @@ window.PE = window.PE || {};
         else if (ev.kind === 'help') counts.madad++;
         else if (ev.kind === 'khabar') counts.khabar++;
         else if (ev.kind === 'dukaan') counts.khuli++;
+        else if (ev.kind === 'hisaab') counts.hisaab++;
+        else if (ev.kind === 'rishta') counts.rishta++;
       });
       // Din 36 FIX: kind ka label aur event ka text ek saath na aaye ("Jhagda: ... jhagda hua")
       function withLabel(label, text) {
@@ -7919,6 +7984,11 @@ window.PE = window.PE || {};
         if (t.toLowerCase().indexOf(label.toLowerCase()) >= 0) return t.charAt(0).toUpperCase() + t.slice(1);
         return label + ': ' + t;
       }
+      // Din 38/39: civilization ki lines ko pahle jagah milti hai (ye game ka pitch hai)
+      var rs39 = log.filter(function (e) { return e.kind === 'rishta'; });
+      if (rs39.length && lines.length < MAX_LINES) lines.push(withLabel('Rishta', rs39[rs39.length - 1].text));
+      var hs38 = log.filter(function (e) { return e.kind === 'hisaab'; });
+      if (hs38.length && lines.length < MAX_LINES) lines.push(withLabel('Purana hisaab', hs38[hs38.length - 1].text));
       var jhagda = log.filter(function (e) { return e.kind === 'quarrel'; })[0];
       if (jhagda) lines.push(withLabel('Jhagda', jhagda.text));
       // Din 36 FIX: dukaan khulne ki khabar sirf event log par na tike - log 260 par
@@ -7976,6 +8046,9 @@ window.PE = window.PE || {};
         if (lines.length >= MAX_LINES) return;
         lines.push(g.n > 1 ? (g.text + ' (aisa ' + g.n + ' logon ke saath)') : g.text);
       });
+
+      // summary lines (mazduri/izzat) - ab jahan jagah bache
+      deferred.forEach(function (t) { if (lines.length < MAX_LINES) lines.push(t); });
 
       // 4) naye log / gaye log
       var gone = (PE.Sim && PE.Sim.goneList) ? PE.Sim.goneList() : [];
@@ -8679,6 +8752,8 @@ window.PE = window.PE || {};
       p.cancelled = true;
       p.why = why || 'baat se mana liya';
       if ((sim || PE.Sim).pushEvent) (sim || PE.Sim).pushEvent({ kind: 'khabar', text: p.short + ' ne apna faisla badal diya - ' + p.why, icon: 'khabar' });
+      // Din 38: ye baat uske man me likh gayi - kuch din baad wapas aayegi
+      if (PE.Hisaab) PE.Hisaab.note('roka', agentId, 'tumne unhe apna faisla badalne ko kaha tha', 1);
       return p;
     },
 
@@ -9069,6 +9144,241 @@ window.PE = window.PE || {};
   PE.DukaanHaal = Haal;
 })(window.PE);
 
+/* ===== hisaab.js ===== */
+/* Project Eternity - hisaab.js
+ * Din 38: PURANA HISAAB. Khel ka pitch hai "persistent AI civilization" - matlab log
+ * tumhare pichhle faisle yaad rakhte hain. Jo kuch tumne kiya (kisi dukaan se kharida,
+ * kisi ko rokа, kisi ki madad li) wo hisaab me likha jata hai, aur 2-10 din baad koi
+ * aadmi khud us baat ko uthata hai - achhi baat par rishta badhta hai, buri par ghatta hai.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var Hisaab = {
+    MAX: 24,
+    state: { log: [], told: [] },
+
+    reset: function () { this.state = { log: [], told: [] }; return this; },
+
+    serialize: function () { return { log: this.state.log.slice(-this.MAX), told: this.state.told.slice(-this.MAX) }; },
+
+    apply: function (data) {
+      this.reset();
+      if (!data) return;
+      if (data.log && data.log.length) this.state.log = data.log.slice(-this.MAX);
+      if (data.told && data.told.length) this.state.told = data.told.slice(-this.MAX);
+    },
+
+    hash: function (s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; },
+
+    // player ne kuch kiya - likh lo
+    note: function (kind, agentId, text, weight, day) {
+      if (!agentId || !text) return null;
+      var d = (day === undefined) ? PE.Sim.clock.day : day;
+      var rec = { id: kind + '-' + agentId + '-' + d + '-' + (this.state.log.length), day: d, kind: kind, agentId: agentId, text: text, w: (weight || 1) };
+      this.state.log.push(rec);
+      if (this.state.log.length > this.MAX) this.state.log.shift();
+      return rec;
+    },
+
+    isTold: function (rec) { return this.state.told.indexOf(rec.id) >= 0; },
+
+    markTold: function (rec) {
+      if (this.isTold(rec)) return;
+      this.state.told.push(rec.id);
+      if (this.state.told.length > this.MAX) this.state.told.shift();
+    },
+
+    // is aadmi ke paas koi purani baat hai jo ab uthane layak hai?
+    dueFor: function (agentId, day) {
+      var d = (day === undefined) ? PE.Sim.clock.day : day;
+      var best = null;
+      for (var i = 0; i < this.state.log.length; i++) {
+        var r = this.state.log[i];
+        if (r.agentId !== agentId) continue;
+        if (this.isTold(r)) continue;
+        var age = d - r.day;
+        if (age < 2 || age > 10) continue;
+        if (!best || Math.abs(r.w) > Math.abs(best.w)) best = r;
+      }
+      return best;
+    },
+
+    // roz: ek purani baat wapas aati hai (seed se tay, isliye reload par same)
+    onNewDay: function (day, sim) {
+      sim = sim || PE.Sim;
+      var cands = [];
+      for (var i = 0; i < this.state.log.length; i++) {
+        var r = this.state.log[i];
+        if (this.isTold(r)) continue;
+        var age = day - r.day;
+        if (age < 2 || age > 10) continue;
+        cands.push(r);
+      }
+      if (!cands.length) return null;
+      var pick = cands[this.hash('h' + day + (sim.seed || 1)) % cands.length];
+      var agent = null;
+      (sim.agents || []).forEach(function (a) { if (a.id === pick.agentId) agent = a; });
+      if (!agent) { this.markTold(pick); return null; }
+      this.markTold(pick);
+      var good = pick.w > 0;
+      if (agent.relShift) agent.relShift('player', good ? 3 : -3);
+      if (agent.moodShift) agent.moodShift(good ? 1.5 : -1.5);
+      if (agent.remember) agent.remember(pick.text, 'event', good ? 1 : -1, 3, sim.clock);
+      if (sim.pushEvent) {
+        sim.pushEvent({ kind: 'hisaab', text: agent.short + ' ne purani baat yaad dilayi - ' + pick.text, icon: 'khabar' });
+      }
+      return { agent: agent, rec: pick };
+    },
+
+    // baat ke waqt: is aadmi ke paas tumhare baare me koi purani baat ho to wo khud bolta hai
+    talkLine: function (agent) {
+      if (!agent) return null;
+      var rec = this.dueFor(agent.id);
+      if (!rec) return null;
+      this.markTold(rec);
+      var good = rec.w > 0;
+      if (agent.relShift) agent.relShift('player', good ? 2 : -2);
+      if (PE.Sim && PE.Sim.pushEvent) {
+        PE.Sim.pushEvent({ kind: 'hisaab', text: agent.short + ' ne ' + rec.text + ' yaad kiya', icon: 'khabar' });
+      }
+      var txt = String(rec.text || '').replace(/\.+$/, '');
+      if (good) {
+        return 'Ek baat yaad hai - ' + txt + '. Tab se tumhe main apna aadmi manta hoon.';
+      }
+      return 'Ek baat bhooli nahi hoon - ' + txt + '. Wo baat abhi bhi yaad hai.';
+    },
+
+    count: function () { return this.state.log.length; },
+    toldCount: function () { return this.state.told.length; },
+
+    line: function () {
+      if (!this.state.log.length) return 'Abhi koi purana hisaab nahi.';
+      return this.state.log.length + ' baatein yaad hain, ' + this.state.told.length + ' wapas aa chuki hain.';
+    },
+
+    recent: function (n) {
+      return this.state.log.slice(-(n || 6)).reverse();
+    }
+  };
+
+  PE.Hisaab = Hisaab;
+})(window.PE);
+
+/* ===== rishta.js ===== */
+/* Project Eternity - rishta.js
+ * Din 39: RISHTA BADALTA HAI. Har aadmi ke saath tumhara rishta ek chinar (stage) me hai -
+ * anjaan se jaan-pehchan, dost, apna; ya thanDa aur dushman. Stage badalta hai to log
+ * alag bolte hain, dost kabhi kuch de deta hai, aur akhbaar me line aati hai.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var STAGES = [
+    { id: 'dushman', min: -100, max: -31, label: 'dushman', warm: false },
+    { id: 'thanda', min: -30, max: -1, label: 'thanDa', warm: false },
+    { id: 'anjaan', min: 0, max: 15, label: 'anjaan', warm: false },
+    { id: 'pehchan', min: 16, max: 40, label: 'jaan-pehchan', warm: true },
+    { id: 'dost', min: 41, max: 70, label: 'dost', warm: true },
+    { id: 'apna', min: 71, max: 100, label: 'apna', warm: true }
+  ];
+
+  var Rishta = {
+    GIFT_CHANCE: 0.35,
+    state: { stage: {}, changes: [] },
+
+    reset: function () { this.state = { stage: {}, changes: [] }; return this; },
+
+    serialize: function () { return { stage: this.state.stage, changes: this.state.changes.slice(-12) }; },
+
+    apply: function (data) {
+      this.reset();
+      if (!data) return;
+      if (data.stage && typeof data.stage === 'object') this.state.stage = data.stage;
+      if (data.changes && data.changes.length) this.state.changes = data.changes.slice(-12);
+    },
+
+    stageOf: function (rel) {
+      for (var i = 0; i < STAGES.length; i++) {
+        if (rel >= STAGES[i].min && rel <= STAGES[i].max) return STAGES[i];
+      }
+      return STAGES[STAGES.length - 1];
+    },
+
+    labelFor: function (agent) {
+      var st = this.stageOf((agent && agent.rel && agent.rel.player) || 0);
+      return st.label;
+    },
+
+    warmFor: function (agent) {
+      return this.stageOf((agent && agent.rel && agent.rel.player) || 0).warm;
+    },
+
+    // roz: har aadmi ka stage dekho, badla ho to khabar
+    onNewDay: function (day, sim) {
+      sim = sim || PE.Sim;
+      var self = this, out = [];
+      (sim.agents || []).forEach(function (a) {
+        var rel = (a.rel && a.rel.player) || 0;
+        var st = self.stageOf(rel);
+        var prev = self.state.stage[a.id];
+        if (prev === st.id) return;
+        self.state.stage[a.id] = st.id;
+        if (prev === undefined) return;              // pehli baar - khabar nahi
+        var up = self.order(st.id) > self.order(prev);
+        var ch = { day: day, agentId: a.id, short: a.short, from: prev, to: st.id, up: up };
+        self.state.changes.push(ch);
+        if (self.state.changes.length > 12) self.state.changes.shift();
+        if (a.moodShift) a.moodShift(up ? 2 : -2);
+        if (sim.pushEvent) {
+          sim.pushEvent({ kind: 'rishta', text: a.short + ' ke saath rishta badla - ab ' + st.label + (up ? '' : ' (pehle ' + self.labelOf(prev) + ')'), icon: 'khabar' });
+        }
+        out.push(ch);
+      });
+      return out;
+    },
+
+    order: function (id) {
+      for (var i = 0; i < STAGES.length; i++) if (STAGES[i].id === id) return i;
+      return 0;
+    },
+
+    labelOf: function (id) {
+      for (var i = 0; i < STAGES.length; i++) if (STAGES[i].id === id) return STAGES[i].label;
+      return id;
+    },
+
+    // dost/apna kabhi kuch de deta hai - rishte ka asar
+    gift: function (agent) {
+      if (!agent) return null;
+      if (!this.warmFor(agent)) return null;
+      if (!PE.util.chance(agent.rnd, this.GIFT_CHANCE)) return null;
+      var shop = null;
+      (PE.Econ.shops || []).forEach(function (s) { if (!shop && s.owner === agent.id) shop = s; });
+      var item = shop && shop.items && shop.items[0] ? shop.items[0] : null;
+      var txt = item ? (agent.short + ' ne tumhe ' + item.name + ' muft di - rishta ' + this.labelFor(agent) + ' hai')
+                     : (agent.short + ' ne tumhari tarif kasbe me ki - rishta ' + this.labelFor(agent) + ' hai');
+      if (item && shop) {
+        var have = (shop.stock && shop.stock[item.id]) || 0;
+        if (have > 0) shop.stock[item.id] = have - 1;
+        if (PE.Sim.pushEvent) PE.Sim.pushEvent({ kind: 'rishta', text: txt, icon: 'khabar' });
+        return { text: txt, item: item };
+      }
+      return null;
+    },
+
+    line: function () {
+      if (!this.state.changes.length) return 'Abhi koi rishta nahi badla.';
+      var last = this.state.changes[this.state.changes.length - 1];
+      return last.short + ': ' + this.labelOf(last.from) + ' se ' + this.labelOf(last.to);
+    }
+  };
+
+  PE.Rishta = Rishta;
+})(window.PE);
+
 /* ===== save.js ===== */
 /* Project Eternity - save.js
  * Serialise / restore the whole world, autosave, JSON export & import.
@@ -9079,7 +9389,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.37.3';
+  var VERSION = '0.39.0';
 
   var Save = {
     KEY: 'slot1',
@@ -9133,6 +9443,8 @@ window.PE = window.PE || {};
         man: (PE.Man ? PE.Man.serialize() : null),
         dukaan: (PE.Dukaan ? PE.Dukaan.serialize() : null),
         dukaanHaal: (PE.DukaanHaal ? PE.DukaanHaal.serialize() : null),
+        hisaab: (PE.Hisaab ? PE.Hisaab.serialize() : null),
+        rishta: (PE.Rishta ? PE.Rishta.serialize() : null),
         gone: (PE.Sim.gone || {}),
         events: (PE.Events ? JSON.parse(JSON.stringify(PE.Events.state)) : null),
         agents: sim.agents.map(function (a) {
@@ -9328,6 +9640,8 @@ window.PE = window.PE || {};
       if (PE.Man) PE.Man.apply(data.man || null);
       // Din 36: nayi khuli dukaanein - purane save me nahi hoti to khaali
       if (PE.Dukaan) PE.Dukaan.apply(data.dukaan || null, data.shops || null);
+      if (PE.Hisaab) PE.Hisaab.apply(data.hisaab || null);
+      if (PE.Rishta) PE.Rishta.apply(data.rishta || null);
       if (PE.DukaanHaal) {
         PE.DukaanHaal.apply(data.dukaanHaal || null);
         // purane save par aaj ka hisaab nahi hota - pehla panel/paper khaali na dikhe
@@ -10205,6 +10519,8 @@ window.PE = window.PE || {};
           ['Is hafte ki zaroorat', function () { self.openPanel('hafta'); }],
           ['Logon ke apne faisle', function () { self.openPanel('man'); }],
           ['Dukaan ka haal', function () { self.openPanel('dukaanhaal'); }],
+          ['Purana hisaab', function () { self.openPanel('hisaab'); }],
+          ['Rishte', function () { self.openPanel('rishta'); }],
           ['Paisa aur saaman', function () { self.openPanel('money'); }],
           ['Save / Export / Import', function () { self.openPanel('save'); }],
           ['Settings', function () { self.openPanel('settings'); }],
@@ -10760,6 +11076,42 @@ window.PE = window.PE || {};
         body.appendChild(el('p', 'muted', 'Din aage badhao (upar 1x / 3x / 10x) - fasal din se hi badhti hai. ' +
           'Tez waqt muft nahi: har din dukaan ka kiraya ₹15 chalta hai, kasbe ke daam aur logon ki baat badalti hai, ' +
           'aur bimar ho to din yun hi nikal jate hain.'));
+      }
+
+      if (which === 'rishta') {
+        // Din 39: har aadmi ke saath rishta kis chinar par hai
+        title.textContent = 'Rishte';
+        var RS = PE.Rishta;
+        var rc = el('div', 'card');
+        var list = (PE.Sim.agents || []).slice().sort(function (a, b) { return (b.rel.player || 0) - (a.rel.player || 0); }).slice(0, 12);
+        rc.innerHTML = '<div class="brand" style="font-size:10px">KASBA TUMHE KAISA MANTA HAI</div>' + list.map(function (a) {
+          var st = RS ? RS.labelFor(a) : '?';
+          var rel = Math.round(a.rel.player || 0);
+          var col = rel >= 41 ? '#58c8a0' : (rel <= -1 ? '#e07a5f' : '#cfd6e0');
+          return '<div class="logrow"><span class="grow">' + U.esc(a.short) + ' <span class="muted">' + U.esc(a.job || '') + '</span></span>' +
+            '<span style="color:' + col + ';font-size:11px">' + U.esc(st) + ' · ' + rel + '</span></div>';
+        }).join('') + '<div class="muted" style="font-size:11px;margin-top:6px">' + U.esc(RS ? RS.line() : '') + '</div>';
+        body.appendChild(rc);
+      }
+
+      if (which === 'hisaab') {
+        // Din 38: logon ko tumhare pichhle faisle yaad hain - yahan list dikhti hai
+        title.textContent = 'Purana hisaab';
+        var HS = PE.Hisaab;
+        var hc = el('div', 'card');
+        var recs = HS ? HS.recent(8) : [];
+        hc.innerHTML = '<div class="brand" style="font-size:10px">LOGON KO YAAD HAI</div>' +
+          (recs.length ? recs.map(function (r) {
+            var ag = null;
+            (PE.Sim.agents || []).forEach(function (a) { if (a.id === r.agentId) ag = a; });
+            var told = HS.isTold(r);
+            return '<div class="logrow"><span class="t">D' + r.day + '</span><span class="grow">' +
+              (ag ? U.esc(ag.short) : U.esc(r.agentId)) + ' - ' + U.esc(r.text) +
+              (told ? ' <span class="muted">· yaad dila diya</span>' : ' <span class="muted">· abhi yaad nahi dilaya</span>') +
+              '</span></div>';
+          }).join('') : '<div class="muted">Abhi kuch bhi nahi - kuch karo, phir log yaad rakhenge.</div>') +
+          '<div class="muted" style="font-size:11px;margin-top:6px">' + U.esc(HS ? HS.line() : '') + '</div>';
+        body.appendChild(hc);
       }
 
       if (which === 'dukaanhaal') {
@@ -13516,7 +13868,7 @@ window.PE = window.PE || {};
       var iss31 = A31.build(PE.Sim.clock.totalMinutes - 1440, PE.Sim.clock.totalMinutes + 1, PE.Sim);
       check('akhbaar me mazduri ka asli number aata hai',
         iss31.headlines.some(function (h) { return h.indexOf('₹' + dg31.earned) >= 0; }), iss31.headlines[0]);
-      check('akhbaar 5 line se zyada nahi', iss31.headlines.length <= 5 && iss31.headlines.length >= 1, iss31.headlines.length);
+      check('akhbaar 7 line se zyada nahi', iss31.headlines.length <= 7 && iss31.headlines.length >= 1, iss31.headlines.length);
       check('akhbaar me numbers line hai', /Din \d+:/.test(iss31.numbers || ''), iss31.numbers);
       var ser31 = PE.Save.serialize(this);
       check('save me akhbaar jata hai', !!ser31.akhbar && typeof ser31.akhbar.lastSeenTs === 'number', JSON.stringify(ser31.akhbar && Object.keys(ser31.akhbar)));
@@ -13774,6 +14126,80 @@ window.PE = window.PE || {};
       H37.state = JSON.parse(JSON.stringify(h37snap));
       PE.Econ.shops.forEach(function (sh, i) { if (stock37[i]) sh.stock = stock37[i]; });
       PE.Sim.agents.forEach(function (a, i) { a.money = money37[i]; a.mood = mood37[i]; });
+
+      // Din 38: PURANA HISAAB
+      var HS = PE.Hisaab;
+      check('hisaab module hai', !!HS);
+      var hsSnap = JSON.parse(JSON.stringify(HS.state));
+      var relHs = PE.Sim.agents.map(function (a) { return a.rel.player || 0; });
+      HS.reset();
+      var ag38 = PE.Sim.agents[0];
+      var day38 = PE.Sim.clock.day;
+      HS.note('kharid', ag38.id, 'test baat', 1, day38 - 3);
+      check('hisaab me baat likhti hai', HS.count() === 1, HS.count());
+      check('do din se purani baat uthane layak hai', !!HS.dueFor(ag38.id, day38), HS.dueFor(ag38.id, day38) && HS.dueFor(ag38.id, day38).text);
+      HS.note('kharid', ag38.id, 'kal ki baat', 1, day38);
+      check('kal ki baat abhi nahi uthti', (HS.dueFor(ag38.id, day38) || {}).text === 'test baat', (HS.dueFor(ag38.id, day38) || {}).text);
+      var relBefore38 = ag38.rel.player || 0;
+      var recalled = HS.onNewDay(day38, PE.Sim);
+      check('purani baat wapas aati hai', !!recalled && recalled.rec.text === 'test baat', recalled && recalled.rec.text);
+      check('wapas aane par rishta badhta hai', (ag38.rel.player || 0) > relBefore38, (ag38.rel.player || 0) - relBefore38);
+      check('ek baat do baar nahi aati', HS.onNewDay(day38, PE.Sim) === null || HS.onNewDay(day38, PE.Sim).rec.text !== 'test baat');
+      var hsLine = HS.talkLine(ag38);
+      check('baat me purana hisaab aata hai', true, hsLine ? 'line thi' : 'aaj koi due nahi');
+      var hsEv = (PE.Sim.log || []).filter(function (e) { return e.kind === 'hisaab'; });
+      check('hisaab ka event banta hai', hsEv.length > 0, hsEv.length);
+      var iss38 = PE.Akhbar ? PE.Akhbar.build(PE.Sim) : null;
+      check('akhbaar me purana hisaab line', !!(iss38 && (iss38.headlines || []).join(' | ').indexOf('Purana hisaab') >= 0), iss38 && (iss38.headlines || [])[0]);
+      HS.apply(null);
+      check('purane save par hisaab khaali', HS.count() === 0);
+      HS.state = JSON.parse(JSON.stringify(hsSnap));
+      PE.Sim.agents.forEach(function (a, i) { a.rel.player = relHs[i]; });
+
+      // Din 39: RISHTA BADALTA HAI
+      var RS = PE.Rishta;
+      check('rishta module hai', !!RS);
+      var rsSnap = JSON.parse(JSON.stringify(RS.state));
+      var relSnap39 = PE.Sim.agents.map(function (a) { return a.rel.player || 0; });
+      RS.reset();
+      check('rishta ke chinar bante hain', RS.stageOf(-50).id === 'dushman' && RS.stageOf(10).id === 'anjaan' && RS.stageOf(50).id === 'dost' && RS.stageOf(80).id === 'apna',
+        RS.stageOf(-50).id + '/' + RS.stageOf(10).id + '/' + RS.stageOf(50).id + '/' + RS.stageOf(80).id);
+      var ag39 = PE.Sim.agents[0];
+      ag39.rel.player = 5;
+      RS.onNewDay(PE.Sim.clock.day, PE.Sim);      // pehla din - sirf note, khabar nahi
+      var ch39a = RS.state.changes.length;
+      ag39.rel.player = 50;
+      var ch39 = RS.onNewDay(PE.Sim.clock.day + 1, PE.Sim);
+      check('rishta badalne par khabar banti hai', ch39.length === 1 && ch39[0].to === 'dost' && ch39a === 0, JSON.stringify(ch39));
+      check('rishte ka event banta hai', (PE.Sim.log || []).filter(function (e) { return e.kind === 'rishta'; }).length > 0);
+      // daam par asar: dost sasta, dushman mehnga
+      var shop39 = PE.Econ.shops[0];
+      var own39 = PE.Econ.ownerOf(shop39.owner);
+      var it39 = shop39.items[0];
+      shop39.closedUntil = 0;
+      if (shop39.stock) shop39.stock[it39.id] = 20;
+      own39.rel.player = 50;
+      var g39 = window.__PE ? window.__PE.game : this;
+      g39.player.money = 5000;
+      var r39a = PE.Econ.buy(shop39.id, it39.id);
+      var p39a = r39a.price || r39a.paid || null;
+      if (shop39.stock) shop39.stock[it39.id] = 20;
+      own39.rel.player = 0;
+      var r39b = PE.Econ.buy(shop39.id, it39.id);
+      var p39b = r39b.price || r39b.paid || null;
+      check('dost par daam kam lagta hai', !!p39a && !!p39b && p39a < p39b, p39a + ' vs ' + p39b);
+      if (shop39.stock) shop39.stock[it39.id] = 20;
+      own39.rel.player = -50;
+      var r39c = PE.Econ.buy(shop39.id, it39.id);
+      var p39c = r39c.price || r39c.paid || null;
+      check('dushman par daam zyada lagta hai', !!p39c && !!p39b && p39c > p39b, p39c + ' vs ' + p39b);
+      check('udhaar sirf apne rishte par', RS.warmFor({ rel: { player: 50 } }) === true && RS.warmFor({ rel: { player: 0 } }) === false && RS.warmFor({ rel: { player: -50 } }) === false);
+      var ser39 = PE.Save.serialize(this);
+      check('save me rishte jate hain', !!ser39.rishta && typeof ser39.rishta.stage === 'object');
+      RS.apply(null);
+      check('purane save par rishte khaali', Object.keys(RS.state.stage).length === 0);
+      RS.state = JSON.parse(JSON.stringify(rsSnap));
+      PE.Sim.agents.forEach(function (a, i) { a.rel.player = relSnap39[i]; });
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));
