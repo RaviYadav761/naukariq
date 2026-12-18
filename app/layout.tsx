@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { IBM_Plex_Mono, Instrument_Serif, Inter } from 'next/font/google';
 import './globals.css';
 import { SITE_CONFIG } from '@/lib/site-config';
 import { Analytics } from '@vercel/analytics/next';
@@ -12,12 +11,6 @@ import SlashFocus from '@/components/SlashFocus';
 //   Instrument Serif  display only (h1, h2, the wordmark)
 //   Inter             everything that is read
 //   IBM Plex Mono     numbers, ranks, dates and data columns, nothing else
-
-// Fonts are downloaded at build time and served from this domain, so the first paint
-// never waits on a cross-origin stylesheet from fonts.googleapis.com.
-const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--font-inter' });
-const instrumentSerif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], display: 'swap', variable: '--font-instrument' });
-const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], display: 'swap', variable: '--font-plex-mono' });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://naukriq.me'),
@@ -55,8 +48,10 @@ export const viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${instrumentSerif.variable} ${plexMono.variable}`}>
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script
           // Applies the saved theme before the first paint so there is no light flash.
           dangerouslySetInnerHTML={{

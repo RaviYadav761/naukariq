@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
 /* ------------------------------------------------------------------
    NaukriQ design system, v4: "printed data paper".
@@ -35,9 +36,9 @@
      and green at that size on the paper canvas read as washed out. */
   --color-okfg: #1F6B27;
 
-  --font-sans: var(--font-inter), Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-display: var(--font-instrument), "Instrument Serif", Georgia, "Times New Roman", serif;
-  --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html { background: var(--color-bg); scroll-behavior: smooth; }
