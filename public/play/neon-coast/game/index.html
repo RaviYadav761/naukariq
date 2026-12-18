@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v526";</script>
+<script>window.NC_VERSION="v527";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -21415,6 +21415,7 @@ class HUD {
         <div id="cash">$0</div>
         <div id="wanted" style="font-size:15px;letter-spacing:2px;color:#ffd54d;line-height:1.1;height:0;opacity:0;transition:opacity .2s"></div>
         <div id="ammo" style="font-size:12px;font-weight:700;color:#cfefff;opacity:.9;letter-spacing:.5px">36 rounds</div>
+        <div id="bestStunt" style="display:none;font-size:11px;font-weight:700;color:#ffd76a;opacity:.92;letter-spacing:.5px">BEST STUNT 0</div>
         <div id="hpWrap"><div id="hpBar"></div></div>
         <div id="arWrap"><div id="arBar"></div></div>
       </div>
@@ -21458,6 +21459,7 @@ class HUD {
     `;
     this.el = {
       cash: document.getElementById('cash'),
+      bestStunt: document.getElementById('bestStunt'),
       hp: document.getElementById('hpBar'),
       ar: document.getElementById('arBar'),
       arWrap: document.getElementById('arWrap'),
@@ -21634,6 +21636,15 @@ class HUD {
   }
 
   setCash(v) { this.el.cash.textContent = '$' + v.toLocaleString('en-US'); }
+  /* the best stunt you have ever landed, only once there is one */
+  setBestStunt(v) {
+    const el = this.el.bestStunt;
+    if (!el) return;
+    const n = Math.round(v || 0);
+    if (n <= 0) { el.style.display = 'none'; return; }
+    el.style.display = 'block';
+    el.textContent = 'BEST STUNT ' + n.toLocaleString('en-US');
+  }
   setHealth(v) { this.el.hp.style.width = clamp(v, 0, 100) + '%'; }
   /* the armour bar only exists while you have armour */
   setArmor(v) {
@@ -25148,6 +25159,8 @@ class Game {
       });
     }
     this.hud.setCash(this.player.money);
+    try { this.stuntBest = +(localStorage.getItem('nc-beststunt') || 0) || 0; } catch (e) { this.stuntBest = 0; }
+    if (this.hud.setBestStunt) this.hud.setBestStunt(this.stuntBest);
     this.hud.setHealth(this.player.health);
     if (this.hud.setArmor) this.hud.setArmor(this.player.armor);
     const loading = document.getElementById('loading');
@@ -27871,6 +27884,7 @@ class Game {
       }
     } catch (e) {}
     this.stuntBest = Math.max(this.stuntBest || 0, info.points);
+    if (this.hud && this.hud.setBestStunt) this.hud.setBestStunt(this.stuntBest);
     if (this.hud) {
       if (this.hud.toast) {
         this.hud.toast('Stunt  +' + info.points + '   (' + info.airTime + 's air, ' + info.dist + ' m)' +
