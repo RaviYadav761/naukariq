@@ -36,17 +36,26 @@ if (args.includes('--all')) {
   const changed = execSync(`git diff --name-only ${range} HEAD`, { encoding: 'utf8' }).split('\n').filter(Boolean);
   const all = new Set(sitemapUrls());
   urls = [];
+  const add = (u) => { if (all.has(u)) urls.push(u); };
   for (const f of changed) {
     if (f.startsWith('public/games/')) {
-      const slug = f.split('/')[2];
-      const u = `https://${HOST}/games/${slug}/`;
-      if (all.has(u)) urls.push(u);
+      add(`https://${HOST}/games/${f.split('/')[2]}/`);
+    } else if (f.startsWith('public/play/')) {
+      add(`https://${HOST}/play/${f.split('/')[2]}/`);
+    } else if (f === 'data/play.json') {
+      add(`https://${HOST}/play/`);
+    } else if (f === 'data/games.json' || f === 'public/games/games.json') {
+      // the catalogue drives the hub, every game page and every list page
+      urls = [...all];
+      break;
+    } else if (f === 'data/seo-pages.json') {
+      for (const u of all) if (u.includes('/free/')) urls.push(u);
+      add(`https://${HOST}/free/`);
+    } else if (f === 'data/games-like.json') {
+      for (const u of all) if (u.includes('/games-like/')) urls.push(u);
     } else if (f.startsWith('app/')) {
       const m = f.match(/^app\/(.*)\/page\.tsx$/);
-      if (m) {
-        const u = `https://${HOST}/${m[1] ? m[1] + '/' : ''}`;
-        if (all.has(u)) urls.push(u);
-      }
+      if (m) add(`https://${HOST}/${m[1] ? m[1] + '/' : ''}`);
     } else if (f.startsWith('data/') || f.startsWith('lib/')) {
       urls = [...all];
       break;

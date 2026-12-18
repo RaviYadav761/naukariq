@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v509";</script>
+<script>window.NC_VERSION="v515";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -20130,6 +20130,8 @@ class MissionSystem {
     const secs = m ? Math.round(m.elapsed || 0) : 0;
     const left = m ? Math.max(0, Math.round(m.time)) : 0;
     player.money += reward;
+    /* the day's chain has a line for a finished mission */
+    if (window.game && window.game.goalDone) window.game.goalDone(5);
     this.completed = (this.completed || 0) + 1;
     /* the chain moves on only on a win; a lap that finishes starts the next one */
     let next = null;
@@ -25388,7 +25390,7 @@ class Game {
     ring.position.set(tx, 0.30, tz);
     ring.renderOrder = 8;
     this.scene.add(ring);
-    this.chaiJob = { active: true, t: 90, tx, tz, ring, pay: 80 };
+    this.chaiJob = { active: true, t: 90, tx, tz, ring, pay: 40 };
     if (this.hud && this.hud.toast) this.hud.toast('Chai to deliver: reach the ring in 90 s', 4);
   }
 
@@ -25443,6 +25445,7 @@ class Game {
           if (this.hud.setCash) this.hud.setCash(this.player.money);
           if (this.hud.toast) this.hud.toast('Crate delivered  +$' + j.pay);
         }
+        if (this.goalDone) this.goalDone(1);
         if (this.audio && this.audio.blip) this.audio.blip(900, 0.16, 'sine', 0.06);
         if (j.grp) { this.scene.remove(j.grp); j.grp = null; }
         return;
@@ -25469,6 +25472,7 @@ class Game {
         if (this.hud.setCash) this.hud.setCash(this.player.money);
         if (this.hud.toast) this.hud.toast('Chai delivered  +$' + j.pay);
       }
+      if (this.goalDone) this.goalDone(0);
       if (this.audio && this.audio.blip) this.audio.blip(880, 0.14, 'sine', 0.06);
       this.scene.remove(j.ring);
       j.ring = null;
@@ -25480,6 +25484,48 @@ class Game {
       this.scene.remove(j.ring);
       j.ring = null;
     }
+  }
+
+  /* ---------- the day's work ----------
+     A player who does not know what to do next puts the game down. A short chain
+     of jobs sits in the corner: each one names a single thing, ticks off when it
+     is done, and the last line says the day's work is finished. */
+  updateGoals() {
+    if (!this.goals) {
+      this.goals = [
+        { text: 'Chai delivery se $40 kamao', done: false },
+        { text: 'Dukandaar ka crate lao', done: false },
+        { text: 'Ek stunt jump maro', done: false },
+        { text: 'Raat me gundo se bacho', done: false },
+        { text: 'Aur $1000 kamao', done: false },
+        { text: 'Ek mission poora karo', done: false }
+      ];
+      this.goalStartMoney = this.player ? this.player.money : 0;
+      const box = document.createElement('div');
+      box.id = 'goalBox';
+      box.style.cssText = 'position:fixed;left:14px;top:96px;z-index:9998;background:rgba(8,12,20,0.62);' +
+        'border:1px solid rgba(120,220,255,0.25);border-radius:10px;padding:7px 11px;' +
+        'font:600 12px system-ui;color:#dff;max-width:250px;line-height:1.35';
+      document.body.appendChild(box);
+      this.goalBox = box;
+    }
+    if (!this.goals[4].done && this.player && this.player.money >= this.goalStartMoney + 1000) this.goalDone(4);
+    const cur = this.goals.find((g) => !g.done);
+    const done = this.goals.filter((g) => g.done).length;
+    const txt = cur ? ('KAAM: ' + cur.text + '   (' + done + '/' + this.goals.length + ')') : 'Aaj ka kaam poora';
+    if (this.goalBox && this.goalBox.textContent !== txt) this.goalBox.textContent = txt;
+    if (this.goalBox) this.goalBox.style.display = this.offlineRendering ? 'none' : 'block';
+  }
+
+  goalDone(i) {
+    if (!this.goals || !this.goals[i] || this.goals[i].done) return false;
+    /* the list is a chain, not a checklist: only the next job counts, so the
+       counter in the corner always means "how far along the day you are" */
+    const cur = this.goals.findIndex((g) => !g.done);
+    if (i !== cur) return false;
+    this.goals[i].done = true;
+    if (this.hud && this.hud.toast) this.hud.toast('Kaam poora: ' + this.goals[i].text, 3);
+    return true;
   }
 
   updateMuggers(dt) {
@@ -25546,6 +25592,7 @@ class Game {
           if (g.hud) {
             if (g.hud.setCash) g.hud.setCash(p.money);
             if (g.hud.toast) g.hud.toast('Mugged  -$' + take);
+            if (g.goalDone) g.goalDone(3);
           }
           if (g.audio && g.audio.blip) g.audio.blip(180, 0.18, 'square', 0.08);
         } else if (g.hud && g.hud.toast) {
@@ -25562,7 +25609,7 @@ class Game {
   updateNightMarket() {
     const g = this;
     const night = (g.sky && (g.sky.hour >= 19 || g.sky.hour < 5));
-    if (night && !this.market) {
+    if (!this.market) {
       const group = new T.Group();
       const spots = [
         { x: -2.5, z: 35.4, c: 0xe8402c }, { x: 1.0, z: 35.4, c: 0x2f6fd0 },
@@ -25612,6 +25659,10 @@ class Game {
       this.scene.add(group);
       try { if (this.mergeStatic) this.mergeStatic(group, null, 24, 2); } catch (e) {}
       this.market = group;
+      this.marketStalls = group.children.slice();
+      /* one tapri stays open all day: the chai job is the first thing the day
+         asks for, so it cannot depend on the sun going down */
+      this.marketStalls[0].userData.always = true;
       /* a market you can use: buy a chai at any stall, $10 for a warm-up */
       /* one stall has a vendor you can talk to: he gives a small fetch job */
       const vSpot = spots[0];
@@ -25629,7 +25680,9 @@ class Game {
         inRange(px, pz) { return (px - this.x) ** 2 + (pz - this.z) ** 2 < this.radius * this.radius; },
         fn: () => {
           const g2 = this;
-          if (g2.player.health >= 100) { if (g2.hud && g2.hud.toast) g2.hud.toast('You are fine - no chai needed'); return; }
+          /* a full-health player can still buy one: the chai is the start of the
+             delivery job, and refusing at full health locked a new player out of
+             the first thing the day asks for */
           if (g2.player.money < 10) { if (g2.hud && g2.hud.toast) g2.hud.toast('Not enough cash for a chai'); return; }
           g2.player.money -= 10;
           g2.player.health = Math.min(100, g2.player.health + 15);
@@ -25643,13 +25696,17 @@ class Game {
         }
       }));
       /* the first stall's keeper: talk to him for a small fetch job */
+      for (let i = 1; i < this.marketActions.length; i++) this.marketActions[i].nightOnly = true;
       this.marketActions.unshift({
         x: vSpot.x - 0.9, z: vSpot.z + 2.1, radius: 1.9, label: 'Talk to the vendor',
         inRange(px, pz) { return (px - this.x) ** 2 + (pz - this.z) ** 2 < this.radius * this.radius; },
         fn: () => { if (this.startVendorJob) this.startVendorJob(vSpot.x, vSpot.z); }
       });
     }
-    if (this.market) this.market.visible = night;
+    if (this.market) {
+      this.market.visible = true;
+      if (this.marketStalls) for (const st of this.marketStalls) st.visible = !!st.userData.always || night;
+    }
   }
 
   updateInteriorStream(dt) {
@@ -27095,6 +27152,7 @@ class Game {
       }
       if (this.market && this.market.visible && this.marketActions) {
         for (const ia of this.marketActions) {
+          if (ia.nightOnly && !(this.sky && (this.sky.hour >= 19 || this.sky.hour < 5))) continue;
           if (!ia.inRange(this.player.pos.x, this.player.pos.z)) continue;
           const d = (ia.x - this.player.pos.x) ** 2 + (ia.z - this.player.pos.z) ** 2;
           if (d < bd) { bd = d; this.activeInteract = ia; }
@@ -27200,6 +27258,7 @@ class Game {
     this.updateMuggers(dt);
     this.updateChaiJob(dt);
     this.updateVendorJob(dt);
+    this.updateGoals();
     this.sky.update(dt, this.player.vehicle ? this.player.vehicle.pos : this.player.pos, false);
     this.city.setNight(this.sky.night);
     this.setEnvBand(this.sky.hour);
@@ -27569,6 +27628,7 @@ class Game {
   onStunt(info) {
     if (!info || info.points <= 0) return 0;
     this.stuntScore = (this.stuntScore || 0) + info.points;
+    if (this.goalDone) this.goalDone(2);
     this.stuntBest = Math.max(this.stuntBest || 0, info.points);
     if (this.hud) {
       if (this.hud.toast) {
