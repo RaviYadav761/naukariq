@@ -375,7 +375,7 @@ export function LaunchCardFeatured({ r, label, note }: { r: Row; label?: string;
         />
       ) : null}
       <div className="relative flex items-start gap-4">
-        <Mark40 domain={r.domain} name={r.name} size={54} eager />
+        <Mark40 domain={r.domain} name={r.name} slug={r.slug} size={54} eager />
         <div className="min-w-0">
           <p className="disp truncate text-[20px] tracking-[-0.03em] text-txt group-hover:text-accent">{r.name}</p>
           <p className="mt-0.5 truncate text-[12px] text-dim">{r.domain}</p>

@@ -188,7 +188,7 @@ export default function Home() {
                   <li key={r.slug}>
                     <Link href={`/site/${r.slug}/`} className="group flex items-center gap-3 py-3">
                       <span className="num w-4 shrink-0 text-[11px] text-dim">{i + 1}</span>
-                      <Mark40 domain={r.domain} name={r.name} size={34} />
+                      <Mark40 domain={r.domain} name={r.name} slug={r.slug} size={34} />
                       <span className="min-w-0 flex-1">
                         <span className="break-words text-[13px] font-semibold leading-snug text-txt group-hover:text-accent">{r.name}</span>
                       </span>
@@ -335,7 +335,7 @@ export default function Home() {
                 title={r.name}
                 className="grid place-items-center rounded-[12px] border border-line bg-surf2 p-1.5 transition-transform hover:-translate-y-0.5 hover:border-line2"
               >
-                <Mark40 domain={r.domain} name={r.name} size={30} />
+                <Mark40 domain={r.domain} name={r.name} slug={r.slug} size={30} />
               </Link>
             ))}
           </div>

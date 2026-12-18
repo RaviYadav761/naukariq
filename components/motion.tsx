@@ -106,8 +106,25 @@ export function Stage({ children, className = '' }: { children: React.ReactNode;
 }
 
 /** A favicon that falls back to the launch's first letter, with a skeleton behind it. */
-export function Mark40({ domain, name, size = 40, eager = false }: { domain: string; name: string; size?: number; eager?: boolean }) {
+export function Mark40({
+  domain,
+  name,
+  slug,
+  size = 40,
+  eager = false,
+}: {
+  domain: string;
+  name: string;
+  slug?: string;
+  size?: number;
+  eager?: boolean;
+}) {
   const [failed, setFailed] = useState(false);
+  // A favicon already cached in this build is served from this domain: one cross-origin
+  // request fewer, and the tile paints on the first frame.
+  const remote = `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+  const local = slug ? `/favicons/${slug}.png` : '';
+  const [src, setSrc] = useState(local || remote);
   const letter = (name || '?').trim().charAt(0).toUpperCase();
   return (
     <span
@@ -120,13 +137,16 @@ export function Mark40({ domain, name, size = 40, eager = false }: { domain: str
         // image can finish loading before React attaches the handler, and the tile
         // would then stay blank.
         <img
-          src={`https://www.google.com/s2/favicons?domain=${domain}&sz=64`}
+          src={src}
           alt=""
           width={size}
           height={size}
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
-          onError={() => setFailed(true)}
+          onError={() => {
+            if (src !== remote) setSrc(remote);
+            else setFailed(true);
+          }}
           className="absolute inset-0 h-full w-full object-contain p-[15%]"
         />
       ) : null}
