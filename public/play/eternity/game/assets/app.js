@@ -1,4 +1,4 @@
-/* Project Eternity v0.46.0 build batch-45-46 */
+/* Project Eternity v0.48.0 build batch-47-48 */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -9378,7 +9378,7 @@ window.PE = window.PE || {};
         var txt = mood < 30
           ? (a.short + ' aaj udaas tha - baat adhoori chhod kar chala gaya')
           : (a.short + ' ne tumse baat ki - "' + (PE.util.pick(a.rnd, ['Kaise ho?', 'Aaj kaam par aa rahe ho?', 'Chai pi lo saath me.', 'Kasbe me sab theek?']) || 'Kaise ho?') + '"');
-        if (sim.pushEvent) sim.pushEvent({ kind: 'rishta', text: txt, icon: 'khabar' });
+        if (sim.pushEvent) sim.pushEvent({ kind: 'rishta', text: txt, icon: 'khabar', minor: true });
         out.push({ agent: a, delta: delta });
       }
       return out;
@@ -9778,7 +9778,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.46.0';
+  var VERSION = '0.48.0';
 
   var Save = {
     KEY: 'slot1',
@@ -10535,6 +10535,37 @@ window.PE = window.PE || {};
       if (btn.style.display === 'none') btn.style.display = '';
       if (btn.textContent !== act.label) btn.textContent = act.label;
       btn.disabled = !!act.disabled;
+    },
+
+    // Din 47: aaj kasbe me kya khaas hua - HUD ki chhoti line
+    updateAaj: function () {
+      var chip = $('aajChip');
+      if (!chip) return;
+      var txt = PE.UI && PE.UI.aajLine ? PE.UI.aajLine() : null;
+      if (!txt) { chip.style.display = 'none'; return; }
+      chip.style.display = '';
+      chip.textContent = 'Aaj: ' + txt;
+    },
+
+    // din ke events se sabse khaas baat chuno (chhoti line me)
+    aajLine: function () {
+      var sim = PE.Sim;
+      if (!sim || !sim.log) return null;
+      var day = sim.clock.day, best = null;
+      var w = { event: 9, pehchan: 8, dukaan: 7, kasba: 6, rishta: 5, khabar: 4, money: 3, paisa: 3, bus: 2, player: 1 };
+      for (var i = 0; i < sim.log.length; i++) {
+        var e = sim.log[i];
+        if (!e || e.day !== day || e.minor) continue;
+        var wt = w[e.kind];
+        if (!wt) continue;
+        if (!best || wt > best.w || (wt === best.w && e.t < best.t)) best = { w: wt, t: e.t, text: e.text };
+      }
+      if (!best) return null;
+      var t = String(best.text || '');
+      var who = (PE.Sim && PE.Sim.player) ? PE.Sim.player.name : null;
+      if (who) t = t.split(who + ' ne ').join('').split(who + ' ').join('');
+      if (t.length > 46) t = t.slice(0, 44) + '...';
+      return t;
     },
 
     // Din 44: kasbe ka naam HUD me
@@ -11561,10 +11592,19 @@ window.PE = window.PE || {};
           var st = RS ? RS.labelFor(a) : '?';
           var rel = Math.round(a.rel.player || 0);
           var col = rel >= 41 ? '#58c8a0' : (rel <= -1 ? '#e07a5f' : '#cfd6e0');
-          return '<div class="logrow"><span class="grow">' + U.esc(a.short) + ' <span class="muted">' + U.esc(a.job || '') + '</span></span>' +
-            '<span style="color:' + col + ';font-size:11px">' + U.esc(st) + ' · ' + rel + '</span></div>';
-        }).join('') + '<div class="muted" style="font-size:11px;margin-top:6px">' + U.esc(RS ? RS.line() : '') + '</div>';
+          return '<div class="logrow" data-agent="' + U.esc(a.id) + '" style="cursor:pointer"><span class="grow">' + U.esc(a.short) + ' <span class="muted">' + U.esc(a.job || '') + '</span></span>' +
+            '<span style="color:' + col + ';font-size:11px">' + U.esc(st) + ' · ' + rel + ' ›</span></div>';
+        }).join('') + '<div class="muted" style="font-size:11px;margin-top:6px">Kisi ka naam dabao - uski poori yaad aur hisaab khulega.</div>' +
+          '<div class="muted" style="font-size:11px;margin-top:4px">' + U.esc(RS ? RS.line() : '') + '</div>';
         body.appendChild(rc);
+        body.querySelectorAll('[data-agent]').forEach(function (row) {
+          row.addEventListener('click', function () {
+            var aid = row.getAttribute('data-agent');
+            var hit = null;
+            (PE.Sim.agents || []).forEach(function (x) { if (x.id === aid) hit = x; });
+            if (hit) { self._personFrom = 'rishta'; self.openPerson(hit); }
+          });
+        });
       }
 
       if (which === 'hisaab') {
@@ -12151,8 +12191,9 @@ window.PE = window.PE || {};
       $('panelTitle').textContent = a.name;
       body.innerHTML = '';
       var self = this;
-      var back = el('button', 'btn', '← wapas');
-      back.addEventListener('click', function () { self.openPanel('people'); });
+      var from = this._personFrom || 'people';
+      var back = el('button', 'btn', from === 'rishta' ? '‹ Saare rishte' : '← wapas');
+      back.addEventListener('click', function () { self._personFrom = 'people'; self.openPanel(from); });
       body.appendChild(back);
 
       var c = el('div', 'card');
@@ -12174,8 +12215,9 @@ window.PE = window.PE || {};
       body.appendChild(rel);
 
       var mem = el('div', 'card');
-      var all = a.shortMem.concat(a.longMem).sort(function (x, y) { return y.ts - x.ts; }).slice(0, 10);
-      var html = '<b>Yaadein (' + (a.shortMem.length + a.longMem.length) + ')</b>';
+      var seenM = {};
+      var all = a.shortMem.concat(a.longMem).filter(function (m) { if (seenM[m.id]) return false; seenM[m.id] = 1; return true; }).sort(function (x, y) { return y.ts - x.ts; }).slice(0, 10);
+      var html = '<b>Yaadein (' + all.length + ')</b>';
       if (!all.length) html += '<p class="muted">Koi khaas yaad nahi.</p>';
       all.forEach(function (m) {
         var ago = U.agoLabel(PE.Sim.clock.totalMinutes - m.ts);
@@ -12183,6 +12225,34 @@ window.PE = window.PE || {};
       });
       mem.innerHTML = html;
       body.appendChild(mem);
+
+      // Din 48: logon ka yaad aur hisaab - ye aadmi tumhare baare me kya rakhta hai
+      var HS2 = PE.Hisaab, YS2 = PE.Yaad;
+      var mine = HS2 ? HS2.recent(24).filter(function (r) { return r.agentId === a.id; }).slice(0, 5) : [];
+      var hb = el('div', 'card');
+      hb.innerHTML = '<b>Tumhara hisaab iske saath</b>' +
+        (mine.length ? mine.map(function (r) {
+          return '<div class="logrow"><span class="t">D' + r.day + '</span><span class="grow">' + U.esc(r.text) +
+            (HS2.isTold(r) ? ' <span class="muted">· yaad dila diya</span>' : ' <span class="muted">· abhi nahi uthaya</span>') + '</span></div>';
+        }).join('') : '<p class="muted">Abhi kuch nahi - kuch karo, phir ye yaad rakhega.</p>');
+      body.appendChild(hb);
+
+      var yr = (YS2 && YS2.state && YS2.state.by) ? YS2.state.by[a.id] : null;
+      var helps = yr ? (yr.helps || []).length : 0;
+      var grud = yr ? (yr.grudges || []).length : 0;
+      var day = PE.Sim.clock.day;
+      var dueTxt;
+      if (yr && typeof yr.due === 'number' && yr.due !== null) {
+        dueTxt = yr.due > day ? ('badla ' + (yr.due - day) + ' din me dega') : 'badla aaj ya kal dega';
+      } else if (yr && yr.returnedDay) { dueTxt = 'badla de chuka (Din ' + yr.returnedDay + ')'; }
+      else { dueTxt = 'koi badla baaki nahi'; }
+      var yc = el('div', 'card');
+      yc.innerHTML = '<b>Tumhare baare me kya sochta hai</b>' +
+        '<div class="kv"><span>Madad yaad</span><b>' + helps + '</b></div>' +
+        '<div class="kv"><span>Jhagda yaad</span><b>' + grud + '</b></div>' +
+        '<div class="kv"><span>Badla</span><b>' + U.esc(dueTxt) + '</b></div>' +
+        (helps || grud ? '<div class="muted" style="margin-top:6px">' + U.esc(YS2 ? YS2.greetLine(a, day) || '' : '') + '</div>' : '');
+      body.appendChild(yc);
 
       if (this.nearAgent === a) {
         var talk = el('button', 'btn primary wide', 'Baar baar baat karo');
@@ -12478,6 +12548,7 @@ window.PE = window.PE || {};
       if (PE.Hafta && !PE.Hafta.state.goal) PE.Hafta.startWeek(PE.Sim.clock.day, PE.Sim);   // Din 34: pehle din hi hafta
       if (PE.UI && PE.UI.updateWeek) PE.UI.updateWeek();
       if (PE.UI && PE.UI.updatePehchan) PE.UI.updatePehchan();
+      if (PE.UI && PE.UI.updateAaj) PE.UI.updateAaj();
       PE.Save.saveNow(this, true);
     },
 
@@ -12513,6 +12584,7 @@ window.PE = window.PE || {};
       if (PE.Hafta && !PE.Hafta.state.goal) PE.Hafta.startWeek(PE.Sim.clock.day, PE.Sim);   // Din 34: hafta turant
       if (PE.UI && PE.UI.updateWeek) PE.UI.updateWeek();
       if (PE.UI && PE.UI.updatePehchan) PE.UI.updatePehchan();
+      if (PE.UI && PE.UI.updateAaj) PE.UI.updateAaj();
       PE.UI.toast('Wapas aa gaye, ' + this.player.name + '.', 3000);
       PE.Save.saveNow(this, true);
     },
