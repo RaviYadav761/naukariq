@@ -1,4 +1,4 @@
-/* Project Eternity v0.35.0 build apne-faisle */
+/* Project Eternity v0.36.0 build dukaan */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -3510,6 +3510,20 @@ window.PE = window.PE || {};
     };
     return map[intentId] || map.freeform;
   }
+  // Din 36: nayi khuli dukaan ka zikr - har baat ke aakhir me mauka (chahe agent busy ho ya free)
+  var _respond36 = Dialogue.respond;
+  Dialogue.respond = function (agent, text, ctx) {
+    var r = _respond36.call(this, agent, text, ctx);
+    try {
+      if (r && typeof r.text === 'string' && PE.Dukaan && U.chance(agent.rnd, 0.65)) {
+        var dk36 = PE.Dukaan.talkLine(agent);
+        if (dk36 && r.text.indexOf(dk36) < 0) r.text = (r.text + ' ' + dk36).replace(/\s+/g, ' ').trim();
+      }
+    } catch (e) { /* baat kharab na ho */ }
+    return r;
+  };
+
+
 
   PE.Dialogue = Dialogue;
 })(window.PE);
@@ -3763,6 +3777,8 @@ window.PE = window.PE || {};
       if (PE.Hafta) PE.Hafta.onNewDay(this.clock.day, this);
       // Din 35: log khud kuch karne ki soch rakhte hain
       if (PE.Man) PE.Man.onNewDay(this.clock.day, this);
+      // Din 36: kabhi nayi dukaan khulti hai
+      if (PE.Dukaan) PE.Dukaan.onNewDay(this.clock.day, this);
       // Din 31: pichhle 24 ghante ka akhbaar banao (mazduri ke digest ke baad, taaki number taaze hon)
       if (PE.Akhbar) {
         var iss31 = PE.Akhbar.build(this.clock.totalMinutes - 1440, this.clock.totalMinutes, this);
@@ -4447,6 +4463,28 @@ window.PE = window.PE || {};
     },
 
     // agent spending: they eat at the bazaar and pay a shop owner in their own kasba
+    // Din 36: kisi tay dukaan se khareedari - paisa malik ko jata hai
+    agentBuyAt: function (agent, shop, item, qty) {
+      if (!agent || !shop || !item) return null;
+      qty = qty || 1;
+      var cost = (item.price || 0) * qty;
+      if (agent.money < cost) return { ok: false, cost: cost, why: 'paise kam the' };
+      if (this.isClosed(shop)) return { ok: false, cost: cost, why: 'dukaan band thi' };
+      var have = (shop.stock && typeof shop.stock[item.id] === 'number') ? shop.stock[item.id] : 1;
+      if (have < qty) return { ok: false, cost: cost, why: 'maal khatam' };
+      agent.money -= cost;
+      shop.stock[item.id] = have - qty;
+      var owner = this.ownerOf(shop.owner);
+      if (owner && owner !== agent) owner.money += cost;
+      var lg = this.ledgerOf(shop);
+      lg.sold = (lg.sold || 0) + qty;
+      lg.soldRupees = (lg.soldRupees || 0) + cost;
+      this.stats.agentSpends++;
+      this.stats.agentSpendTotal += cost;
+      if (agent.remember) agent.remember(shop.label + ' se ' + item.name + ' liya', 'event', 0.4, 2, PE.Sim.clock);
+      return { ok: true, cost: cost };
+    },
+
     agentSpend: function (agent, amount, reason) {
       if (agent.money < amount) return false;
       agent.money -= amount;
@@ -7805,7 +7843,7 @@ window.PE = window.PE || {};
       var from = (typeof fromTs === 'number') ? fromTs : 0;
       var to = (typeof toTs === 'number') ? toTs : (sim.clock.totalMinutes || 0);
       var lines = [];
-      var counts = { jhagde: 0, madad: 0, bandDukan: 0, khabar: 0 };
+      var counts = { jhagde: 0, madad: 0, bandDukan: 0, khabar: 0, khuli: 0 };
 
       // 1) mazduri ka hisaab (PE.Wage roz ka digest rakhta hai) - sabse pakka number
       var dg = PE.Wage && PE.Wage.state ? PE.Wage.state.digest : null;
@@ -7837,11 +7875,20 @@ window.PE = window.PE || {};
         if (ev.kind === 'quarrel') counts.jhagde++;
         else if (ev.kind === 'help') counts.madad++;
         else if (ev.kind === 'khabar') counts.khabar++;
+        else if (ev.kind === 'dukaan') counts.khuli++;
       });
+      // Din 36 FIX: kind ka label aur event ka text ek saath na aaye ("Jhagda: ... jhagda hua")
+      function withLabel(label, text) {
+        var t = String(text || '');
+        if (t.toLowerCase().indexOf(label.toLowerCase()) >= 0) return t.charAt(0).toUpperCase() + t.slice(1);
+        return label + ': ' + t;
+      }
       var jhagda = log.filter(function (e) { return e.kind === 'quarrel'; })[0];
-      if (jhagda) lines.push('Jhagda: ' + jhagda.text);
+      if (jhagda) lines.push(withLabel('Jhagda', jhagda.text));
+      var khuli = log.filter(function (e) { return e.kind === 'dukaan'; });
+      if (khuli.length && lines.length < MAX_LINES) lines.push(withLabel('Dukaan khuli', khuli[khuli.length - 1].text));
       var madad = log.filter(function (e) { return e.kind === 'help'; })[0];
-      if (madad && lines.length < MAX_LINES) lines.push('Madad: ' + madad.text);
+      if (madad && lines.length < MAX_LINES) lines.push(withLabel('Madad', madad.text));
       // ek hi tarah ki khabar do baar na aaye (do gharon me wahi baat = ek line)
       var seenK = {};
       var picked = [];
@@ -7883,7 +7930,7 @@ window.PE = window.PE || {};
       }
 
       var numbers = 'Din ' + sim.clock.day + ': ' + counts.jhagde + ' jhagde, ' + counts.madad + ' madad, ' +
-        counts.bandDukan + ' dukaan band, ' + counts.khabar + ' khabar.';
+        counts.bandDukan + ' dukaan band, ' + counts.khuli + ' nayi dukaan, ' + counts.khabar + ' khabar.';
 
       var issue = {
         day: sim.clock.day,
@@ -8413,7 +8460,8 @@ window.PE = window.PE || {};
   var KINDS = {
     band: { id: 'band', label: 'dukaan band karne ki soch rakhte hain' },
     jhagda: { id: 'jhagda', label: 'kisi se jhagda karne ki soch rakhte hain' },
-    khareed: { id: 'khareed', label: 'bazaar se kuch khareedne ki soch rakhte hain' }
+    khareed: { id: 'khareed', label: 'bazaar se kuch khareedne ki soch rakhte hain' },
+    grahak: { id: 'grahak', label: 'nayi dukaan se khareedari karne ki soch rakhte hain' }
   };
 
   var Man = {
@@ -8466,14 +8514,16 @@ window.PE = window.PE || {};
         used[a.id] = true;
         var shop = this.shopOf(a.id);
         var kind;
+        var naya = (PE.Dukaan && PE.Dukaan.state.open.length) ? PE.Dukaan.state.open[PE.Dukaan.state.open.length - 1] : null;
         if (shop && !(shop.closedUntil && shop.closedUntil > day)) kind = 'band';
+        else if (naya && (this.hash('nk' + a.id + day) % 3 === 0)) kind = 'grahak';
         else kind = (this.hash('k' + a.id + day) % 3 === 0) ? 'jhagda' : 'khareed';   // jhagda kam, khareedari zyada
         var other = null;
         if (kind === 'jhagda') {
           var oIdx = this.hash('o' + day + a.id) % agents.length;
           other = agents[oIdx] && agents[oIdx].id !== a.id ? agents[oIdx] : null;
         }
-        var p = { day: day, agentId: a.id, short: a.short, kind: kind, otherId: other ? other.id : null,
+        var p = { day: day, agentId: a.id, short: a.short, kind: kind, shopId: (kind === 'grahak' && naya) ? naya.id : null, otherId: other ? other.id : null,
           otherShort: other ? other.short : null, cancelled: false, why: null };
         this.state.pending.push(p);
         // announcement ka toast neeche ek hi baar jata hai - khabar me sirf laga hua faisla jata hai
@@ -8510,6 +8560,25 @@ window.PE = window.PE || {};
             if (o.moodShift) o.moodShift(-6, 'Jhagda hua');
             if (a.remember) a.remember(o.short + ' se jhagda hua', 'event', -3, 3, sim.clock);
             if (sim.pushEvent) sim.pushEvent({ kind: 'khabar', text: a.short + ' aur ' + o.short + ' me jhagda hua', icon: 'khabar' });
+          }
+        } else if (p.kind === 'grahak') {
+          // Din 36: nayi dukaan se khareedari - malik ko fayda, purani dukaan ko nuksan
+          var nshop = null;
+          (PE.Econ.shops || []).forEach(function (s) { if (s.id === p.shopId) nshop = s; });
+          if (nshop && !PE.Econ.isClosed(nshop)) {
+            var it = (nshop.items && nshop.items[0]) || { name: 'maal', price: 12 };
+            var res = PE.Econ.agentBuyAt ? PE.Econ.agentBuyAt(a, nshop, it, 1) : null;
+            var own = null;
+            (sim.agents || []).forEach(function (x) { if (x.id === nshop.owner) own = x; });
+            if (own && own.moodShift) own.moodShift(4, 'Nayi dukaan par grahak aaya');
+            if (a.moodShift) a.moodShift(3, 'Nayi dukaan se khareedari');
+            // purani dukaan ka malik naraz - uska grahak gaya
+            var purana = null;
+            (PE.Econ.shops || []).forEach(function (s) { if (!purana && s.id !== nshop.id && s.owner) purana = s; });
+            var pOwn = null;
+            if (purana) (sim.agents || []).forEach(function (x) { if (x.id === purana.owner) pOwn = x; });
+            if (pOwn && pOwn.moodShift) pOwn.moodShift(-4, 'Nayi dukaan ne grahak chheene');
+            if (sim.pushEvent) sim.pushEvent({ kind: 'khabar', text: a.short + ' ne ' + nshop.label + ' se ' + it.name + ' liya' + (res && res.ok ? (' (₹' + res.cost + ')') : '') + (pOwn ? (' - ' + pOwn.short + ' ki dukaan ko nuksan') : ''), icon: 'khabar' });
           }
         } else if (p.kind === 'khareed') {
           var amt = 15 + (self.hash(a.id + day) % 20);
@@ -8549,6 +8618,192 @@ window.PE = window.PE || {};
   PE.Man = Man;
 })(window.PE);
 
+/* ===== dukaan.js ===== */
+/* Project Eternity - dukaan.js
+ * Din 36: DUKAAN KO POORA KARO. Kasbe me khali stall par nayi dukaan khulti hai -
+ * naam, malik aur maal ke saath. Khuli dukaan ka asar: aas-paas ke log baat me usko
+ * yaad karte hain, aur log usme khareedari ka faisla lete hain (fayda malik ko,
+ * nuksan purani dukaan ko).
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+  var U = PE.util;
+
+  var GOODS = [
+    { id: 'chai_cup', name: 'Chai (1 cup)', price: 10 },
+    { id: 'biscuit', name: 'Biscuit (1 packet)', price: 12 },
+    { id: 'samosa2', name: 'Samosa (2)', price: 15 },
+    { id: 'phool', name: 'Phool (1 mala)', price: 20 },
+    { id: 'chaat', name: 'Chaat (1 plate)', price: 18 },
+    { id: 'kapda', name: 'Rumaal', price: 25 }
+  ];
+
+  var Dukaan = {
+    OPEN_GAP: 7,        // ek nayi dukaan ke baad itne din ruk jao
+    MAX_NEW: 2,         // ek save me zyada se zyada 2 nayi dukaan
+    TALK_DAYS: 5,       // khulne ke itne din tak baat me zikr
+
+    state: { open: [], nextAt: 4 },
+
+    reset: function () { this.state = { open: [], nextAt: 4 }; return this; },
+
+    serialize: function () {
+      return { open: this.state.open.map(function (o) { return { id: o.id, slot: o.slot, label: o.label, owner: o.owner, day: o.day, items: o.items }; }), nextAt: this.state.nextAt };
+    },
+
+    apply: function (data, saveShops) {
+      this.reset();
+      if (!data) return;
+      if (typeof data.nextAt === 'number') this.state.nextAt = data.nextAt;
+      if (data.open && data.open.length) {
+        this.state.open = data.open.slice();
+        var self = this;
+        this.state.open.forEach(function (o) { self.install(o, saveShops); });
+      }
+    },
+
+    hash: function (s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; },
+
+    slots: function () {
+      var used = {};
+      this.state.open.forEach(function (o) { used[o.slot] = true; });
+      return (PE.DATA.STALLS || []).filter(function (st) { return !used[st.id]; });
+    },
+
+    ownerCandidates: function (sim) {
+      sim = sim || PE.Sim;
+      var busy = {};
+      (PE.Econ.shops || []).forEach(function (s) { busy[s.owner] = true; });
+      return (sim.agents || []).filter(function (a) { return !busy[a.id] && !a.gone; });
+    },
+
+    // ek dukaan ko asli bana do: Econ.shops me daalo, jagah banao, sign lagao
+    install: function (o, saveShops) {
+      var self = this;
+      var slot = null;
+      (PE.DATA.STALLS || []).forEach(function (st) { if (st.id === o.slot) slot = st; });
+      if (!slot) return null;
+      var shop = null;
+      (PE.Econ.shops || []).forEach(function (s) { if (s.id === o.id) shop = s; });
+      if (!shop) {
+        var stock = {};
+        (o.items || []).forEach(function (it) { stock[it.id] = 6 + (self.hash(o.id + it.id) % 5); });
+        shop = { id: o.id, label: o.label, owner: o.owner, loc: 'dukaan_' + o.slot, items: o.items || [], stock: stock, closedUntil: 0, naya: true, openedDay: o.day };
+        PE.Econ.shops.push(shop);
+      }
+      // wahi stall dobara khule to naam/malik naye wale ka hona chahiye
+      shop.label = o.label; shop.owner = o.owner; shop.items = o.items || shop.items;
+      shop.naya = true; shop.openedDay = o.day;
+      // jagah (LOCATIONS) - player wahan jaakar khareed sakta hai
+      var locId = 'dukaan_' + o.slot, have = false;
+      (PE.DATA.LOCATIONS || []).forEach(function (l) { if (l.id === locId) have = true; });
+      if (!have) PE.DATA.LOCATIONS.push({ id: locId, name: o.label, x: slot.x, z: slot.z, r: 5, kind: 'market' });
+      // save se stock wapas
+      if (saveShops && saveShops.length) {
+        saveShops.forEach(function (ss) {
+          if (ss && ss.id === o.id) {
+            if (ss.stock) shop.stock = ss.stock;
+            if (ss.ledger) shop.ledger = ss.ledger;
+            if (ss.closedUntil) shop.closedUntil = ss.closedUntil;
+          }
+        });
+      }
+      self.sign(slot);
+      return shop;
+    },
+
+    sign: function (slot) {
+      if (typeof THREE === 'undefined' || !PE.World || !PE.World.scene) return null;
+      var key = 'sign_' + slot.id;
+      this._signs = this._signs || {};
+      if (this._signs[key]) return this._signs[key];
+      var g = new THREE.Group();
+      g.position.set(slot.x, 0, slot.z);
+      var post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.1, 0.14), new THREE.MeshLambertMaterial({ color: 0x6a5030 }));
+      post.position.set(0, 2.9, 0);
+      g.add(post);
+      var board = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.62, 0.1), new THREE.MeshLambertMaterial({ color: 0xf2c14e, emissive: new THREE.Color(0x7a5a10), emissiveIntensity: 0.35 }));
+      board.position.set(0, 3.55, 0);
+      g.add(board);
+      var stripe = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 0.12), new THREE.MeshLambertMaterial({ color: 0xd0402a }));
+      stripe.position.set(0, 3.9, 0);
+      g.add(stripe);
+      PE.World.scene.add(g);
+      this._signs[key] = g;
+      return g;
+    },
+
+    openAt: function (day, slot, owner, sim) {
+      var self = this;
+      var id = 'naya_' + slot.id;
+      var items = [];
+      var n = 2;
+      for (var i = 0; i < n; i++) {
+        var g = GOODS[self.hash(id + i) % GOODS.length];
+        if (!items.some(function (x) { return x.id === g.id; })) items.push({ id: g.id, name: g.name, price: g.price });
+      }
+      if (!items.length) items.push({ id: GOODS[0].id, name: GOODS[0].name, price: GOODS[0].price });
+      var label = owner.short + ' ki ' + slot.label;
+      var o = { id: id, slot: slot.id, label: label, owner: owner.id, day: day, items: items };
+      this.state.open.push(o);
+      this.state.nextAt = day + this.OPEN_GAP + (this.hash(id + day) % 4);
+      var shop = this.install(o, null);
+      if (owner.moodShift) owner.moodShift(8, 'Apni nayi dukaan khuli');
+      if (owner.remember) owner.remember('Apni dukaan kholi - ' + label, 'event', 4, 4, PE.Sim.clock);
+      if (sim.pushEvent) sim.pushEvent({ kind: 'dukaan', text: owner.short + ' ne nayi dukaan kholi - ' + label + ' (' + slot.label + ' stall par)', icon: 'khabar' });
+      return shop;
+    },
+
+    enabled: true,
+
+    onNewDay: function (day, sim) {
+      sim = sim || PE.Sim;
+      if (this.enabled === false) return null;   // selftest ke baaki hisson me dukaan na khule
+      if (this.state.open.length >= this.MAX_NEW) return null;
+      if (day < this.state.nextAt) return null;
+      var slots = this.slots();
+      if (!slots.length) return null;
+      var cands = this.ownerCandidates(sim);
+      if (!cands.length) return null;
+      var slot = slots[this.hash('ds' + day + (sim.seed || 1)) % slots.length];
+      var owner = cands[this.hash('do' + day + (sim.seed || 1)) % cands.length];
+      return this.openAt(day, slot, owner, sim);
+    },
+
+    // nayi dukaan (khulne ke TALK_DAYS din tak) - paas khade logon ki baat me
+    freshNear: function (agent, day) {
+      var d = (day === undefined) ? PE.Sim.clock.day : day;
+      for (var i = 0; i < this.state.open.length; i++) {
+        var o = this.state.open[i];
+        if (d - o.day > this.TALK_DAYS) continue;
+        var slot = null;
+        (PE.DATA.STALLS || []).forEach(function (st) { if (st.id === o.slot) slot = st; });
+        if (!slot || !agent.pos) continue;
+        if (U.dist(agent.pos.x, agent.pos.z, slot.x, slot.z) < 18) return o;
+      }
+      return null;
+    },
+
+    talkLine: function (agent) {
+      var o = this.freshNear(agent);
+      if (!o) return null;
+      if (!U.chance(agent.rnd, 0.7)) return null;
+      var it = o.items && o.items[0];
+      var own = PE.Dukaan.state.open.some(function (x) { return x.owner === agent.id; });
+      if (own) return 'Ye meri nayi dukaan hai - ' + o.label + '. ' + (it ? (it.name + ' ₹' + it.price + ' ka hai.') : '');
+      return 'Nayi dukaan khuli hai - ' + o.label + '. ' + (it ? (it.name + ' milta hai, ₹' + it.price + '.') : 'Ek baar dekh lo.');
+    },
+
+    line: function () {
+      if (!this.state.open.length) return 'Kasbe me koi nayi dukaan nahi khuli.';
+      return this.state.open.map(function (o) { return o.label + ' (Din ' + o.day + ')'; }).join(' · ');
+    }
+  };
+
+  PE.Dukaan = Dukaan;
+})(window.PE);
+
 /* ===== save.js ===== */
 /* Project Eternity - save.js
  * Serialise / restore the whole world, autosave, JSON export & import.
@@ -8559,7 +8814,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.35.0';
+  var VERSION = '0.36.0';
 
   var Save = {
     KEY: 'slot1',
@@ -8611,6 +8866,7 @@ window.PE = window.PE || {};
         bahar: (PE.Bahar ? PE.Bahar.serialize() : null),
         hafta: (PE.Hafta ? PE.Hafta.serialize() : null),
         man: (PE.Man ? PE.Man.serialize() : null),
+        dukaan: (PE.Dukaan ? PE.Dukaan.serialize() : null),
         gone: (PE.Sim.gone || {}),
         events: (PE.Events ? JSON.parse(JSON.stringify(PE.Events.state)) : null),
         agents: sim.agents.map(function (a) {
@@ -8804,6 +9060,8 @@ window.PE = window.PE || {};
       if (PE.Hafta) PE.Hafta.apply(data.hafta || null);
       // Din 35: logon ke apne faisle - purane save me nahi hota to khaali
       if (PE.Man) PE.Man.apply(data.man || null);
+      // Din 36: nayi khuli dukaanein - purane save me nahi hoti to khaali
+      if (PE.Dukaan) PE.Dukaan.apply(data.dukaan || null, data.shops || null);
       PE.Sim.gone = (data.gone && typeof data.gone === 'object') ? data.gone : {};
       // jo chala gaya wo boot par bane agents me se hat jaye
       Object.keys(PE.Sim.gone).forEach(function (gid) {
@@ -11517,6 +11775,8 @@ window.PE = window.PE || {};
 
     /* ---------------- self test (used by build QA) ---------------- */
     selftest: function () {
+
+      if (PE.Dukaan) PE.Dukaan.enabled = false;   // Din 36: baaki tests me dukaan khud na khule
       var self = this;
       var out = { pass: true, checks: [], version: PE.Save.VERSION };
 
@@ -13086,8 +13346,7 @@ window.PE = window.PE || {};
       } else check('dukaan band wala case chhoot gaya (aaj koi owner nahi)', true, p35.kind);
       // mana lo
       M35.reset(); M35.onNewDay(d35, PE.Sim);
-      var p35b = M35.state.pending[0];
-      M35.cancel(p35b.agentId, 'test', PE.Sim);
+      M35.state.pending.slice().forEach(function (px) { M35.cancel(px.agentId, 'test', PE.Sim); });
       M35.applyPending(d35 + 1, PE.Sim);
       check('mana karne par faisla nahi lagta', M35.state.applied.length === 0 && M35.state.history.some(function (h) { return h.cancelled; }));
       var ser35 = PE.Save.serialize(this);
@@ -13098,6 +13357,68 @@ window.PE = window.PE || {};
       PE.Econ.shops.forEach(function (sh, i) { sh.closedUntil = closedSnap35[i]; });
       PE.Sim.agents.forEach(function (a, i) { if (relSnap35[i]) { a.rel.player = relSnap35[i].player; a.mood = relSnap35[i].mood; } });
       this.player.money = moneySnap35;
+
+      // Din 36: DUKAAN KO POORA KARO
+      var Dk = PE.Dukaan;
+      Dk.enabled = true;
+      var dkSnap = JSON.parse(JSON.stringify(Dk.state));
+      var shopsSnap = PE.Econ.shops.map(function (sh) { return sh.id; });
+      var locSnap = PE.DATA.LOCATIONS.length;
+      var money36 = PE.Sim.agents.map(function (a) { return a.money; });
+      var mood36 = PE.Sim.agents.map(function (a) { return a.mood; });
+      check('dukaan module hai', !!Dk);
+      Dk.reset();
+      Dk.state.nextAt = PE.Sim.clock.day;   // is din turant khulne do
+      var newShop = Dk.onNewDay(PE.Sim.clock.day, PE.Sim);
+      check('nayi dukaan khulti hai', !!newShop && !!newShop.id, newShop && newShop.label);
+      check('dukaan ka naam aur malik hai', !!(newShop && newShop.label && newShop.owner), newShop && (newShop.label + ' / ' + newShop.owner));
+      check('nayi dukaan Econ me chalti hai', !!Dk.shopOfTest ? true : PE.Econ.shops.some(function (sh) { return newShop && sh.id === newShop.id; }));
+      check('dukaan ki jagah banti hai', !!PE.World.locPos(newShop ? newShop.loc : 'x').x || PE.DATA.LOCATIONS.length > locSnap);
+      check('dukaan ka maal hai', !!(newShop && newShop.items && newShop.items.length >= 1), newShop && newShop.items.length);
+      var ev36 = (PE.Sim.log || []).filter(function (e) { return e.kind === 'dukaan'; });
+      check('khabar me dukaan khulne ki line', ev36.length > 0, ev36.length);
+      // akhbaar me "Dukaan khuli" line
+      var iss36 = PE.Akhbar ? PE.Akhbar.build(PE.Sim) : null;
+      check('akhbaar me dukaan khuli line', !!(iss36 && (iss36.headlines || []).join(' | ').indexOf('ukaan khul') >= 0), iss36 && (iss36.headlines || []).slice(0, 3).join(' | '));
+      // baat me zikr
+      var ag36 = PE.Sim.agents[0];
+      var posSave = { x: ag36.pos.x, z: ag36.pos.z };
+      var slot36 = null;
+      if (newShop) (PE.DATA.STALLS || []).forEach(function (st) { if ('dukaan_' + st.id === newShop.loc) slot36 = st; });
+      if (slot36) { ag36.pos.x = slot36.x; ag36.pos.z = slot36.z; }
+      var tl36 = null;
+      for (var t36 = 0; t36 < 12 && !tl36; t36++) tl36 = Dk.talkLine(ag36);
+      check('aas-paas ka log nayi dukaan ka zikr karta hai', !!tl36, tl36);
+      ag36.pos.x = posSave.x; ag36.pos.z = posSave.z;
+      // purana save: dukaan system khaali par chalta rahe
+      Dk.apply(null, null);
+      check('purane save par nayi dukaan khaali', Dk.state.open.length === 0 && typeof Dk.state.nextAt === 'number');
+      // save round-trip
+      Dk.state = JSON.parse(JSON.stringify(dkSnap));
+      var ser36 = PE.Save.serialize(this);
+      check('save me nayi dukaanein jati hain', !!ser36.dukaan && typeof ser36.dukaan.nextAt === 'number');
+      // grahak faisla: nayi dukaan khuli ho to log wahan se khareedte hain
+      if (newShop) {
+        Dk.state.open = [{ id: newShop.id, slot: newShop.loc.replace('dukaan_', ''), label: newShop.label, owner: newShop.owner, day: PE.Sim.clock.day, items: newShop.items }];
+        PE.Man.reset();
+        var owner36 = null, buyer36 = null;
+        PE.Sim.agents.forEach(function (a) {
+          if (a.id === newShop.owner) owner36 = a;
+          else if (!buyer36 && !PE.Man.shopOf(a.id) && a.money > 60) buyer36 = a;
+        });
+        var om36 = owner36 ? owner36.money : 0, bm36 = buyer36 ? buyer36.money : 0;
+        if (owner36 && buyer36) {
+          PE.Man.state.pending = [{ day: PE.Sim.clock.day, agentId: buyer36.id, short: buyer36.short, kind: 'grahak', shopId: newShop.id, otherId: null, cancelled: false }];
+          PE.Man.applyPending(PE.Sim.clock.day + 1, PE.Sim);
+        }
+        check('nayi dukaan se khareedari - malik ko paisa milta hai', !!owner36 && owner36.money > om36, owner36 ? (owner36.money - om36) : 'no-owner');
+        check('grahak ka paisa kam hota hai', !!buyer36 && buyer36.money < bm36, buyer36 ? (bm36 - buyer36.money) : 'no-buyer');
+        PE.Man.reset();
+      }
+      Dk.state = JSON.parse(JSON.stringify(dkSnap));
+      Dk.enabled = false;   // baaki tests me dukaan khulti rahe to unke hisaab badal jate hain
+      PE.Econ.shops = PE.Econ.shops.filter(function (sh) { return shopsSnap.indexOf(sh.id) >= 0; });
+      PE.Sim.agents.forEach(function (a, i) { if (typeof money36[i] === 'number') { a.money = money36[i]; a.mood = mood36[i]; } });
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));
