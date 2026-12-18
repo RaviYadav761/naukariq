@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ORDER, ROWS, prettyDate } from '@/lib/data';
 import { Crumbs, Eyebrow, H1, Lede, Note, RowList, Shell } from '@/components/ui';
+import SourceFilter from '@/components/SourceFilter';
 
 // The launch index: page 1 lives at /site/, later pages at /site/page/<n>/.
 // It exists so every launch page has a hub that links to it, including the
@@ -15,6 +16,8 @@ export function pageHref(page: number): string {
 export default function LaunchIndex({ page }: { page: number }) {
   const start = (page - 1) * PER_PAGE;
   const items = ORDER.slice(start, start + PER_PAGE);
+  const counts: Record<string, number> = {};
+  for (const r of items) counts[r.source] = (counts[r.source] || 0) + 1;
   const first = start + 1;
   const last = start + items.length;
   return (
@@ -28,9 +31,11 @@ export default function LaunchIndex({ page }: { page: number }) {
         score, launch date and domain rank where it has one.
       </Lede>
       <p className="mt-3 text-[12px] text-dim">Showing {items.length} of {ORDER.length} launches</p>
-      <div className="mt-4">
-        <RowList items={items} />
-      </div>
+      <SourceFilter counts={counts}>
+        <div className="mt-4">
+          <RowList items={items} />
+        </div>
+      </SourceFilter>
       {PAGE_COUNT > 1 ? (
         <nav aria-label="Launch index pages" className="mt-5 flex flex-wrap items-center gap-1.5">
           {page > 1 ? (

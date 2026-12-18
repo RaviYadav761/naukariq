@@ -9,6 +9,7 @@ const CATS = [
   ['video', 'Video'],
   ['productivity', 'Productivity'],
   ['security', 'Security'],
+  ['hardware', 'Hardware & robotics'],
   ['other', 'Other'],
 ];
 

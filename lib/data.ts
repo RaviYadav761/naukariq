@@ -69,6 +69,7 @@ export const CATS: [string, string][] = [
   ['video', 'Video'],
   ['productivity', 'Productivity'],
   ['security', 'Security'],
+  ['hardware', 'Hardware & robotics'],
   ['other', 'Other'],
 ];
 export const CATNAME: Record<string, string> = Object.fromEntries(CATS);
@@ -244,6 +245,24 @@ function loadDescOverrides(): Record<string, string> {
 }
 const DESC_OVERRIDES = loadDescOverrides();
 
+// Hand-written category overrides, keyed by domain. A launch filed under the wrong
+// category is a data fix, not a scrape problem, so it lives here and survives a re-scrape.
+function loadCategoryOverrides(): Record<string, string> {
+  for (const dir of ['data', 'site', '.']) {
+    const file = path.join(process.cwd(), dir, 'overrides.json');
+    if (!fs.existsSync(file)) continue;
+    try {
+      const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const c = raw && raw.categories;
+      if (c && typeof c === 'object') return c as Record<string, string>;
+    } catch {
+      // fall through to the next location
+    }
+  }
+  return {};
+}
+const CATEGORY_OVERRIDES = loadCategoryOverrides();
+
 // Longer, hand-written bodies for launch pages, keyed by slug. Applied at build
 // time so a re-scrape of the source data cannot wipe them.
 type BodyEntry = { content: string; related?: { name: string; slug: string }[] };
@@ -317,8 +336,10 @@ export const ROWS: Row[] = [...(DATA.rows as Row[]), ...MANUAL_ROWS].map((r) => 
   used.set(s, r.domain);
   const curated = DESC_OVERRIDES[s];
   const body = BODY_OVERRIDES[s];
+  const catOverride = CATEGORY_OVERRIDES[String(r.domain)];
   return {
     ...r,
+    category: catOverride && CATNAME[catOverride] ? catOverride : r.category,
     name: plainText(r.name),
     slug: s,
     trank: 0,

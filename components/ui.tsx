@@ -219,7 +219,7 @@ export function Foot() {
             <ul className="mt-3 space-y-[7px]">
               {col.links.map(([href, label]) => (
                 <li key={`${href}-${label}`}>
-                  <Link href={href} className="link-u text-[12.5px] text-mut hover:text-txt">
+                  <Link href={href} className="link-u inline-block py-1.5 text-[12.5px] text-mut hover:text-txt">
                     {label}
                   </Link>
                 </li>
@@ -268,6 +268,7 @@ export function LaunchCard({ r }: { r: Row }) {
   return (
     <Link
       href={`/site/${r.slug}/`}
+      data-source={r.source}
       className="lift group flex min-w-0 flex-col gap-3 overflow-hidden rounded-[12px] border border-line bg-surf2 p-4"
     >
       {r.hasShot ? (
@@ -342,6 +343,7 @@ export function LaunchCardFeatured({ r, label, note }: { r: Row; label?: string;
   const pct = Math.min(100, Math.max(4, Math.round(r.score || 0)));
   return (
     <Link
+      data-source={r.source}
       href={`/site/${r.slug}/`}
       className="lift group relative flex h-full flex-col gap-4 overflow-hidden surface p-6"
     >
