@@ -156,7 +156,7 @@
   <div class="hero">
     <div class="play">
       <h1>Worm Arena - Eat, Grow, Do Not Crash</h1>
-      <p class="tagline">Six worms, one arena, and only one of you comes out longer.</p>
+      <p class="tagline">Slither style: six worms, one arena, and only one of you comes out longer.</p>
 
       <div class="hud">
         <div class="stat"><div class="k">Length</div><div class="v" id="len">10</div></div>
@@ -363,12 +363,17 @@
     if (nx < 0) nx += W; if (nx > W) nx -= W;
     if (ny < 0) ny += H; if (ny > H) ny -= H;
 
-    for (var s = w.segs.length - 1; s > 0; s--){
-      w.segs[s].x = w.segs[s - 1].x;
-      w.segs[s].y = w.segs[s - 1].y;
-    }
     w.segs[0].x = nx;
     w.segs[0].y = ny;
+    for (var s = 1; s < w.segs.length; s++){
+      var pdx = w.segs[s - 1].x - w.segs[s].x;
+      var pdy = w.segs[s - 1].y - w.segs[s].y;
+      var dist = Math.hypot(pdx, pdy) || 1;
+      if (dist > SEG){
+        w.segs[s].x += pdx / dist * (dist - SEG);
+        w.segs[s].y += pdy / dist * (dist - SEG);
+      }
+    }
   }
 
   function wormLength(w){ return w.segs.length; }

@@ -13,7 +13,7 @@
    "logo": "/games/slither/logo.svg",
    "screenshot": "/games/slither/screenshot-1.webp",
    "metaFile": "slither/metadata.json",
-   "tagline": "Six worms, one arena, and only one of you comes out longer."
+   "tagline": "Slither style: six worms, one arena, and only one of you comes out longer."
   },
   {
    "slug": "hillclimb",
@@ -90,7 +90,7 @@
    "logo": "/games/marblechain/logo.svg",
    "screenshot": "/games/marblechain/screenshot-1.webp",
    "metaFile": "marblechain/metadata.json",
-   "tagline": "Fire marbles into the chain and clear three of a colour."
+   "tagline": "Zuma style: fire marbles into the chain and clear three of a colour."
   },
   {
    "slug": "cubedash",
