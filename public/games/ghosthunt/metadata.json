@@ -1,0 +1,52 @@
+{
+  "name": "Ghost Hunt",
+  "category": "Horror",
+  "title": "Ghost Hunt - Free Horror Search Game, Find It Before It Finds You",
+  "h1": "Ghost Hunt - Twenty Searches, One Ghost",
+  "tagline": "Search the rooms. The detector tells you how close it is.",
+  "metaDescription": "Play Ghost Hunt free online, a horror search game. Twenty searches, a six by six building, and one ghost that moves every time you miss. The detector tells you hot or cold. Find it before the searches run out. भूत खोज गेम मुफ़्त खेलें।",
+  "keywords": [
+    "horror game",
+    "ghost game",
+    "search game",
+    "scary game",
+    "detective game",
+    "free horror game",
+    "भूत गेम",
+    "डरावना गेम"
+  ],
+  "related": [
+    "nightwatch",
+    "darkcorridor",
+    "seance"
+  ],
+  "controls": {
+    "mobile": "Tap a room to search it.",
+    "desktop": "Click a room.",
+    "keyboard": "Arrow keys move, Enter searches, R restarts."
+  },
+  "howToPlay": [
+    "The building is a six by six grid of rooms.",
+    "The ghost is in one of them and it moves every time you miss.",
+    "Tap a room to search it. If the ghost is there, you catch it.",
+    "The detector tells you how close it was: hot, warm or cold.",
+    "You have twenty searches. Run out and it gets away."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "ghosthunt.best"
+  },
+  "features": [
+    "36 rooms and one moving ghost",
+    "hot and cold detector readings",
+    "twenty searches per hunt",
+    "searched rooms stay marked",
+    "best hunt saved"
+  ],
+  "slug": "ghosthunt",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Space Station",
+  "category": "Idle",
+  "title": "Space Station - Free Idle Clicker Game, Build a Station",
+  "h1": "Space Station - Power It, Grow It, Keep It Alive",
+  "tagline": "Generate power, buy modules, and keep life support running.",
+  "metaDescription": "Play Space Station free online, an idle clicker game. Generate power by hand, spend it on solar panels and reactors, and keep life support running as the drain grows. Progress saves on your device. स्पेस स्टेशन मुफ़्त खेलें।",
+  "keywords": [
+    "idle game",
+    "clicker game",
+    "space game",
+    "idle space",
+    "incremental game",
+    "free idle game",
+    "स्पेस गेम",
+    "क्लिकर गेम"
+  ],
+  "related": [
+    "pizzaempire",
+    "goldmine",
+    "dragonfarm"
+  ],
+  "controls": {
+    "mobile": "Tap the core to generate power, tap a module to buy it.",
+    "desktop": "Click the core and the modules.",
+    "keyboard": "Space generates, 1 to 8 buy a module, R resets."
+  },
+  "howToPlay": [
+    "Tap the core to generate power.",
+    "Spend power on modules: solar panels, reactors and batteries all add income.",
+    "Every fifteen seconds life support takes a share of your power.",
+    "Solar flares double everything for a few seconds. Watch for them.",
+    "Your station is saved in this browser."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "spacestation.best"
+  },
+  "features": [
+    "tap power generation",
+    "life support drains a share every 15 seconds",
+    "solar flare bonus",
+    "eight modules that stack",
+    "progress saves between visits"
+  ],
+  "slug": "spacestation",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -17,6 +17,16 @@ Newest game is first in the hub, in `games.json` and in the table below.
 
 | Game | Slug | Category | Hook |
 |---|---|---|---|
+| Dark Corridor | `darkcorridor` | Horror | You can only see a few steps ahead, and something else is in here. |
+| Stare | `stare` | Horror | They freeze while you watch. The moment you walk, they come. |
+| Night Watch | `nightwatch` | Horror | Watch the rooms, close the door, and do not run out of power. |
+| Ghost Hunt | `ghosthunt` | Horror | Search the rooms. The detector tells you how close it is. |
+| Seance | `seance` | Horror | The board shows a word. Spell it on the letters before the presence fills. |
+| Pizza Empire | `pizzaempire` | Idle | Tap the oven, buy chefs, and watch the pizzas pile up. |
+| Gold Mine | `goldmine` | Idle | Hit the rock, buy the drills, and let the mine work for you. |
+| Space Station | `spacestation` | Idle | Generate power, buy modules, and keep life support running. |
+| Fish Tank | `fishtank` | Idle | Buy fish, feed them, and let the tank earn while you watch. |
+| Dragon Farm | `dragonfarm` | Idle | Eggs appear, dragons hatch, and the hoard grows while you wait. |
 | Cell Arena | `cellarena` | Arcade | Steer your cell, swallow anything smaller, run from anything bigger. |
 | Cave Flyer | `helicopter` | Arcade | One button, a helicopter, and a cave that never stops coming. |
 | Boxing | `boxing` | Sports | Read the wind up, block the punch, counter with your own. |

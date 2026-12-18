@@ -1,0 +1,52 @@
+{
+  "name": "Seance",
+  "category": "Horror",
+  "title": "Seance - Free Horror Word Game, Spell What the Spirit Says",
+  "h1": "Seance - Spell It Back Before It Notices",
+  "tagline": "The board shows a word. Spell it on the letters before the presence fills.",
+  "metaDescription": "Play Seance free online, a horror word game. A word appears on the spirit board for a moment, then you have to spell it back by tapping letters. Every mistake brings the presence closer. मुफ़्त डरावना वर्ड गेम।",
+  "keywords": [
+    "horror game",
+    "word game",
+    "seance game",
+    "spirit board",
+    "scary word game",
+    "free horror game",
+    "सियांस",
+    "डरावना वर्ड गेम"
+  ],
+  "related": [
+    "ghosthunt",
+    "nightwatch",
+    "stare"
+  ],
+  "controls": {
+    "mobile": "Tap the letters in order.",
+    "desktop": "Click the letters, or type them.",
+    "keyboard": "Type the letters, Backspace deletes, R restarts."
+  },
+  "howToPlay": [
+    "A word appears on the board for a couple of seconds.",
+    "Then it fades and you spell it back by tapping letters.",
+    "A wrong letter raises the presence by one.",
+    "Three wrong letters and the seance is over.",
+    "Eight words in a row and you have survived it."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "seance.best"
+  },
+  "features": [
+    "words that fade before you finish reading them",
+    "a presence meter for mistakes",
+    "eight words per seance",
+    "letter board and keyboard input",
+    "best seance saved"
+  ],
+  "slug": "seance",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

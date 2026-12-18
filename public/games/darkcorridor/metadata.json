@@ -1,0 +1,52 @@
+{
+  "name": "Dark Corridor",
+  "category": "Horror",
+  "title": "Dark Corridor - Free Horror Maze Game, Escape in the Dark",
+  "h1": "Dark Corridor - Three Keys, One Way Out",
+  "tagline": "You can only see a few steps ahead, and something else is in here.",
+  "metaDescription": "Play Dark Corridor free online, a horror maze game. Your torch only lights a few steps, three keys open the way out, and something in the dark is following you. Tense, short runs, works on a phone. डार्क कॉरिडोर गेम मुफ़्त खेलें।",
+  "keywords": [
+    "horror game",
+    "dark maze",
+    "scary game",
+    "escape game",
+    "horror",
+    "free horror game",
+    "डरावना गेम",
+    "मेज़ गेम"
+  ],
+  "related": [
+    "stare",
+    "nightwatch",
+    "ghosthunt"
+  ],
+  "controls": {
+    "mobile": "Drag anywhere on the dark to walk that way.",
+    "desktop": "Drag with the mouse, or use WASD and the arrow keys.",
+    "keyboard": "WASD or arrows to walk, R to start again."
+  },
+  "howToPlay": [
+    "The maze is pitch dark except for the small circle your torch lights.",
+    "Walk around and find three keys.",
+    "With all three keys the exit door opens. Find it and get out.",
+    "Something is in the maze with you. It moves toward you, and it never stops.",
+    "The torch dims as you go, so the longer you take, the less you can see."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "darkcorridor.best"
+  },
+  "features": [
+    "dark maze with a real light radius",
+    "three keys before the exit opens",
+    "a stalker that hunts you",
+    "torch that dims over time",
+    "short tense runs"
+  ],
+  "slug": "darkcorridor",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

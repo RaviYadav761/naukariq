@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Seance - Free Horror Word Game, Spell What the Spirit Says</title>
+<meta name="description" content="Play Seance free online, a horror word game. A word appears on the spirit board for a moment, then you have to spell it back by tapping letters. Every mistake brings the presence closer. मुफ़्त डरावना वर्ड गेम।" />
+<meta name="keywords" content="horror game, word game, seance game, spirit board, scary word game, free horror game, सियांस, डरावना वर्ड गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/seance/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Seance - Free Horror Word Game, Spell What the Spirit Says" />
+<meta property="og:description" content="Play Seance free online, a horror word game. A word appears on the spirit board for a moment, then you have to spell it back by tapping letters. Every mistake brings the presence closer. मुफ़्त डरावना वर्ड गेम।" />
+<meta property="og:url" content="https://naukriq.me/games/seance/" />
+<meta property="og:image" content="https://naukriq.me/games/seance/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/seance/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .se-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+  .se-word{margin:0;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;
+    letter-spacing:.22em;color:#e9eefb;text-align:center}
+  .se-word.faded{color:rgba(147,161,189,.25)}
+  .se-typed{margin:0;min-height:26px;font-size:18px;font-weight:700;letter-spacing:.24em;color:#6ee7ff;text-align:center}
+  .se-letters{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;width:100%;max-width:340px}
+  .se-key{appearance:none;font:inherit;font-size:14px;font-weight:800;min-height:38px;border-radius:8px;background:#1b2437;
+    border:1px solid rgba(255,255,255,.1);color:#e9eefb;cursor:pointer;padding:0}
+  .se-key:active{transform:translateY(1px)}
+  .se-key.used{opacity:.35}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Seance",
+  "description": "Play Seance free online, a horror word game. A word appears on the spirit board for a moment, then you have to spell it back by tapping letters. Every mistake brings the presence closer. मुफ़्त डरावना वर्ड गेम।",
+  "url": "https://naukriq.me/games/seance/",
+  "image": "https://naukriq.me/games/seance/logo.svg",
+  "genre": [
+    "Horror",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Seance",
+      "item": "https://naukriq.me/games/seance/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/seance/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Seance - Spell It Back Before It Notices</h1>
+      <p class="tagline">The board shows a word. Spell it on the letters before the presence fills.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Word</div><div class="v" id="wordno">1/8</div></div>
+        <div class="stat"><div class="k">Presence</div><div class="v" id="presence">0/3</div></div>
+        <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="se-wrap">
+            <p class="se-word" id="word">&nbsp;</p>
+            <p class="se-typed" id="typed">&nbsp;</p>
+            <div class="se-letters" id="letters"></div>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">New seance</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Read the word, then tap its letters in order. Three mistakes and it is over.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Seance</h2>
+        <p>The board shows you a word, and then it takes it away. Your job is to spell the word back by tapping letters, before the presence on the other side of the board notices that you are guessing.</p>
+        <p>Every wrong letter adds one to the presence meter. Three wrong letters and the seance ends. There are eight words in a seance, and they get longer as you go, which means the later words are the ones where reading fast actually matters.</p>
+        <ol>
+          <li>Read the word while it is on the board.</li>
+          <li>When it fades, tap the letters in order.</li>
+          <li>A wrong letter raises the presence by one.</li>
+          <li>Finish the word and the next one appears, longer than the last.</li>
+          <li>Eight words and you are done. Three mistakes and you are not.</li>
+        </ol>
+
+        <h3>How to keep the presence down</h3>
+        <ul>
+          <li><strong>Read it as chunks, not letters.</strong> "mid-night" is two chunks and much easier to hold than eight separate letters.</li>
+          <li><strong>Say it in your head.</strong> The sound of the word survives longer than the look of it.</li>
+          <li><strong>Start with the first letter.</strong> The board only lets you tap letters, so knowing the first two is enough to get going.</li>
+          <li><strong>Do not rush the last word.</strong> The longest word comes last and it is the one that costs you the seance.</li>
+          <li><strong>Wrong letters are permanent.</strong> There is no way to undo one, so a letter you are unsure about is worth a second of thought.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> tap the letters.</li>
+          <li><strong>Desktop:</strong> click or type.</li>
+          <li><strong>Keys:</strong> letters type, Backspace deletes, R restarts.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>Finishing a seance is the win, and your best run is kept in this browser. The game pauses itself when you switch tabs, which freezes the word rather than hiding it while you are away.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/ghosthunt/"><img src="/games/ghosthunt/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Ghost Hunt</strong><span>Search the rooms. The detector tells you how close it is.</span></span></a>
+          <a class="card-link" href="/games/nightwatch/"><img src="/games/nightwatch/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Night Watch</strong><span>Watch the rooms, close the door, and do not run out of power.</span></span></a>
+          <a class="card-link" href="/games/stare/"><img src="/games/stare/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Stare</strong><span>They freeze while you watch. The moment you walk, they come.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var WORDS = ['ash','veil','cold','door','fear','hand','mist','night','candle','whisper','shadow','mirror','hollow','midnight','footstep','basement','graveyard','something'];
+  var wordEl = document.getElementById('word');
+  var typedEl = document.getElementById('typed');
+  var lettersEl = document.getElementById('letters');
+  var wordNoEl = document.getElementById('wordno');
+  var presenceEl = document.getElementById('presence');
+  var bestEl = document.getElementById('best');
+  var BEST = 'seance.best';
+
+  var order = [], idx = 0, typed = '', presence = 0, phase = 'show', over = false, timer = null;
+
+  function rnd(n){ return Math.floor(Math.random() * n); }
+  function shuffle(a){
+    for (var i = a.length - 1; i > 0; i--){ var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  function buildLetters(){
+    lettersEl.innerHTML = '';
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function(ch){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'se-key';
+      b.textContent = ch;
+      b.dataset.ch = ch;
+      b.addEventListener('click', function(){ typeLetter(ch.toLowerCase()); });
+      lettersEl.appendChild(b);
+    });
+  }
+
+  function start(){
+    NQ.hide();
+    order = shuffle(WORDS.slice()).slice(0, 8).sort(function(a, b){ return a.length - b.length; });
+    idx = 0; presence = 0; typed = ''; over = false;
+    bestEl.textContent = String(NQ.best(BEST));
+    showWord();
+  }
+
+  function showWord(){
+    phase = 'show';
+    typed = '';
+    typedEl.textContent = '\u00a0';
+    wordEl.className = 'se-word';
+    wordEl.textContent = order[idx].toUpperCase();
+    wordNoEl.textContent = (idx + 1) + '/8';
+    presenceEl.textContent = presence + '/3';
+    var ms = 900 + order[idx].length * 260;
+    if (timer) clearTimeout(timer);
+    function fade(){
+      if (NQ.isPaused()){ timer = setTimeout(fade, 400); return; }
+      wordEl.className = 'se-word faded';
+      wordEl.textContent = order[idx].replace(/[a-z]/g, '\u2022');
+      phase = 'type';
+      NQ.say('Spell the word');
+    }
+    timer = setTimeout(fade, ms);
+  }
+
+  function typeLetter(ch){
+    if (phase !== 'type' || over) return;
+    var word = order[idx];
+    if (ch === word[typed.length]){
+      typed += ch;
+      typedEl.textContent = typed.toUpperCase();
+      if (typed.length === word.length){
+        idx++;
+        if (idx >= order.length){ finish(true); return; }
+        setTimeout(showWord, 500);
+      }
+    } else {
+      presence++;
+      presenceEl.textContent = presence + '/3';
+      typedEl.textContent = typed.toUpperCase() + '?';
+      if (presence >= 3){ finish(false); return; }
+      setTimeout(function(){ typedEl.textContent = typed.toUpperCase() || '\u00a0'; }, 400);
+    }
+  }
+
+  function finish(won){
+    over = true;
+    if (won){
+      if (8 > NQ.best(BEST)) NQ.save(BEST, 8);
+      NQ.show('You survived', 'Eight words and the presence stayed quiet.', 'New seance', start);
+    } else {
+      NQ.show('It noticed', 'You got through ' + idx + ' of 8 words.', 'New seance', start);
+    }
+    bestEl.textContent = String(NQ.best(BEST));
+  }
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'r' || e.key === 'R'){ start(); return; }
+    if (e.key === 'Backspace'){ e.preventDefault(); return; }
+    if (/^[a-zA-Z]$/.test(e.key)) typeLetter(e.key.toLowerCase());
+  });
+
+  NQ.onRestart(start);
+  buildLetters();
+  start();
+})();
+</script>
+</body>
+</html>

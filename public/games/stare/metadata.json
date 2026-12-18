@@ -1,0 +1,52 @@
+{
+  "name": "Stare",
+  "category": "Horror",
+  "title": "Stare - Free Horror Game, They Only Move When You Blink",
+  "h1": "Stare - Do Not Look Away",
+  "tagline": "They freeze while you watch. The moment you walk, they come.",
+  "metaDescription": "Play Stare free online, a horror game about looking. Statues freeze while you stare at them and creep forward the moment you walk. Balance walking and watching to reach the door. Short, tense runs, works on a phone. डरावना गेम मुफ़्त खेलें।",
+  "keywords": [
+    "horror game",
+    "scary game",
+    "weeping angels",
+    "statue game",
+    "free horror game",
+    "creepy game",
+    "डरावना गेम",
+    "स्टेच्यू गेम"
+  ],
+  "related": [
+    "darkcorridor",
+    "nightwatch",
+    "ghosthunt"
+  ],
+  "controls": {
+    "mobile": "Hold Walk to move forward, hold Stare to freeze the statues.",
+    "desktop": "Hold the two buttons, or hold W and S.",
+    "keyboard": "W walks, S stares, R restarts."
+  },
+  "howToPlay": [
+    "You are at one end of a corridor and the door is at the other.",
+    "Statues stand between you and the door.",
+    "They cannot move while you are looking at them.",
+    "Walking means looking away, and looking away means they advance.",
+    "Reach the door before one of them reaches you."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "stare.best"
+  },
+  "features": [
+    "statues that only move when unobserved",
+    "walk and stare are mutually exclusive",
+    "nerve meter limits staring",
+    "three statues at different speeds",
+    "best escape saved"
+  ],
+  "slug": "stare",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

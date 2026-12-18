@@ -1,0 +1,52 @@
+{
+  "name": "Gold Mine",
+  "category": "Idle",
+  "title": "Gold Mine - Free Idle Mining Clicker Game Online",
+  "h1": "Gold Mine - Dig Deeper, Earn While You Wait",
+  "tagline": "Hit the rock, buy the drills, and let the mine work for you.",
+  "metaDescription": "Play Gold Mine free online, an idle clicker game. Break rock for gold, spend it on pickaxes, drills and miners, and dig deeper for bigger numbers. Gold veins give a big bonus. Progress saves on your device. गोल्ड माइन मुफ़्त खेलें।",
+  "keywords": [
+    "idle game",
+    "clicker game",
+    "mining game",
+    "gold mine",
+    "incremental game",
+    "free idle game",
+    "गोल्ड माइन",
+    "माइनिंग गेम"
+  ],
+  "related": [
+    "pizzaempire",
+    "spacestation",
+    "dragonfarm"
+  ],
+  "controls": {
+    "mobile": "Tap the rock to mine, tap an upgrade to buy it.",
+    "desktop": "Click the rock and the upgrades.",
+    "keyboard": "Space mines, 1 to 8 buy an upgrade, R resets."
+  },
+  "howToPlay": [
+    "Tap the rock to break off gold.",
+    "Spend gold on pickaxes and drills. Drills and miners earn while you are not tapping.",
+    "Every shaft you buy takes you deeper, which raises everything you earn.",
+    "Every few seconds a gold vein appears on the rock. Tap it before it fades for a big bonus.",
+    "Your mine is saved in this browser."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "goldmine.best"
+  },
+  "features": [
+    "tap mining with idle drills",
+    "depth upgrades that multiply everything",
+    "gold veins worth fifteen taps",
+    "progress saves between visits",
+    "offline earnings while away"
+  ],
+  "slug": "goldmine",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

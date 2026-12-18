@@ -1,0 +1,52 @@
+{
+  "name": "Night Watch",
+  "category": "Horror",
+  "title": "Night Watch - Free Horror Survival Game, Watch the Cameras",
+  "h1": "Night Watch - Four Cameras, One Door",
+  "tagline": "Watch the rooms, close the door, and do not run out of power.",
+  "metaDescription": "Play Night Watch free online, a horror survival game. Check the cameras, follow what is moving through the building, close the door when it reaches you, and make the power last ninety seconds. नाइट वॉच गेम मुफ़्त खेलें।",
+  "keywords": [
+    "horror game",
+    "survival game",
+    "camera game",
+    "scary game",
+    "night watchman",
+    "free horror game",
+    "डरावना गेम",
+    "नाइट गेम"
+  ],
+  "related": [
+    "darkcorridor",
+    "stare",
+    "ghosthunt"
+  ],
+  "controls": {
+    "mobile": "Tap a camera to look, tap Door to close it, tap Flash to push it back.",
+    "desktop": "Click the same buttons.",
+    "keyboard": "1 to 4 cameras, D door, F flash, R new shift."
+  },
+  "howToPlay": [
+    "You are in an office with four rooms between you and the thing in the building.",
+    "The cameras show one room at a time. It only moves when you are not looking.",
+    "When it reaches the door you have to close it, or it gets in.",
+    "Closing the door and flashing the light both use power, and power is all you have.",
+    "Survive ninety seconds and the shift ends."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "nightwatch.best"
+  },
+  "features": [
+    "four camera rooms and a door",
+    "power meter that everything drains",
+    "a presence that advances when unobserved",
+    "ninety second shifts",
+    "best shift saved"
+  ],
+  "slug": "nightwatch",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

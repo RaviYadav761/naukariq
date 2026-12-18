@@ -1,0 +1,52 @@
+{
+  "name": "Fish Tank",
+  "category": "Idle",
+  "title": "Fish Tank - Free Idle Aquarium Clicker Game Online",
+  "h1": "Fish Tank - Feed the Fish, Fill the Tank",
+  "tagline": "Buy fish, feed them, and let the tank earn while you watch.",
+  "metaDescription": "Play Fish Tank free online, an idle clicker game. Buy fish that earn coins every second, feed the tank for a burst, and upgrade the filter and lights. Your aquarium saves on your device. फिश टैंक मुफ़्त खेलें।",
+  "keywords": [
+    "idle game",
+    "clicker game",
+    "fish tank",
+    "aquarium game",
+    "incremental game",
+    "free idle game",
+    "फिश टैंक",
+    "एक्वेरियम गेम"
+  ],
+  "related": [
+    "pizzaempire",
+    "dragonfarm",
+    "spacestation"
+  ],
+  "controls": {
+    "mobile": "Tap the tank to feed, tap a fish or upgrade to buy it.",
+    "desktop": "Click the tank and the shop.",
+    "keyboard": "Space feeds, 1 to 8 buy, R resets."
+  },
+  "howToPlay": [
+    "Tap the tank to feed the fish and collect a few coins.",
+    "Buy fish. Every fish earns coins every second, on its own.",
+    "Bigger fish earn more but cost much more.",
+    "Filter and light upgrades multiply everything in the tank.",
+    "Feeding frenzy doubles income for a few seconds. Your tank is saved in this browser."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "fishtank.best"
+  },
+  "features": [
+    "five kinds of fish that each earn per second",
+    "tap to feed for a burst of coins",
+    "tank upgrades that multiply income",
+    "feeding frenzy bonus",
+    "progress saves between visits"
+  ],
+  "slug": "fishtank",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

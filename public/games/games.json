@@ -2,8 +2,198 @@
  "section": "games",
  "basePath": "/games/",
  "updated": "2026-12-18",
- "count": 154,
+ "count": 164,
  "games": [
+  {
+   "slug": "darkcorridor",
+   "name": "Dark Corridor",
+   "category": "Horror",
+   "path": "/games/darkcorridor/",
+   "entry": "index.html",
+   "logo": "/games/darkcorridor/logo.svg",
+   "screenshot": "/games/darkcorridor/screenshot-1.webp",
+   "metaFile": "darkcorridor/metadata.json",
+   "tagline": "You can only see a few steps ahead, and something else is in here.",
+   "searchTerms": [
+    "horror game",
+    "dark maze",
+    "scary game",
+    "escape game",
+    "horror",
+    "free horror game"
+   ]
+  },
+  {
+   "slug": "stare",
+   "name": "Stare",
+   "category": "Horror",
+   "path": "/games/stare/",
+   "entry": "index.html",
+   "logo": "/games/stare/logo.svg",
+   "screenshot": "/games/stare/screenshot-1.webp",
+   "metaFile": "stare/metadata.json",
+   "tagline": "They freeze while you watch. The moment you walk, they come.",
+   "searchTerms": [
+    "horror game",
+    "scary game",
+    "weeping angels",
+    "statue game",
+    "free horror game",
+    "creepy game"
+   ]
+  },
+  {
+   "slug": "nightwatch",
+   "name": "Night Watch",
+   "category": "Horror",
+   "path": "/games/nightwatch/",
+   "entry": "index.html",
+   "logo": "/games/nightwatch/logo.svg",
+   "screenshot": "/games/nightwatch/screenshot-1.webp",
+   "metaFile": "nightwatch/metadata.json",
+   "tagline": "Watch the rooms, close the door, and do not run out of power.",
+   "searchTerms": [
+    "horror game",
+    "survival game",
+    "camera game",
+    "scary game",
+    "night watchman",
+    "free horror game"
+   ]
+  },
+  {
+   "slug": "ghosthunt",
+   "name": "Ghost Hunt",
+   "category": "Horror",
+   "path": "/games/ghosthunt/",
+   "entry": "index.html",
+   "logo": "/games/ghosthunt/logo.svg",
+   "screenshot": "/games/ghosthunt/screenshot-1.webp",
+   "metaFile": "ghosthunt/metadata.json",
+   "tagline": "Search the rooms. The detector tells you how close it is.",
+   "searchTerms": [
+    "horror game",
+    "ghost game",
+    "search game",
+    "scary game",
+    "detective game",
+    "free horror game"
+   ]
+  },
+  {
+   "slug": "seance",
+   "name": "Seance",
+   "category": "Horror",
+   "path": "/games/seance/",
+   "entry": "index.html",
+   "logo": "/games/seance/logo.svg",
+   "screenshot": "/games/seance/screenshot-1.webp",
+   "metaFile": "seance/metadata.json",
+   "tagline": "The board shows a word. Spell it on the letters before the presence fills.",
+   "searchTerms": [
+    "horror game",
+    "word game",
+    "seance game",
+    "spirit board",
+    "scary word game",
+    "free horror game"
+   ]
+  },
+  {
+   "slug": "pizzaempire",
+   "name": "Pizza Empire",
+   "category": "Idle",
+   "path": "/games/pizzaempire/",
+   "entry": "index.html",
+   "logo": "/games/pizzaempire/logo.svg",
+   "screenshot": "/games/pizzaempire/screenshot-1.webp",
+   "metaFile": "pizzaempire/metadata.json",
+   "tagline": "Tap the oven, buy chefs, and watch the pizzas pile up.",
+   "searchTerms": [
+    "idle game",
+    "clicker game",
+    "pizza clicker",
+    "incremental game",
+    "idle clicker",
+    "free idle game"
+   ]
+  },
+  {
+   "slug": "goldmine",
+   "name": "Gold Mine",
+   "category": "Idle",
+   "path": "/games/goldmine/",
+   "entry": "index.html",
+   "logo": "/games/goldmine/logo.svg",
+   "screenshot": "/games/goldmine/screenshot-1.webp",
+   "metaFile": "goldmine/metadata.json",
+   "tagline": "Hit the rock, buy the drills, and let the mine work for you.",
+   "searchTerms": [
+    "idle game",
+    "clicker game",
+    "mining game",
+    "gold mine",
+    "incremental game",
+    "free idle game"
+   ]
+  },
+  {
+   "slug": "spacestation",
+   "name": "Space Station",
+   "category": "Idle",
+   "path": "/games/spacestation/",
+   "entry": "index.html",
+   "logo": "/games/spacestation/logo.svg",
+   "screenshot": "/games/spacestation/screenshot-1.webp",
+   "metaFile": "spacestation/metadata.json",
+   "tagline": "Generate power, buy modules, and keep life support running.",
+   "searchTerms": [
+    "idle game",
+    "clicker game",
+    "space game",
+    "idle space",
+    "incremental game",
+    "free idle game"
+   ]
+  },
+  {
+   "slug": "fishtank",
+   "name": "Fish Tank",
+   "category": "Idle",
+   "path": "/games/fishtank/",
+   "entry": "index.html",
+   "logo": "/games/fishtank/logo.svg",
+   "screenshot": "/games/fishtank/screenshot-1.webp",
+   "metaFile": "fishtank/metadata.json",
+   "tagline": "Buy fish, feed them, and let the tank earn while you watch.",
+   "searchTerms": [
+    "idle game",
+    "clicker game",
+    "fish tank",
+    "aquarium game",
+    "incremental game",
+    "free idle game"
+   ]
+  },
+  {
+   "slug": "dragonfarm",
+   "name": "Dragon Farm",
+   "category": "Idle",
+   "path": "/games/dragonfarm/",
+   "entry": "index.html",
+   "logo": "/games/dragonfarm/logo.svg",
+   "screenshot": "/games/dragonfarm/screenshot-1.webp",
+   "metaFile": "dragonfarm/metadata.json",
+   "tagline": "Eggs appear, dragons hatch, and the hoard grows while you wait.",
+   "searchTerms": [
+    "idle game",
+    "clicker game",
+    "dragon game",
+    "egg hatching",
+    "incremental game",
+    "free idle game"
+   ]
+  },
   {
    "slug": "cellarena",
    "name": "Cell Arena",

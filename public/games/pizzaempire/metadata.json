@@ -1,0 +1,52 @@
+{
+  "name": "Pizza Empire",
+  "category": "Idle",
+  "title": "Pizza Empire - Free Idle Clicker Game, Build a Pizza Shop",
+  "h1": "Pizza Empire - Bake, Upgrade, Repeat",
+  "tagline": "Tap the oven, buy chefs, and watch the pizzas pile up.",
+  "metaDescription": "Play Pizza Empire free online, an idle clicker game. Tap the oven to bake pizzas, spend them on ovens and chefs, and let the shop earn while you watch. Rush hour doubles everything. Progress saves on your device. पिज़्ज़ा एम्पायर मुफ़्त खेलें।",
+  "keywords": [
+    "idle game",
+    "clicker game",
+    "pizza clicker",
+    "incremental game",
+    "idle clicker",
+    "free idle game",
+    "पिज़्ज़ा गेम",
+    "क्लिकर गेम"
+  ],
+  "related": [
+    "goldmine",
+    "dragonfarm",
+    "fishtank"
+  ],
+  "controls": {
+    "mobile": "Tap the pizza to bake. Tap an upgrade to buy it.",
+    "desktop": "Click the pizza and the upgrades.",
+    "keyboard": "Space bakes, 1 to 8 buy that upgrade, R resets."
+  },
+  "howToPlay": [
+    "Tap the pizza in the middle to bake one.",
+    "Pizzas are the money. Spend them on upgrades.",
+    "Chefs and delivery bikes earn pizzas for you every second, even when you stop tapping.",
+    "Every 45 seconds rush hour starts: all income triples for eight seconds.",
+    "Your shop is saved in this browser, so you can come back later."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "pizzaempire.best"
+  },
+  "features": [
+    "tap to bake, idle income when you stop",
+    "eight upgrades that stack",
+    "rush hour bonus every 45 seconds",
+    "progress saves between visits",
+    "offline earnings while you are away"
+  ],
+  "slug": "pizzaempire",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

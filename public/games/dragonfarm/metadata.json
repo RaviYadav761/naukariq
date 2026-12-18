@@ -1,0 +1,52 @@
+{
+  "name": "Dragon Farm",
+  "category": "Idle",
+  "title": "Dragon Farm - Free Idle Egg Hatching Clicker Game",
+  "h1": "Dragon Farm - Hatch Eggs, Raise Dragons, Earn Gold",
+  "tagline": "Eggs appear, dragons hatch, and the hoard grows while you wait.",
+  "metaDescription": "Play Dragon Farm free online, an idle clicker game. Eggs appear on the farm, tap them to hatch dragons, and every dragon earns gold every second. Buy nests and feed to speed it all up. Progress saves on your device. ड्रैगन फार्म मुफ़्त खेलें।",
+  "keywords": [
+    "idle game",
+    "clicker game",
+    "dragon game",
+    "egg hatching",
+    "incremental game",
+    "free idle game",
+    "ड्रैगन गेम",
+    "क्लिकर गेम"
+  ],
+  "related": [
+    "pizzaempire",
+    "fishtank",
+    "spacestation"
+  ],
+  "controls": {
+    "mobile": "Tap eggs to hatch them, tap the ground for gold, tap the shop to buy.",
+    "desktop": "Click the same things.",
+    "keyboard": "Space taps the ground, 1 to 8 buy, R resets."
+  },
+  "howToPlay": [
+    "Eggs appear on the farm every few seconds. Tap one to hatch a dragon.",
+    "Every dragon earns gold every second, on its own.",
+    "Tap the ground to pick up a little gold by hand.",
+    "Buy nests to get eggs faster, and feed to make every dragon earn more.",
+    "When dragons take flight, all income triples for eight seconds."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "dragonfarm.best"
+  },
+  "features": [
+    "eggs that appear and hatch on tap",
+    "dragons that earn gold per second",
+    "nests and feed that stack",
+    "dragon flight bonus",
+    "progress saves between visits"
+  ],
+  "slug": "dragonfarm",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}
