@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v530";</script>
+<script>window.NC_VERSION="v536";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -23266,6 +23266,7 @@ class Director {
     this.isolateNearby(shot.isolate || 0);
     this.applyActor(0, 0);
     this.applyCamera(0);
+    this.shotCullPrepare();
     this.ready = true;
     /* these two must run BEFORE the return: they used to sit after it, which made
        them dead code - the reason shots rendered with the gameplay HUD on screen */
@@ -23431,6 +23432,92 @@ class Director {
       if (!(v.z < 1) || Math.abs(v.x) > 0.97 || Math.abs(v.y) > 0.97) return false;
     }
     return true;
+  }
+
+  /* ---------- export culling ----------
+     A gameplay frame at street level is cheap because the camera sees a handful of
+     blocks. A shot camera is often up high or looking down a long street, and then
+     the same scene costs 2600+ draw calls. Before a shot renders, every block-sized
+     object in the world gets a bounding sphere; each frame the ones outside the
+     shot radius are switched off, which is what makes an export affordable. */
+  shotCullPrepare() {
+    const g = this.g;
+    if (!g || !g.scene) return 0;
+    const out = [];
+    const box = new T.Box3();
+    const c = new T.Vector3(), size = new T.Vector3();
+    const add = (ch) => {
+      if (!ch || ch.isLight || !ch.isObject3D) return;
+      let meshes = 0;
+      ch.traverse((m) => { if (m.isMesh) meshes++; });
+      if (!meshes) return;
+      try { box.setFromObject(ch); } catch (e) { return; }
+      if (!isFinite(box.min.x) || box.isEmpty()) return;
+      box.getCenter(c); box.getSize(size);
+      out.push({ obj: ch, x: c.x, y: c.y, z: c.z, r: Math.max(size.x, size.z) * 0.6 + size.y * 0.35 });
+    };
+    /* walk the top-level groups: anything heavy enough to matter gets culled at
+       its own children (blocks, props), so a shot only pays for what it sees */
+    for (const ch of g.scene.children) {
+      if (ch.isLight || !ch.isObject3D) continue;
+      if (ch === (g.player && g.player.root)) continue;
+      let meshes = 0;
+      ch.traverse((m) => { if (m.isMesh) meshes++; });
+      if (meshes < 20) continue;
+      if (ch.children && ch.children.length > 4) for (const sub of ch.children) add(sub);
+      else add(ch);
+    }
+    this.cullList = out;
+    this.cullOff = 0;
+    return out.length;
+  }
+
+  shotCull(cam, maxDist) {
+    if (!this.cullList) return;
+    const p = cam.position;
+    const lim = maxDist || 240;
+    for (const it of this.cullList) {
+      const dx = it.x - p.x, dz = it.z - p.z;
+      it.obj.visible = (Math.sqrt(dx * dx + dz * dz) - it.r) < lim;
+    }
+  }
+
+  /* a shot must never open with a hydrant filling the frame: if something sits
+     inside the first few metres in front of the lens, the camera steps forward and
+     up until the view is clear */
+  shotClearance(cam, reach) {
+    if (!this.cullList) return 0;
+    const dir = new T.Vector3();
+    cam.getWorldDirection(dir);
+    const probe = new T.Vector3();
+    let moved = 0;
+    const reachM = reach || 2.6;
+    for (let step = 0; step < 3; step++) {
+      let blocked = null;
+      for (const it of this.cullList) {
+        if (!it.obj.visible) continue;
+        probe.copy(cam.position).addScaledVector(dir, Math.min(1.4, reachM * 0.55));
+        const dx = it.x - probe.x, dy = it.y - probe.y, dz = it.z - probe.z;
+        if (Math.sqrt(dx * dx + dy * dy + dz * dz) < it.r + 0.8) { blocked = it; break; }
+      }
+      if (!blocked) break;
+      cam.position.addScaledVector(dir, 1.1);
+      cam.position.y += 0.45;
+      cam.lookAt(cam.position.x + dir.x, cam.position.y + dir.y, cam.position.z + dir.z);
+      cam.updateMatrixWorld(true);
+      moved++;
+    }
+    /* stepping forward can push the subject out of the bottom of the frame, so
+       the lens backs off along its own axis until the subject fits again */
+    if (moved && this.subjectBox) {
+      const box = this.subjectBox();
+      for (let i = 0; i < 6 && box && !this.boxFits(box, cam); i++) {
+        cam.position.addScaledVector(dir, -0.8);
+        cam.lookAt(cam.position.x + dir.x, cam.position.y + dir.y, cam.position.z + dir.z);
+        cam.updateMatrixWorld(true);
+      }
+    }
+    return moved;
   }
 
   applyCamera(t) {
@@ -23644,8 +23731,11 @@ class Director {
   capture(n, quality) {
     const dt = 1 / this.shot.fps;
     const out = [];
+    this.shotCullPrepare();
     for (let i = 0; i < n; i++) {
       this.tick(dt);
+      this.shotCull(this.g.camera, this.cullDist || 240);
+      this.shotClearance(this.g.camera);
       out.push(this.g.renderer.domElement.toDataURL('image/jpeg', quality || 0.93));
     }
     return out;
@@ -23676,6 +23766,10 @@ Director.prototype.frame = function (dt) {
   this.t += d;
   this.applyActor(this.t, d);
   this.applyCamera(this.t);
+  if (this.recording) {
+    this.shotCull(g.camera, this.cullDist || 240);
+    this.shotClearance(g.camera);
+  }
   /* push exactly one frame into the recording per rendered frame. captureStream(0)
      emits nothing by itself, which is why an empty blob came back before. */
   if (this.recTrack) {
@@ -23724,7 +23818,9 @@ Director.prototype.record = function (shot, onDone) {
   /* mp4 first: H.264 is what a phone can play and share without a remux. webm is
      the fallback. Both were confirmed working on a WebGL canvas in a standalone
      test page (rec-test.html), so the mime list is ordered by usefulness, not hope. */
-  const mimes = ['video/mp4;codecs=avc1.42E01E', 'video/mp4',
+  /* a forced mime exists for measurement: on a machine without a hardware
+     H.264 encoder, VP8 encodes several times faster than the software avc path */
+  const mimes = window.NC_REC_MIME ? [window.NC_REC_MIME] : ['video/mp4;codecs=avc1.42E01E', 'video/mp4',
     'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
   const mime = mimes.find((m) => MediaRecorder.isTypeSupported(m)) || '';
   let rec;
@@ -26211,7 +26307,10 @@ class Game {
     if (this.director.recording) return;
     const W = (opts && opts.w) || 1920, H = (opts && opts.h) || 1080;
     /* export runs a fixed 15 s by default, whatever the shot's own length is */
+    /* 24 fps by default: the encoder has 20% fewer frames to chew through and the
+       clip still reads smooth, which is what makes 15 s affordable on a phone */
     const shot = Object.assign({}, base, { seconds: (opts && opts.seconds) || base.seconds, w: W, h: H,
+      fps: (opts && opts.fps) || 24,
       designAspect: base.w && base.h ? base.w / base.h : 16 / 9 });
     /* the CSS size matters: canvas.captureStream() records at the canvas' CSS
        size, not its drawing-buffer size, so leaving the style alone gave a
@@ -26220,6 +26319,10 @@ class Game {
        writes W x H, so a phone can make a 1080x1920 file without drawing 1080p */
     const scale = (opts && opts.scale) || 1;
     const rw = Math.round(W * scale), rh = Math.round(H * scale);
+    /* the renderer's pixel ratio multiplies the drawing buffer, so without this a
+       scale of 0.5 on a 2x display still drew 1080x1920 pixels and saved nothing */
+    this._prevPixelRatio = this.renderer.getPixelRatio ? this.renderer.getPixelRatio() : 1;
+    if (scale !== 1 && this.renderer.setPixelRatio) this.renderer.setPixelRatio(1);
     this.renderer.setSize(rw, rh, true);
     this.camera.aspect = W / H;
     this.camera.updateProjectionMatrix();
@@ -26248,6 +26351,7 @@ class Game {
         hud.innerHTML = '<b style="color:#ff8090">Export failed</b><br>' + info.reason +
           '<br><span style="opacity:0.75">this browser could not encode the canvas. Try Chrome on Android, or a desktop browser with a graphics card. Nothing was saved.</span>';
         setTimeout(() => hud.remove(), 12000);
+        if (this._prevPixelRatio && this.renderer.setPixelRatio) this.renderer.setPixelRatio(this._prevPixelRatio);
         this.renderer.setSize(window.innerWidth, window.innerHeight, true);
         this.camera.aspect = window.innerWidth / window.innerHeight;
         this.camera.updateProjectionMatrix();
@@ -26261,6 +26365,7 @@ class Game {
         mb + ' MB · ' + shot.seconds + ' s · ' + W + 'x' + H + ' · ' + shot.fps + ' fps · ' + nFrames + ' frames' +
         '<br><span style="opacity:0.75">saved to your Downloads folder</span>';
       setTimeout(() => hud.remove(), 14000);
+      if (this._prevPixelRatio && this.renderer.setPixelRatio) this.renderer.setPixelRatio(this._prevPixelRatio);
       this.renderer.setSize(window.innerWidth, window.innerHeight, true);
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
@@ -26304,7 +26409,7 @@ class Game {
       </div>
       <h2>Cinema</h2>
       <div class="row" id="shotRow"></div>
-      <div class="row" style="margin-top:8px"><button class="mbtn primary" id="exportBtn">Export video · 15 s</button><button class="mbtn" id="exportVertBtn">Vertical 1080x1920</button></div>
+      <div class="row" style="margin-top:8px"><button class="mbtn primary" id="exportBtn">Export video · 15 s</button><button class="mbtn" id="exportVertBtn">Vertical 1080x1920</button><button class="mbtn" id="exportVertFastBtn">Vertical 720x1280 (fast)</button></div>
       <p id="recInfo" style="font:600 12px system-ui;color:#cfe8f5;margin:6px 0 0">Pick a shot, then Export. 1080x1080, 30 fps, HUD off - the file downloads when it finishes.</p>
       <div class="row" style="margin-top:8px"><button class="mbtn" id="renderBtn">Render · exact 15 s</button><button class="mbtn" id="renderVertBtn">Render · 9:16</button></div>
       <div class="row" style="margin-top:6px"><span style="font:600 12px system-ui;color:#9fc4d8;align-self:center">Montage:</span><button class="mbtn" id="montBtn15">9:16 · 15 s</button><button class="mbtn" id="montBtn30">9:16 · 30 s</button><button class="mbtn" id="montBtn60">9:16 · 60 s</button></div>
@@ -26425,6 +26530,10 @@ class Game {
     if (expBtn) expBtn.onclick = () => this.startShotRecording(this.selectedShot || 'streetfollow', { seconds: 15, w: 1080, h: 1080 });
     const vertBtn = ov.querySelector('#exportVertBtn');
     if (vertBtn) vertBtn.onclick = () => this.startShotRecording(this.selectedShot || 'streetfollow', { seconds: 15, w: 1080, h: 1920 });
+    /* the fast vertical export: 2.25x fewer pixels for the encoder to chew, for
+       phones that cannot encode 1080x1920 in real time */
+    const vertFast = ov.querySelector('#exportVertFastBtn');
+    if (vertFast) vertFast.onclick = () => this.startShotRecording(this.selectedShot || 'streetfollow', { seconds: 15, w: 720, h: 1280, scale: 0.85 });
     /* The character swatches are gone: the player is the GLTF rig and its
        setHair/setColor are no-ops, so those buttons changed nothing and only
        made the menu look broken. Real customisation is a separate job. */
