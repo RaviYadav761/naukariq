@@ -1,0 +1,52 @@
+{
+  "name": "Sentence Typing",
+  "category": "Typing",
+  "title": "Sentence Typing - Free Accuracy Typing Practice Game",
+  "h1": "Sentence Typing - Three Mistakes and You Are Out",
+  "tagline": "Type full sentences with capitals and punctuation. Three errors ends it.",
+  "metaDescription": "Play Sentence Typing free online, an accuracy first typing game. Type full sentences with capital letters and punctuation, and three mistakes end the run. Good practice for real world typing. सेंटेंस टाइपिंग मुफ़्त खेलें।",
+  "keywords": [
+    "typing practice",
+    "accuracy typing",
+    "sentence typing",
+    "typing test",
+    "punctuation typing",
+    "free typing game",
+    "टाइपिंग प्रैक्टिस",
+    "टाइपिंग टेस्ट"
+  ],
+  "related": [
+    "wordrush",
+    "typingrace",
+    "codetype"
+  ],
+  "controls": {
+    "mobile": "Tap the on-screen keyboard, including capitals and punctuation.",
+    "desktop": "Type normally.",
+    "keyboard": "Any key, Backspace deletes, R restarts."
+  },
+  "howToPlay": [
+    "A sentence appears with the next character highlighted.",
+    "Type it exactly, capitals and punctuation included.",
+    "Every wrong key is one of three mistakes.",
+    "Three mistakes and the run is over.",
+    "Finish as many sentences as you can before that happens."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "sentencetype.best"
+  },
+  "features": [
+    "real sentences with punctuation",
+    "three mistake limit",
+    "live words per minute",
+    "accuracy first scoring",
+    "best score saved"
+  ],
+  "slug": "sentencetype",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,4 +1,4 @@
-/* Project Eternity v0.33.0 build bahar-wala */
+/* Project Eternity v0.34.0 build hafta */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -3759,6 +3759,8 @@ window.PE = window.PE || {};
       if (PE.Yaad) PE.Yaad.onNewDay(this.clock.day, this);
       // Din 33: bahar se aaya aadmi - aana, jaana, aur uska asar
       if (PE.Bahar) PE.Bahar.onNewDay(this.clock.day, this);
+      // Din 34: hafte ka hisaab aur naya hafta
+      if (PE.Hafta) PE.Hafta.onNewDay(this.clock.day, this);
       // Din 31: pichhle 24 ghante ka akhbaar banao (mazduri ke digest ke baad, taaki number taaze hon)
       if (PE.Akhbar) {
         var iss31 = PE.Akhbar.build(this.clock.totalMinutes - 1440, this.clock.totalMinutes, this);
@@ -4306,6 +4308,7 @@ window.PE = window.PE || {};
         return { ok: false, msg: 'Dukandaar ke paas paise kam hain (' + price + ' chahiye)' };
       }
       g.player.money += price;
+      if (PE.Hafta) PE.Hafta.note('income', price);   // Din 34: bechne ka paisa bhi ginta hai
       g.player.inventory[itemId] -= 1;
       if (g.player.inventory[itemId] <= 0) delete g.player.inventory[itemId];
       shop.stock[itemId] = Math.min(14, (shop.stock[itemId] || 0) + 1);
@@ -4361,9 +4364,11 @@ window.PE = window.PE || {};
       var pay = Math.round(basePay * payMul);
       PE.Sim.tick(45);
       g.player.money += pay;
+      if (PE.Hafta) PE.Hafta.note('income', pay);   // Din 34: hafte ka paisa maqsad
       // Din 21: mehnat se sehat girti hai
       if (PE.Health) PE.Health.strain(PE.Health.WORK_COST);
       if (PE.Standing) PE.Standing.note('work');
+      if (PE.Hafta) PE.Hafta.note('work');   // Din 34: hafte ka "kaam" maqsad
       // izzat ki udhaar pehle chukti hai
       if (g.player.debt && g.player.debt > 0) {
         var payBack = Math.min(g.player.debt, g.player.money);
@@ -7852,7 +7857,9 @@ window.PE = window.PE || {};
 
       // 4) naye log / gaye log
       var gone = (PE.Sim && PE.Sim.goneList) ? PE.Sim.goneList() : [];
-      gone.filter(function (g) { return g.day >= 1; }).slice(-1).forEach(function (g) {
+      // sirf is window me jaane wale - warna purani khabar har baar dohrai jati hai
+      var fromDay = Math.floor(from / 1440) + 1, toDay = Math.floor(to / 1440) + 1;
+      gone.filter(function (g) { return g.day >= fromDay && g.day <= toDay; }).slice(-1).forEach(function (g) {
         if (lines.length < MAX_LINES) lines.push((g.name || g.id) + ' kasbe se chala gaya (Din ' + g.day + ').');
       });
       if (typeof this.state.agentsMark === 'number' && sim.agents && sim.agents.length > this.state.agentsMark) {
@@ -8015,7 +8022,7 @@ window.PE = window.PE || {};
         given += amount; count++;
       });
       if (count && PE.UI && PE.UI.toast) {
-        PE.UI.toast('💰 ' + count + ' logon ne purani madad yaad rakhi - ₹' + given + ' mile', 4200);
+        PE.UI.toast(count + ' logon ne purani madad yaad rakhi - ₹' + given + ' mile', 4200);
       }
       return { count: count, given: given };
     },
@@ -8137,7 +8144,7 @@ window.PE = window.PE || {};
           days: t.days, pct: t.pct, work: t.work, mood: t.mood, decided: null, choiceDay: 0 };
         st.nextDay = day + this.EVERY_MIN + (this.hash('n' + day) % this.EVERY_VAR);
         sim.pushEvent({ kind: 'bahar', text: 'Bahar se ' + t.name.toLowerCase() + ' aaya - ' + t.line, icon: 'khabar' });
-        if (PE.UI && PE.UI.toast) PE.UI.toast('🚌 Bahar se ' + t.name.toLowerCase() + ' aaya hai - bus adda par milo', 5000);
+        if (PE.UI && PE.UI.toast) PE.UI.toast('Bahar se ' + t.name.toLowerCase() + ' aaya hai - bus adda par milo', 5000);
         return st.active;
       }
       return null;
@@ -8223,6 +8230,173 @@ window.PE = window.PE || {};
   PE.Bahar = Bahar;
 })(window.PE);
 
+/* ===== hafta.js ===== */
+/* Project Eternity - hafta.js
+ * Din 34: HAFTA AUR ZAROORAT. Har 7 din ka ek hafta. Hafte ke shuru me kasba ki ek
+ * zaroorat saamne aati hai (paisa, kaam, ya rishta). 7 din me poori karo - hafte ke
+ * aakhir me hisaab: poora hua to kasba badhta hai, nahi hua to asar dikhta hai.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+  var U = PE.util;
+
+  var TYPES = ['paisa', 'kaam', 'rishta'];
+
+  var Hafta = {
+    state: { week: 0, startDay: 0, endDay: 0, goal: null, progress: 0, base: null, history: [], last: null },
+
+    reset: function () {
+      this.state = { week: 0, startDay: 0, endDay: 0, goal: null, progress: 0, base: null, history: [], last: null };
+      return this;
+    },
+
+    serialize: function () {
+      var s = this.state;
+      return { week: s.week, startDay: s.startDay, endDay: s.endDay, goal: s.goal, progress: s.progress,
+        base: s.base, history: s.history.slice(-8), last: s.last };
+    },
+
+    apply: function (data) {
+      this.reset();
+      if (!data) return;
+      var s = this.state;
+      if (typeof data.week === 'number') s.week = data.week;
+      if (typeof data.startDay === 'number') s.startDay = data.startDay;
+      if (typeof data.endDay === 'number') s.endDay = data.endDay;
+      if (data.goal && typeof data.goal === 'object') s.goal = data.goal;
+      if (typeof data.progress === 'number') s.progress = data.progress;
+      if (data.base && typeof data.base === 'object') s.base = data.base;
+      if (data.history && data.history.length) s.history = data.history.slice(-8);
+      if (data.last && typeof data.last === 'object') s.last = data.last;
+    },
+
+    hash: function (s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; },
+
+    weekOf: function (day) { return Math.floor((day - 1) / 7) + 1; },
+
+    // hafte ka maqsad - seed se tay, taaki save/reload par na badle
+    makeGoal: function (week) {
+      var seed = (PE.Sim ? PE.Sim.seed : 1);
+      var type = TYPES[this.hash('h' + week + seed) % TYPES.length];
+      if (type === 'paisa') {
+        var target = Math.min(900, 250 + 50 * (week - 1));
+        return { type: type, target: target, label: 'Is hafte ₹' + target + ' kamao', unit: '₹' };
+      }
+      if (type === 'kaam') {
+        var kt = Math.min(6, 2 + Math.floor((week - 1) / 2));
+        return { type: type, target: kt, label: 'Is hafte ' + kt + ' baar kaam karo', unit: '' };
+      }
+      return { type: type, target: 2, label: 'Is hafte 2 logon se naya rishta banao', unit: '' };
+    },
+
+    // naya hafta shuru
+    startWeek: function (day, sim) {
+      sim = sim || PE.Sim;
+      var week = this.weekOf(day);
+      var goal = this.makeGoal(week);
+      var relBase = {};
+      (sim.agents || []).forEach(function (a) { relBase[a.id] = Math.round(a.rel && a.rel.player ? a.rel.player : 0); });
+      this.state.week = week;
+      this.state.startDay = day;
+      this.state.endDay = day + 6;
+      this.state.goal = goal;
+      this.state.progress = 0;
+      this.state.base = { rel: relBase, izzat: PE.Standing ? PE.Standing.score() : 0, day: day };
+      if (sim.pushEvent) {
+        sim.pushEvent({ kind: 'khabar', text: 'Hafta ' + week + ' shuru - ' + goal.label, icon: 'khabar' });
+      }
+      // toast khabar event se hi chala jata hai - do baar dikhane ki zarurat nahi
+      return this.state.goal;
+    },
+
+    // khel ke asli kaam se progress
+    note: function (kind, amount, sim) {
+      sim = sim || PE.Sim;
+      var g = this.state.goal;
+      if (!g || !sim) return;
+      var day = sim.clock ? sim.clock.day : this.state.startDay;
+      if (day > this.state.endDay) return;
+      if (g.type === 'paisa' && kind === 'income') this.state.progress += (typeof amount === 'number' ? amount : 0);
+      else if (g.type === 'kaam' && kind === 'work') this.state.progress += 1;
+      else if (g.type === 'rishta' && kind === 'rel') {
+        // kitne logon ka rishta base se +8 ya zyada ho gaya
+        var base = (this.state.base && this.state.base.rel) || {};
+        var n = 0;
+        (sim.agents || []).forEach(function (a) {
+          var b = (typeof base[a.id] === 'number') ? base[a.id] : 0;
+          if ((a.rel && a.rel.player ? a.rel.player : 0) - b >= 8) n++;
+        });
+        this.state.progress = n;
+      }
+      if (PE.UI && PE.UI.updateWeek) PE.UI.updateWeek();
+    },
+
+    done: function () { return !!this.state.goal && this.state.progress >= this.state.goal.target; },
+
+    left: function (day) {
+      var d = (typeof day === 'number') ? day : (PE.Sim.clock.day);
+      return Math.max(0, this.state.endDay - d + 1);
+    },
+
+    // hafte ke aakhir me hisaab
+    settle: function (day, sim) {
+      sim = sim || PE.Sim;
+      var s = this.state;
+      if (!s.goal) return null;
+      var ok = this.done();
+      var g = s.goal;
+      var out = { week: s.week, type: g.type, target: g.target, got: s.progress, ok: ok, izzatDelta: 0 };
+      var izzBefore = PE.Standing ? PE.Standing.score() : 0;
+      if (ok) {
+        if (PE.Standing) { PE.Standing.note('helps', 2); PE.Standing.note('gossipGood', 0.6); }
+        (sim.agents || []).forEach(function (a) { if (a.moodShift) a.moodShift(5, 'Hafte ka maqsad poora hua'); });
+        // inaam: kasba ki taraf se thoda paisa
+        var reward = Math.round(g.target * (g.type === 'paisa' ? 0.25 : 40));
+        if (PE.Game && PE.Game.player) PE.Game.player.money += reward;
+        out.reward = reward;
+        sim.pushEvent({ kind: 'khabar', text: 'Hafta ' + s.week + ' ka maqsad poora - kasba khush, ₹' + reward + ' inaam', icon: 'khabar' });
+      } else {
+        if (PE.Standing) PE.Standing.note('gossipBad', 1.0);
+        (sim.agents || []).forEach(function (a) { if (a.moodShift) a.moodShift(-4, 'Hafte ka maqsad poora nahi hua'); });
+        (sim.agents || []).slice(0, 3).forEach(function (a) { if (a.relShift) a.relShift('player', -3); });
+        sim.pushEvent({ kind: 'khabar', text: 'Hafta ' + s.week + ' ka maqsad poora nahi hua (' + s.progress + '/' + g.target + ') - logon me naraazgi', icon: 'khabar' });
+      }
+      out.izzatDelta = (PE.Standing ? PE.Standing.score() : 0) - izzBefore;
+      s.last = out;
+      s.history.push(out);
+      if (s.history.length > 8) s.history.shift();
+      if (PE.UI && PE.UI.toast) PE.UI.toast(ok ? ('Hafta ' + s.week + ' poora - ₹' + out.reward + ' inaam') : ('Hafta ' + s.week + ' ka maqsad poora nahi hua'), 5000);
+      return out;
+    },
+
+    // roz subah: hafta shuru / hisaab / naya hafta
+    onNewDay: function (day, sim) {
+      sim = sim || PE.Sim;
+      if (!this.state.goal) { this.startWeek(day, sim); return null; }
+      if (day > this.state.endDay) {
+        var res = this.settle(this.state.endDay, sim);
+        this.startWeek(day, sim);
+        return res;
+      }
+      return null;
+    },
+
+    // patti par kya likha ho
+    strip: function () {
+      var s = this.state;
+      if (!s.goal) return 'Hafta -';
+      var d = PE.Sim && PE.Sim.clock ? PE.Sim.clock.day : s.startDay;
+      var left = this.left(d);
+      var g = s.goal;
+      var got = Math.round(s.progress);
+      return 'Hafta ' + s.week + ' · ' + (left === 0 ? 'aaj aakhri din' : left + ' din bache') + ' · ' + (g.unit || '') + got + '/' + (g.unit || '') + g.target;
+    }
+  };
+
+  PE.Hafta = Hafta;
+})(window.PE);
+
 /* ===== save.js ===== */
 /* Project Eternity - save.js
  * Serialise / restore the whole world, autosave, JSON export & import.
@@ -8233,7 +8407,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.33.0';
+  var VERSION = '0.34.0';
 
   var Save = {
     KEY: 'slot1',
@@ -8283,6 +8457,7 @@ window.PE = window.PE || {};
         akhbar: (PE.Akhbar ? PE.Akhbar.serialize() : null),
         yaad: (PE.Yaad ? PE.Yaad.serialize() : null),
         bahar: (PE.Bahar ? PE.Bahar.serialize() : null),
+        hafta: (PE.Hafta ? PE.Hafta.serialize() : null),
         gone: (PE.Sim.gone || {}),
         events: (PE.Events ? JSON.parse(JSON.stringify(PE.Events.state)) : null),
         agents: sim.agents.map(function (a) {
@@ -8472,6 +8647,8 @@ window.PE = window.PE || {};
       if (PE.Yaad) PE.Yaad.apply(data.yaad || null);
       // Din 33: bahari aadmi - purane save me nahi hota to khaali
       if (PE.Bahar) PE.Bahar.apply(data.bahar || null);
+      // Din 34: hafta aur zaroorat - purane save me nahi hota to khaali (pehle din naya hafta banega)
+      if (PE.Hafta) PE.Hafta.apply(data.hafta || null);
       PE.Sim.gone = (data.gone && typeof data.gone === 'object') ? data.gone : {};
       // jo chala gaya wo boot par bane agents me se hat jaye
       Object.keys(PE.Sim.gone).forEach(function (gid) {
@@ -8784,6 +8961,18 @@ window.PE = window.PE || {};
       try { if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     },
 
+    // Din 34: hafte ki patti (hamesha dikhti hai)
+    updateWeek: function () {
+      var bar = $('weekbar');
+      if (!bar || !PE.Hafta) return;
+      var txt = PE.Hafta.strip();
+      bar.textContent = txt;
+      var done = PE.Hafta.done();
+      bar.style.borderColor = done ? '#58c8a0' : 'var(--line)';
+      bar.style.color = done ? '#8fe0bb' : '';
+      bar.title = (PE.Hafta.state.goal ? PE.Hafta.state.goal.label : '');
+    },
+
     hideStart: function () {
       var s = $('start');
       if (s) s.classList.add('hidden');
@@ -8853,6 +9042,8 @@ window.PE = window.PE || {};
     bindHud: function () {
       var self = this;
       $('btnMenu').addEventListener('click', function () { self.openPanel('menu'); });
+      var wb = $('weekbar');
+      if (wb) wb.addEventListener('click', function () { self.openPanel('hafta'); });
       $('btnTalk').addEventListener('click', function () { self.startTalk(); });
       $('btnDo').addEventListener('click', function () { if (PE.Econ) PE.Econ.contextAction(self.game); });
       $('btnMic').addEventListener('click', function () { self.toggleMic('hud'); });
@@ -9127,6 +9318,7 @@ window.PE = window.PE || {};
       if (e.money) { g.player.money += e.money; this.refreshMoney(); this.toast('+' + e.money + ' rupaye'); }
       var relDelta = e.rel ? agent.relShift('player', e.rel) : 0;
       // Din 32: badi madad ya badi baat yaad rehti hai
+      if (PE.Hafta && relDelta > 0) PE.Hafta.note('rel', relDelta);   // Din 34: naye rishte ka maqsad
       if (PE.Yaad && relDelta >= 4) PE.Yaad.note(agent, 'help', 'baat se madad', PE.Sim.clock.day);
       else if (PE.Yaad && relDelta <= -4) PE.Yaad.note(agent, 'jhagda', 'rishta kharab hua', PE.Sim.clock.day);
       if (e.mood) agent.moodShift(e.mood);
@@ -9318,6 +9510,7 @@ window.PE = window.PE || {};
           ['Mazduri (roz ki tankhwah)', function () { self.openPanel('wage'); }],
           ['Kasba ka akhbaar (kal kya hua)', function () { self.openPanel('akhbar'); }],
           ['Bahari aadmi (bahar se aaya)', function () { self.openPanel('bahar'); }],
+          ['Is hafte ki zaroorat', function () { self.openPanel('hafta'); }],
           ['Paisa aur saaman', function () { self.openPanel('money'); }],
           ['Save / Export / Import', function () { self.openPanel('save'); }],
           ['Settings', function () { self.openPanel('settings'); }],
@@ -9873,6 +10066,35 @@ window.PE = window.PE || {};
         body.appendChild(el('p', 'muted', 'Din aage badhao (upar 1x / 3x / 10x) - fasal din se hi badhti hai. ' +
           'Tez waqt muft nahi: har din dukaan ka kiraya ₹15 chalta hai, kasbe ke daam aur logon ki baat badalti hai, ' +
           'aur bimar ho to din yun hi nikal jate hain.'));
+      }
+
+      if (which === 'hafta') {
+        // Din 34: hafte ki zaroorat - maqsad, kitna hua, kitne din bache
+        title.textContent = 'Is hafte ki zaroorat';
+        var H34 = PE.Hafta, hs = H34.state, hg = hs.goal;
+        var hc = el('div', 'card');
+        if (!hg) {
+          hc.innerHTML = '<div class="muted">Hafta abhi shuru nahi hua - ek din khelo.</div>';
+        } else {
+          var pct = Math.min(100, Math.round((hs.progress / hg.target) * 100));
+          hc.innerHTML = '<div class="brand" style="font-size:10px">HAFTA ' + hs.week + ' · DIN ' + hs.startDay + '-' + hs.endDay + '</div>' +
+            '<div style="font-size:14px;font-weight:700;margin:4px 0 6px">' + U.esc(hg.label) + '</div>' +
+            '<div class="kv"><span>Kitna hua</span><b>' + (hg.unit || '') + Math.round(hs.progress) + ' / ' + (hg.unit || '') + hg.target + '</b></div>' +
+            '<div class="kv"><span>Bache din</span><b>' + H34.left(PE.Sim.clock.day) + '</b></div>' +
+            '<div class="kv"><span>Poora hua</span><b>' + (H34.done() ? 'haan' : 'nahi') + '</b></div>' +
+            '<div style="height:7px;border-radius:999px;background:#22303f;margin-top:8px;overflow:hidden">' +
+            '<div style="height:100%;width:' + pct + '%;background:' + (H34.done() ? '#58c8a0' : '#e8b04b') + '"></div></div>';
+        }
+        body.appendChild(hc);
+        if (hs.last) {
+          var lc = el('div', 'card');
+          lc.style.marginTop = '8px';
+          lc.innerHTML = '<div class="muted" style="font-size:10px">Pichhla hafta</div>' +
+            '<div class="kv"><span>Maqsad</span><b>' + hs.last.got + ' / ' + hs.last.target + '</b></div>' +
+            '<div class="kv"><span>Nateeja</span><b>' + (hs.last.ok ? 'poora hua' : 'nahi hua') + '</b></div>' +
+            '<div class="kv"><span>Izzat</span><b>' + (hs.last.izzatDelta > 0 ? '+' : '') + hs.last.izzatDelta + '</b></div>';
+          body.appendChild(lc);
+        }
       }
 
       if (which === 'bahar') {
@@ -10505,6 +10727,9 @@ window.PE = window.PE || {};
 
     tick: function (dtReal) {
       this.setClock();
+      // Din 34: hafte ki patti taazi rakho (har ~1 second)
+      this._weekT = (this._weekT || 0) + dtReal;
+      if (this._weekT > 1) { this._weekT = 0; this.updateWeek(); }
       this.refreshMoney();
     }
   };
@@ -10598,11 +10823,12 @@ window.PE = window.PE || {};
 
       PE.Sim.onEvent = function (ev) {
         if (ev.minor) return;
-        if (ev.kind === 'quarrel') PE.UI.toast('👊 ' + ev.text);
-        else if (ev.kind === 'help') PE.UI.toast('🤝 ' + ev.text);
-        else if (ev.kind === 'day') PE.UI.toast('☀️ ' + ev.text);
-        else if (ev.kind === 'khabar') PE.UI.toast('📰 ' + ev.text, 4200);
-        else if (ev.kind === 'wage') PE.UI.toast('💰 ' + ev.text, 4600);
+        // Din 34: toast se emoji hata diye - kuch devices par wo tofu dabba ban jate hain
+        if (ev.kind === 'quarrel') PE.UI.toast(ev.text);
+        else if (ev.kind === 'help') PE.UI.toast(ev.text);
+        else if (ev.kind === 'day') PE.UI.toast(ev.text);
+        else if (ev.kind === 'khabar') PE.UI.toast(ev.text, 4200);
+        else if (ev.kind === 'wage') PE.UI.toast(ev.text, 4600);
         else if (ev.kind === 'bahar') { if (PE.Bahar && PE.Bahar.active()) PE.UI.showBahar(PE.Bahar.active()); }
       };
 
@@ -12577,6 +12803,8 @@ window.PE = window.PE || {};
       check('bahari aadmi aata hai', !!arr33 && !!B33.active(), arr33 && arr33.name);
       check('faisla shuru me nahi hota', B33.active().decided === null);
       this.player.money = 500;
+      // trade seed se aata hai - test me mistri (12% chhoot) fix karo, warna kitab wale par daam nahi girta
+      B33.active().trade = 'mistri'; B33.active().pct = 0.88;
       var yes33 = B33.decide('saath', this);
       check('saath dene par paisa katta hai', yes33.ok && this.player.money === 500 - B33.active().cost, this.player.money);
       check('saath dene par daam sasta hota hai', B33.priceMul(PE.Sim.clock.day) < 1, B33.priceMul(PE.Sim.clock.day));
@@ -12598,6 +12826,45 @@ window.PE = window.PE || {};
       if (standSnap33) PE.Standing.state = standSnap33;
       PE.Sim.agents.forEach(function (a, i) { if (typeof relSnap33[i] === 'number') a.rel.player = relSnap33[i]; });
       this.player.money = moneySnap33;
+
+      // Din 34: HAFTA AUR ZAROORAT
+      var H34 = PE.Hafta;
+      var hSnap = H34 ? JSON.parse(JSON.stringify(H34.state)) : null;
+      var moneySnap34 = this.player.money;
+      var standSnap34 = PE.Standing ? JSON.parse(JSON.stringify(PE.Standing.state)) : null;
+      var relSnap34 = PE.Sim.agents.map(function (a) { return a.rel.player || 0; });
+      var moodSnap34 = PE.Sim.agents.map(function (a) { return a.mood; });
+      check('hafta module hai', !!H34);
+      check('hafta ginti sahi hai', H34.weekOf(1) === 1 && H34.weekOf(7) === 1 && H34.weekOf(8) === 2, H34.weekOf(8));
+      H34.reset();
+      var g34 = H34.startWeek(PE.Sim.clock.day, PE.Sim);
+      check('hafte ka maqsad banta hai', !!g34 && !!g34.type && g34.target > 0 && H34.state.endDay === PE.Sim.clock.day + 6, g34 && g34.label);
+      H34.state.goal = { type: 'paisa', target: 100, label: 'test', unit: '₹' };
+      H34.state.progress = 0;
+      H34.note('income', 60, PE.Sim);
+      check('kamai se progress badhta hai', H34.state.progress === 60 && !H34.done(), H34.state.progress);
+      H34.note('income', 45, PE.Sim);
+      check('target poora hone par done', H34.done(), H34.state.progress);
+      var izzB34 = PE.Standing.score();
+      var res34 = H34.settle(H34.state.endDay, PE.Sim);
+      check('poora hone par izzat aur inaam milta hai', res34.ok && res34.izzatDelta > 0 && res34.reward > 0, res34.izzatDelta + ' / Rs' + res34.reward);
+      check('hisaab history me jata hai', H34.state.history.length === 1, H34.state.history.length);
+      // fail case
+      H34.startWeek(PE.Sim.clock.day + 7, PE.Sim);
+      H34.state.goal = { type: 'kaam', target: 5, label: 'test', unit: '' };
+      H34.state.progress = 1;
+      var izzB34b = PE.Standing.score();
+      var res34b = H34.settle(H34.state.endDay, PE.Sim);
+      check('poora na hone par izzat girti hai', !res34b.ok && PE.Standing.score() < izzB34b, izzB34b + ' -> ' + PE.Standing.score());
+      check('patti par hafta likha aata hai', /Hafta \d+/.test(H34.strip()), H34.strip());
+      var ser34 = PE.Save.serialize(this);
+      check('save me hafta jata hai', !!ser34.hafta && typeof ser34.hafta.week === 'number');
+      H34.apply(null);
+      check('purane save par hafta khaali', H34.state.goal === null && H34.state.week === 0);
+      if (hSnap) H34.state = hSnap;
+      if (standSnap34) PE.Standing.state = standSnap34;
+      PE.Sim.agents.forEach(function (a, i) { if (typeof relSnap34[i] === 'number') a.rel.player = relSnap34[i]; if (typeof moodSnap34[i] === 'number') a.mood = moodSnap34[i]; });
+      this.player.money = moneySnap34;
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));

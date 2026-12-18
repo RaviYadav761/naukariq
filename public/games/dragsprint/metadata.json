@@ -1,0 +1,52 @@
+{
+  "name": "Drag Sprint",
+  "category": "Racing",
+  "title": "Drag Sprint - Free Drag Racing Game, Reaction and Gear Shifts",
+  "h1": "Drag Sprint - Four Hundred Metres, Five Gears",
+  "tagline": "Launch on green, shift at the right moment, and do not bog down.",
+  "metaDescription": "Play Drag Sprint free online, a drag racing game. Launch on the green light, then shift gears at exactly the right moment over four hundred metres. Reaction time and gear timing decide your run. ड्रैग रेसिंग गेम मुफ़्त खेलें।",
+  "keywords": [
+    "drag racing",
+    "racing game",
+    "car game",
+    "gear shift game",
+    "reaction game",
+    "free racing game",
+    "ड्रैग रेस",
+    "कार गेम"
+  ],
+  "related": [
+    "hillclimb",
+    "racing",
+    "motosprint"
+  ],
+  "controls": {
+    "mobile": "Tap the big button to launch and to shift.",
+    "desktop": "Space or click the button.",
+    "keyboard": "Space launches and shifts, R restarts."
+  },
+  "howToPlay": [
+    "Wait for the lights. Red, red, red, then green.",
+    "Tap on green to launch. The delay is your reaction time.",
+    "Once you are moving, tap to shift up a gear.",
+    "Shift when the needle is in the green band for a clean shift.",
+    "Shift too early and you bog down. Too late and you hit the limiter."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "dragsprint.best"
+  },
+  "features": [
+    "real reaction time launch",
+    "five gears with a rev band",
+    "bogging and limiter penalties",
+    "four hundred metre run",
+    "best time saved"
+  ],
+  "slug": "dragsprint",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

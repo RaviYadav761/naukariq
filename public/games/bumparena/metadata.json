@@ -1,0 +1,52 @@
+{
+  "name": "Bump Arena",
+  "category": "Arcade",
+  "title": "Bump Arena - Free .io Style Sumo Knockout Game",
+  "h1": "Bump Arena - Push Them Off, Stay On",
+  "tagline": "A shrinking platform, four players, and only one of them stays on.",
+  "metaDescription": "Play Bump Arena free online, a .io style sumo game. Ram the other players off a shrinking platform and stay on it yourself. Last one standing wins. बंप एरिना मुफ़्त खेलें।",
+  "keywords": [
+    "io game",
+    "sumo game",
+    "bump game",
+    "arena game",
+    "knockout game",
+    "free io game",
+    "समो गेम",
+    "आईओ गेम"
+  ],
+  "related": [
+    "tronarena",
+    "territory",
+    "cellarena"
+  ],
+  "controls": {
+    "mobile": "Drag anywhere to move. Bumping is automatic.",
+    "desktop": "Drag with the mouse, or use WASD.",
+    "keyboard": "WASD or arrows, R for a new round."
+  },
+  "howToPlay": [
+    "Four players on a round platform.",
+    "Move into the others to push them.",
+    "Whoever leaves the platform is out.",
+    "The platform shrinks as the round goes on.",
+    "Be the last one on it."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "bumparena.best"
+  },
+  "features": [
+    "momentum based pushing",
+    "a platform that shrinks",
+    "three computer players",
+    "round streak",
+    "best streak saved"
+  ],
+  "slug": "bumparena",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

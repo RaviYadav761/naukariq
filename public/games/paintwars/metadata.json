@@ -1,0 +1,52 @@
+{
+  "name": "Paint Wars",
+  "category": "Arcade",
+  "title": "Paint Wars - Free .io Style Paint the Floor Game",
+  "h1": "Paint Wars - Cover the Floor in Your Colour",
+  "tagline": "Four painters, sixty seconds, and a floor that remembers every step.",
+  "metaDescription": "Play Paint Wars free online, a .io style painting game. Drive around the arena painting the floor your colour and finish with more tiles than the three computer players. पेंट वॉर्स मुफ़्त खेलें।",
+  "keywords": [
+    "io game",
+    "paint game",
+    "paint io",
+    "arena game",
+    "colour game",
+    "free io game",
+    "पेंट गेम",
+    "आईओ गेम"
+  ],
+  "related": [
+    "territory",
+    "cellarena",
+    "bumparena"
+  ],
+  "controls": {
+    "mobile": "Drag anywhere to steer.",
+    "desktop": "Drag with the mouse, or use WASD.",
+    "keyboard": "WASD or arrows, R for a new round."
+  },
+  "howToPlay": [
+    "Four players share a floor made of tiles.",
+    "Every tile you drive over becomes your colour.",
+    "You can paint over somebody else's tiles.",
+    "Sixty seconds, then the floor is counted.",
+    "The player with the most tiles wins."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "paintwars.best"
+  },
+  "features": [
+    "a floor of tiles that changes colour",
+    "three computer painters",
+    "sixty second rounds",
+    "live percentage for you and them",
+    "best share saved"
+  ],
+  "slug": "paintwars",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

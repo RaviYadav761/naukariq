@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Code Typing - Free Programming Typing Practice Game</title>
+<meta name="description" content="Play Code Typing free online, a typing practice game for programmers. Type real code lines with brackets, quotes and semicolons, and get scored on speed and accuracy. कोड टाइपिंग प्रैक्टिस मुफ़्त।" />
+<meta name="keywords" content="code typing, typing practice, programming typing, coding practice, symbols typing, free typing game, कोड टाइपिंग, टाइपिंग प्रैक्टिस" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/codetype/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Code Typing - Free Programming Typing Practice Game" />
+<meta property="og:description" content="Play Code Typing free online, a typing practice game for programmers. Type real code lines with brackets, quotes and semicolons, and get scored on speed and accuracy. कोड टाइपिंग प्रैक्टिस मुफ़्त।" />
+<meta property="og:url" content="https://naukriq.me/games/codetype/" />
+<meta property="og:image" content="https://naukriq.me/games/codetype/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/codetype/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .ct-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+  .ct-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;line-height:1.7;background:#0b0f1a;
+    border:1px solid rgba(110,231,255,.18);border-radius:10px;padding:12px;width:100%;max-width:340px;min-height:64px;
+    white-space:pre-wrap;word-break:break-word;color:rgba(147,161,189,.7)}
+  .ct-code .done{color:#7dfba8}
+  .ct-code .cur{background:#6ee7ff;color:#04222a;border-radius:2px}
+  .ct-kb{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:100%;max-width:340px}
+  .ct-key{appearance:none;font:inherit;font-family:ui-monospace,monospace;font-size:12px;font-weight:700;min-height:34px;
+    border-radius:6px;background:#1b2437;border:1px solid rgba(255,255,255,.1);color:#e9eefb;cursor:pointer;padding:0}
+  .ct-key:active{transform:translateY(1px)}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Code Typing",
+  "description": "Play Code Typing free online, a typing practice game for programmers. Type real code lines with brackets, quotes and semicolons, and get scored on speed and accuracy. कोड टाइपिंग प्रैक्टिस मुफ़्त।",
+  "url": "https://naukriq.me/games/codetype/",
+  "image": "https://naukriq.me/games/codetype/logo.svg",
+  "genre": [
+    "Typing",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Code Typing",
+      "item": "https://naukriq.me/games/codetype/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/codetype/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Code Typing - Brackets, Semicolons, Speed</h1>
+      <p class="tagline">Type real code lines, symbols and all.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Lines</div><div class="v" id="lines">0</div></div>
+        <div class="stat"><div class="k">Time</div><div class="v" id="time">60</div></div>
+        <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="ct-wrap">
+            <div class="ct-code" id="code"></div>
+            <div class="ct-kb" id="kb"></div>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">Start again</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Type the line exactly, symbols included. Brackets and semicolons count.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Code Typing</h2>
+        <p>Words are easy: the language fills in the gaps. Code is not like that. A missing bracket, a straight quote instead of a curly one, a semicolon in the wrong place and the line is broken. This game makes you type real lines from real languages and counts every character.</p>
+        <p>The lines come from four places: a JavaScript function, a CSS rule, a Python loop and a SQL query. Each one uses the characters programmers actually struggle with: braces, angle brackets, colons, underscores and the pipe character.</p>
+        <ol>
+          <li>Read the line.</li>
+          <li>Type it exactly, symbols included.</li>
+          <li>Wrong keys do not advance you, so accuracy is not optional.</li>
+          <li>Finish the line and the next one appears.</li>
+          <li>Sixty seconds, then your lines and accuracy are scored.</li>
+        </ol>
+
+        <h3>How to type code faster</h3>
+        <ul>
+          <li><strong>Learn the shift pairs.</strong> Most slow code typing is people hunting for the bracket keys. They are all on the right side of the keyboard, above and around the enter key.</li>
+          <li><strong>Use both shift keys.</strong> Left shift for the left half, right shift for the right half. Reaching across with one hand is what slows people down.</li>
+          <li><strong>Do not look at your hands.</strong> Code is muscle memory. If you have to look, you are reading the keyboard instead of the line.</li>
+          <li><strong>Type in tokens, not characters.</strong> "const x = (" is four tokens, not ten keystrokes.</li>
+          <li><strong>Slow down on brackets.</strong> The one place worth being deliberate is the bracket pair, because that is where the errors are.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> the on-screen keyboard, which includes the symbol row.</li>
+          <li><strong>Desktop:</strong> type normally.</li>
+          <li><strong>Keys:</strong> any key, Backspace deletes, R restarts.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>Your best number of completed lines is kept in this browser, along with the accuracy of the run.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/wordrush/"><img src="/games/wordrush/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Word Rush</strong><span>A word appears, you type it, the next one is already there.</span></span></a>
+          <a class="card-link" href="/games/numbertype/"><img src="/games/numbertype/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Number Typing</strong><span>Phone numbers, account numbers, codes. Type them before the clock ends.</span></span></a>
+          <a class="card-link" href="/games/typingrace/"><img src="/games/typingrace/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Typing Race</strong><span>Type the passage. The computer is typing it too.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var LINES = [
+    'const total = items.reduce((a, b) => a + b, 0);',
+    'if (user && user.name) { return user.name; }',
+    'function draw(ctx, x, y) { ctx.fillRect(x, y, 8, 8); }',
+    '.card:hover { transform: translateY(-2px); }',
+    'body { margin: 0; font-family: system-ui, sans-serif; }',
+    'for (let i = 0; i < list.length; i++) { sum += list[i]; }',
+    'def total(items): return sum(x.price for x in items)',
+    'if not user: raise ValueError("no user")',
+    'SELECT name, COUNT(*) FROM orders GROUP BY name;',
+    'UPDATE users SET active = 1 WHERE id = ?;',
+    'const [a, b] = [b, a];',
+    'export default function App() { return <div />; }'
+  ];
+  var codeEl = document.getElementById('code');
+  var kbEl = document.getElementById('kb');
+  var linesEl = document.getElementById('lines');
+  var timeEl = document.getElementById('time');
+  var bestEl = document.getElementById('best');
+  var BEST = 'codetype.best';
+
+  var line, idx, typed, done, errors, chars, timeLeft, over, last, raf;
+
+  function rnd(n){ return Math.floor(Math.random() * n); }
+
+  function pickLine(){
+    line = LINES[rnd(LINES.length)];
+    typed = '';
+    render();
+  }
+
+  function render(){
+    var html = '';
+    for (var i = 0; i < line.length; i++){
+      var ch = line[i];
+      var safe = ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '&' ? '&amp;' : ch;
+      if (i < typed.length) html += '<span class="done">' + safe + '</span>';
+      else if (i === typed.length) html += '<span class="cur">' + safe + '</span>';
+      else html += '<span>' + safe + '</span>';
+    }
+    codeEl.innerHTML = html;
+  }
+
+  function reset(){
+    done = 0; errors = 0; chars = 0; timeLeft = 60; over = false;
+    linesEl.textContent = '0';
+    timeEl.textContent = '60';
+    bestEl.textContent = String(NQ.best(BEST));
+    pickLine();
+    NQ.hide();
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  function key(ch){
+    if (over) return;
+    chars++;
+    if (ch === line[typed.length]){
+      typed += ch;
+      render();
+      if (typed.length === line.length){
+        done++;
+        linesEl.textContent = String(done);
+        pickLine();
+      }
+    } else {
+      errors++;
+    }
+  }
+
+  function loop(t){
+    raf = requestAnimationFrame(loop);
+    if (!last) last = t;
+    var dt = Math.min(0.1, (t - last) / 1000);
+    last = t;
+    if (over || NQ.isPaused()) return;
+    timeLeft -= dt;
+    timeEl.textContent = String(Math.max(0, Math.ceil(timeLeft)));
+    if (timeLeft <= 0) finish();
+  }
+
+  function finish(){
+    over = true;
+    var acc = chars ? Math.round((chars - errors) / chars * 100) : 100;
+    if (done > NQ.best(BEST)) NQ.save(BEST, done);
+    bestEl.textContent = String(NQ.best(BEST));
+    NQ.show(done + ' lines', done + ' lines typed in sixty seconds at ' + acc + '% accuracy.', 'Start again', reset);
+  }
+
+  function buildKeyboard(){
+    kbEl.innerHTML = '';
+    'abcdefghijklmnopqrstuvwxyz0123456789(){}[];:=+-*/<>.,\'"_|&'.split('').forEach(function(c){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ct-key';
+      b.textContent = c;
+      b.addEventListener('click', function(){ key(c); });
+      kbEl.appendChild(b);
+    });
+    var sp = document.createElement('button');
+    sp.type = 'button';
+    sp.className = 'ct-key';
+    sp.textContent = 'space';
+    sp.style.gridColumn = 'span 8';
+    sp.addEventListener('click', function(){ key(' '); });
+    kbEl.appendChild(sp);
+  }
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'r' || e.key === 'R'){ reset(); return; }
+    if (e.key === 'Backspace'){
+      typed = typed.slice(0, -1);
+      render();
+      e.preventDefault();
+      return;
+    }
+    if (e.key.length === 1) key(e.key);
+  });
+
+  NQ.onRestart(reset);
+  buildKeyboard();
+  reset();
+})();
+</script>
+</body>
+</html>

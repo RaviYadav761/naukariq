@@ -970,5 +970,51 @@
    "kind": "category",
    "value": "Idle"
   }
+ },
+ {
+  "slug": "io-games",
+  "label": "io games",
+  "title": "Free .io style games: grow, paint, swallow, survive",
+  "description": "Ten free .io style browser games: Hole Eater, Cell Arena, Worm Arena, Paint Wars, Tron Arena, Bump Arena, Territory, Tank Arena and more. No download.",
+  "h1": "Free .io style games in the browser",
+  "lede": "Ten games in the .io tradition: a small arena, a simple rule, and one run that ends the moment you stop paying attention.",
+  "sections": [
+   {
+    "h": "Grow by eating",
+    "p": "Hole Eater starts you as a hole in the pavement: move over anything smaller than you and it falls in, and every bite makes you bigger. Cell Arena and Worm Arena are the classic growth games - swallow what is smaller, run from anything bigger - and in Worm Arena the six worms share one arena, so the danger is usually another player's mistake rather than your own."
+   },
+   {
+    "h": "Claim the floor",
+    "p": "Paint Wars gives four painters sixty seconds and a floor that remembers every step, so the score is really how much of the ground you can hold at the end. Territory is the same idea with a line: leave your land, draw a loop, and close it to claim everything inside. Both reward a wide, boring route over a clever one."
+   },
+   {
+    "h": "Do not hit anything",
+    "p": "Tron Arena and Light Cycles are the trail games: four bikes, one grid, and the wall behind you is the real opponent. Bump Arena shrinks the platform under four players until only one is left standing, and Tank Arena takes your aiming away entirely - the tank fires on its own, so staying alive is the whole skill."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Are these multiplayer with real people?",
+    "a": "They are single-player rounds against computer-controlled opponents, so a game starts instantly with no lobby."
+   },
+   {
+    "q": "What does .io mean here?",
+    "a": "It is the style of game: a small arena, a simple growth or territory rule, and a short round. It does not mean the game is on an io domain."
+   },
+   {
+    "q": "Do these work on a phone?",
+    "a": "Yes. All ten use drag or tap controls and are laid out for a phone screen."
+   },
+   {
+    "q": "Which one should I start with?",
+    "a": "Hole Eater or Paint Wars: the rule fits in one sentence and a round lasts a minute."
+   }
+  ],
+  "filter": {
+   "kind": "tags",
+   "values": [
+    "io"
+   ]
+  }
  }
 ]

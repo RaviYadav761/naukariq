@@ -2,8 +2,242 @@
  "section": "games",
  "basePath": "/games/",
  "updated": "2026-12-18",
- "count": 174,
+ "count": 184,
  "games": [
+  {
+   "slug": "territory",
+   "name": "Territory",
+   "category": "Arcade",
+   "path": "/games/territory/",
+   "entry": "index.html",
+   "logo": "/games/territory/logo.svg",
+   "screenshot": "/games/territory/screenshot-1.webp",
+   "metaFile": "territory/metadata.json",
+   "tagline": "Leave your land, draw a loop, and close it to claim everything inside.",
+   "searchTerms": [
+    "io game",
+    "territory game",
+    "paper io",
+    "land grab game",
+    "arena game",
+    "free io game"
+   ],
+   "tags": [
+    "io",
+    "arcade",
+    "strategy"
+   ]
+  },
+  {
+   "slug": "holeio",
+   "name": "Hole Eater",
+   "category": "Arcade",
+   "path": "/games/holeio/",
+   "entry": "index.html",
+   "logo": "/games/holeio/logo.svg",
+   "screenshot": "/games/holeio/screenshot-1.webp",
+   "metaFile": "holeio/metadata.json",
+   "tagline": "Move the hole, swallow what fits, and grow until nothing is too big.",
+   "searchTerms": [
+    "io game",
+    "hole game",
+    "eat everything",
+    "hole io",
+    "casual game",
+    "free io game"
+   ],
+   "tags": [
+    "io",
+    "arcade",
+    "casual"
+   ]
+  },
+  {
+   "slug": "bumparena",
+   "name": "Bump Arena",
+   "category": "Arcade",
+   "path": "/games/bumparena/",
+   "entry": "index.html",
+   "logo": "/games/bumparena/logo.svg",
+   "screenshot": "/games/bumparena/screenshot-1.webp",
+   "metaFile": "bumparena/metadata.json",
+   "tagline": "A shrinking platform, four players, and only one of them stays on.",
+   "searchTerms": [
+    "io game",
+    "sumo game",
+    "bump game",
+    "arena game",
+    "knockout game",
+    "free io game"
+   ],
+   "tags": [
+    "io",
+    "arcade",
+    "action"
+   ]
+  },
+  {
+   "slug": "paintwars",
+   "name": "Paint Wars",
+   "category": "Arcade",
+   "path": "/games/paintwars/",
+   "entry": "index.html",
+   "logo": "/games/paintwars/logo.svg",
+   "screenshot": "/games/paintwars/screenshot-1.webp",
+   "metaFile": "paintwars/metadata.json",
+   "tagline": "Four painters, sixty seconds, and a floor that remembers every step.",
+   "searchTerms": [
+    "io game",
+    "paint game",
+    "paint io",
+    "arena game",
+    "colour game",
+    "free io game"
+   ],
+   "tags": [
+    "io",
+    "arcade",
+    "casual"
+   ]
+  },
+  {
+   "slug": "wordrush",
+   "name": "Word Rush",
+   "category": "Typing",
+   "path": "/games/wordrush/",
+   "entry": "index.html",
+   "logo": "/games/wordrush/logo.svg",
+   "screenshot": "/games/wordrush/screenshot-1.webp",
+   "metaFile": "wordrush/metadata.json",
+   "tagline": "A word appears, you type it, the next one is already there.",
+   "searchTerms": [
+    "typing game",
+    "typing speed test",
+    "60 second typing",
+    "wpm test",
+    "word typing",
+    "free typing game"
+   ],
+   "tags": [
+    "typing",
+    "word"
+   ]
+  },
+  {
+   "slug": "numbertype",
+   "name": "Number Typing",
+   "category": "Typing",
+   "path": "/games/numbertype/",
+   "entry": "index.html",
+   "logo": "/games/numbertype/logo.svg",
+   "screenshot": "/games/numbertype/screenshot-1.webp",
+   "metaFile": "numbertype/metadata.json",
+   "tagline": "Phone numbers, account numbers, codes. Type them before the clock ends.",
+   "searchTerms": [
+    "number typing test",
+    "typing test",
+    "numpad practice",
+    "data entry practice",
+    "typing speed",
+    "free typing game"
+   ],
+   "tags": [
+    "typing",
+    "numbers"
+   ]
+  },
+  {
+   "slug": "codetype",
+   "name": "Code Typing",
+   "category": "Typing",
+   "path": "/games/codetype/",
+   "entry": "index.html",
+   "logo": "/games/codetype/logo.svg",
+   "screenshot": "/games/codetype/screenshot-1.webp",
+   "metaFile": "codetype/metadata.json",
+   "tagline": "Type real code lines, symbols and all.",
+   "searchTerms": [
+    "code typing",
+    "typing practice",
+    "programming typing",
+    "coding practice",
+    "symbols typing",
+    "free typing game"
+   ],
+   "tags": [
+    "typing",
+    "coding"
+   ]
+  },
+  {
+   "slug": "sentencetype",
+   "name": "Sentence Typing",
+   "category": "Typing",
+   "path": "/games/sentencetype/",
+   "entry": "index.html",
+   "logo": "/games/sentencetype/logo.svg",
+   "screenshot": "/games/sentencetype/screenshot-1.webp",
+   "metaFile": "sentencetype/metadata.json",
+   "tagline": "Type full sentences with capitals and punctuation. Three errors ends it.",
+   "searchTerms": [
+    "typing practice",
+    "accuracy typing",
+    "sentence typing",
+    "typing test",
+    "punctuation typing",
+    "free typing game"
+   ],
+   "tags": [
+    "typing",
+    "accuracy"
+   ]
+  },
+  {
+   "slug": "dragsprint",
+   "name": "Drag Sprint",
+   "category": "Racing",
+   "path": "/games/dragsprint/",
+   "entry": "index.html",
+   "logo": "/games/dragsprint/logo.svg",
+   "screenshot": "/games/dragsprint/screenshot-1.webp",
+   "metaFile": "dragsprint/metadata.json",
+   "tagline": "Launch on green, shift at the right moment, and do not bog down.",
+   "searchTerms": [
+    "drag racing",
+    "racing game",
+    "car game",
+    "gear shift game",
+    "reaction game",
+    "free racing game"
+   ],
+   "tags": [
+    "racing",
+    "timing"
+   ]
+  },
+  {
+   "slug": "motosprint",
+   "name": "Moto Sprint",
+   "category": "Racing",
+   "path": "/games/motosprint/",
+   "entry": "index.html",
+   "logo": "/games/motosprint/logo.svg",
+   "screenshot": "/games/motosprint/screenshot-1.webp",
+   "metaFile": "motosprint/metadata.json",
+   "tagline": "Hit the ramps flat out and land the bike the right way up.",
+   "searchTerms": [
+    "bike game",
+    "stunt game",
+    "motocross",
+    "dirt bike",
+    "racing game",
+    "free racing game"
+   ],
+   "tags": [
+    "racing",
+    "stunt"
+   ]
+  },
   {
    "slug": "lastcandle",
    "name": "Last Candle",
@@ -21,6 +255,9 @@
     "candle game",
     "dark game",
     "free horror game"
+   ],
+   "tags": [
+    "horror"
    ]
   },
   {
@@ -40,6 +277,9 @@
     "memory game",
     "doll game",
     "free horror game"
+   ],
+   "tags": [
+    "horror"
    ]
   },
   {
@@ -59,6 +299,9 @@
     "scary game",
     "clicker horror",
     "free horror game"
+   ],
+   "tags": [
+    "horror"
    ]
   },
   {
@@ -78,6 +321,9 @@
     "cafe game",
     "incremental game",
     "free idle game"
+   ],
+   "tags": [
+    "idle"
    ]
   },
   {
@@ -97,6 +343,9 @@
     "idle city",
     "incremental game",
     "free idle game"
+   ],
+   "tags": [
+    "idle"
    ]
   },
   {
@@ -116,6 +365,9 @@
     "potion game",
     "incremental game",
     "free idle game"
+   ],
+   "tags": [
+    "idle"
    ]
   },
   {
@@ -135,6 +387,10 @@
     "arena game",
     "snake arena",
     "free arcade game"
+   ],
+   "tags": [
+    "arcade",
+    "io"
    ]
   },
   {
@@ -154,6 +410,10 @@
     "arena shooter",
     "top down shooter",
     "free shooting game"
+   ],
+   "tags": [
+    "arcade",
+    "io"
    ]
   },
   {
@@ -173,6 +433,9 @@
     "type fast",
     "keyboard game",
     "free typing game"
+   ],
+   "tags": [
+    "typing"
    ]
   },
   {
@@ -192,6 +455,9 @@
     "type against computer",
     "wpm test",
     "free typing game"
+   ],
+   "tags": [
+    "typing"
    ]
   },
   {
@@ -211,6 +477,9 @@
     "escape game",
     "horror",
     "free horror game"
+   ],
+   "tags": [
+    "horror"
    ]
   },
   {
@@ -230,6 +499,9 @@
     "statue game",
     "free horror game",
     "creepy game"
+   ],
+   "tags": [
+    "horror"
    ]
   },
   {
@@ -249,6 +521,9 @@
     "scary game",
     "night watchman",
     "free horror game"
+   ],
+   "tags": [
+    "horror"
    ]
   },
   {
@@ -268,6 +543,9 @@
     "scary game",
     "detective game",
     "free horror game"
+   ],
+   "tags": [
+    "horror"
    ]
   },
   {
@@ -287,6 +565,9 @@
     "spirit board",
     "scary word game",
     "free horror game"
+   ],
+   "tags": [
+    "horror"
    ]
   },
   {
@@ -306,6 +587,9 @@
     "incremental game",
     "idle clicker",
     "free idle game"
+   ],
+   "tags": [
+    "idle"
    ]
   },
   {
@@ -325,6 +609,9 @@
     "gold mine",
     "incremental game",
     "free idle game"
+   ],
+   "tags": [
+    "idle"
    ]
   },
   {
@@ -344,6 +631,9 @@
     "idle space",
     "incremental game",
     "free idle game"
+   ],
+   "tags": [
+    "idle"
    ]
   },
   {
@@ -363,6 +653,9 @@
     "aquarium game",
     "incremental game",
     "free idle game"
+   ],
+   "tags": [
+    "idle"
    ]
   },
   {
@@ -382,6 +675,9 @@
     "egg hatching",
     "incremental game",
     "free idle game"
+   ],
+   "tags": [
+    "idle"
    ]
   },
   {
@@ -401,6 +697,10 @@
     "eat cells",
     "io game",
     "grow cell"
+   ],
+   "tags": [
+    "arcade",
+    "io"
    ]
   },
   {
@@ -420,6 +720,9 @@
     "cave game",
     "one button game",
     "flappy style"
+   ],
+   "tags": [
+    "arcade"
    ]
   },
   {
@@ -439,6 +742,9 @@
     "fight game",
     "free sports game",
     "reaction game"
+   ],
+   "tags": [
+    "sports"
    ]
   },
   {
@@ -458,6 +764,9 @@
     "table soccer",
     "free sports game",
     "two player game"
+   ],
+   "tags": [
+    "sports"
    ]
   },
   {
@@ -477,6 +786,9 @@
     "human benchmark memory",
     "memory game",
     "brain test"
+   ],
+   "tags": [
+    "memory"
    ]
   },
   {
@@ -496,6 +808,9 @@
     "connect the dots puzzle",
     "line puzzle",
     "logic puzzle"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -515,6 +830,9 @@
     "number puzzle",
     "japanese puzzle",
     "free puzzle game"
+   ],
+   "tags": [
+    "logic"
    ]
   },
   {
@@ -534,6 +852,9 @@
     "dice game",
     "bidding game",
     "free dice game"
+   ],
+   "tags": [
+    "dice"
    ]
   },
   {
@@ -553,6 +874,9 @@
     "card game",
     "meld game",
     "free card game"
+   ],
+   "tags": [
+    "cards"
    ]
   },
   {
@@ -572,6 +896,10 @@
     "india gk quiz",
     "capital of india states",
     "भारत के राज्य"
+   ],
+   "tags": [
+    "knowledge",
+    "quiz"
    ]
   },
   {
@@ -593,6 +921,10 @@
     "slither io",
     "slither",
     "worm game"
+   ],
+   "tags": [
+    "arcade",
+    "io"
    ]
   },
   {
@@ -614,6 +946,9 @@
     "hill climb racing",
     "off road game",
     "racing game"
+   ],
+   "tags": [
+    "racing"
    ]
   },
   {
@@ -635,6 +970,9 @@
     "go game",
     "weiqi",
     "baduk"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -656,6 +994,9 @@
     "star board",
     "marble board game",
     "strategy game"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -677,6 +1018,9 @@
     "fifteen two",
     "crib card game",
     "card game"
+   ],
+   "tags": [
+    "cards"
    ]
   },
   {
@@ -698,6 +1042,9 @@
     "punto banco",
     "casino card game",
     "card game"
+   ],
+   "tags": [
+    "cards"
    ]
   },
   {
@@ -719,6 +1066,9 @@
     "dice game",
     "pass line",
     "roll dice"
+   ],
+   "tags": [
+    "dice"
    ]
   },
   {
@@ -740,6 +1090,9 @@
     "zuma",
     "marble shooter",
     "marble blast"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -761,6 +1114,9 @@
     "geometry dash",
     "one button game",
     "cube runner"
+   ],
+   "tags": [
+    "arcade"
    ]
   },
   {
@@ -782,6 +1138,9 @@
     "color word test",
     "stroop effect",
     "reflex game"
+   ],
+   "tags": [
+    "reflex"
    ]
   },
   {
@@ -803,6 +1162,9 @@
     "cross sums",
     "number crossword",
     "puzzle game"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -824,6 +1186,9 @@
     "calcudoku",
     "math sudoku",
     "logic puzzle"
+   ],
+   "tags": [
+    "logic"
    ]
   },
   {
@@ -845,6 +1210,9 @@
     "frogger",
     "crossy road",
     "road crossing"
+   ],
+   "tags": [
+    "arcade"
    ]
   },
   {
@@ -866,6 +1234,9 @@
     "asteroids",
     "space rocks",
     "classic arcade"
+   ],
+   "tags": [
+    "arcade"
    ]
   },
   {
@@ -887,6 +1258,10 @@
     "tron",
     "light cycle",
     "light bikes"
+   ],
+   "tags": [
+    "action",
+    "io"
    ]
   },
   {
@@ -908,6 +1283,9 @@
     "texas holdem",
     "holdem",
     "poker game"
+   ],
+   "tags": [
+    "cards"
    ]
   },
   {
@@ -928,6 +1306,9 @@
     "no download",
     "card game",
     "cards online"
+   ],
+   "tags": [
+    "cards"
    ]
   },
   {
@@ -949,6 +1330,10 @@
     "periodic table",
     "chemistry quiz",
     "elements"
+   ],
+   "tags": [
+    "knowledge",
+    "quiz"
    ]
   },
   {
@@ -970,6 +1355,9 @@
     "click speed test",
     "clicks per second",
     "click test"
+   ],
+   "tags": [
+    "reflex"
    ]
   },
   {
@@ -990,6 +1378,9 @@
     "no download",
     "casual game",
     "time pass game"
+   ],
+   "tags": [
+    "casual"
    ]
   },
   {
@@ -1011,6 +1402,9 @@
     "dice board game",
     "strategy game",
     "board game"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -1032,6 +1426,9 @@
     "bubble pop",
     "shoot bubbles",
     "arcade game"
+   ],
+   "tags": [
+    "arcade"
    ]
   },
   {
@@ -1053,6 +1450,9 @@
     "jigsaw puzzle",
     "slide puzzle",
     "puzzle game"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -1074,6 +1474,9 @@
     "word steps",
     "change a letter",
     "word game"
+   ],
+   "tags": [
+    "word"
    ]
   },
   {
@@ -1095,6 +1498,9 @@
     "numbers game",
     "make the target",
     "logic puzzle"
+   ],
+   "tags": [
+    "logic"
    ]
   },
   {
@@ -1116,6 +1522,9 @@
     "math game",
     "mental maths",
     "arithmetic"
+   ],
+   "tags": [
+    "reflex"
    ]
   },
   {
@@ -1137,6 +1546,9 @@
     "dot game",
     "box game",
     "strategy game"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -1158,6 +1570,9 @@
     "klondike",
     "patience",
     "card game"
+   ],
+   "tags": [
+    "cards"
    ]
   },
   {
@@ -1179,6 +1594,9 @@
     "spot the odd",
     "deduction game",
     "logic game"
+   ],
+   "tags": [
+    "deduction"
    ]
   },
   {
@@ -1200,6 +1618,10 @@
     "flags",
     "country flags",
     "quiz"
+   ],
+   "tags": [
+    "knowledge",
+    "quiz"
    ]
   },
   {
@@ -1220,6 +1642,9 @@
     "no download",
     "timing game",
     "skill game"
+   ],
+   "tags": [
+    "timing"
    ]
   },
   {
@@ -1241,6 +1666,9 @@
     "aim practice",
     "flick test",
     "aim game"
+   ],
+   "tags": [
+    "aim"
    ]
   },
   {
@@ -1261,6 +1689,9 @@
     "no download",
     "strategy game",
     "board game"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -1282,6 +1713,9 @@
     "find words",
     "word find",
     "word game"
+   ],
+   "tags": [
+    "word"
    ]
   },
   {
@@ -1303,6 +1737,9 @@
     "othello",
     "flip discs",
     "strategy game"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -1324,6 +1761,9 @@
     "yahtzee",
     "five dice",
     "dice game"
+   ],
+   "tags": [
+    "dice"
    ]
   },
   {
@@ -1345,6 +1785,9 @@
     "poker machine",
     "jacks or better",
     "card game"
+   ],
+   "tags": [
+    "cards"
    ]
   },
   {
@@ -1366,6 +1809,9 @@
     "21",
     "twenty one",
     "black jack"
+   ],
+   "tags": [
+    "cards"
    ]
   },
   {
@@ -1387,6 +1833,9 @@
     "merge fruit",
     "watermelon game",
     "suika"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -1408,6 +1857,9 @@
     "pacman",
     "pac man",
     "maze chase"
+   ],
+   "tags": [
+    "arcade"
    ]
   },
   {
@@ -1429,6 +1881,9 @@
     "hockey table",
     "puck game",
     "arcade game"
+   ],
+   "tags": [
+    "arcade"
    ]
   },
   {
@@ -1450,6 +1905,9 @@
     "drop ball",
     "peg board",
     "luck game"
+   ],
+   "tags": [
+    "luck"
    ]
   },
   {
@@ -1471,6 +1929,9 @@
     "space invaders",
     "invaders",
     "alien shooter"
+   ],
+   "tags": [
+    "arcade"
    ]
   },
   {
@@ -1492,6 +1953,9 @@
     "td game",
     "defend the base",
     "strategy game"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -1513,6 +1977,9 @@
     "putt",
     "golf game",
     "sports game"
+   ],
+   "tags": [
+    "sports"
    ]
   },
   {
@@ -1534,6 +2001,9 @@
     "penalty",
     "football",
     "soccer"
+   ],
+   "tags": [
+    "sports"
    ]
   },
   {
@@ -1555,6 +2025,9 @@
     "flappy bird",
     "flappy",
     "tap to fly"
+   ],
+   "tags": [
+    "arcade"
    ]
   },
   {
@@ -1575,6 +2048,9 @@
     "no download",
     "sports game",
     "sport game"
+   ],
+   "tags": [
+    "sports"
    ]
   },
   {
@@ -1595,6 +2071,9 @@
     "no download",
     "aim game",
     "target game"
+   ],
+   "tags": [
+    "aim"
    ]
   },
   {
@@ -1616,6 +2095,9 @@
     "draughts",
     "dama",
     "strategy game"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -1637,6 +2119,9 @@
     "domino game",
     "match ends",
     "strategy game"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -1658,6 +2143,10 @@
     "capitals",
     "country capitals",
     "capital cities"
+   ],
+   "tags": [
+    "knowledge",
+    "quiz"
    ]
   },
   {
@@ -1679,6 +2168,9 @@
     "word link",
     "last letter",
     "word game"
+   ],
+   "tags": [
+    "word"
    ]
   },
   {
@@ -1700,6 +2192,9 @@
     "pyramid cards",
     "card game",
     "cards online"
+   ],
+   "tags": [
+    "cards"
    ]
   },
   {
@@ -1721,6 +2216,9 @@
     "hanoi",
     "disk puzzle",
     "puzzle game"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -1742,6 +2240,9 @@
     "pipe puzzle",
     "plumber",
     "pipe connect"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -1763,6 +2264,9 @@
     "unblock me",
     "rush hour",
     "block slide"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -1784,6 +2288,9 @@
     "color sort",
     "tube sort",
     "liquid sort"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -1805,6 +2312,9 @@
     "nonogram",
     "picross",
     "hanjie"
+   ],
+   "tags": [
+    "logic"
    ]
   },
   {
@@ -1825,6 +2335,9 @@
     "no download",
     "logic puzzle",
     "brain teaser"
+   ],
+   "tags": [
+    "logic"
    ]
   },
   {
@@ -1845,6 +2358,10 @@
     "no download",
     "reflex game",
     "reaction game"
+   ],
+   "tags": [
+    "reflex",
+    "racing"
    ]
   },
   {
@@ -1866,6 +2383,9 @@
     "sokoban",
     "box push",
     "crate push"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -1887,6 +2407,9 @@
     "basketball",
     "hoop",
     "free throw"
+   ],
+   "tags": [
+    "timing"
    ]
   },
   {
@@ -1908,6 +2431,9 @@
     "memory pattern",
     "sequence game",
     "memory game"
+   ],
+   "tags": [
+    "memory"
    ]
   },
   {
@@ -1929,6 +2455,9 @@
     "anagram",
     "unscramble",
     "jumbled words"
+   ],
+   "tags": [
+    "word"
    ]
   },
   {
@@ -1950,6 +2479,9 @@
     "guess the word",
     "word guess",
     "word game"
+   ],
+   "tags": [
+    "word"
    ]
   },
   {
@@ -1971,6 +2503,9 @@
     "mastermind",
     "bulls and cows",
     "deduction game"
+   ],
+   "tags": [
+    "deduction"
    ]
   },
   {
@@ -1992,6 +2527,9 @@
     "flip puzzle",
     "toggle grid",
     "logic puzzle"
+   ],
+   "tags": [
+    "logic"
    ]
   },
   {
@@ -2013,6 +2551,9 @@
     "connect 4",
     "four in a row",
     "strategy game"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -2034,6 +2575,9 @@
     "xo",
     "noughts and crosses",
     "strategy game"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -2055,6 +2599,10 @@
     "quiz",
     "trivia",
     "gk"
+   ],
+   "tags": [
+    "knowledge",
+    "quiz"
    ]
   },
   {
@@ -2076,6 +2624,9 @@
     "orbs",
     "combo game",
     "strategy game"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -2097,6 +2648,9 @@
     "wordle",
     "word game",
     "five letter word"
+   ],
+   "tags": [
+    "word"
    ]
   },
   {
@@ -2118,6 +2672,9 @@
     "carrom",
     "carrom board",
     "striker game"
+   ],
+   "tags": [
+    "aim"
    ]
   },
   {
@@ -2139,6 +2696,9 @@
     "ludo",
     "snakes and ladders",
     "saap seedhi"
+   ],
+   "tags": [
+    "luck"
    ]
   },
   {
@@ -2160,6 +2720,9 @@
     "reaction time",
     "reaction test",
     "reflex test"
+   ],
+   "tags": [
+    "reflex"
    ]
   },
   {
@@ -2181,6 +2744,9 @@
     "color test",
     "odd color",
     "hue test"
+   ],
+   "tags": [
+    "reflex"
    ]
   },
   {
@@ -2202,6 +2768,9 @@
     "stack game",
     "tower stack",
     "block stack"
+   ],
+   "tags": [
+    "skill"
    ]
   },
   {
@@ -2223,6 +2792,9 @@
     "number puzzle",
     "9x9 puzzle",
     "logic puzzle"
+   ],
+   "tags": [
+    "logic"
    ]
   },
   {
@@ -2243,6 +2815,9 @@
     "no download",
     "action game",
     "fast game"
+   ],
+   "tags": [
+    "action"
    ]
   },
   {
@@ -2264,6 +2839,9 @@
     "bubble pop",
     "pop bubbles",
     "bubble game"
+   ],
+   "tags": [
+    "reflex"
    ]
   },
   {
@@ -2285,6 +2863,9 @@
     "word hunt",
     "word search",
     "hidden word"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -2306,6 +2887,9 @@
     "flappy bird",
     "tap to fly",
     "flappy"
+   ],
+   "tags": [
+    "arcade"
    ]
   },
   {
@@ -2327,6 +2911,9 @@
     "15 puzzle",
     "sliding puzzle",
     "puzzle game"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -2348,6 +2935,9 @@
     "math game",
     "mental maths",
     "quick maths"
+   ],
+   "tags": [
+    "logic"
    ]
   },
   {
@@ -2369,6 +2959,10 @@
     "typing test",
     "wpm",
     "typing speed"
+   ],
+   "tags": [
+    "skill",
+    "typing"
    ]
   },
   {
@@ -2389,6 +2983,9 @@
     "no download",
     "puzzle game",
     "brain puzzle"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -2410,6 +3007,9 @@
     "whack a mole",
     "mole game",
     "tap game"
+   ],
+   "tags": [
+    "reflex"
    ]
   },
   {
@@ -2430,6 +3030,9 @@
     "no download",
     "arcade game",
     "classic arcade"
+   ],
+   "tags": [
+    "arcade"
    ]
   },
   {
@@ -2451,6 +3054,9 @@
     "tic tac toe",
     "xo",
     "hard tic tac toe"
+   ],
+   "tags": [
+    "logic"
    ]
   },
   {
@@ -2472,6 +3078,9 @@
     "memory match",
     "concentration",
     "card pairs"
+   ],
+   "tags": [
+    "memory"
    ]
   },
   {
@@ -2493,6 +3102,9 @@
     "minesweeper",
     "mine sweeper",
     "mines"
+   ],
+   "tags": [
+    "logic"
    ]
   },
   {
@@ -2514,6 +3126,9 @@
     "breakout",
     "arkanoid",
     "brick breaker"
+   ],
+   "tags": [
+    "action"
    ]
   },
   {
@@ -2535,6 +3150,9 @@
     "tetris",
     "falling blocks",
     "line clear"
+   ],
+   "tags": [
+    "arcade"
    ]
   },
   {
@@ -2556,6 +3174,9 @@
     "cricket",
     "gully cricket",
     "batting game"
+   ],
+   "tags": [
+    "sports"
    ]
   },
   {
@@ -2577,6 +3198,10 @@
     "snake game",
     "nokia snake",
     "classic snake"
+   ],
+   "tags": [
+    "arcade",
+    "io"
    ]
   },
   {
@@ -2598,6 +3223,9 @@
     "2048 game",
     "merge tiles",
     "number merge"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -2618,6 +3246,9 @@
     "no download",
     "puzzle game",
     "brain puzzle"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -2639,6 +3270,9 @@
     "spider cards",
     "card game",
     "cards online"
+   ],
+   "tags": [
+    "cards"
    ]
   },
   {
@@ -2660,6 +3294,9 @@
     "free cell solitaire",
     "card game",
     "cards online"
+   ],
+   "tags": [
+    "cards"
    ]
   },
   {
@@ -2681,6 +3318,9 @@
     "mahjong tiles",
     "tile match",
     "puzzle game"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -2702,6 +3342,9 @@
     "candy crush",
     "bejeweled",
     "match three"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -2722,6 +3365,9 @@
     "no download",
     "puzzle game",
     "brain puzzle"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -2743,6 +3389,9 @@
     "table tennis",
     "tt game",
     "sports game"
+   ],
+   "tags": [
+    "sports"
    ]
   },
   {
@@ -2764,6 +3413,9 @@
     "tambola",
     "housie",
     "number board"
+   ],
+   "tags": [
+    "luck"
    ]
   },
   {
@@ -2785,6 +3437,9 @@
     "fruit ninja",
     "slice fruit",
     "fruit slicer"
+   ],
+   "tags": [
+    "arcade"
    ]
   },
   {
@@ -2806,6 +3461,9 @@
     "word cookies",
     "wordscapes",
     "connect letters"
+   ],
+   "tags": [
+    "word"
    ]
   },
   {
@@ -2827,6 +3485,9 @@
     "pool",
     "billiards",
     "8 ball"
+   ],
+   "tags": [
+    "sports"
    ]
   },
   {
@@ -2848,6 +3509,9 @@
     "tri peaks",
     "card game",
     "cards online"
+   ],
+   "tags": [
+    "cards"
    ]
   },
   {
@@ -2869,6 +3533,9 @@
     "golf cards",
     "card game",
     "cards online"
+   ],
+   "tags": [
+    "cards"
    ]
   },
   {
@@ -2890,6 +3557,9 @@
     "five in a row",
     "renju",
     "strategy game"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -2910,6 +3580,9 @@
     "no download",
     "aim game",
     "target game"
+   ],
+   "tags": [
+    "aim"
    ]
   },
   {
@@ -2931,6 +3604,9 @@
     "flipper",
     "bumpers",
     "arcade game"
+   ],
+   "tags": [
+    "arcade"
    ]
   },
   {
@@ -2952,6 +3628,9 @@
     "fishing game",
     "cast and reel",
     "casual game"
+   ],
+   "tags": [
+    "casual"
    ]
   },
   {
@@ -2973,6 +3652,10 @@
     "car race",
     "driving game",
     "circuit"
+   ],
+   "tags": [
+    "sports",
+    "racing"
    ]
   },
   {
@@ -2993,6 +3676,9 @@
     "no download",
     "sports game",
     "sport game"
+   ],
+   "tags": [
+    "sports"
    ]
   },
   {
@@ -3014,6 +3700,9 @@
     "connections",
     "group words",
     "category game"
+   ],
+   "tags": [
+    "word"
    ]
   },
   {
@@ -3035,6 +3724,9 @@
     "bomb game",
     "blast blocks",
     "arcade game"
+   ],
+   "tags": [
+    "arcade"
    ]
   },
   {
@@ -3056,6 +3748,9 @@
     "crossword",
     "cross word",
     "word game"
+   ],
+   "tags": [
+    "word"
    ]
   },
   {
@@ -3077,6 +3772,9 @@
     "boggle",
     "letter grid",
     "word game"
+   ],
+   "tags": [
+    "word"
    ]
   },
   {
@@ -3098,6 +3796,9 @@
     "platform game",
     "side scroller",
     "arcade game"
+   ],
+   "tags": [
+    "arcade"
    ]
   },
   {
@@ -3118,6 +3819,9 @@
     "no download",
     "sports game",
     "sport game"
+   ],
+   "tags": [
+    "sports"
    ]
   },
   {
@@ -3138,6 +3842,9 @@
     "no download",
     "sports game",
     "sport game"
+   ],
+   "tags": [
+    "sports"
    ]
   },
   {
@@ -3159,6 +3866,9 @@
     "cages sudoku",
     "hard sudoku",
     "logic puzzle"
+   ],
+   "tags": [
+    "logic"
    ]
   },
   {
@@ -3180,6 +3890,9 @@
     "dice game",
     "bank dice",
     "roll dice"
+   ],
+   "tags": [
+    "dice"
    ]
   },
   {
@@ -3201,6 +3914,9 @@
     "uno",
     "eights",
     "card game"
+   ],
+   "tags": [
+    "cards"
    ]
   },
   {
@@ -3222,6 +3938,9 @@
     "indian rummy",
     "13 cards rummy",
     "card game"
+   ],
+   "tags": [
+    "cards"
    ]
   },
   {
@@ -3243,6 +3962,9 @@
     "chess game",
     "play chess",
     "strategy game"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -3264,6 +3986,9 @@
     "box dice",
     "tile dice",
     "dice game"
+   ],
+   "tags": [
+    "dice"
    ]
   },
   {
@@ -3285,6 +4010,9 @@
     "knife game",
     "throw knife",
     "timing game"
+   ],
+   "tags": [
+    "timing"
    ]
   },
   {
@@ -3306,6 +4034,9 @@
     "oware",
     "pit and stones",
     "strategy game"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -3326,6 +4057,9 @@
     "no download",
     "strategy game",
     "board game"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -3347,6 +4081,9 @@
     "cipher puzzle",
     "letter substitution",
     "word game"
+   ],
+   "tags": [
+    "word"
    ]
   },
   {
@@ -3367,6 +4104,9 @@
     "no download",
     "casual game",
     "time pass game"
+   ],
+   "tags": [
+    "casual"
    ]
   },
   {
@@ -3387,6 +4127,9 @@
     "no download",
     "puzzle game",
     "brain puzzle"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -3408,6 +4151,9 @@
     "akari",
     "bulb puzzle",
     "logic puzzle"
+   ],
+   "tags": [
+    "logic"
    ]
   },
   {
@@ -3429,6 +4175,9 @@
     "artillery",
     "tank game",
     "angle shot"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -3450,6 +4199,9 @@
     "ski",
     "slalom",
     "skiing game"
+   ],
+   "tags": [
+    "sports"
    ]
   },
   {
@@ -3471,6 +4223,9 @@
     "solitaire pegs",
     "marble solitaire",
     "puzzle game"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -3492,6 +4247,9 @@
     "pig dice",
     "dice gamble",
     "dice game"
+   ],
+   "tags": [
+    "dice"
    ]
   },
   {
@@ -3513,6 +4271,9 @@
     "flood it",
     "puzzle game",
     "brain puzzle"
+   ],
+   "tags": [
+    "puzzle"
    ]
   },
   {
@@ -3534,6 +4295,9 @@
     "number path",
     "logic puzzle",
     "brain teaser"
+   ],
+   "tags": [
+    "logic"
    ]
   },
   {
@@ -3554,6 +4318,9 @@
     "no download",
     "strategy game",
     "board game"
+   ],
+   "tags": [
+    "strategy"
    ]
   },
   {
@@ -3574,6 +4341,9 @@
     "no download",
     "card game",
     "cards online"
+   ],
+   "tags": [
+    "cards"
    ]
   }
  ]

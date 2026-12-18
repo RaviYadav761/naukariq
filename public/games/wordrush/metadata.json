@@ -1,0 +1,52 @@
+{
+  "name": "Word Rush",
+  "category": "Typing",
+  "title": "Word Rush - Free 60 Second Typing Speed Game",
+  "h1": "Word Rush - Sixty Seconds, One Word at a Time",
+  "tagline": "A word appears, you type it, the next one is already there.",
+  "metaDescription": "Play Word Rush free online, a sixty second typing speed game. Type as many words as you can before the clock runs out and see your words per minute. टाइपिंग स्पीड गेम मुफ़्त खेलें।",
+  "keywords": [
+    "typing game",
+    "typing speed test",
+    "60 second typing",
+    "wpm test",
+    "word typing",
+    "free typing game",
+    "टाइपिंग टेस्ट",
+    "टाइपिंग गेम"
+  ],
+  "related": [
+    "typingrace",
+    "fallingwords",
+    "typerush"
+  ],
+  "controls": {
+    "mobile": "Tap the letters on the on-screen keyboard.",
+    "desktop": "Just type. Enter or space moves on.",
+    "keyboard": "Any letter types, space or Enter submits, R restarts."
+  },
+  "howToPlay": [
+    "One word is on screen at a time.",
+    "Type it and the next one appears immediately.",
+    "You have sixty seconds.",
+    "Your score is the number of words you finish.",
+    "Wrong letters are counted, so accuracy matters as much as speed."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "wordrush.best"
+  },
+  "features": [
+    "sixty second sprint",
+    "live words per minute",
+    "accuracy counted",
+    "on-screen keyboard for phones",
+    "best score saved"
+  ],
+  "slug": "wordrush",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

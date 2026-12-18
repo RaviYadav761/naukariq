@@ -16,7 +16,8 @@ export type SeoPage = {
     | { kind: 'category'; value: string }
     | { kind: 'terms'; values: string[] }
     | { kind: 'categories'; values: string[] }
-    | { kind: 'categoryTerms'; categories: string[]; terms: string[] };
+    | { kind: 'categoryTerms'; categories: string[]; terms: string[] }
+    | { kind: 'tags'; values: string[] };
 };
 
 export type Game = {
@@ -27,6 +28,7 @@ export type Game = {
   logo: string;
   tagline: string;
   searchTerms?: string[];
+  tags?: string[];
 };
 
 export const SEO_PAGES: SeoPage[] = JSON.parse(
@@ -46,6 +48,7 @@ export function gamesFor(page: SeoPage): Game[] {
   if (f.kind === 'category') return GAMES.filter((g) => g.category === f.value);
   if (f.kind === 'terms') return GAMES.filter((g) => f.values.some((w) => termsOf(g).includes(w)));
   if (f.kind === 'categories') return GAMES.filter((g) => f.values.includes(g.category));
+  if (f.kind === 'tags') return GAMES.filter((g) => (g.tags || []).some((t) => f.values.includes(t)));
   return GAMES.filter((g) => f.categories.includes(g.category) && f.terms.some((w) => termsOf(g).includes(w)));
 }
 

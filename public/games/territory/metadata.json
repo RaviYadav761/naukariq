@@ -1,0 +1,52 @@
+{
+  "name": "Territory",
+  "category": "Arcade",
+  "title": "Territory - Free .io Style Claim the Land Game Online",
+  "h1": "Territory - Draw a Loop, Own the Land",
+  "tagline": "Leave your land, draw a loop, and close it to claim everything inside.",
+  "metaDescription": "Play Territory free online, a .io style land claiming game. Drive out of your land, loop around empty space and close the loop to claim it. Cut another rider's trail and they are out. टेरिटरी गेम मुफ़्त खेलें।",
+  "keywords": [
+    "io game",
+    "territory game",
+    "paper io",
+    "land grab game",
+    "arena game",
+    "free io game",
+    "टेरिटरी गेम",
+    "आईओ गेम"
+  ],
+  "related": [
+    "slither",
+    "cellarena",
+    "tronarena"
+  ],
+  "controls": {
+    "mobile": "Tap the four arrows to turn. You never stop moving.",
+    "desktop": "Arrow keys or WASD.",
+    "keyboard": "Arrows or WASD, R for a new round."
+  },
+  "howToPlay": [
+    "You start with a small square of land.",
+    "Drive out of your land and you leave a trail behind you.",
+    "Come back into your own land and everything your trail enclosed becomes yours.",
+    "If another rider crosses your trail, you are out.",
+    "Claim as much of the map as you can before the others take it."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "territory.best"
+  },
+  "features": [
+    "loop claiming with a flood fill",
+    "two computer riders",
+    "trail cutting that ends a rider",
+    "live land percentage",
+    "best share saved"
+  ],
+  "slug": "territory",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

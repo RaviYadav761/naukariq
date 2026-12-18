@@ -1,0 +1,52 @@
+{
+  "name": "Code Typing",
+  "category": "Typing",
+  "title": "Code Typing - Free Programming Typing Practice Game",
+  "h1": "Code Typing - Brackets, Semicolons, Speed",
+  "tagline": "Type real code lines, symbols and all.",
+  "metaDescription": "Play Code Typing free online, a typing practice game for programmers. Type real code lines with brackets, quotes and semicolons, and get scored on speed and accuracy. कोड टाइपिंग प्रैक्टिस मुफ़्त।",
+  "keywords": [
+    "code typing",
+    "typing practice",
+    "programming typing",
+    "coding practice",
+    "symbols typing",
+    "free typing game",
+    "कोड टाइपिंग",
+    "टाइपिंग प्रैक्टिस"
+  ],
+  "related": [
+    "wordrush",
+    "numbertype",
+    "typingrace"
+  ],
+  "controls": {
+    "mobile": "Tap the on-screen keyboard, including the symbols row.",
+    "desktop": "Type normally, including shift for symbols.",
+    "keyboard": "Any key, Backspace deletes, R restarts."
+  },
+  "howToPlay": [
+    "A line of code appears.",
+    "Type it exactly, including brackets, quotes and semicolons.",
+    "Finish the line and the next one appears.",
+    "You have sixty seconds.",
+    "Accuracy is counted, because a missing bracket is a broken line."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "codetype.best"
+  },
+  "features": [
+    "real code lines in four languages",
+    "symbols and brackets practice",
+    "sixty second sprint",
+    "accuracy counted",
+    "best score saved"
+  ],
+  "slug": "codetype",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Hole Eater",
+  "category": "Arcade",
+  "title": "Hole Eater - Free .io Style Eat Everything Game Online",
+  "h1": "Hole Eater - Start Small, Swallow the City",
+  "tagline": "Move the hole, swallow what fits, and grow until nothing is too big.",
+  "metaDescription": "Play Hole Eater free online, a .io style eating game. Drag your hole around the city and swallow everything smaller than you. The more you eat, the bigger you get. साठ सेकंड का मज़ेदार गेम।",
+  "keywords": [
+    "io game",
+    "hole game",
+    "eat everything",
+    "hole io",
+    "casual game",
+    "free io game",
+    "होल गेम",
+    "आईओ गेम"
+  ],
+  "related": [
+    "cellarena",
+    "territory",
+    "slither"
+  ],
+  "controls": {
+    "mobile": "Drag anywhere on the city to move the hole.",
+    "desktop": "Drag with the mouse, or use WASD.",
+    "keyboard": "WASD or arrows, R for a new city."
+  },
+  "howToPlay": [
+    "You are a hole in the ground.",
+    "Move it around the city and anything smaller than the hole falls in.",
+    "Every object you swallow makes the hole bigger.",
+    "Bigger objects only become edible once you are big enough.",
+    "Sixty seconds to eat as much as you can."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "holeio.best"
+  },
+  "features": [
+    "a hole that grows as it eats",
+    "objects in three size classes",
+    "sixty second timer",
+    "drag or keyboard control",
+    "best score saved"
+  ],
+  "slug": "holeio",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

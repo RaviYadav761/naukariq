@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Moto Sprint - Free Dirt Bike Stunt Racing Game Online</title>
+<meta name="description" content="Play Moto Sprint free online, a dirt bike stunt game. Hold the gas over the ramps, lean in the air, and land on both wheels to keep going. Land badly and the run ends. मोटो स्प्रिंट मुफ़्त खेलें।" />
+<meta name="keywords" content="bike game, stunt game, motocross, dirt bike, racing game, free racing game, बाइक गेम, स्टंट गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/motosprint/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Moto Sprint - Free Dirt Bike Stunt Racing Game Online" />
+<meta property="og:description" content="Play Moto Sprint free online, a dirt bike stunt game. Hold the gas over the ramps, lean in the air, and land on both wheels to keep going. Land badly and the run ends. मोटो स्प्रिंट मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/motosprint/" />
+<meta property="og:image" content="https://naukriq.me/games/motosprint/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/motosprint/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .ms-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+  .ms-ctrls{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;width:100%;max-width:340px}
+  .ms-btn{appearance:none;font:inherit;font-size:15px;font-weight:800;min-height:56px;border-radius:12px;background:#212c45;
+    border:1px solid rgba(255,255,255,.14);color:#e9eefb;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  .ms-btn.gas{background:#1d3a34;border-color:rgba(45,212,191,.5);color:#9ff3e4}
+  .ms-btn:active{transform:translateY(1px)}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Moto Sprint",
+  "description": "Play Moto Sprint free online, a dirt bike stunt game. Hold the gas over the ramps, lean in the air, and land on both wheels to keep going. Land badly and the run ends. मोटो स्प्रिंट मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/motosprint/",
+  "image": "https://naukriq.me/games/motosprint/logo.svg",
+  "genre": [
+    "Racing",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Moto Sprint",
+      "item": "https://naukriq.me/games/motosprint/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/motosprint/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Moto Sprint - Jump, Lean, Land on Both Wheels</h1>
+      <p class="tagline">Hit the ramps flat out and land the bike the right way up.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Distance</div><div class="v" id="dist">0 m</div></div>
+        <div class="stat"><div class="k">Speed</div><div class="v" id="speed">0</div></div>
+        <div class="stat"><div class="k">Best</div><div class="v" id="best">0 m</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="ms-wrap">
+            <canvas id="cv" width="340" height="220" aria-label="Bike on ramps"></canvas>
+            <div class="ms-ctrls">
+              <button class="ms-btn gas" type="button" id="gas">Gas</button>
+              <button class="ms-btn" type="button" id="left">&#8634;</button>
+              <button class="ms-btn" type="button" id="right">&#8635;</button>
+            </div>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">New run</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Hold Gas to speed up. In the air, lean with the arrows to land level.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Moto Sprint</h2>
+        <p>A dirt bike, a line of ramps, and a simple rule: the run ends when you land badly. Hold the gas and the bike accelerates. Hit a ramp and it takes off. In the air you control the rotation, and the angle you land at decides whether the run continues.</p>
+        <p>The trick is that speed carries. A fast jump goes further, which means more time in the air, which means more time to get the bike level before the ground arrives. Going slow off a ramp is the worst of both: a short jump and no time to correct.</p>
+        <ol>
+          <li>Hold Gas to accelerate.</li>
+          <li>Take the ramp at speed.</li>
+          <li>In the air, lean to rotate the bike.</li>
+          <li>Land level, both wheels down.</li>
+          <li>Keep going as far as you can.</li>
+        </ol>
+
+        <h3>How to land every jump</h3>
+        <ul>
+          <li><strong>Speed is your friend.</strong> A faster jump gives you more air time and more room to correct.</li>
+          <li><strong>Rotate early.</strong> The mistake everyone makes is waiting until the ground is close. Start levelling as soon as you leave the ramp.</li>
+          <li><strong>Small corrections.</strong> Short taps on the lean, not long holds. A full rotation is almost never what you want.</li>
+          <li><strong>Watch the horizon, not the bike.</strong> The bike's angle is easier to judge against the ground line than against itself.</li>
+          <li><strong>Do not jump slow.</strong> If you are not at speed, the ramp is a trap.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> hold Gas, use the lean buttons in the air.</li>
+          <li><strong>Desktop:</strong> hold space, arrows to lean.</li>
+          <li><strong>Keys:</strong> space accelerates, left and right lean, R restarts.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>Your best distance is kept in this browser.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/hillclimb/"><img src="/games/hillclimb/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Hill Climb</strong><span>Two pedals, one car, and a hill that never ends.</span></span></a>
+          <a class="card-link" href="/games/dragsprint/"><img src="/games/dragsprint/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Drag Sprint</strong><span>Launch on green, shift at the right moment, and do not bog down.</span></span></a>
+          <a class="card-link" href="/games/trafficdash/"><img src="/games/trafficdash/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Traffic Dash</strong><span>Three lanes, rising speed, no brakes.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var GAS = document.getElementById('gas');
+  var LEFT = document.getElementById('left');
+  var RIGHT = document.getElementById('right');
+  var distEl = document.getElementById('dist');
+  var speedEl = document.getElementById('speed');
+  var bestEl = document.getElementById('best');
+  var BEST = 'motosprint.best';
+
+  var GROUND = 176;
+  var bike, ramps, worldX, camX, gas, lean, over, last, raf, crashT;
+
+  function reset(){
+    bike = { x: 70, y: GROUND - 12, vy: 0, angle: 0, speed: 0, air: false };
+    ramps = [];
+    var x = 420;
+    for (var i = 0; i < 40; i++){
+      var w = 70 + Math.random() * 50;
+      var h = 26 + Math.random() * 30;
+      ramps.push({ x: x, w: w, h: h });
+      x += w + 380 + Math.random() * 320;
+    }
+    worldX = 0; camX = 0; gas = false; lean = 0; over = false; crashT = 0;
+    distEl.textContent = '0 m';
+    speedEl.textContent = '0';
+    bestEl.textContent = (NQ.best(BEST) || 0) + ' m';
+    NQ.hide();
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  function groundAt(x){
+    for (var i = 0; i < ramps.length; i++){
+      var r = ramps[i];
+      if (x >= r.x && x <= r.x + r.w){
+        return GROUND - (r.h * (x - r.x) / r.w);
+      }
+    }
+    return GROUND;
+  }
+
+  function update(dt){
+    if (over) return;
+    if (gas) bike.speed = Math.min(300, bike.speed + 190 * dt);
+    else bike.speed = Math.max(0, bike.speed - 70 * dt);
+
+    var g = groundAt(worldX + 60);
+    if (!bike.air){
+      worldX += bike.speed * dt;
+      bike.y = g - 12;
+      bike.angle = 0;
+      var nextG = groundAt(worldX + 60 + 4);
+      if (bike.speed > 60 && nextG > bike.y + 12 - 4 && g < GROUND - 2){
+        bike.air = true;
+        bike.vy = -bike.speed * 0.42;
+      }
+      for (var i = 0; i < ramps.length; i++){
+        var r = ramps[i];
+        if (worldX + 60 > r.x + r.w - 2 && worldX + 60 < r.x + r.w + 6 && bike.speed > 60){
+          bike.air = true;
+          bike.vy = -bike.speed * 0.42 * (r.h / 40);
+        }
+      }
+    } else {
+      worldX += bike.speed * dt;
+      bike.vy += 620 * dt;
+      bike.y += bike.vy * dt;
+      bike.angle += lean * 3.4 * dt;
+      var land = groundAt(worldX + 60) - 12;
+      if (bike.y >= land){
+        bike.y = land;
+        var a = Math.abs(((bike.angle % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2) - Math.PI);
+        var deg = Math.abs(Math.PI - a) * 180 / Math.PI;
+        if (deg > 32){ crash(); return; }
+        bike.air = false;
+        bike.angle = 0;
+        bike.vy = 0;
+        bike.speed *= 0.94;
+      }
+    }
+    distEl.textContent = Math.round(worldX / 10) + ' m';
+    speedEl.textContent = String(Math.round(bike.speed / 3));
+  }
+
+  function crash(){
+    over = true;
+    var metres = Math.round(worldX / 10);
+    if (metres > (NQ.best(BEST) || 0)) NQ.save(BEST, metres);
+    bestEl.textContent = NQ.best(BEST) + ' m';
+    NQ.show('You crashed', 'Bad landing at ' + metres + ' metres.', 'New run', reset);
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0d1b26';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#12202c';
+    ctx.fillRect(0, 0, W, GROUND - 40);
+    camX = worldX - 60;
+
+    ctx.strokeStyle = '#2a3346';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND);
+    ctx.lineTo(W, GROUND);
+    ctx.stroke();
+
+    ramps.forEach(function(r){
+      var sx = r.x - camX;
+      if (sx > W + 60 || sx + r.w < -60) return;
+      ctx.beginPath();
+      ctx.moveTo(sx, GROUND);
+      ctx.lineTo(sx + r.w, GROUND - r.h);
+      ctx.lineTo(sx + r.w, GROUND);
+      ctx.closePath();
+      ctx.fillStyle = '#243244';
+      ctx.fill();
+    });
+
+    ctx.save();
+    ctx.translate(bike.x, bike.y - camX + camX);
+    ctx.rotate(bike.angle);
+    ctx.fillStyle = '#6ee7ff';
+    ctx.fillRect(-16, -6, 30, 8);
+    ctx.fillStyle = '#e9eefb';
+    ctx.beginPath(); ctx.arc(-14, 4, 6, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(12, 4, 6, 0, 7); ctx.fill();
+    ctx.fillStyle = '#f6c453';
+    ctx.fillRect(8, -14, 8, 8);
+    ctx.restore();
+
+    ctx.fillStyle = 'rgba(147,161,189,.85)';
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.fillText(Math.round(worldX / 10) + ' m', W - 62, 22);
+    if (bike.air){
+      ctx.fillStyle = '#f6c453';
+      ctx.fillText('AIR', 14, 22);
+    }
+  }
+
+  function loop(t){
+    raf = requestAnimationFrame(loop);
+    if (!last) last = t;
+    var dt = Math.min(0.033, (t - last) / 1000);
+    last = t;
+    if (!NQ.isPaused()) update(dt);
+    draw();
+  }
+
+  function holdBtn(el, on, off){
+    el.addEventListener('pointerdown', function(e){ e.preventDefault(); on(); });
+    el.addEventListener('pointerup', function(e){ e.preventDefault(); off(); });
+    el.addEventListener('pointerleave', off);
+    el.addEventListener('pointercancel', off);
+  }
+  holdBtn(GAS, function(){ gas = true; }, function(){ gas = false; });
+  holdBtn(LEFT, function(){ lean = -1; }, function(){ lean = 0; });
+  holdBtn(RIGHT, function(){ lean = 1; }, function(){ lean = 0; });
+
+  document.addEventListener('keydown', function(e){
+    var k = e.key.toLowerCase();
+    if (k === ' ' || k === 'arrowup'){ gas = true; e.preventDefault(); }
+    if (k === 'arrowleft' || k === 'a') lean = -1;
+    if (k === 'arrowright' || k === 'd') lean = 1;
+    if (k === 'r') reset();
+  });
+  document.addEventListener('keyup', function(e){
+    var k = e.key.toLowerCase();
+    if (k === ' ' || k === 'arrowup') gas = false;
+    if (k === 'arrowleft' || k === 'a' || k === 'arrowright' || k === 'd') lean = 0;
+  });
+
+  NQ.onRestart(reset);
+  reset();
+})();
+</script>
+</body>
+</html>

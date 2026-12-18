@@ -1,0 +1,52 @@
+{
+  "name": "Number Typing",
+  "category": "Typing",
+  "title": "Number Typing Test - Free Numpad and Data Entry Practice",
+  "h1": "Number Typing - Digits Only, No Mistakes",
+  "tagline": "Phone numbers, account numbers, codes. Type them before the clock ends.",
+  "metaDescription": "Play Number Typing free online, a digits only typing test. Type phone numbers, account numbers and codes as fast as you can. Good practice for data entry and for anyone who types numbers all day. नंबर टाइपिंग टेस्ट मुफ़्त खेलें।",
+  "keywords": [
+    "number typing test",
+    "typing test",
+    "numpad practice",
+    "data entry practice",
+    "typing speed",
+    "free typing game",
+    "नंबर टाइपिंग",
+    "टाइपिंग टेस्ट"
+  ],
+  "related": [
+    "wordrush",
+    "typingrace",
+    "typerush"
+  ],
+  "controls": {
+    "mobile": "Tap the number pad under the number.",
+    "desktop": "Use the number row or the numpad.",
+    "keyboard": "Digits, Backspace clears, R restarts."
+  },
+  "howToPlay": [
+    "A number appears on screen: a phone number, an account number or a code.",
+    "Type it exactly, digit by digit.",
+    "A wrong digit does not advance you, so you have to get it right.",
+    "Finish the number and the next one appears.",
+    "Sixty seconds, as many numbers as you can finish."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "numbertype.best"
+  },
+  "features": [
+    "digits only practice",
+    "phone, account and code formats",
+    "sixty second sprint",
+    "accuracy counted",
+    "best score saved"
+  ],
+  "slug": "numbertype",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -17,6 +17,16 @@ Newest game is first in the hub, in `games.json` and in the table below.
 
 | Game | Slug | Category | Hook |
 |---|---|---|---|
+| Territory | `territory` | Arcade | Leave your land, draw a loop, and close it to claim everything inside. |
+| Hole Eater | `holeio` | Arcade | Move the hole, swallow what fits, and grow until nothing is too big. |
+| Bump Arena | `bumparena` | Arcade | A shrinking platform, four players, and only one of them stays on. |
+| Paint Wars | `paintwars` | Arcade | Four painters, sixty seconds, and a floor that remembers every step. |
+| Word Rush | `wordrush` | Typing | A word appears, you type it, the next one is already there. |
+| Number Typing | `numbertype` | Typing | Phone numbers, account numbers, codes. Type them before the clock ends. |
+| Code Typing | `codetype` | Typing | Type real code lines, symbols and all. |
+| Sentence Typing | `sentencetype` | Typing | Type full sentences with capitals and punctuation. Three errors ends it. |
+| Drag Sprint | `dragsprint` | Racing | Launch on green, shift at the right moment, and do not bog down. |
+| Moto Sprint | `motosprint` | Racing | Hit the ramps flat out and land the bike the right way up. |
 | Last Candle | `lastcandle` | Horror | The candle is burning down and the dark is coming closer. |
 | Cursed Dolls | `curseddolls` | Horror | Every time the lights flicker, one doll changes. Find it. |
 | Grave Digger | `gravedigger` | Horror | Every grave has something in it. Every dig wakes something up. |

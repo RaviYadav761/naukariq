@@ -1,0 +1,52 @@
+{
+  "name": "Moto Sprint",
+  "category": "Racing",
+  "title": "Moto Sprint - Free Dirt Bike Stunt Racing Game Online",
+  "h1": "Moto Sprint - Jump, Lean, Land on Both Wheels",
+  "tagline": "Hit the ramps flat out and land the bike the right way up.",
+  "metaDescription": "Play Moto Sprint free online, a dirt bike stunt game. Hold the gas over the ramps, lean in the air, and land on both wheels to keep going. Land badly and the run ends. मोटो स्प्रिंट मुफ़्त खेलें।",
+  "keywords": [
+    "bike game",
+    "stunt game",
+    "motocross",
+    "dirt bike",
+    "racing game",
+    "free racing game",
+    "बाइक गेम",
+    "स्टंट गेम"
+  ],
+  "related": [
+    "hillclimb",
+    "dragsprint",
+    "trafficdash"
+  ],
+  "controls": {
+    "mobile": "Hold Gas to accelerate. Use the lean buttons in the air.",
+    "desktop": "Hold space or the Gas button, use the arrows to lean.",
+    "keyboard": "Space accelerates, left and right lean, R restarts."
+  },
+  "howToPlay": [
+    "Hold Gas to accelerate along the ground.",
+    "Hit a ramp and you take off.",
+    "In the air, lean left or right to rotate the bike.",
+    "Land with the bike level, or you crash.",
+    "Go as far as you can without crashing."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "motosprint.best"
+  },
+  "features": [
+    "ramps that launch you",
+    "air rotation you control",
+    "landing angle decides the run",
+    "speed that carries between jumps",
+    "best distance saved"
+  ],
+  "slug": "motosprint",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}
