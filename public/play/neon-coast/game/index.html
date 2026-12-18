@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v522";</script>
+<script>window.NC_VERSION="v523";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -25565,6 +25565,19 @@ class Game {
         if (this.hud && this.hud.setCash) this.hud.setCash(this.player.money);
       }
       if (this.hud && this.hud.toast) this.hud.toast('Rank up: ' + after + '   +$' + bonus, 4.5);
+      /* rank 3 hands over a car: a reward you can drive beats a number */
+      try {
+        const gotCar = +(localStorage.getItem('nc-rankcar') || 0) || 0;
+        if (after >= 3 && !gotCar && this.player) {
+          const id = 'sports';
+          if (this.player.owned.indexOf(id) < 0) {
+            this.player.owned.push(id);
+            this.player.ownedPick = this.player.owned.length - 1;
+          }
+          localStorage.setItem('nc-rankcar', '1');
+          if (this.hud && this.hud.toast) this.hud.toast('Rank 3 inaam: ek Sports gaadi garage me khadi hai', 5);
+        }
+      } catch (e) {}
       if (this.audio && this.audio.blip) this.audio.blip(1040, 0.18, 'sine', 0.07);
     }
   }
