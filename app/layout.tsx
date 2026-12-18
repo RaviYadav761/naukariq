@@ -66,14 +66,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <noscript>
           <style>{'.reveal{opacity:1!important;transform:none!important}'}</style>
         </noscript>
-        {/* AdSense loader. A plain <script> rather than next/script: next/script tags the tag it
-            injects with data-nscript, and AdSense rejects that attribute. This way the loader is
-            in the static HTML exactly as AdSense documents it. */}
+        {/* AdSense loader, injected after the page has loaded. The tag itself stays a plain
+            script (no data-nscript, which AdSense rejects); it just arrives once the page is
+            interactive instead of competing with the first paint. Auto ads still fill on the
+            same visit, a couple of seconds later. */}
         {adsLoaded ? (
           <script
-            async
-            crossOrigin="anonymous"
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS.client}`}
+            dangerouslySetInnerHTML={{
+              __html: `(function(){function go(){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS.client}';document.head.appendChild(s);}function later(){setTimeout(go,2500);}if(document.readyState==='complete'){later();}else{window.addEventListener('load',later,{once:true});}})();`,
+            }}
           />
         ) : null}
       </head>
