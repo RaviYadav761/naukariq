@@ -1,4 +1,4 @@
-/* Project Eternity v0.37.0 build dukaan-haal */
+/* Project Eternity v0.37.1 build dukaan-haal-fix */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -7940,14 +7940,24 @@ window.PE = window.PE || {};
       }
       counts.khuli = Math.max(counts.khuli, khuliLogCount + (khuli.length - khuliLogCount));
       if (khuli.length && lines.length < MAX_LINES) lines.push(withLabel('Dukaan khuli', khuli[khuli.length - 1]));
-      // Din 37: sabse kamzor dukaan ka haal (maal khatam / ghata)
-      if (PE.DukaanHaal && lines.length < MAX_LINES) {
-        var w37 = PE.DukaanHaal.weakest(toDayK);
-        var already37 = lines.some(function (l) { return l.indexOf(w37 ? w37.shop.label : '') >= 0; });
-        if (w37 && !already37 && (w37.rec.stock <= 0 || w37.rec.munafa < 0)) {
+      // Din 37 FIX (v0.37.1): sabse kamzor dukaan ki line ko akhbaar me PAKKA slot milta hai.
+      // Pehle ye line do tarah se gum ho jati thi: (a) agar usi dukaan ka naam kisi doosri
+      // line me aa gaya (jaise "2 dukaan band hain (...)") to dedupe use hata deta tha,
+      // (b) line slots bhar jate the. Ab: band dukaan bhi kamzor hai, dedupe sirf usi
+      // dukaan ki apni haal-line par lagta hai, aur ye line sabse pehle rakhi jati hai.
+      if (PE.DukaanHaal) {
+        var w37 = PE.DukaanHaal.weakest(toDayK) || PE.DukaanHaal.weakestAny(toDayK);
+        var weak37 = w37 && (w37.rec.closed || w37.rec.stock <= 0 || w37.rec.munafa < 0 ||
+          (PE.DukaanHaal.LOW_STOCK && w37.rec.stock < PE.DukaanHaal.LOW_STOCK));
+        if (w37 && weak37) {
           var ow37 = PE.Econ.ownerOf ? PE.Econ.ownerOf(w37.shop.owner) : null;
-          lines.push(w37.shop.label + ': ' + (w37.rec.stock <= 0 ? 'maal khatam, aaj ' + w37.rec.grahak + ' grahak' : 'ghate me - munafa ₹' + w37.rec.munafa) +
-            (ow37 ? (' (malik ka mood ' + Math.round(ow37.mood) + ')') : ''));
+          var haalTxt;
+          if (w37.rec.closed) haalTxt = 'dukaan band hai (Din ' + w37.shop.closedUntil + ' tak khulegi)';
+          else if (w37.rec.stock <= 0) haalTxt = 'maal khatam, aaj ' + w37.rec.grahak + ' grahak';
+          else haalTxt = 'ghate me - munafa ₹' + w37.rec.munafa + ', aaj ' + w37.rec.grahak + ' grahak';
+          var haalLine = w37.shop.label + ': ' + haalTxt + (ow37 ? (' (malik ka mood ' + Math.round(ow37.mood) + ')') : '');
+          var sameShop = lines.some(function (l) { return l.indexOf(w37.shop.label + ':') === 0; });
+          if (!sameShop) lines.unshift(haalLine);   // sabse upar - slot kabhi na chhute
         }
       }
       var madad = log.filter(function (e) { return e.kind === 'help'; })[0];
@@ -8972,13 +8982,34 @@ window.PE = window.PE || {};
       return out;
     },
 
-    // akhbaar ke liye sabse kamzor dukaan ki line
-    weakest: function (day) {
+    // sabse kamzor dukaan chahe band ho ya na ho (Din 37 fix: band dukaan bhi kamzor hai)
+    weakestAny: function (day) {
       var worst = null;
       for (var id in this.state.by) {
         if (!Object.prototype.hasOwnProperty.call(this.state.by, id)) continue;
         var r = this.state.by[id];
-        if (r.day !== day) continue;
+        // har dukaan ka ek hi (sabse naya) record rehta hai - din ka filter na lagao,
+        // warna naye din par ya catch-up ke baad line gum ho jati hai
+        if (!r) continue;
+        var shop = null;
+        (PE.Econ.shops || []).forEach(function (s) { if (s.id === id) shop = s; });
+        if (!shop) continue;
+        var score = (r.closed ? -1000 : 0) + (r.stock <= 0 ? -500 : 0) + (r.munafa || 0);
+        if (!worst || score < worst.score) worst = { shop: shop, rec: r, score: score };
+      }
+      return worst;
+    },
+
+    // akhbaar ke liye sabse kamzor dukaan ki line
+    weakest: function (day) {
+      // din ka record na ho (naya din shuru hua, hisaab abhi nahi bana) to pichhla record chalta hai
+      var worst = null;
+      for (var id in this.state.by) {
+        if (!Object.prototype.hasOwnProperty.call(this.state.by, id)) continue;
+        var r = this.state.by[id];
+        // har dukaan ka ek hi (sabse naya) record rehta hai - din ka filter na lagao,
+        // warna naye din par ya catch-up ke baad line gum ho jati hai
+        if (!r) continue;
         if (!worst || r.munafa < worst.rec.munafa) {
           var shop = null;
           (PE.Econ.shops || []).forEach(function (s) { if (s.id === id) shop = s; });
@@ -9015,7 +9046,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.37.0';
+  var VERSION = '0.37.1';
 
   var Save = {
     KEY: 'slot1',
@@ -10136,6 +10167,7 @@ window.PE = window.PE || {};
           ['Bahari aadmi (bahar se aaya)', function () { self.openPanel('bahar'); }],
           ['Is hafte ki zaroorat', function () { self.openPanel('hafta'); }],
           ['Logon ke apne faisle', function () { self.openPanel('man'); }],
+          ['Dukaan ka haal', function () { self.openPanel('dukaanhaal'); }],
           ['Paisa aur saaman', function () { self.openPanel('money'); }],
           ['Save / Export / Import', function () { self.openPanel('save'); }],
           ['Settings', function () { self.openPanel('settings'); }],
@@ -10691,6 +10723,34 @@ window.PE = window.PE || {};
         body.appendChild(el('p', 'muted', 'Din aage badhao (upar 1x / 3x / 10x) - fasal din se hi badhti hai. ' +
           'Tez waqt muft nahi: har din dukaan ka kiraya ₹15 chalta hai, kasbe ke daam aur logon ki baat badalti hai, ' +
           'aur bimar ho to din yun hi nikal jate hain.'));
+      }
+
+      if (which === 'dukaanhaal') {
+        // Din 37: menu se seedha har dukaan ka haal (3D me jaane ki zaroorat nahi)
+        title.textContent = 'Dukaan ka haal';
+        var H37 = PE.DukaanHaal;
+        var list37 = el('div', 'card');
+        var rows37 = (PE.Econ.shops || []).filter(function (sh) { return !sh.town || sh.town === 'A'; }).map(function (sh) {
+          var r = H37 ? H37.how(sh) : null;
+          var ow = PE.Econ.ownerOf ? PE.Econ.ownerOf(sh.owner) : null;
+          var band = PE.Econ.isClosed(sh);
+          var haal = band ? ('band (Din ' + sh.closedUntil + ' tak)') : (r ? (r.grahak + ' grahak · munafa ₹' + r.munafa + ' · stock ' + r.stock) : 'aaj ka hisaab nahi');
+          var stock = H37 ? H37.stockOf(sh) : 0;
+          var warn = band ? '#e8b04b' : ((r && (r.stock <= 0 || r.munafa < 0)) ? '#e07a5f' : '#58c8a0');
+          return '<div class="logrow"><span class="grow"><b>' + U.esc(sh.label) + '</b><br><span class="muted">' + U.esc(haal) +
+            (ow ? (' · malik ' + U.esc(ow.short) + ' mood ' + Math.round(ow.mood)) : '') + '</span></span>' +
+            '<span style="color:' + warn + ';font-size:11px">' + (stock <= 0 ? 'khaali' : '') + '</span></div>';
+        });
+        list37.innerHTML = '<div class="brand" style="font-size:10px">KASBE KI DUKAANEIN</div>' + rows37.join('');
+        body.appendChild(list37);
+        var weak37 = H37 ? (H37.weakestAny(PE.Sim.clock.day)) : null;
+        if (weak37) {
+          var wc37 = el('div', 'card');
+          wc37.style.marginTop = '8px';
+          wc37.innerHTML = '<div class="muted" style="font-size:10px">SABSE KAMZOR</div><b>' + U.esc(weak37.shop.label) + '</b>' +
+            '<div class="muted">' + U.esc(H37.line(weak37.shop) || '') + '</div>';
+          body.appendChild(wc37);
+        }
       }
 
       if (which === 'man') {
