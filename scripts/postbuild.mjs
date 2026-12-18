@@ -43,6 +43,39 @@ const pages = files
     return !m || INDEXABLE.has(m[1]);
   });
 
+// Public mini-games are shipped as static files, outside Next's app routes. Include
+// the dedicated game sitemap in the generated site sitemap too, so sitemap.xml
+// always covers every game even if the public directory is not part of the walk.
+const gameCatalogPath = path.join(process.cwd(), 'public', 'games', 'games.json');
+const gameSitemapPath = path.join(process.cwd(), 'public', 'games', 'sitemap-games.xml');
+const gameCatalog = JSON.parse(fs.readFileSync(gameCatalogPath, 'utf8'));
+const gameList = Array.isArray(gameCatalog.games) ? gameCatalog.games : [];
+if (Number(gameCatalog.count) !== gameList.length) {
+  throw new Error(`games.json count mismatch: ${gameCatalog.count} vs ${gameList.length} entries`);
+}
+const expectedGamePaths = new Set(['/games/', ...gameList.map((game) => `/games/${game.slug}/`)]);
+const gameSitemapXml = fs.readFileSync(gameSitemapPath, 'utf8');
+const gameLocs = [...gameSitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+const gameDomain = DOMAIN.replace(/\/$/, '');
+const gamePaths = gameLocs.map((url) => {
+  if (!url.startsWith(`${gameDomain}/games/`)) {
+    throw new Error(`Unexpected game sitemap URL host/path: ${url}`);
+  }
+  const pathname = url.slice(gameDomain.length);
+  if (pathname !== '/games/' && !/^\/games\/[a-z0-9-]+\/$/.test(pathname)) {
+    throw new Error(`Invalid game sitemap path: ${pathname}`);
+  }
+  return pathname;
+});
+const actualGamePaths = new Set(gamePaths);
+if (actualGamePaths.size !== gamePaths.length || actualGamePaths.size !== expectedGamePaths.size ||
+    [...expectedGamePaths].some((p) => !actualGamePaths.has(p))) {
+  throw new Error(`games sitemap/catalog mismatch: ${actualGamePaths.size} sitemap URLs vs ${expectedGamePaths.size} expected`);
+}
+const allPages = new Set(pages);
+for (const gamePath of gamePaths) allPages.add(gamePath);
+pages.splice(0, pages.length, ...allPages);
+
 function priority(p) {
   if (p === '/') return '1.0';
   if (p === '/latest/' || p === '/new/' || p === '/this-week/' || p === '/this-month/') return '0.9';
@@ -221,6 +254,7 @@ fs.writeFileSync(path.join(OUT, 'build-info.json'), `${JSON.stringify(buildInfo,
 const missing = [];
 for (const r of ROWS) if (!fs.existsSync(path.join(OUT, 'site', r.slug, 'index.html'))) missing.push(`/site/${r.slug}/`);
 for (const a of API_ROWS) if (!fs.existsSync(path.join(OUT, 'apis', a.slug, 'index.html'))) missing.push(`/apis/${a.slug}/`);
+for (const route of gamePaths) if (!fs.existsSync(path.join(OUT, route.slice(1), 'index.html'))) missing.push(route);
 
 // IndexNow ping, from inside the build: every deploy tells the engines what changed.
 // Only runs on a real deploy build (Vercel sets VERCEL=1) so a local build does not

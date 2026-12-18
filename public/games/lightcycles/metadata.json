@@ -1,0 +1,53 @@
+{
+  "name": "Light Cycles",
+  "category": "Action",
+  "title": "Light Cycles - Free Tron Style Snake Duel Game Online",
+  "h1": "Light Cycles - Two Bikes, One Grid, No Brakes",
+  "tagline": "Leave a wall behind you and make the other bike hit it first.",
+  "metaDescription": "Play Light Cycles free online, a Tron style light bike duel. You and the computer leave solid trails behind you: touch a wall, a trail or the other bike and the round is over. First to five rounds wins. Swipe or tap the turn buttons, works on a phone. लाइट साइकल गेम मुफ़्त खेलें।",
+  "keywords": [
+    "light cycles",
+    "tron game",
+    "snake duel",
+    "light bike game",
+    "free action game",
+    "grid game",
+    "arcade duel",
+    "लाइट साइकल",
+    "ट्रॉन गेम"
+  ],
+  "related": [
+    "snake",
+    "pong",
+    "airhockey"
+  ],
+  "controls": {
+    "mobile": "Tap the left and right buttons, or swipe the board sideways.",
+    "desktop": "Left and right arrow keys turn the bike.",
+    "keyboard": "Left and right arrows turn, R starts a new match."
+  },
+  "howToPlay": [
+    "Your bike never stops moving and leaves a solid trail behind it.",
+    "You can only turn left or right, ninety degrees at a time.",
+    "Hitting a wall, any trail or the other bike ends the round.",
+    "Win a round by making the computer crash first. A crash for both is a draw.",
+    "First to five round wins takes the match. Every round is a little faster."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "lightcycles.best"
+  },
+  "features": [
+    "classic light cycle duel against the computer",
+    "rounds get faster",
+    "swipe and button controls",
+    "match score and best streak saved",
+    "auto-pause when the tab is hidden"
+  ],
+  "slug": "lightcycles",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

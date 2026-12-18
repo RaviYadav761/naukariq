@@ -1,0 +1,52 @@
+{
+  "name": "Rock Paper Scissors",
+  "category": "Casual",
+  "title": "Rock Paper Scissors - Play Free Against the Computer",
+  "h1": "Rock Paper Scissors - First to Five",
+  "tagline": "Rock beats scissors, scissors beats paper, paper beats rock.",
+  "metaDescription": "Play Rock Paper Scissors free online against a computer that learns your habits. First to five wins, with live score and your best streak saved. No download, one tap to play, works on a phone. रॉक पेपर सिज़र्स मुफ़्त खेलें।",
+  "keywords": [
+    "rock paper scissors",
+    "rock paper scissors game",
+    "rps game",
+    "play rock paper scissors online",
+    "free casual game",
+    "quick game",
+    "रॉक पेपर सिज़र्स",
+    "पत्थर कागज कैंची"
+  ],
+  "related": [
+    "yahtzee",
+    "bingo",
+    "pig"
+  ],
+  "controls": {
+    "mobile": "Tap rock, paper or scissors.",
+    "desktop": "Click a move, or press 1, 2 or 3.",
+    "keyboard": "1 rock, 2 paper, 3 scissors, R starts a new match."
+  },
+  "howToPlay": [
+    "Rock beats scissors, scissors beats paper and paper beats rock.",
+    "Both sides pick at the same time, then the winner of the round takes a point.",
+    "The same move twice in a row is a draw and nobody scores.",
+    "First to five points wins the match.",
+    "The computer watches what you play and tries to counter it, so do not fall into a pattern."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "rockpaperscissors.best"
+  },
+  "features": [
+    "computer that reads your patterns",
+    "first to five match",
+    "live score and streak",
+    "best streak saved on the device",
+    "one tap to play"
+  ],
+  "slug": "rockpaperscissors",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

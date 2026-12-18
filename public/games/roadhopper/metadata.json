@@ -1,0 +1,53 @@
+{
+  "name": "Road Hopper",
+  "category": "Arcade",
+  "title": "Road Hopper - Free Frogger Style Crossing Game, Play Online",
+  "h1": "Road Hopper - Cross the Road Without Getting Hit",
+  "tagline": "Seven lanes of traffic, one small frog, and no brakes.",
+  "metaDescription": "Play Road Hopper free online, a Frogger style arcade game. Hop across seven lanes of moving traffic, reach the top, and start again faster. Swipe or use the arrow pad on a phone, arrow keys on a keyboard. Three lives, best score saved. फ्रॉगर गेम मुफ़्त खेलें।",
+  "keywords": [
+    "frogger",
+    "frogger game",
+    "crossy road game",
+    "road crossing game",
+    "free arcade game",
+    "hop game",
+    "frog game online",
+    "फ्रॉगर",
+    "रोड क्रॉसिंग गेम"
+  ],
+  "related": [
+    "dodgerun",
+    "trafficdash",
+    "flappyflyer"
+  ],
+  "controls": {
+    "mobile": "Swipe up, down, left or right on the board, or tap the arrow pad under it.",
+    "desktop": "Arrow keys or W A S D to hop.",
+    "keyboard": "Arrow keys hop, R starts a new run."
+  },
+  "howToPlay": [
+    "You are the frog at the bottom of the board.",
+    "Hop up, down, left or right one square at a time.",
+    "Cars keep moving across every lane. Touch one and you lose a life.",
+    "Reach the top row to score a crossing, then you start again from the bottom with the traffic a little faster.",
+    "Three lives per run. Your score is saved when the run ends."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "roadhopper.best"
+  },
+  "features": [
+    "seven traffic lanes with different speeds",
+    "swipe and arrow pad controls",
+    "three lives",
+    "speed rises with every crossing",
+    "best score saved on the device"
+  ],
+  "slug": "roadhopper",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://naukriq.me/games/</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://naukriq.me/games/</loc><lastmod>2026-12-18</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://naukriq.me/games/kakuro/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://naukriq.me/games/kenken/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://naukriq.me/games/roadhopper/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://naukriq.me/games/asteroids/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://naukriq.me/games/lightcycles/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://naukriq.me/games/poker/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://naukriq.me/games/spades/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://naukriq.me/games/periodictable/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://naukriq.me/games/cpstest/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://naukriq.me/games/rockpaperscissors/</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://naukriq.me/games/backgammon/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://naukriq.me/games/bubbleshooter/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://naukriq.me/games/jigsaw/</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>

@@ -1,0 +1,52 @@
+{
+  "name": "Texas Hold'em",
+  "category": "Cards",
+  "title": "Texas Hold'em Poker - Play Free Against the Computer",
+  "h1": "Texas Hold'em - Heads Up Against the Computer",
+  "tagline": "Two cards, five on the board, and one opponent with five hundred chips.",
+  "metaDescription": "Play Texas Hold'em poker free online against the computer. Blinds, preflop, flop, turn and river, with fold, check, call and raise on every street. No sign up, no download, works on a phone. टेक्सास होल्डम पोकर मुफ़्त खेलें।",
+  "keywords": [
+    "texas holdem",
+    "poker game",
+    "play poker online free",
+    "holdem poker",
+    "poker against computer",
+    "free card game",
+    "टेक्सास होल्डम",
+    "पोकर गेम"
+  ],
+  "related": [
+    "blackjack",
+    "videopoker",
+    "spades"
+  ],
+  "controls": {
+    "mobile": "Tap Fold, Check or Call, and Raise when you want to put more in.",
+    "desktop": "Click the same buttons, or press F to fold, C to check or call, and R to raise.",
+    "keyboard": "F folds, C checks or calls, R raises."
+  },
+  "howToPlay": [
+    "You and the computer both start with 500 chips and post blinds.",
+    "Each of you gets two private cards and five cards come to the board.",
+    "Betting happens before the flop, after the flop, after the turn and after the river.",
+    "Make the best five card hand from your two cards and the five on the board.",
+    "Win the pot by having the best hand at showdown, or by making the computer fold."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "poker.best"
+  },
+  "features": [
+    "full betting on all four streets",
+    "computer opponent that folds, calls and raises",
+    "hand evaluator with all nine categories",
+    "chip stacks carry between hands",
+    "best stack saved on the device"
+  ],
+  "slug": "poker",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

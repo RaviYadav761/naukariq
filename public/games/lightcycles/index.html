@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Light Cycles - Free Tron Style Snake Duel Game Online</title>
+<meta name="description" content="Play Light Cycles free online, a Tron style light bike duel. You and the computer leave solid trails behind you: touch a wall, a trail or the other bike and the round is over. First to five rounds wins. Swipe or tap the turn buttons, works on a phone. लाइट साइकल गेम मुफ़्त खेलें।" />
+<meta name="keywords" content="light cycles, tron game, snake duel, light bike game, free action game, grid game, arcade duel, लाइट साइकल, ट्रॉन गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/lightcycles/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Light Cycles - Free Tron Style Snake Duel Game Online" />
+<meta property="og:description" content="Play Light Cycles free online, a Tron style light bike duel. You and the computer leave solid trails behind you: touch a wall, a trail or the other bike and the round is over. First to five rounds wins. Swipe or tap the turn buttons, works on a phone. लाइट साइकल गेम मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/lightcycles/" />
+<meta property="og:image" content="https://naukriq.me/games/lightcycles/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/lightcycles/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .lc-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+  .lc-pad{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:380px}
+  .lc-btn{appearance:none;font:inherit;font-size:15px;font-weight:700;border-radius:12px;background:#212c45;
+    border:1px solid rgba(255,255,255,.12);color:#e9eefb;cursor:pointer;min-height:52px}
+  .lc-btn:active{transform:translateY(1px)}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Light Cycles",
+  "description": "Play Light Cycles free online, a Tron style light bike duel. You and the computer leave solid trails behind you: touch a wall, a trail or the other bike and the round is over. First to five rounds wins. Swipe or tap the turn buttons, works on a phone. लाइट साइकल गेम मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/lightcycles/",
+  "image": "https://naukriq.me/games/lightcycles/logo.svg",
+  "genre": [
+    "Action",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Light Cycles",
+      "item": "https://naukriq.me/games/lightcycles/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/lightcycles/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Light Cycles - Two Bikes, One Grid, No Brakes</h1>
+      <p class="tagline">Leave a wall behind you and make the other bike hit it first.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">You</div><div class="v" id="you">0</div></div>
+        <div class="stat"><div class="k">CPU</div><div class="v" id="cpu">0</div></div>
+        <div class="stat"><div class="k">Round</div><div class="v" id="round">1</div></div>
+        <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="lc-wrap">
+            <canvas id="cv" width="380" height="380" aria-label="Light Cycles grid"></canvas>
+            <div class="lc-pad">
+              <button class="lc-btn" type="button" data-turn="left" aria-label="Turn left">&#9664; Left</button>
+              <button class="lc-btn" type="button" data-turn="right" aria-label="Turn right">Right &#9654;</button>
+            </div>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">New match</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">You only ever turn left or right. Cut the computer off before it cuts you off.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Light Cycles</h2>
+        <p>Two light bikes, one grid, and a wall of light behind each one. Your bike never slows down and never stops, so the only decision you make is when to turn left and when to turn right. Every square you leave stays solid, which means the board fills up as the round goes on and the space to move shrinks until somebody has nowhere to go.</p>
+        <p>The computer plays the same game with the same limits. It looks one step ahead, prefers to keep going straight, and counts the free space around each possible turn. It is not perfect, which is the point: you can trap it by closing off the space it was counting on.</p>
+        <ol>
+          <li>Your bike starts on the left of the grid moving right. The computer starts on the right moving left.</li>
+          <li>Tap left or right to turn ninety degrees. You cannot turn around.</li>
+          <li>Hit a wall, your own trail, the other trail or the other bike and the round ends.</li>
+          <li>If the computer crashes first, you take the round. If you both crash on the same step, it is a draw.</li>
+          <li>First to five rounds wins the match, and each round runs a little faster than the last.</li>
+        </ol>
+
+        <h3>How to win the duel</h3>
+        <ul>
+          <li><strong>Turn late.</strong> The longer you wait before turning, the more of the board you keep for yourself and the less the computer has to work with.</li>
+          <li><strong>Turn into open space.</strong> A turn that gives you a big empty area is worth more than a turn that gains a little distance.</li>
+          <li><strong>Close the loop.</strong> If the computer is heading for the edge, do not block it. Let it get there and it will have to turn into the space you have already filled.</li>
+          <li><strong>Do not follow.</strong> Riding alongside the computer's trail leaves you with the same options it has, and it moves first.</li>
+          <li><strong>Watch the speed.</strong> Later rounds are faster, so the turns you planned in round one arrive before you expect them.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> tap the left and right buttons, or swipe sideways on the board.</li>
+          <li><strong>Desktop:</strong> the left and right arrow keys.</li>
+          <li><strong>Keys:</strong> arrows turn, R starts a new match.</li>
+        </ul>
+
+        <h3>Match score</h3>
+        <p>The header keeps your round wins, the computer's round wins and the round you are on. Your best match result is stored in this browser, so you can see how far you have pushed it. The game pauses itself when you switch tabs, which stops the bikes in the middle of the grid.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/snake/"><img src="/games/snake/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Snake</strong><span>Eat, grow, survive</span></span></a>
+          <a class="card-link" href="/games/pong/"><img src="/games/pong/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Pong</strong><span>Paddle duel, first to seven</span></span></a>
+          <a class="card-link" href="/games/airhockey/"><img src="/games/airhockey/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Air Hockey</strong><span>Drag your paddle. Beat the computer to seven goals.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var N = 23;
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height, CELL = W / N;
+  var youEl = document.getElementById('you');
+  var cpuEl = document.getElementById('cpu');
+  var roundEl = document.getElementById('round');
+  var bestEl = document.getElementById('best');
+  var BEST = 'lightcycles.best';
+
+  var DIRS = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }];
+  var trail = {}, P, A, wins = 0, losses = 0, round = 1, over = false, roundOver = false;
+  var tickMs = 120, acc = 0, last = 0, raf = null, queue = 0;
+
+  function key(x, y){ return x + ',' + y; }
+  function inBounds(x, y){ return x >= 0 && y >= 0 && x < N && y < N; }
+  function occupied(x, y){ return !!trail[key(x, y)] || (P.alive && P.x === x && P.y === y) || (A.alive && A.x === x && A.y === y); }
+
+  function resetRound(){
+    trail = {};
+    P = { x: 2, y: Math.floor(N / 2), d: 0, alive: true, color: '#6ee7ff' };
+    A = { x: N - 3, y: Math.floor(N / 2), d: 2, alive: true, color: '#fb923c' };
+    trail[key(P.x, P.y)] = 1;
+    trail[key(A.x, A.y)] = 2;
+    queue = 0;
+    roundOver = false;
+    acc = 0;
+    hud();
+  }
+
+  function resetMatch(){
+    wins = 0; losses = 0; round = 1; over = false;
+    tickMs = 120;
+    resetRound();
+    NQ.hide();
+  }
+
+  function hud(){
+    youEl.textContent = String(wins);
+    cpuEl.textContent = String(losses);
+    roundEl.textContent = String(round);
+    bestEl.textContent = String(NQ.best(BEST));
+  }
+
+  function flood(x, y, cap){
+    var seen = {}, q = [[x, y]], count = 0;
+    seen[key(x, y)] = 1;
+    while (q.length && count < cap){
+      var c = q.shift();
+      count++;
+      for (var i = 0; i < 4; i++){
+        var nx = c[0] + DIRS[i].x, ny = c[1] + DIRS[i].y, k = key(nx, ny);
+        if (!inBounds(nx, ny) || seen[k] || trail[k]) continue;
+        seen[k] = 1;
+        q.push([nx, ny]);
+      }
+    }
+    return count;
+  }
+
+  function aiChoose(){
+    var opts = [0, 3, 1];
+    var best = -1, bestScore = -1;
+    for (var i = 0; i < opts.length; i++){
+      var d = (A.d + opts[i]) % 4;
+      var nx = A.x + DIRS[d].x, ny = A.y + DIRS[d].y;
+      if (!inBounds(nx, ny) || occupied(nx, ny)) continue;
+      var space = flood(nx, ny, 80);
+      var score = space + (opts[i] === 0 ? 8 : 0) + Math.random() * 4;
+      if (score > bestScore){ bestScore = score; best = opts[i]; }
+    }
+    if (best >= 0) A.d = (A.d + best) % 4;
+  }
+
+  function endRound(playerDead, cpuDead){
+    roundOver = true;
+    if (playerDead && cpuDead){
+      NQ.say('Draw. Both bikes crashed.');
+      NQ.show('Draw', 'Both bikes went down on the same step.', 'Next round', nextRound);
+      return;
+    }
+    if (cpuDead){
+      wins++;
+      var best = NQ.best(BEST);
+      if (wins > best) NQ.save(BEST, wins);
+      hud();
+      NQ.say('You take the round.');
+      if (wins >= 5){ finish(true); return; }
+      NQ.show('Round won', 'You ' + wins + ' - ' + losses + ' computer.', 'Next round', nextRound);
+      return;
+    }
+    losses++;
+    hud();
+    NQ.say('The computer takes the round.');
+    if (losses >= 5){ finish(false); return; }
+    NQ.show('Round lost', 'You ' + wins + ' - ' + losses + ' computer.', 'Next round', nextRound);
+  }
+
+  function finish(win){
+    over = true;
+    NQ.show(win ? 'Match won' : 'Match lost', 'Final score ' + wins + ' - ' + losses + '. Best streak saved: ' + NQ.best(BEST) + '.', 'New match', function(){ resetMatch(); });
+  }
+
+  function nextRound(){
+    NQ.hide();
+    round++;
+    tickMs = Math.max(70, tickMs - 6);
+    resetRound();
+  }
+
+  function tick(){
+    if (queue){
+      P.d = (P.d + queue) % 4;
+      queue = 0;
+    }
+    aiChoose();
+    var pn = { x: P.x + DIRS[P.d].x, y: P.y + DIRS[P.d].y };
+    var an = { x: A.x + DIRS[A.d].x, y: A.y + DIRS[A.d].y };
+    var pDead = !inBounds(pn.x, pn.y) || !!trail[key(pn.x, pn.y)];
+    var aDead = !inBounds(an.x, an.y) || !!trail[key(an.x, an.y)];
+    if (pn.x === an.x && pn.y === an.y){ pDead = true; aDead = true; }
+    if (pDead && aDead){ endRound(true, true); return; }
+    if (pDead){ endRound(true, false); return; }
+    if (aDead){ endRound(false, true); return; }
+    P.x = pn.x; P.y = pn.y;
+    A.x = an.x; A.y = an.y;
+    trail[key(P.x, P.y)] = 1;
+    trail[key(A.x, A.y)] = 2;
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0b0f1a';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(147,161,189,.10)';
+    ctx.lineWidth = 1;
+    for (var i = 1; i < N; i++){
+      ctx.beginPath(); ctx.moveTo(i * CELL, 0); ctx.lineTo(i * CELL, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i * CELL); ctx.lineTo(W, i * CELL); ctx.stroke();
+    }
+    for (var k in trail){
+      if (!Object.prototype.hasOwnProperty.call(trail, k)) continue;
+      var p = k.split(','), x = parseInt(p[0], 10), y = parseInt(p[1], 10);
+      ctx.fillStyle = trail[k] === 1 ? 'rgba(110,231,255,.62)' : 'rgba(251,146,60,.62)';
+      ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2);
+    }
+    if (P && P.alive){
+      ctx.fillStyle = '#6ee7ff';
+      ctx.fillRect(P.x * CELL + 1, P.y * CELL + 1, CELL - 2, CELL - 2);
+    }
+    if (A && A.alive){
+      ctx.fillStyle = '#fb923c';
+      ctx.fillRect(A.x * CELL + 1, A.y * CELL + 1, CELL - 2, CELL - 2);
+    }
+  }
+
+  function loop(t){
+    raf = requestAnimationFrame(loop);
+    if (!last) last = t;
+    var dt = t - last;
+    last = t;
+    if (!NQ.isPaused() && !over && !roundOver){
+      acc += dt;
+      while (acc >= tickMs){
+        acc -= tickMs;
+        tick();
+        if (roundOver || over) break;
+      }
+    }
+    draw();
+  }
+
+  function turn(dir){
+    if (over || roundOver || NQ.isPaused()) return;
+    queue = dir;
+  }
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A'){ turn(3); e.preventDefault(); }
+    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D'){ turn(1); e.preventDefault(); }
+    else if (e.key === 'r' || e.key === 'R'){ resetMatch(); }
+  });
+
+  var pad = document.querySelector('.lc-pad');
+  pad.addEventListener('click', function(e){
+    var b = e.target.closest('.lc-btn');
+    if (!b) return;
+    turn(b.dataset.turn === 'left' ? 3 : 1);
+  });
+
+  var sx = 0, sy = 0, tracking = false;
+  cv.addEventListener('pointerdown', function(e){ sx = e.clientX; sy = e.clientY; tracking = true; });
+  cv.addEventListener('pointerup', function(e){
+    if (!tracking) return;
+    tracking = false;
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) < 20 || Math.abs(dx) < Math.abs(dy)) return;
+    turn(dx > 0 ? 1 : 3);
+  });
+
+  NQ.onRestart(resetMatch);
+  resetMatch();
+  raf = requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "name": "Spades",
+  "category": "Cards",
+  "title": "Spades - Free Online Card Game Against the Computer",
+  "h1": "Spades - Partner Up and Take Your Tricks",
+  "tagline": "Thirteen tricks, one partner, and spades that beat everything.",
+  "metaDescription": "Play Spades free online with a computer partner against two computer players. Bid the tricks you will take, follow suit, and use spades as trump. Full scoring with contracts and bags, no download, works on a phone. स्पेड्स कार्ड गेम मुफ़्त खेलें।",
+  "keywords": [
+    "spades",
+    "spades card game",
+    "play spades online",
+    "spades free",
+    "trick taking game",
+    "card game against computer",
+    "स्पेड्स",
+    "कार्ड गेम"
+  ],
+  "related": [
+    "hearts",
+    "rummy",
+    "crazyeights"
+  ],
+  "controls": {
+    "mobile": "Tap a bid, then tap a card in your hand to play it. Cards you cannot play are dimmed.",
+    "desktop": "Click a bid, then click a card.",
+    "keyboard": "1 to 9 play that card, R starts a new hand."
+  },
+  "howToPlay": [
+    "Four players, thirteen cards each. You and the player across from you are a team.",
+    "Before play, everyone bids the number of tricks they expect to take.",
+    "The highest card of the suit led wins the trick, unless a spade is played: spades are trump.",
+    "You must follow suit if you can. Spades cannot be led until a spade has been played on another suit.",
+    "Your team scores ten points per bid trick if you make the contract, and loses ten per bid trick if you do not."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "spades.best"
+  },
+  "features": [
+    "computer partner and two computer opponents",
+    "full bidding and contract scoring",
+    "spades cannot be led until broken",
+    "13 tricks per hand",
+    "best team score saved on the device"
+  ],
+  "slug": "spades",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

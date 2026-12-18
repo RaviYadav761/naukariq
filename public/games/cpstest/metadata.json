@@ -1,0 +1,53 @@
+{
+  "name": "CPS Test",
+  "category": "Reflex",
+  "title": "CPS Test - Clicks Per Second Test, Free and Instant",
+  "h1": "CPS Test - How Many Clicks Per Second?",
+  "tagline": "Tap as fast as you can and see your clicks per second.",
+  "metaDescription": "Take a free CPS test online. Tap or click as fast as you can for 1, 5, 10 or 30 seconds and see your clicks per second. No download, no sign up, works on a phone touchscreen and a mouse. अपनी क्लिक स्पीड मुफ़्त जांचें।",
+  "keywords": [
+    "cps test",
+    "click speed test",
+    "clicks per second",
+    "cps tester",
+    "click test",
+    "tap speed test",
+    "gaming click speed",
+    "सीपीएस टेस्ट",
+    "क्लिक स्पीड टेस्ट"
+  ],
+  "related": [
+    "reactiontap",
+    "typerush",
+    "aimtrainer"
+  ],
+  "controls": {
+    "mobile": "Tap the big pad with one finger, as fast as you can.",
+    "desktop": "Click the pad with the mouse, or press any key.",
+    "keyboard": "Any key counts as a click while the test is running."
+  },
+  "howToPlay": [
+    "Choose a test length: 1, 5, 10 or 30 seconds.",
+    "Tap the pad once to start the clock.",
+    "Keep tapping until the timer reaches zero.",
+    "Your clicks per second is your total clicks divided by the time.",
+    "Your best CPS is saved on this device."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "cpstest.best"
+  },
+  "features": [
+    "1, 5, 10 and 30 second tests",
+    "live click counter and timer",
+    "works with touch, mouse and keyboard",
+    "best CPS saved on the device",
+    "no sign up, nothing uploaded"
+  ],
+  "slug": "cpstest",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

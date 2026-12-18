@@ -1,0 +1,54 @@
+{
+  "name": "Kakuro",
+  "category": "Puzzle",
+  "title": "Kakuro - Free Cross Sums Puzzle, Play Online, No Download",
+  "h1": "Kakuro - Fill Every Run to Its Sum",
+  "tagline": "Cross sums: every row and column of digits has to add up to its clue.",
+  "metaDescription": "Play Kakuro free online, the crossword of numbers. Fill every run of white squares with digits 1 to 9 that add up to the clue, with no digit repeated in a run. A fresh 6x6 puzzle every round, timer and best time saved. काकुरो पहेली मुफ़्त खेलें।",
+  "keywords": [
+    "kakuro",
+    "cross sums",
+    "kakuro puzzle",
+    "number crossword",
+    "free kakuro online",
+    "logic puzzle",
+    "number puzzle game",
+    "काकुरो",
+    "क्रॉस सम",
+    "नंबर पहेली"
+  ],
+  "related": [
+    "kenken",
+    "sudoku",
+    "numbrix"
+  ],
+  "controls": {
+    "mobile": "Tap a white square to select it, then tap a digit on the pad. Erase clears it.",
+    "desktop": "Click a square and type 1 to 9, or use the pad. Backspace erases.",
+    "keyboard": "1-9 fill the selected square, Backspace erases, arrow keys move, R starts a new puzzle."
+  },
+  "howToPlay": [
+    "Every run of white squares, across or down, has a clue at its start.",
+    "Fill the run with digits 1 to 9 so they add up to exactly that clue.",
+    "A digit cannot repeat inside the same run.",
+    "When a run is full and correct its clue turns green.",
+    "Fill every run to finish the puzzle."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "kakuro.best"
+  },
+  "features": [
+    "fresh 6x6 puzzle every round",
+    "clue turns green when a run is correct",
+    "number pad plus keyboard",
+    "timer and best time",
+    "auto-pause when the tab is hidden"
+  ],
+  "slug": "kakuro",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

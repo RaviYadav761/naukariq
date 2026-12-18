@@ -1,9 +1,119 @@
 {
  "section": "games",
  "basePath": "/games/",
- "updated": "2026-12-15",
- "count": 124,
+ "updated": "2026-12-18",
+ "count": 134,
  "games": [
+  {
+   "slug": "kakuro",
+   "name": "Kakuro",
+   "category": "Puzzle",
+   "path": "/games/kakuro/",
+   "entry": "index.html",
+   "logo": "/games/kakuro/logo.svg",
+   "screenshot": "/games/kakuro/screenshot-1.webp",
+   "metaFile": "kakuro/metadata.json",
+   "tagline": "Cross sums: every row and column of digits has to add up to its clue."
+  },
+  {
+   "slug": "kenken",
+   "name": "KenKen",
+   "category": "Logic",
+   "path": "/games/kenken/",
+   "entry": "index.html",
+   "logo": "/games/kenken/logo.svg",
+   "screenshot": "/games/kenken/screenshot-1.webp",
+   "metaFile": "kenken/metadata.json",
+   "tagline": "Every row and column holds 1 to 6 once, and every cage hits its target."
+  },
+  {
+   "slug": "roadhopper",
+   "name": "Road Hopper",
+   "category": "Arcade",
+   "path": "/games/roadhopper/",
+   "entry": "index.html",
+   "logo": "/games/roadhopper/logo.svg",
+   "screenshot": "/games/roadhopper/screenshot-1.webp",
+   "metaFile": "roadhopper/metadata.json",
+   "tagline": "Seven lanes of traffic, one small frog, and no brakes."
+  },
+  {
+   "slug": "asteroids",
+   "name": "Asteroid Field",
+   "category": "Arcade",
+   "path": "/games/asteroids/",
+   "entry": "index.html",
+   "logo": "/games/asteroids/logo.svg",
+   "screenshot": "/games/asteroids/screenshot-1.webp",
+   "metaFile": "asteroids/metadata.json",
+   "tagline": "One ship, three lives, and a screen full of rocks that keep splitting."
+  },
+  {
+   "slug": "lightcycles",
+   "name": "Light Cycles",
+   "category": "Action",
+   "path": "/games/lightcycles/",
+   "entry": "index.html",
+   "logo": "/games/lightcycles/logo.svg",
+   "screenshot": "/games/lightcycles/screenshot-1.webp",
+   "metaFile": "lightcycles/metadata.json",
+   "tagline": "Leave a wall behind you and make the other bike hit it first."
+  },
+  {
+   "slug": "poker",
+   "name": "Texas Hold'em",
+   "category": "Cards",
+   "path": "/games/poker/",
+   "entry": "index.html",
+   "logo": "/games/poker/logo.svg",
+   "screenshot": "/games/poker/screenshot-1.webp",
+   "metaFile": "poker/metadata.json",
+   "tagline": "Two cards, five on the board, and one opponent with five hundred chips."
+  },
+  {
+   "slug": "spades",
+   "name": "Spades",
+   "category": "Cards",
+   "path": "/games/spades/",
+   "entry": "index.html",
+   "logo": "/games/spades/logo.svg",
+   "screenshot": "/games/spades/screenshot-1.webp",
+   "metaFile": "spades/metadata.json",
+   "tagline": "Thirteen tricks, one partner, and spades that beat everything."
+  },
+  {
+   "slug": "periodictable",
+   "name": "Periodic Table Quiz",
+   "category": "Knowledge",
+   "path": "/games/periodictable/",
+   "entry": "index.html",
+   "logo": "/games/periodictable/logo.svg",
+   "screenshot": "/games/periodictable/screenshot-1.webp",
+   "metaFile": "periodictable/metadata.json",
+   "tagline": "Twelve questions on element symbols, names and atomic numbers."
+  },
+  {
+   "slug": "cpstest",
+   "name": "CPS Test",
+   "category": "Reflex",
+   "path": "/games/cpstest/",
+   "entry": "index.html",
+   "logo": "/games/cpstest/logo.svg",
+   "screenshot": "/games/cpstest/screenshot-1.webp",
+   "metaFile": "cpstest/metadata.json",
+   "tagline": "Tap as fast as you can and see your clicks per second."
+  },
+  {
+   "slug": "rockpaperscissors",
+   "name": "Rock Paper Scissors",
+   "category": "Casual",
+   "path": "/games/rockpaperscissors/",
+   "entry": "index.html",
+   "logo": "/games/rockpaperscissors/logo.svg",
+   "screenshot": "/games/rockpaperscissors/screenshot-1.webp",
+   "metaFile": "rockpaperscissors/metadata.json",
+   "tagline": "Rock beats scissors, scissors beats paper, paper beats rock."
+  },
   {
    "slug": "backgammon",
    "name": "Backgammon",

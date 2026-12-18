@@ -1,0 +1,53 @@
+{
+  "name": "KenKen",
+  "category": "Logic",
+  "title": "KenKen - Free Calcudoku Puzzle Online, 6x6 Grid, No Download",
+  "h1": "KenKen - Arithmetic in a Grid",
+  "tagline": "Every row and column holds 1 to 6 once, and every cage hits its target.",
+  "metaDescription": "Play KenKen free online, the arithmetic logic puzzle also known as Calcudoku. Fill a 6x6 grid so every row and column holds 1 to 6 once, and every dashed cage reaches its target with the given operation. Fresh puzzle every round, timer and best time. केनकेन पहेली मुफ़्त खेलें।",
+  "keywords": [
+    "kenken",
+    "calcudoku",
+    "ken ken puzzle",
+    "math logic puzzle",
+    "free kenken online",
+    "number puzzle",
+    "केनकेन",
+    "कैल्कुडोकू",
+    "गणित पहेली"
+  ],
+  "related": [
+    "kakuro",
+    "sudoku",
+    "killersudoku"
+  ],
+  "controls": {
+    "mobile": "Tap a square to select it, then tap a digit on the pad. Erase clears it.",
+    "desktop": "Click a square and type 1 to 6, or use the pad. Backspace erases.",
+    "keyboard": "1-6 fill the selected square, Backspace erases, arrow keys move, R starts a new puzzle."
+  },
+  "howToPlay": [
+    "The grid is 6 by 6. Every row and every column must hold the digits 1 to 6 exactly once.",
+    "The grid is split into dashed cages. Each cage shows a target and an operation.",
+    "Make the digits in a cage reach the target using that operation.",
+    "A cage with no operation is a single square: that digit is the target.",
+    "Fill every square correctly to finish the puzzle."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "kenken.best"
+  },
+  "features": [
+    "fresh 6x6 puzzle every round",
+    "four operations: add, subtract, multiply, divide",
+    "cage label turns green when correct",
+    "timer and best time",
+    "auto-pause when the tab is hidden"
+  ],
+  "slug": "kenken",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

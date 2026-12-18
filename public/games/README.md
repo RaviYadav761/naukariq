@@ -1,6 +1,6 @@
 # naukriq games section
 
-124 static, self-contained browser games plus a searchable hub. Copy `games/` to the site root.
+134 static, self-contained browser games plus a searchable hub. Copy `games/` to the site root.
 
 ```
 /games/index.html              hub: grid + search + category filter (light theme, matches the site)
@@ -17,6 +17,16 @@ Newest game is first in the hub, in `games.json` and in the table below.
 
 | Game | Slug | Category | Hook |
 |---|---|---|---|
+| Kakuro | `kakuro` | Puzzle | Cross sums: every row and column of digits has to add up to its clue. |
+| KenKen | `kenken` | Logic | Every row and column holds 1 to 6 once, and every cage hits its target. |
+| Road Hopper | `roadhopper` | Arcade | Seven lanes of traffic, one small frog, and no brakes. |
+| Asteroid Field | `asteroids` | Arcade | One ship, three lives, and a screen full of rocks that keep splitting. |
+| Light Cycles | `lightcycles` | Action | Leave a wall behind you and make the other bike hit it first. |
+| Texas Hold'em | `poker` | Cards | Two cards, five on the board, and one opponent with five hundred chips. |
+| Spades | `spades` | Cards | Thirteen tricks, one partner, and spades that beat everything. |
+| Periodic Table Quiz | `periodictable` | Knowledge | Twelve questions on element symbols, names and atomic numbers. |
+| CPS Test | `cpstest` | Reflex | Tap as fast as you can and see your clicks per second. |
+| Rock Paper Scissors | `rockpaperscissors` | Casual | Rock beats scissors, scissors beats paper, paper beats rock. |
 | Backgammon | `backgammon` | Strategy | Twenty four points, two dice, one race home. |
 | Bubble Shooter | `bubbleshooter` | Arcade | Aim at the wall of bubbles and match three. |
 | Jigsaw Swap | `jigsaw` | Puzzle | Sixteen tiles, two taps at a time. |

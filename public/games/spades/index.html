@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Spades - Free Online Card Game Against the Computer</title>
+<meta name="description" content="Play Spades free online with a computer partner against two computer players. Bid the tricks you will take, follow suit, and use spades as trump. Full scoring with contracts and bags, no download, works on a phone. स्पेड्स कार्ड गेम मुफ़्त खेलें।" />
+<meta name="keywords" content="spades, spades card game, play spades online, spades free, trick taking game, card game against computer, स्पेड्स, कार्ड गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/spades/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Spades - Free Online Card Game Against the Computer" />
+<meta property="og:description" content="Play Spades free online with a computer partner against two computer players. Bid the tricks you will take, follow suit, and use spades as trump. Full scoring with contracts and bags, no download, works on a phone. स्पेड्स कार्ड गेम मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/spades/" />
+<meta property="og:image" content="https://naukriq.me/games/spades/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/spades/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .sp-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+  .sp-seats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:352px}
+  .sp-seat{background:#1b2437;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:5px 4px;text-align:center}
+  .sp-seat.partner{border-color:rgba(110,231,255,.35)}
+  .sp-seat .who{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#93a1bd}
+  .sp-seat .bid{font-size:16px;font-weight:700;color:#e9eefb}
+  .sp-seat .cnt{font-size:11px;color:#93a1bd}
+  .sp-seat.turn{outline:2px solid #6ee7ff;outline-offset:1px}
+  .sp-trick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;max-width:352px;min-height:54px}
+  .sp-slot{display:flex;align-items:center;justify-content:center;min-height:54px}
+  .card{display:inline-grid;place-items:center;width:34px;height:48px;border-radius:6px;background:#f4f7ff;color:#101a2c;
+    font-weight:800;font-size:13px;line-height:1;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .card.red{color:#c3283d}
+  .sp-msg{margin:0;color:#93a1bd;font-size:13px;text-align:center;min-height:20px;max-width:340px}
+  .sp-msg b{color:#e9eefb}
+  .sp-hand{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;width:100%;max-width:352px}
+  .sp-hand .card{cursor:pointer}
+  .sp-hand .card.playable{outline:2px solid #6ee7ff;outline-offset:1px}
+  .sp-hand .card.dim{opacity:.4}
+  .sp-bidbox{display:flex;align-items:center;gap:8px;justify-content:center;width:100%;max-width:352px}
+  .sp-step{appearance:none;font:inherit;font-size:20px;font-weight:700;width:52px;min-height:48px;border-radius:12px;
+    background:#212c45;border:1px solid rgba(255,255,255,.12);color:#e9eefb;cursor:pointer}
+  .sp-bidval{font-size:20px;font-weight:800;min-width:32px;text-align:center}
+  .sp-confirm{appearance:none;font:inherit;font-size:15px;font-weight:700;min-height:48px;padding:0 22px;border-radius:12px;
+    background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border:0;color:#04222a;cursor:pointer}
+  .sp-bidbox.hide{display:none}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Spades",
+  "description": "Play Spades free online with a computer partner against two computer players. Bid the tricks you will take, follow suit, and use spades as trump. Full scoring with contracts and bags, no download, works on a phone. स्पेड्स कार्ड गेम मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/spades/",
+  "image": "https://naukriq.me/games/spades/logo.svg",
+  "genre": [
+    "Cards",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Spades",
+      "item": "https://naukriq.me/games/spades/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/spades/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Spades - Partner Up and Take Your Tricks</h1>
+      <p class="tagline">Thirteen tricks, one partner, and spades that beat everything.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Trick</div><div class="v" id="trickNo">1</div></div>
+        <div class="stat"><div class="k">Bid</div><div class="v" id="bid">-</div></div>
+        <div class="stat"><div class="k">Tricks</div><div class="v" id="taken">0</div></div>
+        <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="sp-wrap">
+            <div class="sp-seats">
+              <div class="sp-seat" id="seat1"><div class="who">West</div><div class="bid" id="bid1">-</div><div class="cnt" id="cnt1">13</div></div>
+              <div class="sp-seat partner" id="seat2"><div class="who">Partner</div><div class="bid" id="bid2">-</div><div class="cnt" id="cnt2">13</div></div>
+              <div class="sp-seat" id="seat3"><div class="who">East</div><div class="bid" id="bid3">-</div><div class="cnt" id="cnt3">13</div></div>
+            </div>
+            <div class="sp-trick" id="trick"></div>
+            <p class="sp-msg" id="msg">Bid the number of tricks you think you can take.</p>
+            <div class="sp-bidbox" id="bidbox">
+              <button class="sp-step" type="button" id="bidMinus" aria-label="Lower bid">&#8722;</button>
+              <span class="sp-bidval" id="bidVal">4</span>
+              <button class="sp-step" type="button" id="bidPlus" aria-label="Raise bid">+</button>
+              <button class="sp-confirm" type="button" id="bidGo">Bid</button>
+            </div>
+            <div class="sp-hand" id="hand"></div>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">New hand</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Follow suit if you can. Spades are trump and cannot be led until one has been played.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Spades</h2>
+        <p>Spades is a trick taking game for four players in two teams. You sit at the bottom of the table and the player across from you is your partner. The other two players are a team as well, and everything you win or lose is shared with your partner, which is why a good Spades player spends as much time watching the other seats as their own hand.</p>
+        <p>Everyone gets thirteen cards, so there are thirteen tricks in a hand. Before any card is played, each player bids the number of tricks they expect to take. Then the player on lead plays a card, everyone else follows, and the highest card of the suit that was led wins the trick. The exception is spades: a spade beats any card of another suit, so spades are trump.</p>
+        <ol>
+          <li>Bid the number of tricks you think you can take, between one and thirteen.</li>
+          <li>Follow the suit that was led if you have it. If you do not, you may play anything, including a spade.</li>
+          <li>The highest card of the led suit wins, unless a spade was played. Then the highest spade wins.</li>
+          <li>The winner of the trick leads the next one.</li>
+          <li>After thirteen tricks the hand is scored and a new hand begins.</li>
+        </ol>
+
+        <h3>Scoring, and why bidding matters more than winning</h3>
+        <p>Your team's score depends on the bid, not on how many tricks you actually take. Make your contract and you score ten points for every trick you bid, plus one point for each extra trick, which is called a bag. Miss it and you lose ten points for every trick you bid, however close you came. So a modest bid you can be sure of is worth more than an ambitious one that fails by a single trick.</p>
+        <ul>
+          <li><strong>Count your sure tricks.</strong> An ace is a trick. A king is a trick if the ace is gone or if you can get to it. A short suit with a void is how spades get used.</li>
+          <li><strong>Spades cannot be led</strong> until somebody has played one on another suit. The header tells you whether spades are broken yet.</li>
+          <li><strong>Do not overbid your partner.</strong> Your bids are added together, so if your partner bids four and you bid five, the team needs nine tricks between you.</li>
+          <li><strong>Duck when your partner is winning.</strong> If your partner has the trick, throw a low card and save your high ones for the tricks they cannot win.</li>
+          <li><strong>Bags hurt later.</strong> Ten extra tricks over the whole game cost you a hundred points, so once the contract is safe there is no reason to keep winning tricks.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> set your bid with the minus and plus buttons, then tap Bid. Tap a card to play it; cards you cannot legally play are dimmed.</li>
+          <li><strong>Desktop:</strong> click the bid controls, then click a card.</li>
+          <li><strong>Keys:</strong> 1 to 9 play that card from your hand, R starts a new hand.</li>
+        </ul>
+
+        <h3>Best score</h3>
+        <p>Your team's score for the hand is shown the moment the thirteenth trick ends, and your best score is kept in this browser. The game pauses itself if you switch tabs and resumes on the same trick when you come back.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/hearts/"><img src="/games/hearts/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Hearts</strong><span>Thirteen tricks, four players, and the queen of spades waiting to ruin somebody&#x27;s hand.</span></span></a>
+          <a class="card-link" href="/games/rummy/"><img src="/games/rummy/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Rummy</strong><span>Build sets and runs until your whole hand fits together.</span></span></a>
+          <a class="card-link" href="/games/crazyeights/"><img src="/games/crazyeights/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Crazy Eights</strong><span>Match the suit or the number. Eights change everything.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var SUIT_CHAR = ['\u2663', '\u2666', '\u2665', '\u2660'];
+  var SPADES = 3;
+  var NAMES = ['You', 'West', 'Partner', 'East'];
+  var trickEl = document.getElementById('trick');
+  var handEl = document.getElementById('hand');
+  var msgEl = document.getElementById('msg');
+  var bidbox = document.getElementById('bidbox');
+  var bidValEl = document.getElementById('bidVal');
+  var trickNoEl = document.getElementById('trickNo');
+  var bidEl = document.getElementById('bid');
+  var takenEl = document.getElementById('taken');
+  var bestEl = document.getElementById('best');
+  var BEST = 'spades.best';
+
+  var hands = [[], [], [], []], bids = [0, 0, 0, 0], tricks = [0, 0, 0, 0];
+  var trick = [], leader = 0, turn = 0, phase = 'bid', bidder = 0, spadesBroken = false;
+  var trickNo = 1, playing = false, myBid = 4, busy = false;
+
+  function rnd(n){ return Math.floor(Math.random() * n); }
+
+  function shuffle(a){
+    for (var i = a.length - 1; i > 0; i--){ var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  function newHand(){
+    var deck = [];
+    for (var s = 0; s < 4; s++) for (var r = 2; r <= 14; r++) deck.push({ r: r, s: s });
+    shuffle(deck);
+    hands = [[], [], [], []];
+    for (var i = 0; i < 52; i++) hands[i % 4].push(deck[i]);
+    hands.forEach(function(h){ h.sort(function(a, b){ return a.s - b.s || b.r - a.r; }); });
+    bids = [0, 0, 0, 0]; tricks = [0, 0, 0, 0];
+    trick = []; leader = 0; turn = 0; phase = 'bid'; bidder = 0; spadesBroken = false;
+    trickNo = 1; playing = false; busy = false;
+    myBid = 4;
+    bidValEl.textContent = '4';
+    NQ.hide();
+    render();
+    askBid();
+  }
+
+  function aiBid(hand){
+    var n = 0;
+    hand.forEach(function(c){
+      if (c.s === SPADES) n += c.r >= 14 ? 1 : c.r >= 13 ? 0.9 : c.r >= 11 ? 0.7 : 0.45;
+      else if (c.r === 14) n += 0.95;
+      else if (c.r === 13) n += 0.6;
+      else if (c.r === 12) n += 0.25;
+    });
+    return Math.max(1, Math.min(13, Math.round(n)));
+  }
+
+  function askBid(){
+    if (phase !== 'bid') return;
+    if (bidder === 0){
+      bidbox.classList.remove('hide');
+      msgEl.textContent = 'Your bid: ' + myBid + '. Change it with the buttons, then tap Bid.';
+      render();
+      return;
+    }
+    bidbox.classList.add('hide');
+    msgEl.textContent = NAMES[bidder] + ' is bidding.';
+    render();
+    setTimeout(function(){
+      bids[bidder] = aiBid(hands[bidder]);
+      render();
+      bidder++;
+      if (bidder > 3) startPlay(); else askBid();
+    }, 420);
+  }
+
+  function confirmBid(){
+    if (phase !== 'bid' || bidder !== 0) return;
+    bids[0] = myBid;
+    render();
+    bidder = 1;
+    askBid();
+  }
+
+  function startPlay(){
+    phase = 'play';
+    bidbox.classList.add('hide');
+    leader = 0; turn = 0;
+    msgEl.textContent = 'You lead the first trick.';
+    render();
+    step();
+  }
+
+  function legal(seat){
+    var hand = hands[seat];
+    if (!trick.length){
+      if (!spadesBroken){
+        var nonSpade = hand.filter(function(c){ return c.s !== SPADES; });
+        if (nonSpade.length) return nonSpade;
+      }
+      return hand.slice();
+    }
+    var led = trick[0].card.s;
+    var follow = hand.filter(function(c){ return c.s === led; });
+    return follow.length ? follow : hand.slice();
+  }
+
+  function trickWinner(){
+    var led = trick[0].card.s;
+    var best = trick[0];
+    for (var i = 1; i < trick.length; i++){
+      var t = trick[i];
+      if (t.card.s === best.card.s){ if (t.card.r > best.card.r) best = t; }
+      else if (t.card.s === SPADES && best.card.s !== SPADES){ best = t; }
+    }
+    return best.seat;
+  }
+
+  function aiPlay(seat){
+    var opts = legal(seat);
+    var led = trick.length ? trick[0].card.s : -1;
+    if (!trick.length){
+      opts.sort(function(a, b){
+        if (a.s === SPADES && b.s !== SPADES) return 1;
+        if (b.s === SPADES && a.s !== SPADES) return -1;
+        return a.r - b.r;
+      });
+      return opts[0];
+    }
+    var winner = trickWinner();
+    var partner = (seat + 2) % 4;
+    if (winner === partner){
+      opts.sort(function(a, b){ return a.r - b.r; });
+      return opts[0];
+    }
+    var bestLed = 0, bestSpade = 0;
+    trick.forEach(function(t){
+      if (t.card.s === SPADES) bestSpade = Math.max(bestSpade, t.card.r);
+      if (t.card.s === led) bestLed = Math.max(bestLed, t.card.r);
+    });
+    var winning = opts.filter(function(c){
+      if (c.s === SPADES) return bestSpade === 0 ? false : c.r > bestSpade;
+      if (c.s !== led) return false;
+      if (led === SPADES) return c.r > bestSpade;
+      return c.r > bestLed;
+    });
+    if (winning.length){
+      winning.sort(function(a, b){ return a.r - b.r; });
+      return winning[0];
+    }
+    opts.sort(function(a, b){
+      if (a.s === SPADES && b.s !== SPADES) return 1;
+      if (b.s === SPADES && a.s !== SPADES) return -1;
+      return a.r - b.r;
+    });
+    return opts[0];
+  }
+
+  function playCard(seat, card){
+    if (phase !== 'play' || busy) return;
+    var idx = hands[seat].indexOf(card);
+    if (idx < 0) return;
+    hands[seat].splice(idx, 1);
+    if (card.s === SPADES) spadesBroken = true;
+    trick.push({ seat: seat, card: card });
+    render();
+    if (trick.length === 4){
+      busy = true;
+      setTimeout(function(){
+        var w = trickWinner();
+        tricks[w]++;
+        var label = w === 0 ? 'You' : NAMES[w];
+        msgEl.textContent = label + ' takes trick ' + trickNo + '.';
+        trick = [];
+        leader = w; turn = w;
+        trickNo++;
+        busy = false;
+        render();
+        if (trickNo > 13){ score(); return; }
+        step();
+      }, 650);
+      return;
+    }
+    turn = (turn + 1) % 4;
+    step();
+  }
+
+  function step(){
+    if (phase !== 'play' || busy) return;
+    if (turn === 0){
+      msgEl.textContent = trick.length ? 'Your turn. Follow ' + SUIT_CHAR[trick[0].card.s] + ' if you can.' : 'Your lead.';
+      render();
+      return;
+    }
+    msgEl.textContent = NAMES[turn] + ' is playing.';
+    render();
+    var seat = turn;
+    setTimeout(function(){
+      if (phase !== 'play' || busy) return;
+      playCard(seat, aiPlay(seat));
+    }, 520);
+  }
+
+  function score(){
+    phase = 'over';
+    playing = false;
+    var youTricks = tricks[0] + tricks[2], youBid = bids[0] + bids[2];
+    var themTricks = tricks[1] + tricks[3], themBid = bids[1] + bids[3];
+    var youPts = youTricks >= youBid ? youBid * 10 + (youTricks - youBid) : -youBid * 10;
+    var themPts = themTricks >= themBid ? themBid * 10 + (themTricks - themBid) : -themBid * 10;
+    var best = NQ.best(BEST);
+    var record = youPts > best;
+    if (record) NQ.save(BEST, youPts);
+    render();
+    var line = 'Your team bid ' + youBid + ' and took ' + youTricks + ': ' + (youPts >= 0 ? '+' : '') + youPts + ' points. ' +
+      'The other team bid ' + themBid + ' and took ' + themTricks + ': ' + (themPts >= 0 ? '+' : '') + themPts + '.';
+    msgEl.textContent = line;
+    NQ.say(line);
+    NQ.show(youPts >= 0 ? 'Contract made' : 'Contract missed', line + (record ? ' New best hand.' : ''), 'New hand', newHand);
+  }
+
+  function cardEl(card, opts){
+    opts = opts || {};
+    var d = document.createElement('div');
+    d.className = 'card' + (card.s === 1 || card.s === 2 ? ' red' : '');
+    if (opts.dim) d.className += ' dim';
+    if (opts.playable) d.className += ' playable';
+    var r = card.r === 14 ? 'A' : card.r === 13 ? 'K' : card.r === 12 ? 'Q' : card.r === 11 ? 'J' : String(card.r);
+    d.textContent = r + SUIT_CHAR[card.s];
+    return d;
+  }
+
+  function render(){
+    trickNoEl.textContent = String(Math.min(13, trickNo));
+    bidEl.textContent = phase === 'bid' ? String(myBid) : (bids[0] || '-');
+    takenEl.textContent = String(tricks[0]);
+    bestEl.textContent = String(NQ.best(BEST));
+
+    for (var s = 1; s <= 3; s++){
+      document.getElementById('bid' + s).textContent = bids[s] ? String(bids[s]) : '-';
+      document.getElementById('cnt' + s).textContent = hands[s].length + ' cards';
+      document.getElementById('seat' + s).classList.toggle('turn', phase === 'play' && turn === s && !busy);
+    }
+
+    trickEl.innerHTML = '';
+    for (var i = 0; i < 4; i++){
+      var slot = document.createElement('div');
+      slot.className = 'sp-slot';
+      if (trick[i]) slot.appendChild(cardEl(trick[i].card, {}));
+      trickEl.appendChild(slot);
+    }
+
+    handEl.innerHTML = '';
+    var ok = phase === 'play' && turn === 0 && !busy ? legal(0) : [];
+    hands[0].forEach(function(c){
+      var canPlay = ok.indexOf(c) >= 0;
+      var el = cardEl(c, { dim: ok.length > 0 && !canPlay, playable: canPlay });
+      if (canPlay){
+        el.addEventListener('click', function(){ playCard(0, c); });
+      }
+      handEl.appendChild(el);
+    });
+  }
+
+  document.getElementById('bidMinus').addEventListener('click', function(){
+    myBid = Math.max(1, myBid - 1);
+    bidValEl.textContent = String(myBid);
+    if (phase === 'bid' && bidder === 0) msgEl.textContent = 'Your bid: ' + myBid + '.';
+  });
+  document.getElementById('bidPlus').addEventListener('click', function(){
+    myBid = Math.min(13, myBid + 1);
+    bidValEl.textContent = String(myBid);
+    if (phase === 'bid' && bidder === 0) msgEl.textContent = 'Your bid: ' + myBid + '.';
+  });
+  document.getElementById('bidGo').addEventListener('click', confirmBid);
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'r' || e.key === 'R'){ newHand(); return; }
+    if (phase === 'play' && turn === 0 && !busy && e.key >= '1' && e.key <= '9'){
+      var ok = legal(0);
+      var idx = parseInt(e.key, 10) - 1;
+      if (ok[idx]) playCard(0, ok[idx]);
+    }
+  });
+
+  NQ.onRestart(newHand);
+  newHand();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{
+  "name": "Asteroid Field",
+  "category": "Arcade",
+  "title": "Asteroid Field - Free Asteroids Game Online, No Download",
+  "h1": "Asteroid Field - Shoot, Split, Survive",
+  "tagline": "One ship, three lives, and a screen full of rocks that keep splitting.",
+  "metaDescription": "Play Asteroid Field free online, the classic asteroids arcade game. Turn, thrust and shoot: every rock you hit splits into two smaller ones. Three lives, rising levels, best score saved. Keyboard or touch controls, works on a phone. ऐस्टरॉइड गेम मुफ़्त खेलें।",
+  "keywords": [
+    "asteroids",
+    "asteroids game",
+    "asteroid game online",
+    "classic arcade game",
+    "space shooter",
+    "free arcade game",
+    "shoot rocks game",
+    "ऐस्टरॉइड गेम",
+    "स्पेस शूटर"
+  ],
+  "related": [
+    "starshooter",
+    "brickblast",
+    "pinball"
+  ],
+  "controls": {
+    "mobile": "Tap the arrow buttons to turn, the up button to thrust, and the fire button to shoot.",
+    "desktop": "Left and right arrows turn, up arrow thrusts, space fires.",
+    "keyboard": "Arrows turn and thrust, space fires, R starts a new game."
+  },
+  "howToPlay": [
+    "Turn the ship with the left and right controls and thrust forward.",
+    "Fire straight ahead. Bullets travel until they leave the screen.",
+    "A large rock splits into two medium rocks, and a medium rock into two small ones.",
+    "Small rocks are worth the most points and are the hardest to hit.",
+    "Clear every rock to reach the next level, where there are more of them.",
+    "You have three lives. A collision costs one and puts you back in the middle."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "asteroids.best"
+  },
+  "features": [
+    "classic splitting asteroids",
+    "levels that add rocks",
+    "three lives",
+    "keyboard and touch controls",
+    "best score saved on the device"
+  ],
+  "slug": "asteroids",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}
