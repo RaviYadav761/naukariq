@@ -1,51 +1,82 @@
-// Pings IndexNow (Bing, Yandex and the other engines that accept it) with the
-// URLs in out/sitemap.xml. Google does not use IndexNow, so this is only a
-// faster discovery path for the engines that do.
-//
-//   node scripts/indexnow.mjs            # ping the URLs changed in the last 2 days
-//   node scripts/indexnow.mjs --all      # ping every URL in the sitemap
-//   node scripts/indexnow.mjs --dry-run  # print what would be sent
-//
-// Safe to run after every deploy: the key file lives at the site root, so the
-// engines can verify the request came from the site owner.
+// Submits URLs to IndexNow (Bing, Yandex and the other engines that share it).
+// Deliberately NOT part of the build: a network call in a build can fail the deploy.
+// Run it by hand after a deploy:
+//   node scripts/indexnow.mjs --all                 every URL in the built sitemap
+//   node scripts/indexnow.mjs --changed HEAD~1      URLs whose pages changed in a commit
+//   node scripts/indexnow.mjs https://naukriq.me/free/io-games/   just these
 import fs from 'node:fs';
 import path from 'node:path';
 
-const KEY = '9f2c7a41d8b34e6a9c0f5d7e2b18a643';
 const HOST = 'naukriq.me';
-const args = process.argv.slice(2);
-const ALL = args.includes('--all');
-const DRY = args.includes('--dry-run');
+const root = process.cwd();
 
-const sitemapPath = path.join(process.cwd(), 'out', 'sitemap.xml');
-if (!fs.existsSync(sitemapPath)) {
-  console.error('out/sitemap.xml not found: build first');
+const keyFile = fs.readdirSync(path.join(root, 'public')).find((f) => /^[0-9a-f]{32}\.txt$/.test(f));
+if (!keyFile) {
+  console.error('no IndexNow key file in public/ (expected a 32 hex character .txt file)');
   process.exit(1);
 }
-const xml = fs.readFileSync(sitemapPath, 'utf8');
-const entries = [...xml.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map((m) => ({ url: m[1], lastmod: m[2] }));
+const key = keyFile.replace(/\.txt$/, '');
 
-const cutoff = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
-const picked = ALL ? entries : entries.filter((e) => e.lastmod >= cutoff);
-const urlList = picked.map((e) => e.url);
-
-console.log(`sitemap urls: ${entries.length} | sending: ${urlList.length}${ALL ? ' (all)' : ' (lastmod >= ' + cutoff + ')'}`);
-if (!urlList.length) process.exit(0);
-
-const body = { host: HOST, key: KEY, keyLocation: `https://${HOST}/${KEY}.txt`, urlList };
-if (DRY) {
-  console.log(JSON.stringify({ ...body, urlList: urlList.slice(0, 5) }, null, 1));
-  process.exit(0);
+function sitemapUrls() {
+  const file = path.join(root, 'out', 'sitemap.xml');
+  if (!fs.existsSync(file)) {
+    console.error('out/sitemap.xml not found: run a build first');
+    process.exit(1);
+  }
+  return [...fs.readFileSync(file, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
 }
 
-// IndexNow accepts up to 10,000 URLs per request; keep batches small and polite.
-for (let i = 0; i < urlList.length; i += 500) {
-  const batch = { ...body, urlList: urlList.slice(i, i + 500) };
+const args = process.argv.slice(2);
+let urls;
+if (args.includes('--all')) {
+  urls = sitemapUrls();
+} else if (args[0] === '--changed') {
+  const { execSync } = await import('node:child_process');
+  const range = args[1] || 'HEAD~1';
+  const changed = execSync(`git diff --name-only ${range} HEAD`, { encoding: 'utf8' }).split('\n').filter(Boolean);
+  const all = new Set(sitemapUrls());
+  urls = [];
+  for (const f of changed) {
+    if (f.startsWith('public/games/')) {
+      const slug = f.split('/')[2];
+      const u = `https://${HOST}/games/${slug}/`;
+      if (all.has(u)) urls.push(u);
+    } else if (f.startsWith('app/')) {
+      const m = f.match(/^app\/(.*)\/page\.tsx$/);
+      if (m) {
+        const u = `https://${HOST}/${m[1] ? m[1] + '/' : ''}`;
+        if (all.has(u)) urls.push(u);
+      }
+    } else if (f.startsWith('data/') || f.startsWith('lib/')) {
+      urls = [...all];
+      break;
+    }
+  }
+  urls = [...new Set(urls)];
+} else {
+  urls = args.filter((a) => a.startsWith('http'));
+}
+
+if (!urls.length) {
+  console.error('nothing to submit: pass --all, --changed <range>, or explicit URLs');
+  process.exit(1);
+}
+
+const BATCH = 500;
+let sent = 0;
+for (let i = 0; i < urls.length; i += BATCH) {
+  const urlList = urls.slice(i, i + BATCH);
   const res = await fetch('https://api.indexnow.org/indexnow', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    body: JSON.stringify(batch),
+    body: JSON.stringify({ host: HOST, key, keyLocation: `https://${HOST}/${key}.txt`, urlList }),
   });
-  console.log(`batch ${i / 500 + 1}: HTTP ${res.status} ${res.statusText}`);
-  if (res.status >= 400) console.log((await res.text()).slice(0, 300));
+  const body = (await res.text()).slice(0, 200);
+  console.log(`batch ${i / BATCH + 1}: ${urlList.length} urls -> HTTP ${res.status} ${res.statusText} ${body}`);
+  if (res.status !== 200 && res.status !== 202) {
+    console.error('stopping: IndexNow did not accept this batch');
+    process.exit(1);
+  }
+  sent += urlList.length;
 }
+console.log(`submitted ${sent} urls`);
