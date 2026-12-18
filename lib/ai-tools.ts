@@ -667,23 +667,24 @@ export const AI_TOOLS: AiTool[] = [
     docs: 'https://help.suno.com/',
     checked: '17 December 2026',
   },
-  {
+{
     slug: 'elevenlabs',
     vendor: 'ElevenLabs',
     charts: false,
     plans: [
       ['Free', '$0', '10,000 credits a month, 3 projects in Studio.'],
-      ['Starter', '$6/mo billed yearly ($60/yr), $1 first month', '30,000 credits a month, 20 projects in Studio.'],
-      ['Creator', '$22/mo after the first month', 'Higher credit allowance and more projects; ElevenLabs lists the full feature set on its pricing page.'],
+      ['Starter', '$6/mo monthly, $5/mo billed yearly ($60 a year)', '30,000 credits a month, 20 projects in Studio, commercial licence, instant voice cloning.'],
+      ['Creator', '$22/mo monthly, $18.33/mo billed yearly ($220 a year)', '121,000 credits a month and more projects.'],
+      ['Pro', '$99/mo monthly, $82.50/mo billed yearly ($990 a year)', '600,000 credits a month, for teams publishing regularly.'],
     ],
     plansSource: 'https://elevenlabs.io/pricing',
     name: 'ElevenLabs',
-    tagline: 'Voice generation: 10,000 free credits a month, then Starter at $6.',
+    tagline: 'Voice generation: 10,000 free credits a month, then Starter at $6 a month billed monthly or $5 billed yearly.',
     what:
       'ElevenLabs generates speech from text and clones voices from samples. You paste text, pick a voice, and get an audio file; the same account also handles dubbing and longer studio projects.',
     deep: [
       'The free plan is a monthly allowance rather than a daily one: 10,000 credits a month and three projects in the Studio. For short narration that is enough to test the quality properly before paying.',
-      'The paid tiers mostly buy credits. Starter is $6 a month billed yearly ($60 up front) with 30,000 credits, and it is advertised with a $1 first month. Creator is $22 a month after its own first month. If your use is a few minutes of audio a month, the free allowance usually covers it.',
+      'The paid tiers mostly buy credits, and the billing period changes the price on every one of them: Starter is $6 a month billed monthly or $5 a month billed yearly, Creator is $22 or $18.33, Pro is $99 or $82.50. ElevenLabs also runs a first-month discount on Starter and Creator; treat it as a promotion, not the price, because it applies to one month only. If your use is a few minutes of audio a month, the free allowance usually covers it.',
     ],
     fits: [
       ['Good fit', [
@@ -709,12 +710,12 @@ export const AI_TOOLS: AiTool[] = [
     compare: [
       ['Tool', 'Free tier', 'Best at'],
       ['ElevenLabs', '10,000 credits a month, 3 Studio projects', 'Speech and voice cloning'],
-      ['Suno', '50 song credits a day, no downloads', 'Songs from a text prompt'],
+      ['Suno', '50 song credits a day, no monthly downloads included', 'Songs from a text prompt'],
     ],
     free:
-      'Free costs $0 and gives 10,000 credits a month with three projects in Studio. There is no card needed to test the voice quality.',
+      'Free costs $0 and gives 10,000 credits a month with three projects in Studio.',
     paid:
-      'Starter is $6 a month billed yearly ($60 up front) with a $1 first month and 30,000 credits. Creator is $22 a month after its first month, with a higher allowance.',
+      'Starter is $6 a month billed monthly or $5 a month billed yearly with 30,000 credits. Creator is $22 or $18.33 with 121,000 credits, and Pro is $99 or $82.50 with 600,000.',
     steps: [
       ['Start with one short paragraph', 'A single paragraph tells you whether the voice suits your material.'],
       ['Pick the voice before the text', 'The same script reads very differently across voices; choose first, then paste.'],
@@ -724,15 +725,15 @@ export const AI_TOOLS: AiTool[] = [
     ],
     faqs: [
       ['Is ElevenLabs free?', 'Yes. The Free plan gives 10,000 credits a month and three Studio projects at $0.'],
-      ['How much does ElevenLabs cost after free?', 'Starter is $6 a month billed yearly ($60 up front) with 30,000 credits, and Creator is $22 a month after its first month.'],
+      ['How much does ElevenLabs cost after free?', 'Starter is $6 a month billed monthly or $5 a month billed yearly with 30,000 credits. Creator is $22 or $18.33, and Pro is $99 or $82.50.'],
       ['What is a credit?', 'Credits are what a generation costs. The free plan refills 10,000 a month.'],
       ['Can I clone my own voice?', 'Voice cloning is part of the product; the vendor terms require the speaker permission. Read them before cloning anyone.'],
       ['Does it work for long narration?', 'It can, but credits decide how much you can generate each month. Estimate minutes before committing.'],
-      ['What is the difference between Starter and Creator?', 'Mostly credits and project limits. ElevenLabs lists both on its pricing page, which is the only place worth checking for the current numbers.'],
+      ['What is the difference between Starter and Creator?', 'Mostly credits: 30,000 a month on Starter against 121,000 on Creator, plus more projects. Both are cheaper billed yearly.'],
     ],
     official: 'https://elevenlabs.io/',
     docs: 'https://elevenlabs.io/docs',
-    checked: '17 December 2026',
+    checked: '18 December 2026',
   },
   {
     slug: 'gamma',
@@ -803,18 +804,19 @@ export const AI_TOOLS: AiTool[] = [
     docs: 'https://help.gamma.app/',
     checked: '17 December 2026',
   },
-  {
+{
     slug: 'runway',
     vendor: 'Runway',
     charts: false,
     plans: [
       ['Free', '$0', '125 one-time credits to explore the AI tools.'],
-      ['Standard', '$12/mo billed annually', '625 credits a month, which Runway converts to roughly 52 to 104 seconds of video depending on the model, or about 78 images at 1080p.'],
-      ['Pro', '$28/mo billed annually', '2,250 credits a month, with top-up credits available.'],
+      ['Standard', '$15/mo monthly, $12/mo billed yearly', '625 credits a month, which Runway converts to roughly 52 to 104 seconds of video depending on the model, or about 78 images at 1080p.'],
+      ['Pro', '$35/mo monthly, $28/mo billed yearly', '2,250 credits a month, with top-up credits available.'],
+      ['Max', '$95/mo monthly, $76/mo billed yearly', '9,500 credits a month for heavy solo use.'],
     ],
     plansSource: 'https://runwayml.com/pricing',
     name: 'Runway',
-    tagline: 'AI video generation: 125 free one-time credits, then $12 a month.',
+    tagline: 'AI video generation: 125 free one-time credits, then $15 a month billed monthly or $12 billed yearly.',
     what:
       'Runway generates and edits video with AI models. You prompt a shot or bring footage in, and the tools handle generation, inpainting, background removal and similar edits without a traditional timeline.',
     deep: [
@@ -852,7 +854,7 @@ export const AI_TOOLS: AiTool[] = [
     free:
       'Free costs $0 and gives 125 one-time credits to explore the tools. There is no monthly refill on the free plan.',
     paid:
-      'Standard is $12 a month billed annually with 625 credits a month, and Pro is $28 a month billed annually with 2,250 credits. Runway publishes the conversion: 625 credits is roughly 52 to 104 seconds of video depending on the model.',
+      'The yearly price is 20% below the monthly one on every paid tier: Standard is $15 a month billed monthly or $12 billed yearly with 625 credits, Pro is $35 or $28 with 2,250, Max is $95 or $76 with 9,500. Runway publishes the conversion, so 625 credits is roughly 52 to 104 seconds of video depending on the model.',
     steps: [
       ['Convert credits to seconds first', 'Decide how many seconds of video you need, then check what that costs in credits before you generate.'],
       ['Test on the free 125 credits', 'One short shot tells you whether the model suits your footage.'],
@@ -862,15 +864,15 @@ export const AI_TOOLS: AiTool[] = [
     ],
     faqs: [
       ['Is Runway free?', 'Yes, there is a free plan with 125 one-time credits to explore the tools.'],
-      ['How much is Runway after free?', 'Standard is $12 a month billed annually with 625 credits, Pro is $28 a month billed annually with 2,250 credits.'],
+      ['How much is Runway after free?', 'Standard is $15 a month billed monthly or $12 billed yearly with 625 credits. Pro is $35 or $28 with 2,250 credits, and Max is $95 or $76 with 9,500.'],
       ['How many seconds of video do I get?', 'Runway publishes the conversion: 625 credits is roughly 52 to 104 seconds of video depending on the model, or about 78 images at 1080p.'],
       ['Do the free credits refill?', 'No. The free plan lists 125 one-time credits, not a monthly allowance.'],
       ['Can I buy more credits?', 'Top-up credits are listed on the paid plans.'],
       ['Is it good for a full video edit?', 'It is built around AI generation and repair of shots. For editing footage you already have, a normal editor is the better tool.'],
     ],
     official: 'https://runwayml.com/',
-    docs: 'https://help.runwayml.com/',
-    checked: '17 December 2026',
+    docs: 'https://help.runwayml.com/hc/en-us/articles/15124877443219-How-do-credits-work',
+    checked: '18 December 2026',
   },
   {
     slug: 'fireflies',
@@ -1220,6 +1222,356 @@ export const AI_TOOLS: AiTool[] = [
     docs: 'https://help.heygen.com/',
     checked: '17 December 2026',
   },
+{
+    slug: 'descript',
+    vendor: 'Descript',
+    charts: false,
+    plans: [
+      ['Free', '$0', '60 media minutes a month, 100 AI credits granted once, 720p export with a watermark.'],
+      ['Hobbyist', '$24/mo monthly, $16/mo annual', '10 media hours a month, 400 AI credits a month, watermark-free 1080p export.'],
+      ['Creator', '$35/mo monthly, $24/mo annual', '30 media hours, 800 AI credits, 4k export, full Underlord, stock library, top-ups.'],
+      ['Business', '$65/mo monthly, $50/mo annual', '40 media hours, 1,500 AI credits, Brand Studio, translation and dubbing, custom avatars, priority support.'],
+      ['Enterprise', 'custom pricing', 'AI credits and media hours sized to the team, SSO and procurement terms.'],
+    ],
+    plansSource: 'https://www.descript.com/pricing',
+    name: 'Descript',
+    tagline: 'Edit video and podcasts by editing the transcript: 60 free minutes a month, then $24 billed monthly or $16 billed annually.',
+    what:
+      'Descript transcribes a recording and turns the transcript into the editing surface: you delete a sentence in the text and the media cuts there. Screen recording, Studio Sound cleanup, filler-word removal, captions and Underlord, its AI co-editor, sit in the same app.',
+    deep: [
+      'Free is a monthly allowance, not a trial: 60 media minutes (one hour) a month, 100 AI credits granted once, 720p export with a watermark, and unlimited projects. Media minutes count uploaded media and media recorded in Descript, whether or not it is transcribed.',
+      'Paid plans sell two separate things, media hours and AI credits, and they run out independently. Hobbyist is $24 a month billed monthly or $16 billed annually with 10 media hours and 400 credits; Creator is $35 or $24 with 30 hours, 800 credits and 4k export; Business is $65 or $50 with 40 hours, 1,500 credits, Brand Studio and dubbing. AI credits are what Underlord, Studio Sound and the generated media features spend, so a heavy AI month can empty the credits while media hours remain.',
+    ],
+    fits: [
+      ['Good fit', [
+        'Podcast and interview editing, where the words are the timeline.',
+        'Turning one long recording into clips, captions and a transcript without a second tool.',
+        'People who think in text and find a timeline fiddly.',
+      ]],
+      ['Poor fit', [
+        'Publishing from the free plan: export is 720p with a watermark.',
+        '4k work below Creator, or projects that need more media hours than the plan allows.',
+        'Cinematic editing that needs frame-level colour and effects. That is a video editor, not a transcript editor.',
+      ]],
+    ],
+    freeRows: [
+      ['Media minutes', '60 a month (1 hour)'],
+      ['AI credits', '100, granted once'],
+      ['Export', '720p with a watermark'],
+      ['Transcription languages', '26 (Latin alphabet)'],
+      ['Projects', 'unlimited'],
+      ['Top-ups', 'not included on Free'],
+    ],
+    alts: [
+      ['Otter.ai', 'Meeting transcription with 300 free minutes a month.', '/ai/otter/'],
+      ['ElevenLabs', 'Voice generation and dubbing without the editor.', '/ai/elevenlabs/'],
+      ['Canva', 'Design and short video in the browser, with a free plan.', '/ai/canva/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['Descript', '60 media minutes a month, 100 one-time AI credits', 'Editing recordings by their transcript'],
+      ['Otter.ai', '300 transcription minutes a month', 'Meeting notes and a searchable transcript archive'],
+      ['Canva', 'Free plan with a video editor', 'Design and short social video'],
+    ],
+    free:
+      'Free costs $0 and includes 60 media minutes a month, 100 AI credits granted once, 720p export with a watermark, unlimited projects and transcription in 26 Latin-alphabet languages.',
+    paid:
+      'Hobbyist is $24 a month billed monthly or $16 billed annually, with 10 media hours and 400 AI credits a month. Creator is $35 or $24 with 30 hours, 800 credits and 4k export. Business is $65 or $50 with 40 hours, 1,500 credits, Brand Studio and dubbing.',
+    steps: [
+      ['Import the recording', 'Drop in audio or video, or record a screen session inside Descript.'],
+      ['Edit the transcript, not the timeline', 'Delete a sentence in the text and the cut happens in the media.'],
+      ['Run Studio Sound early', 'Clean the audio first so filler-word removal and captions work on good input.'],
+      ['Watch media hours and AI credits separately', 'Media hours cap what you import; credits cap the AI features.'],
+      ['Export at the resolution the plan allows', 'Free is 720p with a watermark, Hobbyist 1080p, Creator and Business 4k.'],
+    ],
+    faqs: [
+      ['Is Descript free?', 'Yes. The Free plan costs $0 and includes 60 media minutes a month, 100 AI credits granted once, and 720p export with a watermark.'],
+      ['How much is Descript Hobbyist?', '$24 a month billed monthly, or $16 a month billed annually, with 10 media hours and 400 AI credits a month.'],
+      ['How much is Descript Creator?', '$35 a month billed monthly, or $24 a month billed annually, with 30 media hours, 800 AI credits and 4k export.'],
+      ['What is a media hour?', 'Descript counts uploaded media and media recorded in Descript, transcribed or not. Free includes 60 minutes a month; paid plans start at 10 hours.'],
+      ['What are AI credits for?', 'They pay for AI features such as Underlord, Studio Sound, Green Screen, Eye Contact and generated media. Free gets 100 once; paid plans get a monthly amount.'],
+      ['Can I publish from the free plan?', 'Only at 720p with a watermark. Watermark-free export starts on Hobbyist, at 1080p.'],
+    ],
+    official: 'https://www.descript.com/',
+    docs: 'https://help.descript.com/script-editing/supported-transcription-languages',
+    checked: '18 December 2026',
+  },
+{
+    slug: 'replit',
+    vendor: 'Replit',
+    charts: false,
+    plans: [
+      ['Core', '$20/mo monthly, $18/mo annual', 'Up to 30 hours of chat and up to 60 projects on Free Mode, $20 towards more powerful models, unlimited workspaces, AI integrations.'],
+      ['Pro', '$100/mo monthly, $90/mo annual', 'Everything in Core plus $100 credits, $100 towards the most powerful models, up to 15 collaborators, database rollback up to 28 days, premium support. Higher credit tiers are listed at $215, $425, $825 and $2,000 a month billed annually.'],
+      ['Enterprise', 'custom pricing', 'SSO, SCIM and audit logs, advanced privacy controls, single-tenant and private networking options.'],
+    ],
+    plansSource: 'https://replit.com/pricing',
+    name: 'Replit',
+    tagline: 'A browser workspace with an AI agent that builds and hosts apps: $20 a month billed monthly, $18 billed annually.',
+    what:
+      'Replit runs a development environment in the browser, and its agent builds an app from a description. The workspace, database, hosting and deployment sit in one place, so a project can go from a prompt to a live URL without setting up a machine.',
+    deep: [
+      'The pricing page lists Core, Pro and Enterprise, not a $0 plan. Core includes Free Mode allowances of up to 30 hours of chat and 60 projects. Eligible new builders can try Core free for 3 days; Core costs $20 monthly or $18 a month billed annually, with $20 towards more powerful models.',
+      'Pro is $100 a month billed monthly or $90 billed annually and adds $100 credits, $100 towards the most powerful models, up to 15 collaborators, database rollback up to 28 days and premium support. Replit also sells higher Pro credit tiers at $215, $425, $825 and $2,000 a month billed annually. Usage above the included credits is where a bill grows: the page keeps an FAQ on what happens when credits run out and on effort-based pay-as-you-go pricing.',
+    ],
+    fits: [
+      ['Good fit', [
+        'Prototypes and internal tools that need to be hosted the same day.',
+        'People who want a database and a live URL without running servers.',
+        'Small teams working in one workspace, with up to 15 collaborators on Pro.',
+      ]],
+      ['Poor fit', [
+        'Anyone who needs a permanent $0 plan: the pricing page lists none; eligible new builders can try Core for 3 days.',
+        'Production systems that need full control of the infrastructure underneath.',
+        'Long-running heavy workloads, where credits rather than the plan price decide the bill.',
+      ]],
+    ],
+    alts: [
+      ['Bolt', 'Builds a web app from a description in the browser, with 1M free tokens a month.', '/ai/bolt/'],
+      ['Lovable', 'App builder with a free plan that includes 5 daily build credits, up to 30 per month.', '/ai/lovable/'],
+      ['ChatGPT', 'Writes and explains code, but does not host it.', '/ai/chatgpt/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['Replit', 'No permanent $0 plan; eligible new builders can try Core for 3 days', 'Agent plus hosting, database and deployment in one place'],
+      ['Bolt', '1M tokens a month', 'Getting a working prototype fast'],
+      ['Lovable', '5 daily build credits, up to 30 per month', 'Apps with a database and login wired in'],
+    ],
+    free:
+      'The pricing page lists Core, Pro and Enterprise, not a $0 plan. Core includes Free Mode allowances of up to 30 hours of chat and 60 projects. Eligible new builders can try Core free for 3 days; Core costs $20 monthly or $18 a month billed annually.',
+    paid:
+      'Core is $20 a month billed monthly or $18 billed annually. Pro is $100 or $90 and adds $100 credits, up to 15 collaborators and database rollback, with higher credit tiers up to $2,000 a month billed annually. Enterprise is quoted.',
+    steps: [
+      ['Describe the app', 'Start a workspace and prompt the agent; it writes files you can still edit by hand.'],
+      ['Read the credits before a long build', 'Model usage is what the credits pay for, and the page explains what happens when they run out.'],
+      ['Deploy from the workspace', 'Hosting and deployment sit beside the code, so there is no separate pipeline to set up.'],
+      ['Pick the billing period deliberately', 'Annual is cheaper: the page labels the yearly prices up to 10% off.'],
+      ['Climb credit tiers before changing plans', 'Pro scales from $90 to $2,000 a month billed annually without leaving the plan.'],
+    ],
+    faqs: [
+      ['Is Replit free?', 'The pricing page lists no permanent $0 plan. Eligible new builders can try Core for 3 days. Core includes Free Mode allowances of up to 30 hours of chat and 60 projects, and costs $20 monthly or $18 a month billed annually.'],
+      ['How much is Replit Core?', '$20 a month billed monthly, or $18 a month billed annually.'],
+      ['How much is Replit Pro?', '$100 a month billed monthly, or $90 a month billed annually at the base tier. Higher credit tiers are listed at $215, $425, $825 and $2,000 a month billed annually.'],
+      ['What do the credits pay for?', 'Model usage. Core includes $20 towards more powerful models; Pro includes $100 credits plus $100 towards the most powerful models.'],
+      ['What happens when credits run out?', 'The pricing page answers this in its own FAQ, along with effort-based pay-as-you-go pricing and how to cap spend. Read it before a long build rather than after.'],
+      ['Is annual billing cheaper?', 'Yes. The page labels yearly prices up to 10% off: Core is $18 against $20 a month, Pro $90 against $100.'],
+    ],
+    official: 'https://replit.com/',
+    docs: 'https://docs.replit.com/help/pricing-and-plans',
+    checked: '18 December 2026',
+  },
+{
+    slug: 'copilot',
+    vendor: 'GitHub',
+    charts: false,
+    plans: [
+      ['Free', '$0', '2,000 completions a month, no credit card, community support.'],
+      ['Pro', '$10/user/mo', 'Unlimited completions and next edit suggestions, Copilot in the cloud and code review, model selection, $15 a month in AI credits.'],
+      ['Pro+', '$39/user/mo', 'Everything in Pro plus premium models, audit logs, 4x or more usage and $70 a month in AI credits.'],
+      ['Max', '$100/user/mo', 'Everything in Pro+ plus priority access to new models and features, for high-volume agent work.'],
+    ],
+    plansSource: 'https://github.com/features/copilot/plans',
+    name: 'GitHub Copilot',
+    tagline: 'Coding assistant inside your editor and on GitHub: 2,000 free completions a month, then $10 a user.',
+    what:
+      'Copilot completes code as you type, answers questions about a repository, reviews pull requests and can take a task from an issue to a pull request. It works in the editor, on github.com and in the CLI, all against the same repository.',
+    deep: [
+      'The free plan is a monthly allowance, not a trial: 2,000 completions a month with no card, and it includes the CLI and agent mode with limited usage. Pro removes the completion cap and adds cloud work and code review.',
+      'Paid plans are priced per user per month, and each carries a monthly allowance of GitHub AI Credits, where the page states 1 credit equals $0.01. Pro includes $15 a month in credits, Pro+ $70 and Max $200, so the higher tiers buy model access and more usage rather than a different editor.',
+    ],
+    fits: [
+      ['Good fit', [
+        'Developers already working in a GitHub repository, where the assistant sees the code and the issues.',
+        'Teams that want code review and issue-to-pull-request work in the same place the code lives.',
+        'Anyone who wants to test an assistant on 2,000 completions a month before paying.',
+      ]],
+      ['Poor fit', [
+        'Heavy agent work on the free plan: the completion allowance is 2,000 a month and agent usage is limited.',
+        'Projects not hosted on GitHub, where much of the issue and review workflow does not apply.',
+        'People who need a fixed bill: usage above the monthly credits is what moves the cost.',
+      ]],
+    ],
+    freeRows: [
+      ['Completions', '2,000 a month'],
+      ['Credit card', 'not required'],
+      ['Agent mode and CLI', 'included, with limited usage'],
+      ['Cloud work and code review', 'Pro feature'],
+      ['Monthly AI credits', 'paid plans only'],
+    ],
+    alts: [
+      ['ChatGPT', 'Answers coding questions without touching the repository.', '/ai/chatgpt/'],
+      ['Replit', 'Builds and hosts an app in the browser.', '/ai/replit/'],
+      ['Bolt', 'Turns a description into a working web app.', '/ai/bolt/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['GitHub Copilot', '2,000 completions a month', 'Assistance inside the editor and on GitHub'],
+      ['Replit', 'No $0 plan listed; Core $20 monthly, $18 annual', 'Building, hosting and deploying an app'],
+      ['Bolt', '1M tokens a month', 'A working prototype from a description'],
+    ],
+    free:
+      'Free costs $0, needs no card and includes 2,000 completions a month plus limited agent and CLI usage.',
+    paid:
+      'Pro is $10 a user a month with unlimited completions and $15 in monthly AI credits. Pro+ is $39 with premium models, audit logs and $70 in credits. Max is $100 with priority access and $200 in credits. The page lists monthly prices per user.',
+    steps: [
+      ['Start in the repository', 'Copilot reads the code and the issues, so the value depends on working inside GitHub.'],
+      ['Use completions before agents', 'Completions are cheap and predictable; agent runs spend the monthly credits faster.'],
+      ['Watch the credit allowance', 'The page states 1 AI credit equals $0.01, so the monthly figure is a spending limit, not a count of requests.'],
+      ['Turn on code review on a paid plan', 'Review and cloud work start at Pro; they are the reason to move off Free.'],
+      ['Add audit logs before a team rollout', 'Audit logs are a Pro+ feature, which matters if someone has to answer for usage later.'],
+    ],
+    faqs: [
+      ['Is GitHub Copilot free?', 'Yes. The Free plan costs $0, needs no credit card and includes 2,000 completions a month.'],
+      ['How much is Copilot Pro?', '$10 a user a month, with unlimited completions and $15 a month in AI credits.'],
+      ['What does Pro+ add?', '$39 a user a month: premium models, audit logs, 4x or more usage than Pro and $70 a month in AI credits.'],
+      ['How much is Copilot Max?', '$100 a user a month, with priority access to new models and $200 a month in AI credits.'],
+      ['What is a GitHub AI Credit?', 'The page states 1 AI credit equals $0.01, and each plan includes a monthly allowance that agent work, code review and cloud tasks draw on.'],
+      ['Is there an annual price?', 'The plans page lists monthly prices per user and prints no annual price, so this guide quotes only the monthly numbers.'],
+    ],
+    official: 'https://github.com/features/copilot',
+    docs: 'https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing',
+    checked: '18 December 2026',
+  },
+{
+    slug: 'jasper',
+    vendor: 'Jasper',
+    charts: false,
+    plans: [
+      ['Pro', '$69/seat/mo monthly, $59/seat/mo billed yearly', 'One seat, Canvas, core marketing agents, 2 Brand Voices, 5 knowledge assets, 3 audiences.'],
+      ['Business', 'custom pricing', 'Everything in Pro plus custom agents, Jasper Grid, unlimited Brand Voices and knowledge, API access, admin controls and dedicated support.'],
+    ],
+    plansSource: 'https://www.jasper.ai/pricing',
+    name: 'Jasper',
+    tagline: 'AI writing for marketing teams: $69 a seat a month billed monthly or $59 billed yearly, and no free plan.',
+    what:
+      'Jasper writes marketing copy with a brand voice attached. You set up Brand Voices, knowledge and audiences, then produce campaign drafts in Canvas or with its Agents, so the output follows a style guide instead of starting from a blank prompt each time.',
+    deep: [
+      'There is no free plan. Jasper offers a 7-day Pro trial that requires a credit card and converts to the selected paid plan unless canceled before it ends. Pro is $69 a seat a month billed monthly or $59 a seat a month billed yearly. Business is custom priced.',
+      'Pro includes one seat, and adding people means moving to Business, which is quoted rather than listed. Credits appear on Business for usage-based features such as the GEO Hub and Agents; the page says standard writing in Chat and Canvas is not what consumes them.',
+    ],
+    fits: [
+      ['Good fit', [
+        'Marketing teams with a brand voice they need every writer to follow.',
+        'Producing a campaign across several formats rather than one-off paragraphs.',
+        'Teams that already keep style guides and want them enforced in the tool.',
+      ]],
+      ['Poor fit', [
+        'Anyone who wants a free tier: there is none, only a 7-day trial.',
+        'Two people sharing one subscription: Pro includes a single seat.',
+        'Buyers who need a published per-seat team price. Business is a sales conversation.',
+      ]],
+    ],
+    freeRows: [
+      ['Free plan', 'none; 7-day free trial of Pro'],
+      ['Trial length', '7 days'],
+      ['Seats on Pro', '1'],
+      ['Extra seats', 'Business only, custom pricing'],
+    ],
+    alts: [
+      ['ChatGPT', 'General assistant with no brand-voice setup.', '/ai/chatgpt/'],
+      ['Claude', 'Long-form writing and editing with a free plan.', '/ai/claude/'],
+      ['Grammarly', 'Corrects and rewrites your own text rather than generating campaigns.', '/ai/grammarly/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['Jasper', 'None; 7-day Pro trial', 'On-brand marketing copy at volume'],
+      ['ChatGPT', '$0', 'General writing and research'],
+      ['Grammarly', '$0', 'Fixing and rewriting text you already wrote'],
+    ],
+    free:
+      'Jasper has no free plan. It offers a 7-day free trial of Pro; after that Pro is $69 a seat a month billed monthly or $59 a seat a month billed yearly.',
+    paid:
+      'Pro is $69 a seat a month billed monthly or $59 billed yearly and includes one seat. Business is custom priced.',
+    steps: [
+      ['Set the Brand Voice first', 'Pro allows 2 Brand Voices, 5 knowledge assets and 3 audiences. Set them before writing or every draft reads generic.'],
+      ['Use Canvas for campaigns, not one-liners', 'The product is built around producing several assets from one brief.'],
+      ['Count the seats', 'Pro is one seat. A second writer means Business, which is quoted.'],
+      ['Weigh the yearly commitment', 'Yearly saves about 20% and locks 12 months; monthly costs more but can be paused for 30 days per the page.'],
+    ],
+    faqs: [
+      ['Is Jasper free?', 'No. There is no free plan; Jasper offers a 7-day free trial of Pro instead.'],
+      ['How much is Jasper Pro?', '$69 a seat a month billed monthly, or $59 a seat a month billed yearly.'],
+      ['How many seats does Pro include?', 'One. More users need the Business plan, which is custom priced.'],
+      ['Is yearly billing cheaper?', 'Yes, about 20%: $59 against $69 a seat a month, paid up front with a 12-month commitment.'],
+      ['What does Business add?', 'Custom agents, Jasper Grid, unlimited Brand Voices and knowledge, API access, admin controls and dedicated support, with terms quoted by Jasper.'],
+      ['What are credits for?', 'Usage-based features on Business such as the GEO Hub and Agents. The page says standard writing in Chat and Canvas does not consume them.'],
+    ],
+    official: 'https://www.jasper.ai/',
+    docs: 'https://help.jasper.ai/hc/en-us/articles/18618674196891-Free-Trial',
+    checked: '18 December 2026',
+  },
+{
+    slug: 'midjourney',
+    vendor: 'Midjourney',
+    charts: false,
+    plans: [
+      ['Basic', '$10/mo monthly, $8/mo billed yearly', '800 images a month in Fast mode, about 200 image jobs, 3.3 Fast hours, image editing and video.'],
+      ['Standard', '$30/mo monthly, $24/mo billed yearly', 'Unlimited images in Relax mode, 15 Fast hours; HD video uses Fast hours, with 3 video jobs at once.'],
+      ['Pro', '$60/mo monthly, $48/mo billed yearly', 'Unlimited images and SD video in Relax mode, 30 Fast hours, private creations, 12 image jobs at once; HD video uses Fast hours.'],
+      ['Mega', '$120/mo monthly, $96/mo billed yearly', '60 Fast hours, 14,400 Fast images, 12 video jobs at once.'],
+    ],
+    plansSource: 'https://www.midjourney.com/pricing',
+    name: 'Midjourney',
+    tagline: 'AI images and short video from prompts: $10 a month billed monthly or $8 billed yearly on the cheapest plan.',
+    what:
+      'Midjourney generates images and short videos from text prompts in its own web app. You write a prompt, it returns a set of images, and you refine them with variations, edits written in plain language, and upscales.',
+    deep: [
+      'Every plan is sold monthly or yearly, and the page itself states that yearly is 20% off: Basic is $10 or $8, Standard $30 or $24, Pro $60 or $48, Mega $120 or $96. Both numbers are printed on the page, so both are here.',
+      'The plans differ in Fast hours and in what stays unlimited. Basic is metered: 800 Fast images a month, roughly 200 image jobs, and no Relax mode. From Standard up, Relax mode makes images unlimited but slower, and Fast hours buy speed. Private creations start at Pro, which matters as soon as the images are client work.',
+    ],
+    fits: [
+      ['Good fit', [
+        'Concept art, moodboards and social imagery where several directions are wanted fast.',
+        'People who generate enough to want unlimited-but-slower output, which starts at Standard.',
+        'Work that is private: that starts at Pro.',
+      ]],
+      ['Poor fit', [
+        'Anyone who wants a free tier: there is none, Basic is the cheapest plan.',
+        'High volume on Basic: 800 Fast images and no Relax mode.',
+        'Images that must be private on a low-cost plan; Stealth Mode starts at Pro.',
+      ]],
+    ],
+    freeRows: [
+      ['Free plan', 'none; Basic is the cheapest at $10 monthly or $8 yearly'],
+      ['Images', '800 a month in Fast mode'],
+      ['Fast hours', '3.3'],
+      ['Relax mode', 'not included'],
+      ['Private creations', 'Pro and above'],
+    ],
+    alts: [
+      ['Canva', 'Templates, design and AI images in one editor, with a free plan.', '/ai/canva/'],
+      ['Runway', 'AI video generation and shot repair.', '/ai/runway/'],
+    ],
+    compare: [
+      ['Tool', 'Free tier', 'Best at'],
+      ['Midjourney', 'None; Basic $10 monthly or $8 yearly', 'Prompt-driven images and short video'],
+      ['Canva', 'Free plan', 'Design and layout around the images'],
+      ['Runway', '125 one-time credits', 'AI video and repairing existing shots'],
+    ],
+    free:
+      'Midjourney has no free plan. Basic is the cheapest at $10 a month billed monthly or $8 billed yearly, with 800 Fast images a month, about 200 image jobs, and no Relax mode.',
+    paid:
+      'Standard is $30 a month billed monthly or $24 billed yearly, with unlimited Relax-mode images and 15 Fast hours. Pro is $60 or $48 and adds private creations plus unlimited SD video in Relax mode; HD video uses Fast hours. Mega is $120 or $96 with 60 Fast hours.',
+    steps: [
+      ['Prompt, then vary', 'A job returns four images; variations, edits and upscales are separate jobs and each uses Fast time.'],
+      ['Watch Fast hours, not time on the site', 'A Fast hour is processing time, not an hour spent browsing or waiting.'],
+      ['Use Relax mode for volume', 'From Standard up, Relax makes images unlimited but slower, which is what makes heavy use affordable.'],
+      ['Pick Pro for private work', 'Private creations start at Pro; Basic and Standard do not include them.'],
+      ['Pay yearly only when you are sure', 'Yearly is 20% off and paid up front.'],
+    ],
+    faqs: [
+      ['Is Midjourney free?', 'No. There is no free plan. Basic at $10 a month billed monthly or $8 billed yearly is the cheapest.'],
+      ['How much are the plans?', 'Basic $10 or $8, Standard $30 or $24, Pro $60 or $48, Mega $120 or $96 a month. The lower number is billed yearly, at 20% off.'],
+      ['What is a Fast hour?', 'Sixty minutes of processing time for images or video. It is not time spent on the website or waiting for a result.'],
+      ['How many images do I get?', 'Basic includes 800 Fast images a month, about 200 image jobs. Standard and above include unlimited images in Relax mode, which runs slower.'],
+      ['Are my images private?', 'Private creations start at Pro. Basic and Standard do not include them.'],
+      ['Can I make video?', 'Yes. Standard and above support HD video using Fast hours; Pro and Mega also include unlimited SD video in Relax mode.'],
+    ],
+    official: 'https://www.midjourney.com/',
+    docs: 'https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans',
+    checked: '18 December 2026',
+  },
+
 ];
 
 export const aiTool = (slug: string) => AI_TOOLS.find((t) => t.slug === slug);

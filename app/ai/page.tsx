@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { AI_CHECKED, AI_TOOLS } from '@/lib/ai-tools';
+import { AI_TOOLS } from '@/lib/ai-tools';
 import { ORDER, PRICING, ROWS, metricLabel, prettyDate, sourceLabel } from '@/lib/data';
 import { BottomNav, Crumbs, Eyebrow, Foot, H1, Lede, Nav, SectionTitle, WRAP } from '@/components/ui';
 import { Mark40, Reveal } from '@/components/motion';
@@ -100,7 +100,7 @@ export default function AiHub() {
           </div>
         </div>
 
-        <SectionTitle note={`Short, checked guides. Each one says what the tool is, what the free tier gives you, and the date it was last read from the vendor's site (${AI_CHECKED}).`}>
+        <SectionTitle note="Each guide card shows its own last-check date against the vendor’s plan page. Prices and limits can change.">
           The {AI_TOOLS.length} tools we wrote guides for
         </SectionTitle>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">

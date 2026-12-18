@@ -111,6 +111,7 @@ export default function PrivacyPolicy() {
 
       <h2 className="mt-8 mb-2 text-[17px] font-semibold">Who else is involved</h2>
       <div className="overflow-hidden rounded-2xl border border-line">
+        <div className="overflow-x-auto">
         <table className="w-full text-left text-[12.5px]">
           <thead className="bg-surf2 text-[10px] uppercase tracking-wide text-dim">
             <tr>
@@ -125,14 +126,15 @@ export default function PrivacyPolicy() {
                 <td className="px-3 py-2 font-medium text-txt">{name}</td>
                 <td className="px-3 py-2 text-mut">{role}</td>
                 <td className="px-3 py-2">
-                  <a href={`https://${policy}`} rel="nofollow noopener" target="_blank" className="text-mut underline decoration-line underline-offset-2 hover:text-txt">
-                    {policy}
+                  <a href={`https://${policy}`} rel="nofollow noopener" target="_blank" className="break-all text-mut underline decoration-line underline-offset-2 hover:text-txt">
+                    {policy.split('/')[0]}
                   </a>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
       <h2 className="mt-8 mb-2 text-[17px] font-semibold">Contact, and asking for deletion</h2>

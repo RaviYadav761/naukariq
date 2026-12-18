@@ -1,4 +1,4 @@
-/* Project Eternity v0.26.0 build dukaan-ki-shelf */
+/* Project Eternity v0.31.0 build akhbaar */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -2611,6 +2611,9 @@ window.PE = window.PE || {};
     var h = minuteOfDay / 60;
     var evening = d.eveningSpot || (this.town === 'B' ? 'b_plaza' : 'plaza');
     if (this.traits.introvert > 0.65 && h >= d.workEnd && h < d.sleep) evening = this.homeId;
+    // Din 29: kam mazduri par kaamgar shaam ghar par baithte hain, bazaar nahi
+    if (PE.Wage && PE.Wage.eveningHome && PE.Wage.eveningHome() && this.job && !/chhatra|student|school ka|school ki/i.test(this.job)
+        && h >= d.workEnd && h < d.sleep) evening = this.homeId;
     if (h < d.wake || h >= d.sleep) return { loc: this.homeId, act: 'so raha' };
     if (h < d.wake + 0.8) return { loc: this.homeId, act: 'uth raha' };
     if (h >= d.workStart && h < d.lunch) return { loc: this.jobPlace, act: 'kaam' };
@@ -3750,6 +3753,13 @@ window.PE = window.PE || {};
       if (PE.Expense) PE.Expense.tick(this.clock.day);
       // Din 25: bima ka roz ka premium aur mahine ke aakhir ka hisaab
       if (PE.Bima) PE.Bima.tick(this.clock.day);
+      // Din 29: mazduri baanto aur kal ka hisaab banao
+      if (PE.Wage) PE.Wage.onNewDay(this.clock.day, this);
+      // Din 31: pichhle 24 ghante ka akhbaar banao (mazduri ke digest ke baad, taaki number taaze hon)
+      if (PE.Akhbar) {
+        var iss31 = PE.Akhbar.build(this.clock.totalMinutes - 1440, this.clock.totalMinutes, this);
+        if (iss31 && !iss31.shant) this.pushEvent({ kind: 'khabar', text: 'Kasba ka akhbaar taiyaar hai - ' + iss31.headlines[0], icon: 'khabar' });
+      }
       this.agents.forEach(function (a) {
         a.talkedToday = false;
         // consolidate strong memories into long term, then let weak ones fade
@@ -3802,19 +3812,18 @@ window.PE = window.PE || {};
       if (a.activity === 'so raha') a.energy = U.clamp(a.energy + 0.06 * dtSim, 0, 100);
       else a.energy = U.clamp(a.energy - 0.004 * dtSim, 0, 100);
       a.mood = U.clamp(a.mood + moodDrift * dtSim + (a.energy < 25 ? -0.01 * dtSim : 0), 0, 100);
-
-      // income at end of work block (bacche kamate nahi - jeb kharchi ghar se)
-      var isStudent = /chhatra|student|school ka|school ki/i.test(a.job || '');
-      if (a.activity === 'kaam' && !isStudent && U.chance(a.rnd, 0.0016 * dtSim)) {
-        var earn = 40 + Math.floor(a.rnd() * 60);
-        a.money += earn;
-        if (U.chance(a.rnd, 0.25)) {
-          this.pushEvent({ kind: 'money', who: a.id, text: a.short + ' ne ' + earn + ' rupaye kamaye', icon: 'coin', minor: true });
-        }
+      // Din 29: mazduri mood ko apne level ki taraf khichti hai (kam mazduri = udaas, zyada = khush)
+      if (PE.Wage && PE.Wage.moodPull) {
+        var pull = PE.Wage.moodPull();
+        a.mood = U.clamp(a.mood + (pull - a.mood) * 0.0015 * dtSim, 0, 100);
       }
 
+      // Din 29: kamai ab player ki tay ki hui mazduri se aati hai (PE.Wage.onNewDay roz deta hai).
+      // Isliye yahan random kamai nahi - warna lever ka asar dikhta nahi.
+
       // eating costs money: the bazaar economy
-      if (a.activity === 'khana' && U.chance(a.rnd, 0.02 * dtSim)) {
+      var eatMul = (PE.Wage && PE.Wage.eatMul) ? PE.Wage.eatMul() : 1;   // mazduri se kharch
+      if (a.activity === 'khana' && U.chance(a.rnd, 0.02 * dtSim * eatMul)) {
         var cost = 10 + Math.floor(a.rnd() * 3) * 5;
         if (PE.Econ && PE.Econ.agentSpend) PE.Econ.agentSpend(a, cost, 'Khane pe ' + cost + ' rupaye kharch kiye');
       }
@@ -4336,6 +4345,8 @@ window.PE = window.PE || {};
       // suni baat ka asar: achhi baat suni to zyada, afwah suni to kam
       if (hw.kind === 'sach') payMul *= 1.1;
       else if (hw.kind === 'afwah') payMul *= 0.92;
+      // Din 29: player bhi kaamgar hai - kasbe ki mazduri se uski dihari badalti hai
+      if (PE.Wage && PE.Wage.payMul) payMul *= PE.Wage.payMul();
       var pay = Math.round(basePay * payMul);
       PE.Sim.tick(45);
       g.player.money += pay;
@@ -6017,7 +6028,13 @@ window.PE = window.PE || {};
     },
 
     isPerishable: function (itemId) { return !!PERISHABLE[itemId]; },
-    lifeDays: function (itemId) { return PERISHABLE[itemId] || 0; },
+    // Din 27: godown me saaman sahi rehta hai - sadne wale maal ki life double
+    lifeDays: function (itemId) {
+      var base = PERISHABLE[itemId] || 0;
+      if (!base) return 0;
+      var godown = !!(PE.Wholesale && PE.Wholesale.hasGodown && PE.Wholesale.hasGodown());
+      return godown ? base * 2 : base;
+    },
 
     // inventory me har item ki "freshDay" - kis din ka maal hai
     stampInventory: function () {
@@ -6040,7 +6057,7 @@ window.PE = window.PE || {};
       this.stampInventory();
       var spoiled = [];
       Object.keys(g.player.inventory || {}).forEach(function (id) {
-        var life = PERISHABLE[id];
+        var life = Mandi.lifeDays(id);   // godown ho to double
         if (!life) return;
         var qty = g.player.inventory[id] || 0;
         if (qty <= 0) return;
@@ -6149,7 +6166,8 @@ window.PE = window.PE || {};
         lastCustomer: null,
         closedReason: null,
         shelf: false,
-        shelfHintDay: 0
+        shelfHintDay: 0,
+        stockOutDay: 0
       };
       return this;
     },
@@ -6227,6 +6245,7 @@ window.PE = window.PE || {};
       if (bad >= 1) n -= 1;
       if (bad >= 2) n -= 1;
       if (this.hasShelf()) n += this.SHELF_CUSTOMERS;   // Din 26: shelf se ek grahak zyada
+      if (PE.Board) n += PE.Board.customerBonus();      // Din 28: board se naye grahak
       return Math.max(0, n);
     },
 
@@ -6410,12 +6429,26 @@ window.PE = window.PE || {};
       var hour = Math.floor(c.minuteOfDay / 60);
       if (hour < this.HOUR_FROM || hour > this.HOUR_TO) return null;
       var n = this.customersThisHour();
+      if (this.stock().length === 0) {
+        // stock khatam: grahak aate hain, kuch nahi milta, laut jate hain
+        if (!quiet && this.state.stockOutDay !== c.day && PE.Sim) {
+          this.state.stockOutDay = c.day;
+          PE.Sim.pushEvent({ kind: 'khabar', text: 'Dukaan ka stock khatam hai - grahak laut gaye. Mandi se thaik aao.', icon: 'news' });
+        }
+        return null;
+      }
       var last = null;
       for (var i = 0; i < n; i++) {
         var r = this.sellOne(quiet);
         if (r) last = r;
       }
       return last;
+    },
+
+    // Din 27: stock khatam - grahak laut jate hain
+    stockOut: function () {
+      if (!this.state.open) return false;
+      return this.stock().length === 0;
     },
 
     summary: function () {
@@ -6480,6 +6513,282 @@ window.PE = window.PE || {};
 
   Stall.reset();
   PE.Stall = Stall;
+})(window.PE);
+
+/* ===== wholesale.js ===== */
+/* Project Eternity - wholesale.js
+ * Din 27: dukaan ko asli dhandha banao. Pehle dukaan sirf apni kheti ki bachi hui
+ * sabzi bechti thi. Ab player mandi se THAIK par maal kharid kar dukaan par bech
+ * sakta hai - kam daam par kharido, sehni hadd tak daam par becho, munafa beech me.
+ *
+ * Asli faisle:
+ *  - Thaik lena sasta hai par paisa phans jata hai aur sadne wale maal ka khatra hai.
+ *  - Godown (capacity) bada karoge to zyada stock rakh sakte ho, par usme bhi paisa lagta hai.
+ *  - Stock khatam hua to grahak laut jate hain.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var DISCOUNT = 0.15;      // mandi ke bhaav se 15% sasta thaik par
+  var LOT = 10;             // ek thaik = 10 unit
+  var LOT_BONUS = 0.05;     // poora thaik lene par 5% aur sasta
+  var BASE_CAP = 20;        // bina godown kitna maal rakh sakte ho (total units)
+  var GODOWN_COST = 250;
+  var GODOWN_CAP = 70;      // godown se +70 unit
+  var BIG_LOT = 20;         // godown hone par bada thaik
+  var BIG_BONUS = 0.04;     // bade thaik par 4% aur sasta
+
+  var W = {
+    DISCOUNT: DISCOUNT, LOT: LOT, LOT_BONUS: LOT_BONUS,
+    BASE_CAP: BASE_CAP, GODOWN_COST: GODOWN_COST, GODOWN_CAP: GODOWN_CAP,
+    BIG_LOT: BIG_LOT, BIG_BONUS: BIG_BONUS,
+
+    state: null,
+
+    reset: function () {
+      this.state = { godown: false, bought: 0, spent: 0, sold: 0, earned: 0 };
+      return this;
+    },
+
+    mandi: function (id) {
+      return (PE.Mandi && PE.Mandi.priceOf) ? PE.Mandi.priceOf(id) : 20;
+    },
+
+    // ek unit ka thaik daam (mandi bhaav se sasta; bade thaik par aur sasta)
+    unitPrice: function (id, size) {
+      var m = this.mandi(id);
+      var bonus = (size && size > LOT && this.hasGodown()) ? BIG_BONUS : 0;
+      return Math.max(1, Math.round(m * (1 - DISCOUNT) * (1 - LOT_BONUS) * (1 - bonus)));
+    },
+
+    lotPrice: function (id, size) {
+      var n = size || LOT;
+      return this.unitPrice(id, n) * n;
+    },
+
+    capacity: function () {
+      return BASE_CAP + (this.state.godown ? GODOWN_CAP : 0);
+    },
+
+    used: function () {
+      var pl = PE.Game && PE.Game.player;
+      if (!pl || !pl.inventory) return 0;
+      var n = 0;
+      Object.keys(pl.inventory).forEach(function (k) { n += pl.inventory[k] || 0; });
+      return n;
+    },
+
+    free: function () { return Math.max(0, this.capacity() - this.used()); },
+
+    // ek thaik kharidne ka faisla - sach ke saath
+    offer: function (id) {
+      var pl = PE.Game && PE.Game.player;
+      if (!pl) return null;
+      var m = this.mandi(id);
+      var unit = this.unitPrice(id);
+      var sellMax = Math.round(m * (1 + (PE.Stall ? PE.Stall.tolerance() : 0.15)));
+      var margin = sellMax - unit;
+      var bigUnits = this.hasGodown() ? BIG_LOT : 0;
+      var bigUnit = this.hasGodown() ? this.unitPrice(id, BIG_LOT) : 0;
+      return {
+        id: id,
+        name: PE.Mandi ? PE.Mandi.itemName(id) : id,
+        mandi: m,
+        unit: unit,
+        lot: this.lotPrice(id),
+        units: LOT,
+        bigUnits: bigUnits,
+        bigUnit: bigUnit,
+        bigLot: bigUnits ? this.lotPrice(id, bigUnits) : 0,
+        bigLotProfit: bigUnits ? (sellMax - bigUnit) * bigUnits : 0,
+        sellMax: sellMax,
+        margin: margin,
+        lotProfit: margin * LOT,
+        perishable: PE.Mandi ? PE.Mandi.isPerishable(id) : false,
+        life: PE.Mandi ? PE.Mandi.lifeDays(id) : 0,
+        fits: this.free() >= LOT,
+        affordable: pl.money >= this.lotPrice(id)
+      };
+    },
+
+    buyLot: function (id, size) {
+      var pl = PE.Game && PE.Game.player;
+      if (!pl) return { ok: false, msg: 'Khel shuru nahi hua' };
+      var n = size || LOT;
+      var off = this.offer(id);
+      if (!off) return { ok: false, msg: 'Yeh saaman mandi me nahi hai' };
+      var cost = (n > LOT && this.hasGodown()) ? off.bigLot : off.lot;
+      var units = (n > LOT && this.hasGodown()) ? off.bigUnits : off.units;
+      var profit = (n > LOT && this.hasGodown()) ? off.bigLotProfit : off.lotProfit;
+      if (this.free() < units) return { ok: false, msg: units + ' unit chahiye, ' + this.free() + ' khaali hai (jagah ' + this.used() + '/' + this.capacity() + ') - godown bada karo' };
+      if (pl.money < cost) return { ok: false, msg: '₹' + cost + ' chahiye - paise kam hain' };
+      pl.money -= cost;
+      pl.inventory[id] = (pl.inventory[id] || 0) + units;
+      if (PE.Mandi && PE.Mandi.markFresh) PE.Mandi.markFresh(id);
+      this.state.bought += units;
+      this.state.spent += cost;
+      if (PE.UI) PE.UI.refreshMoney();
+      if (PE.Sim) PE.Sim.pushEvent({ kind: 'money', text: units + ' ' + off.name + ' ka thaik aaya (₹' + cost + ')', icon: 'coin' });
+      return { ok: true, msg: units + ' ' + off.name + ' aa gaye - ₹' + cost + '. Sehni hadd tak becho to ~₹' + profit + ' munafa.',
+        lot: cost, lotProfit: profit, units: units };
+    },
+
+    godownOffer: function () {
+      if (this.state.godown) return null;
+      return {
+        cost: GODOWN_COST,
+        extra: GODOWN_CAP,
+        capNow: this.capacity(),
+        capAfter: this.capacity() + GODOWN_CAP,
+        hours: (PE.Stall && PE.Stall.HOUR_TO) ? (PE.Stall.HOUR_TO - PE.Stall.HOUR_FROM + 1) : 13,
+        // sach: godown se ek hi baar me zyada maal aa sakta hai, munafa thaik ke munafe par tika hai
+        perLotProfit: (function () {
+          var off = W.offer('aata');
+          return off ? off.lotProfit : 0;
+        })()
+      };
+    },
+
+    buyGodown: function () {
+      var pl = PE.Game && PE.Game.player;
+      var off = this.godownOffer();
+      if (!off) return { ok: false, msg: 'Godown pehle se hai' };
+      if (!pl || pl.money < off.cost) return { ok: false, msg: '₹' + off.cost + ' chahiye - paise kam hain' };
+      pl.money -= off.cost;
+      this.state.godown = true;
+      if (PE.UI) PE.UI.refreshMoney();
+      if (PE.Sim) PE.Sim.pushEvent({ kind: 'money', text: 'Godown ban gaya (₹' + off.cost + ') - ab ' + off.capAfter + ' unit maal rakh sakte ho', icon: 'coin' });
+      if (PE.Drift) PE.Drift.add('Tumne dukaan ke peeche godown banwaya - ab bada thaik aa sakta hai', 'aam', null, PE.Sim.clock.minuteOfDay);
+      return { ok: true, msg: 'Godown ban gaya - ab ' + off.capAfter + ' unit tak maal rakh sakte ho.' };
+    },
+
+    hasGodown: function () { return !!(this.state && this.state.godown); },
+
+    serialize: function () {
+      var s = this.state || this.reset().state;
+      return { godown: !!s.godown, bought: s.bought || 0, spent: s.spent || 0 };
+    },
+
+    // purane save me godown hota hi nahi
+    apply: function (data) {
+      this.reset();
+      if (!data) return this;
+      this.state.godown = !!data.godown;
+      this.state.bought = data.bought || 0;
+      this.state.spent = data.spent || 0;
+      return this;
+    }
+  };
+
+  W.reset();
+  PE.Wholesale = W;
+})(window.PE);
+
+/* ===== board.js ===== */
+/* Project Eternity - board.js
+ * Din 28: signboard. Dukaan ke bahar board lage to naye grahak aate hain.
+ * Shelf grahak laati hai (ek hi baar), godown kharcha ghatata hai, board naye
+ * grahak laata hai - aur ye chain ka aakhri upgrade hai, isliye sasta hai.
+ *
+ * Naap (aata + shelf wali dukaan, 12 din, 8 seeds):
+ *  - board (+1 grahak/ghante) bina godown: net Rs1,714-2,194 (median Rs1,924),
+ *    roz +Rs28-34.
+ *  - board + godown: roz +Rs47 (avg), +Rs40 (median).
+ *  - doosra board (bada hoarding) sirf godown ke saath kaam karta hai: roz +Rs78
+ *    (+2 par), bina godown +Rs1 hi - kyunki tab stock aur paisa hadd ban jate hain.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+
+  var TIERS = [
+    { id: 'board', name: 'Signboard', cost: 300, extra: 1,
+      note: 'Dukaan ke bahar board - ek grahak zyada har ghante.' },
+    { id: 'hoarding', name: 'Bada hoarding', cost: 400, extra: 1, needs: 'board',
+      note: 'Bada hoarding - ek aur grahak har ghante, par fayda tabhi jab godown ho.' }
+  ];
+
+  var B = {
+    TIERS: TIERS,
+
+    state: null,
+
+    reset: function () {
+      this.state = { owned: {} };
+      return this;
+    },
+
+    has: function (id) { return !!(this.state && this.state.owned && this.state.owned[id]); },
+
+    // kul kitne extra grahak per ghante
+    customerBonus: function () {
+      var self = this, n = 0;
+      TIERS.forEach(function (t) { if (self.has(t.id)) n += t.extra; });
+      return n;
+    },
+
+    tier: function (id) {
+      var out = null;
+      TIERS.forEach(function (t) { if (t.id === id) out = t; });
+      return out;
+    },
+
+    // agla kadam jo kharida ja sakta hai (chain: pehle board, phir hoarding)
+    nextTier: function () {
+      var self = this;
+      var out = null;
+      TIERS.forEach(function (t) {
+        if (out || self.has(t.id)) return;
+        if (t.needs && !self.has(t.needs)) return;
+        out = t;
+      });
+      return out;
+    },
+
+    offer: function () {
+      var t = this.nextTier();
+      if (!t) return null;
+      var pl = PE.Game && PE.Game.player;
+      return {
+        id: t.id, name: t.name, cost: t.cost, extra: t.extra, note: t.note,
+        affordable: !!pl && pl.money >= t.cost,
+        customersNow: PE.Stall ? PE.Stall.customersThisHour() : 0
+      };
+    },
+
+    buy: function () {
+      var pl = PE.Game && PE.Game.player;
+      var off = this.offer();
+      if (!off) return { ok: false, msg: 'Sab lag chuka hai' };
+      if (!pl || pl.money < off.cost) return { ok: false, msg: '₹' + off.cost + ' chahiye - paise kam hain' };
+      pl.money -= off.cost;
+      this.state.owned[off.id] = true;
+      if (PE.UI) PE.UI.refreshMoney();
+      if (PE.Sim) PE.Sim.pushEvent({ kind: 'money', text: off.name + ' laga (₹' + off.cost + ') - ab ek grahak zyada har ghante', icon: 'coin' });
+      if (PE.Drift) PE.Drift.add('Tumne dukaan par ' + off.name.toLowerCase() + ' lagwaya - ab raaste wale bhi ruk kar poochhte hain', 'aam', null, PE.Sim.clock.minuteOfDay);
+      return { ok: true, msg: off.name + ' lag gaya - ab har ghante ek grahak zyada. Roz ~₹30-40 zyada (godown ke saath zyada).' };
+    },
+
+    serialize: function () {
+      var s = this.state || this.reset().state;
+      return { owned: JSON.parse(JSON.stringify(s.owned || {})) };
+    },
+
+    // purane save me board hota hi nahi
+    apply: function (data) {
+      this.reset();
+      if (!data || !data.owned) return this;
+      var self = this;
+      Object.keys(data.owned).forEach(function (k) {
+        if (data.owned[k] && self.tier(k)) self.state.owned[k] = true;
+      });
+      return this;
+    }
+  };
+
+  B.reset();
+  PE.Board = B;
 })(window.PE);
 
 /* ===== health.js ===== */
@@ -7089,7 +7398,9 @@ window.PE = window.PE || {};
       var due = DAILY;
       if (d > 1 && d % MONTH_EVERY === 0) due += MONTHLY;
       if (PE.Bima) due += PE.Bima.premium();      // Din 25: bima ka roz ka premium
-      return due;
+      // Din 29: kasbe me mazduri mehngi ho to ghar ka kharcha bhi badhta hai (sasta ho to ghatta hai)
+      if (PE.Wage && PE.Wage.costDelta) due += PE.Wage.costDelta();
+      return Math.max(0, due);
     },
 
     isBigDay: function (day) {
@@ -7239,6 +7550,351 @@ window.PE = window.PE || {};
   PE.Expense = Expense;
 })(window.PE);
 
+/* ===== wage.js ===== */
+/* Project Eternity - wage.js
+ * Din 29: MAZDURI KA LEVER. Player ek jagah se tay karta hai ki ek kaamgar ko
+ * roz kitna milta hai. Agle din wahi dikhta hai: kamai, bazaar ka kharch,
+ * shaam kahan baithe, mood aur izzat.
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+  var U = PE.util;
+
+  var Wage = {
+    MIN: 20,
+    MAX: 100,
+    STEP: 5,
+    DEFAULT: 50,          // aaj jitna average hai - purana khel isi par chalta rahega
+
+    state: {
+      rate: 50,           // aaj chal rahi mazduri
+      pending: null,      // { rate, day } - kal se lagegi
+      setOnDay: 0,
+      digest: null,       // kal ka hisaab
+      spendMark: 0        // kharch naapne ke liye
+    },
+
+    reset: function () {
+      this.state = { rate: this.DEFAULT, pending: null, setOnDay: 0, digest: null, spendMark: 0 };
+      return this;
+    },
+
+    serialize: function () {
+      return {
+        rate: this.state.rate,
+        pending: this.state.pending,
+        setOnDay: this.state.setOnDay,
+        digest: this.state.digest,
+        spendMark: this.state.spendMark
+      };
+    },
+
+    // purane save me wage nahi hoti -> default 50, kuch nahi badalta
+    apply: function (data) {
+      this.reset();
+      if (!data) return;
+      if (typeof data.rate === 'number') this.state.rate = this.clamp(data.rate);
+      if (data.pending && typeof data.pending.rate === 'number' && typeof data.pending.day === 'number') {
+        this.state.pending = { rate: this.clamp(data.pending.rate), day: data.pending.day };
+      }
+      if (typeof data.setOnDay === 'number') this.state.setOnDay = data.setOnDay;
+      if (data.digest && typeof data.digest === 'object') this.state.digest = data.digest;
+      if (typeof data.spendMark === 'number') this.state.spendMark = data.spendMark;
+      else if (PE.Econ && PE.Econ.stats) this.state.spendMark = PE.Econ.stats.agentSpendTotal || 0;
+    },
+
+    clamp: function (n) {
+      var v = Math.round(n / this.STEP) * this.STEP;
+      return U.clamp(v, this.MIN, this.MAX);
+    },
+
+    rate: function () { return this.state.rate; },
+
+    // player ka faisla: aaj set, kal se lagega
+    setRate: function (n, day) {
+      var v = this.clamp(n);
+      this.state.setOnDay = day;
+      if (v === this.state.rate) { this.state.pending = null; return { rate: v, effectiveDay: day }; }
+      this.state.pending = { rate: v, day: day + 1 };
+      return { rate: v, effectiveDay: day + 1 };
+    },
+
+    nextRate: function () { return this.state.pending ? this.state.pending.rate : this.state.rate; },
+
+    // khane bahar kharch kitna - mazduri ke hisaab se
+    eatMul: function () { return U.clamp(this.state.rate / this.DEFAULT, 0.3, 2.0); },
+
+    // kam mazduri par shaam ghar par, zyada par bazaar/plaza me
+    eveningHome: function () { return this.state.rate <= 30; },
+
+    // mazduri mehngi -> ghar ka kharcha bhi mehnga; sasti -> sasta (par izzat girta hai)
+    costDelta: function () { return Math.round((this.state.rate - this.DEFAULT) * 0.35); },
+
+    // mood jis level ki taraf khichta hai: kam mazduri par neeche, zyada par upar
+    moodPull: function () { return U.clamp(40 + (this.state.rate - this.DEFAULT) * 0.6, 10, 80); },
+
+    // zyada mazduri par bazaar se kuch khareedte hain
+    buyChance: function () { return U.clamp((this.state.rate - this.DEFAULT) / 50, 0, 1) * 0.5; },
+
+    // player ke kaam ki dihari: mazduri ke hisaab se (0.6x .. 1.6x)
+    payMul: function () { return U.clamp(this.state.rate / this.DEFAULT, 0.6, 1.6); },
+
+    isWorker: function (a) {
+      if (!a || !a.job) return false;
+      return !/chhatra|student|school ka|school ki/i.test(a.job);
+    },
+
+    /* roz subah: kal ki mazduri baant do aur kal ka hisaab banao */
+    onNewDay: function (day, sim) {
+      var self = this;
+      var st = this.state;
+      // pending rate aaj se lagu
+      if (st.pending && day >= st.pending.day) { st.rate = st.pending.rate; st.pending = null; }
+
+      var agents = (sim && sim.agents) || (PE.Sim && PE.Sim.agents) || [];
+      var workers = agents.filter(function (a) { return self.isWorker(a); });
+      var earners = 0, earned = 0;
+
+      workers.forEach(function (a) {
+        if (PE.Events && PE.Events.isSick && PE.Events.isSick(a)) return;   // bimar ko mazduri nahi
+        a.money += st.rate;
+        earners++;
+        earned += st.rate;
+        // mood: mazduri se seedha asar
+        if (st.rate >= 65 && a.moodShift) a.moodShift(2.5, 'Mazduri achhi mili (' + st.rate + ' rupaye/din)', PE.Sim.clock);
+        else if (st.rate <= 30 && a.moodShift) a.moodShift(-3, 'Mazduri kam thi (' + st.rate + ' rupaye/din)', PE.Sim.clock);
+        // zyada mazduri par bazaar se khareedari
+        if (PE.Econ && PE.Econ.agentSpend && U.chance(a.rnd, self.buyChance())) {
+          PE.Econ.agentSpend(a, 15 + Math.floor(a.rnd() * 4) * 5, 'Mazduri se bazaar me khareedari');
+        }
+      });
+
+      // izzat: kaamgaron ko kam dena kasbe me bura suna jata hai
+      var izzatBefore = PE.Standing ? PE.Standing.score() : 0;
+      if (PE.Standing) {
+        if (st.rate <= 30) PE.Standing.note('gossipBad', 0.7);
+        else if (st.rate >= 80) PE.Standing.note('gossipGood', 0.5);
+      }
+      var izzatAfter = PE.Standing ? PE.Standing.score() : 0;
+
+      // kharch kal se aaj tak
+      var totalSpend = (PE.Econ && PE.Econ.stats) ? (PE.Econ.stats.agentSpendTotal || 0) : 0;
+      var spent = Math.max(0, totalSpend - st.spendMark);
+      st.spendMark = totalSpend;
+
+      // shaam ko kitne ghar par hain (routine ka asar)
+      var stayedHome = 0;
+      agents.forEach(function (a) {
+        var s = a.scheduleAt ? a.scheduleAt(19 * 60) : null;
+        if (s && s.loc === a.homeId) stayedHome++;
+      });
+
+      var moodSum = 0;
+      agents.forEach(function (a) { moodSum += a.mood || 0; });
+      var moodAvg = agents.length ? Math.round(moodSum / agents.length) : 0;
+
+      st.digest = {
+        day: day,
+        rate: st.rate,
+        earners: earners,
+        earned: earned,
+        spent: spent,
+        stayedHome: stayedHome,
+        moodAvg: moodAvg,
+        izzatDelta: izzatAfter - izzatBefore,
+        izzat: izzatAfter
+      };
+      if (PE.Sim && PE.Sim.pushEvent && st.digest.earned > 0) {
+        PE.Sim.pushEvent({
+          kind: 'wage',
+          text: 'Mazduri ₹' + st.rate + '/din: ' + earners + ' logon ne ₹' + earned + ' kamaye, bazaar me ₹' + spent + ' kharch',
+          icon: 'coin'
+        });
+      }
+      return st.digest;
+    },
+
+    // panel aur card ke liye ek line
+    line: function () {
+      var d = this.state.digest;
+      if (!d) return 'Kal ki mazduri ka hisaab abhi nahi hai';
+      return 'Kal ₹' + d.rate + '/din par: ' + d.earners + ' logon ne ₹' + d.earned + ' kamaye, bazaar me ₹' + d.spent + ' kharch, ' + d.stayedHome + ' log ghar par';
+    }
+  };
+
+  PE.Wage = Wage;
+})(window.PE);
+
+/* ===== akhbar.js ===== */
+/* Project Eternity - akhbar.js
+ * Din 31: KASBA KA AKHBAAR. Player wapas aaye (ya naya din ho) to chhota akhbaar card:
+ * uske jaane ke baad kasbe me kya hua. Sirf wahi jo sach me hua - jo log/events/numbers
+ * me darj hai. Kuch khaas na hua ho to saaf likh dete hain "kasba shaant tha".
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+  var U = PE.util;
+
+  var MAX_LINES = 5;
+
+  var Akhbar = {
+    state: {
+      lastSeenTs: 0,      // player ne aakhri baar kab dekha (sim minutes)
+      moodMark: null,     // us waqt kasbe ka average mood
+      izzatMark: null,    // us waqt izzat
+      agentsMark: null,   // us waqt kitne log
+      issue: null         // aakhri akhbaar
+    },
+
+    reset: function () {
+      this.state = { lastSeenTs: 0, moodMark: null, izzatMark: null, agentsMark: null, issue: null };
+      return this;
+    },
+
+    serialize: function () {
+      var s = this.state;
+      return { lastSeenTs: s.lastSeenTs, moodMark: s.moodMark, izzatMark: s.izzatMark, agentsMark: s.agentsMark, issue: s.issue };
+    },
+
+    apply: function (data) {
+      this.reset();
+      if (!data) return;
+      if (typeof data.lastSeenTs === 'number') this.state.lastSeenTs = data.lastSeenTs;
+      if (typeof data.moodMark === 'number') this.state.moodMark = data.moodMark;
+      if (typeof data.izzatMark === 'number') this.state.izzatMark = data.izzatMark;
+      if (typeof data.agentsMark === 'number') this.state.agentsMark = data.agentsMark;
+      if (data.issue && typeof data.issue === 'object') this.state.issue = data.issue;
+    },
+
+    moodAvg: function () {
+      var ags = (PE.Sim && PE.Sim.agents) || [];
+      if (!ags.length) return 0;
+      var sum = 0;
+      ags.forEach(function (a) { sum += a.mood || 0; });
+      return Math.round(sum / ags.length);
+    },
+
+    /* asli data se akhbaar banao. fromTs..toTs = sim minutes ka window */
+    build: function (fromTs, toTs, sim) {
+      sim = sim || PE.Sim;
+      var self = this;
+      var from = (typeof fromTs === 'number') ? fromTs : 0;
+      var to = (typeof toTs === 'number') ? toTs : (sim.clock.totalMinutes || 0);
+      var lines = [];
+      var counts = { jhagde: 0, madad: 0, bandDukan: 0, khabar: 0 };
+
+      // 1) mazduri ka hisaab (PE.Wage roz ka digest rakhta hai) - sabse pakka number
+      var dg = PE.Wage && PE.Wage.state ? PE.Wage.state.digest : null;
+      if (dg && dg.earners > 0) {
+        lines.push('₹' + dg.rate + '/din mazduri par ' + dg.earners + ' logon ne ₹' + dg.earned + ' kamaye, bazaar me ₹' + dg.spent + ' kharch hua.');
+        if (dg.izzatDelta) {
+          lines.push('Izzat ' + (dg.izzatDelta > 0 ? '+' : '') + dg.izzatDelta + ' hui (' + dg.izzat + '/100)' +
+            (dg.izzatDelta < 0 ? ' - kam mazduri kasbe ko pasand nahi aayi.' : ' - log khush hain.'));
+        }
+        if (dg.stayedHome >= 6) {
+          lines.push(dg.stayedHome + ' log shaam ko bazaar ki jagah ghar par baithe rahe.');
+        }
+      }
+
+      // 2) band dukanein (Econ ka sach)
+      if (PE.Econ && PE.Econ.shops) {
+        var band = PE.Econ.shops.filter(function (s) { return s.closedUntil && s.closedUntil > sim.clock.day; });
+        counts.bandDukan = band.length;
+        if (band.length) {
+          lines.push(band.length + ' dukaan band hai' + (band.length > 1 ? 'n' : '') + ' (' +
+            band.map(function (s) { return s.label || s.id; }).slice(0, 2).join(', ') +
+            (band.length > 2 ? ' aur...' : '') + ').');
+        }
+      }
+
+      // 3) us window ke asli events: jhagde, madad, khabar
+      var log = (sim.log || []).filter(function (ev) { return ev.ts > from && ev.ts <= to; });
+      log.forEach(function (ev) {
+        if (ev.kind === 'quarrel') counts.jhagde++;
+        else if (ev.kind === 'help') counts.madad++;
+        else if (ev.kind === 'khabar') counts.khabar++;
+      });
+      var jhagda = log.filter(function (e) { return e.kind === 'quarrel'; })[0];
+      if (jhagda) lines.push('Jhagda: ' + jhagda.text);
+      var madad = log.filter(function (e) { return e.kind === 'help'; })[0];
+      if (madad && lines.length < MAX_LINES) lines.push('Madad: ' + madad.text);
+      // ek hi tarah ki khabar do baar na aaye (do gharon me wahi baat = ek line)
+      var seenK = {};
+      var picked = [];
+      log.filter(function (e) { return e.kind === 'khabar'; }).slice(-8).forEach(function (e) {
+        var m = /^(\S+)\s+(.*)$/.exec(e.text || '');
+        var key = m ? m[2].slice(0, 42) : (e.text || '');
+        if (seenK[key]) { seenK[key].n++; return; }
+        seenK[key] = { n: 1, text: e.text };
+        picked.push(seenK[key]);
+      });
+      picked.slice(0, 2).forEach(function (g) {
+        if (lines.length >= MAX_LINES) return;
+        lines.push(g.n > 1 ? (g.text + ' (aisa ' + g.n + ' logon ke saath)') : g.text);
+      });
+
+      // 4) naye log / gaye log
+      var gone = (PE.Sim && PE.Sim.goneList) ? PE.Sim.goneList() : [];
+      gone.filter(function (g) { return g.day >= 1; }).slice(-1).forEach(function (g) {
+        if (lines.length < MAX_LINES) lines.push((g.name || g.id) + ' kasbe se chala gaya (Din ' + g.day + ').');
+      });
+      if (typeof this.state.agentsMark === 'number' && sim.agents && sim.agents.length > this.state.agentsMark) {
+        lines.push((sim.agents.length - this.state.agentsMark) + ' naya log kasbe me aaya.');
+      }
+
+      // 5) mood ka badlav (naap kar, andaze se nahi)
+      var moodNow = this.moodAvg();
+      if (typeof this.state.moodMark === 'number' && Math.abs(moodNow - this.state.moodMark) >= 3) {
+        lines.push('Kasbe ka mood ' + this.state.moodMark + ' se ' + moodNow + ' hua (' +
+          (moodNow > this.state.moodMark ? 'khush' : 'udaas') + ').');
+      }
+
+      // 6) kuch bhi nahi hua to jhoot mat banao
+      var shant = false;
+      if (!lines.length) {
+        shant = true;
+        lines.push('Kal kasba shaant tha - koi khaas baat nahi hui.');
+      }
+
+      var numbers = 'Din ' + sim.clock.day + ': ' + counts.jhagde + ' jhagde, ' + counts.madad + ' madad, ' +
+        counts.bandDukan + ' dukaan band, ' + counts.khabar + ' khabar.';
+
+      var issue = {
+        day: sim.clock.day,
+        from: from,
+        to: to,
+        headlines: lines.slice(0, MAX_LINES),
+        numbers: numbers,
+        shant: shant,
+        moodNow: moodNow
+      };
+      this.state.issue = issue;
+      return issue;
+    },
+
+    // player ne dekh liya - ab is waqt se aage ka hisaab
+    markSeen: function (sim) {
+      sim = sim || PE.Sim;
+      this.state.lastSeenTs = sim.clock.totalMinutes || 0;
+      this.state.moodMark = this.moodAvg();
+      this.state.izzatMark = PE.Standing ? PE.Standing.score() : null;
+      this.state.agentsMark = (sim.agents || []).length;
+    },
+
+    // wapas aane par: kitne din baad, aur kya hua
+    buildForReturn: function (sim) {
+      sim = sim || PE.Sim;
+      var from = this.state.lastSeenTs || 0;
+      var issue = this.build(from, sim.clock.totalMinutes || 0, sim);
+      return issue;
+    }
+  };
+
+  PE.Akhbar = Akhbar;
+})(window.PE);
+
 /* ===== save.js ===== */
 /* Project Eternity - save.js
  * Serialise / restore the whole world, autosave, JSON export & import.
@@ -7249,7 +7905,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.26.0';
+  var VERSION = '0.31.0';
 
   var Save = {
     KEY: 'slot1',
@@ -7293,6 +7949,10 @@ window.PE = window.PE || {};
         expense: (PE.Expense ? PE.Expense.serialize() : null),
         bima: (PE.Bima ? PE.Bima.serialize() : null),
         hadsa: (PE.Hadsa ? PE.Hadsa.serialize() : null),
+        wholesale: (PE.Wholesale ? PE.Wholesale.serialize() : null),
+        board: (PE.Board ? PE.Board.serialize() : null),
+        wage: (PE.Wage ? PE.Wage.serialize() : null),
+        akhbar: (PE.Akhbar ? PE.Akhbar.serialize() : null),
         gone: (PE.Sim.gone || {}),
         events: (PE.Events ? JSON.parse(JSON.stringify(PE.Events.state)) : null),
         agents: sim.agents.map(function (a) {
@@ -7321,15 +7981,56 @@ window.PE = window.PE || {};
 
     saveNow: function (game, silent) {
       var self = this;
+      // Din 28 FIX 1: khel shuru hone se pehle save kabhi na likho (warna start screen par
+      // khada khaali game 25 second me purane save ko overwrite kar deta hai).
+      if (!game || !game.sessionActive) return Promise.resolve(false);
       if (self._busy) return Promise.resolve(false);
       self._busy = true;
       var data = this.serialize(game);
-      return PE.store.set(this.KEY, data).then(function (ok) {
+      // Din 28 FIX 2: pehli baar likhne se pehle jo save pehle se pada hai uski ek copy rakh lo
+      var prep = self._bakDone ? Promise.resolve(true) : PE.store.get(self.KEY).then(function (old) {
+        self._bakDone = true;
+        if (!old) return true;
+        return PE.store.set(self.KEY + '.bak', old).then(function () { return true; }, function () { return true; });
+      }, function () { self._bakDone = true; return true; });
+      return prep.then(function () { return PE.store.set(self.KEY, data); }).then(function (ok) {
         self._busy = false;
         self.lastSaveAt = Date.now();
         if (game && game.ui) game.ui.setSaveState(ok ? 'saved' : 'save-failed');
         return ok;
       }).catch(function () { self._busy = false; return false; });
+    },
+
+    /* Din 28 FIX 3: save ko lagane se PEHLE jaanch lo. Aadha-adhoora save lagane se
+     * bachaav: kharab save par kuch bhi badla nahi jata, purana save jaisa hai waisa rehta hai. */
+    validate: function (data) {
+      if (!data || typeof data !== 'object') return 'save khaali hai';
+      if (!data.clock || typeof data.clock.day !== 'number' || typeof data.clock.minuteOfDay !== 'number') return 'clock ka block toota hua hai';
+      if (!data.player || typeof data.player !== 'object') return 'player ka block toota hua hai';
+      if (typeof data.player.money !== 'number') return 'player ke paise padhe nahi ja rahe';
+      if (data.agents && Object.prototype.toString.call(data.agents) === '[object Array]') {
+        for (var i = 0; i < data.agents.length; i++) {
+          var a = data.agents[i];
+          if (!a || typeof a !== 'object' || !a.id) return 'logon ki list tooti hui hai (#' + i + ')';
+          if (!a.pos || typeof a.pos.x !== 'number' || typeof a.pos.z !== 'number') return 'kisi aadmi ki jagah gum hai (' + a.id + ')';
+        }
+      }
+      if (data.shops && Object.prototype.toString.call(data.shops) === '[object Array]') {
+        for (var j = 0; j < data.shops.length; j++) {
+          if (!data.shops[j] || !data.shops[j].id) return 'dukaanon ki list tooti hui hai (#' + j + ')';
+        }
+      }
+      return null;
+    },
+
+    loadBackup: function () { return PE.store.get(this.KEY + '.bak').then(function (d) { return d || null; }); },
+
+    restoreBackup: function () {
+      var self = this;
+      return self.loadBackup().then(function (d) {
+        if (!d) return null;
+        return PE.store.set(self.KEY, d).then(function () { return d; });
+      });
     },
 
     load: function () { return PE.store.get(this.KEY).then(function (d) { return d || null; }); },
@@ -7360,6 +8061,11 @@ window.PE = window.PE || {};
 
     apply: function (game, data) {
       if (!data || !data.clock) return false;
+      try { return this._apply(game, data); }
+      catch (e) { if (window.console) console.warn('[PE] save apply failed', e); return false; }
+    },
+
+    _apply: function (game, data) {
       var sim = PE.Sim;
       sim.clock.day = data.clock.day;
       sim.clock.minuteOfDay = data.clock.minuteOfDay;
@@ -7426,6 +8132,12 @@ window.PE = window.PE || {};
       if (PE.Expense) PE.Expense.apply(data.expense || null);
       if (PE.Bima) PE.Bima.apply(data.bima || null);
       if (PE.Hadsa) PE.Hadsa.apply(data.hadsa || null);
+      if (PE.Wholesale) PE.Wholesale.apply(data.wholesale || null);
+      if (PE.Board) PE.Board.apply(data.board || null);
+      // Din 29: mazduri - purane save me nahi hoti to default 50 (kuch nahi badalta)
+      if (PE.Wage) PE.Wage.apply(data.wage || null);
+      // Din 31: akhbaar - purane save me nahi hota to khaali
+      if (PE.Akhbar) PE.Akhbar.apply(data.akhbar || null);
       PE.Sim.gone = (data.gone && typeof data.gone === 'object') ? data.gone : {};
       // jo chala gaya wo boot par bane agents me se hat jaye
       Object.keys(PE.Sim.gone).forEach(function (gid) {
@@ -7492,6 +8204,54 @@ window.PE = window.PE || {};
       return { ok: ok, error: ok ? null : 'Save apply nahi hua' };
     },
 
+    /* Din 29: save file ka round-trip - start screen se hi, khel khole bina.
+     * Export jo slot me pada hai wahi likhta hai (khel ki memory nahi), isliye
+     * woh save bhi bach sakta hai jo is build par khulta nahi. */
+    slotJson: function () {
+      return PE.store.get(this.KEY).then(function (d) { return d ? JSON.stringify(d, null, 1) : null; });
+    },
+
+    downloadSlot: function () {
+      return this.slotJson().then(function (json) {
+        if (!json) return null;
+        var d = {};
+        try { d = JSON.parse(json); } catch (e) {}
+        var day = (d.clock && d.clock.day) || 1;
+        var ver = d.v || 'x';
+        var blob = new Blob([json], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'eternity-save-din' + day + '-v' + ver + '.json';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 2000);
+        return a.download;
+      });
+    },
+
+    // ek save ka chhota saach: file dikhane aur confirm karne ke liye
+    describe: function (data) {
+      if (!data || !data.clock) return 'save nahi';
+      var money = (data.player && typeof data.player.money === 'number') ? Math.round(data.player.money) : 0;
+      var n = (data.agents && data.agents.length) ? data.agents.length : 0;
+      return 'Din ' + data.clock.day + ' · ' + (window.PE && PE.util && PE.util.money ? PE.util.money(money) : ('₹' + money)) + ' · ' + n + ' log';
+    },
+
+    /* File se save laao: pehle jaanch, phir jo abhi pada hai uska backup, phir likho.
+     * Kharab file par kuch bhi nahi badalta. */
+    importSlot: function (data) {
+      var self = this;
+      var bad = self.validate(data);
+      if (bad) return Promise.resolve({ ok: false, why: bad });
+      return PE.store.get(self.KEY).then(function (old) {
+        var pre = old ? PE.store.set(self.KEY + '.bak', old) : Promise.resolve(true);
+        return pre.then(function () { return PE.store.set(self.KEY, data); });
+      }).then(function (ok) {
+        return { ok: !!ok, why: ok ? '' : 'storage me likha nahi ja saka' };
+      }, function () { return { ok: false, why: 'storage me likha nahi ja saka' }; });
+    },
+
     reset: function () { return PE.store.del(this.KEY); }
   };
 
@@ -7552,6 +8312,16 @@ window.PE = window.PE || {};
         '  <button class="btn primary grow" id="btnPlay">Khelo</button>' +
         '</div>' +
         '<button class="btn wide hidden" id="btnContinue" style="margin-bottom:10px">Purana khel jari rakho</button>' +
+        '<div class="btnrow" style="margin-bottom:6px;gap:8px">' +
+        '  <button class="btn grow" id="btnExportFile" style="font-size:12px;padding:9px 10px">Save file me bacha lo (.json)</button>' +
+        '  <button class="btn grow" id="btnImportFile" style="font-size:12px;padding:9px 10px">Save file se laao</button>' +
+        '</div>' +
+        '<div class="muted" id="saveFileNote" style="font-size:11px;line-height:1.4;margin-bottom:10px">' +
+        'File browser ke <b>Downloads</b> folder me jati hai (naam: eternity-save-din&lt;din&gt;-v&lt;version&gt;.json). ' +
+        'Ise sambhal ke rakho - naye phone ya laptop par "Save file se laao" se wahi khel wapas milta hai.' +
+        '</div>' +
+        '<input type="file" id="saveFileIn" accept=".json,application/json" style="display:none" />' +
+        '<div id="saveMsg" style="display:none;margin-bottom:10px;padding:9px 11px;border-radius:9px;background:#1d2a3a;color:#cfe4ff;font-size:12px;line-height:1.45"></div>' +
         '<div class="spec" id="startSpec"></div>' +
         '<div class="muted" style="font-size:11px">v' + PE.Save.VERSION + ' · sab kuch offline, koi account nahi</div>';
       start.appendChild(sheet);
@@ -7569,6 +8339,8 @@ window.PE = window.PE || {};
         self.game.startNew();
       });
       var cont = sheet.querySelector('#btnContinue');
+      // Din 28 FIX: card aur slot ek hi jagah se - dono PE.Save.loadAnywhere() (wahi slot1).
+      // "save nahi mila" aur "save padha nahi ja saka" alag-alag: padhne me error par kuch bhi likha nahi jata.
       PE.Save.loadAnywhere().then(function (data) {   // purana save doosre backend me ho to bhi mile
         if (data && data.clock) {
           cont.classList.remove('hidden');
@@ -7578,12 +8350,104 @@ window.PE = window.PE || {};
             self.game.startContinue(data);
           });
         }
+      }, function (err) {
+        if (window.console) console.warn('[PE] save read failed', err);
+        self.startLoadError('save padha nahi ja saka');
       });
       var modeEl = $('storeMode');
       if (modeEl) {
         modeEl.textContent = PE.store.mode === 'idb' ? 'IndexedDB' : (PE.store.mode === 'local' ? 'localStorage' : 'memory only');
         if (PE.store.mode === 'memory') { modeEl.style.color = '#e2604d'; }
       }
+      self.wireSaveFile(sheet);
+    },
+
+    /* Din 29: save file bachao / wapas laao - start screen se hi */
+    saveMsg: function (text, isErr) {
+      var m = $('saveMsg');
+      if (!m) return;
+      m.style.display = 'block';
+      m.style.background = isErr ? '#3a1f1c' : '#1d2a3a';
+      m.style.color = isErr ? '#ffb3a7' : '#cfe4ff';
+      m.innerHTML = text;
+      try { if (m.scrollIntoView) m.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    },
+
+    wireSaveFile: function (sheet) {
+      var self = this;
+      var exp = sheet.querySelector('#btnExportFile');
+      var imp = sheet.querySelector('#btnImportFile');
+      var fin = sheet.querySelector('#saveFileIn');
+      if (!exp || !imp || !fin) return;
+      // export button hamesha dikhta hai: save na ho to click par saaf message aata hai
+      // (pehle ye async check par chhupta tha, jisse button der se dikhta tha)
+      exp.addEventListener('click', function () {
+        PE.Save.downloadSlot().then(function (name) {
+          if (!name) { self.saveMsg('Slot me koi save nahi mila - bachane ke liye kuch nahi hai.', true); return; }
+          self.saveMsg('Save file download ho gayi: <b>' + U.esc(name) + '</b> - browser ke Downloads folder me. Ise sambhal ke rakho, isi file se wapas la sakte ho.', false);
+        }, function () { self.saveMsg('Save file ban nahi payi. Browser ne download rok diya lagta hai.', true); });
+      });
+      imp.addEventListener('click', function () { fin.value = ''; fin.click(); });
+      fin.addEventListener('change', function () {
+        var f = fin.files && fin.files[0];
+        if (!f) return;
+        var fr = new FileReader();
+        fr.onload = function () {
+          var data = null, why = null;
+          try { data = JSON.parse(String(fr.result)); } catch (e) { why = 'JSON padha nahi gaya'; }
+          if (!why) why = PE.Save.validate(data);
+          if (why) {
+            self.saveMsg('Ye file nahi khul payi (' + U.esc(String(why)) + ').<br><b>Tumhara abhi ka save jaisa tha waisa hi hai</b> - kuch bhi nahi badla.', true);
+            return;
+          }
+          var oldBox = document.getElementById('saveConfirm');
+          if (oldBox && oldBox.parentNode) oldBox.parentNode.removeChild(oldBox);   // dobara file chuni to ek hi box
+          var box = document.createElement('div');
+          box.id = 'saveConfirm';
+          box.style.cssText = 'margin-bottom:10px;padding:9px 11px;border-radius:9px;background:#1d2a3a;color:#cfe4ff;font-size:12px;line-height:1.45';
+          var txt = document.createElement('div');
+          txt.innerHTML = 'File me ye save hai: <b>' + U.esc(PE.Save.describe(data)) + '</b>.<br>Laane par abhi ka save backup me chala jayega (kuch nahi mitega).';
+          box.appendChild(txt);
+          var goRow = document.createElement('div');
+          goRow.style.cssText = 'margin-top:8px';
+          var go = document.createElement('button');
+          go.className = 'btn primary';
+          go.style.cssText = 'font-size:12px;padding:8px 12px';
+          go.textContent = 'Haan, ye save laao';
+          goRow.appendChild(go);
+          box.appendChild(goRow);
+          var host = sheet.querySelector('#saveMsg');
+          if (host && host.parentNode) host.parentNode.insertBefore(box, host);
+          go.addEventListener('click', function () {
+            go.disabled = true;
+            PE.Save.importSlot(data).then(function (r) {
+              if (!r.ok) { self.saveMsg('Save laa nahi paya (' + U.esc(String(r.why)) + '). Abhi ka save waisa hi hai.', true); go.disabled = false; return; }
+              self.buildStartScreen();
+              self.saveMsg('Save aa gaya: <b>' + U.esc(PE.Save.describe(data)) + '</b>. Ab "Jari rakho" dabao.', false);
+            });
+          });
+        };
+        fr.readAsText(f);
+      });
+    },
+
+    /* Din 28 FIX: purana save khulne me dikkat aayi - player ko saaf batao, kuch bhi delete na karo */
+    startLoadError: function (why) {
+      var start = $('start');
+      if (start) start.classList.remove('hidden');
+      var sheet = start && start.querySelector('.sheet');
+      if (!sheet) return;
+      var box = sheet.querySelector('#loadErr');
+      if (!box) {
+        box = el('div', 'loaderr');
+        box.id = 'loadErr';
+        box.style.cssText = 'margin-top:10px;padding:9px 11px;border-radius:9px;background:#3a1f1c;color:#ffb3a7;font-size:12px;line-height:1.45';
+        sheet.appendChild(box);
+      }
+      box.innerHTML = 'Purana save is build par poora nahi khul paya (' + U.esc(String(why || 'save')) + ').<br>' +
+        '<b>Tumhara save jaisa tha waisa hi pada hai</b> - kuch bhi mita ya badla nahi gaya. Ye page band mat karo. Agla build ise kholega.';
+      // chhote screen par sheet scroll hoti hai - message khud dikhna chahiye, scroll karke dhoondhna na pade
+      try { if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     },
 
     hideStart: function () {
@@ -7759,7 +8623,8 @@ window.PE = window.PE || {};
       var chip = $('townChip');
       if (!chip) return;
       var short = PE.Travel ? PE.Travel.townShort(town) : town;
-      chip.textContent = '📍 ' + short;
+      // Din 31 fix: emoji glyph kuch devices par tofu dabba ban jata tha - ab sirf naam
+      chip.textContent = short;
       chip.style.color = town === 'B' ? '#7fd0ff' : '#e8b04b';
     },
 
@@ -8110,6 +8975,8 @@ window.PE = window.PE || {};
           ['Apni dukaan (bazaar)', function () { self.openPanel('stall'); }],
           ['Khet (kheti)', function () { self.openPanel('farm'); }],
           ['Mandi ka bhaav', function () { self.openPanel('mandi'); }],
+          ['Mazduri (roz ki tankhwah)', function () { self.openPanel('wage'); }],
+          ['Kasba ka akhbaar (kal kya hua)', function () { self.openPanel('akhbar'); }],
           ['Paisa aur saaman', function () { self.openPanel('money'); }],
           ['Save / Export / Import', function () { self.openPanel('save'); }],
           ['Settings', function () { self.openPanel('settings'); }],
@@ -8394,6 +9261,126 @@ window.PE = window.PE || {};
       }
 
       if (which === 'stall') {
+        // Din 28: signboard - naye grahak (chain ka aakhri upgrade)
+        if (PE.Board) {
+          var Bo = PE.Board;
+          var boff = Bo.offer();
+          if (boff) {
+            var bcard = el('div', 'card');
+            bcard.style.borderColor = '#e8b04b';
+            var bh = '<b>' + U.esc(boff.name) + ' - ₹' + boff.cost + '</b>' +
+              '<div class="muted" style="margin-top:4px">' + U.esc(boff.note) + '</div>' +
+              '<div class="kv" style="margin-top:4px"><span>Abhi grahak</span><b>' + boff.customersNow + ' / ghanta</b></div>';
+            if (boff.id === 'board') {
+              bh += '<div class="kv"><span>Roz zyada (naap)</span><b>~₹30 (median)</b></div>' +
+                '<div class="kv"><span>Wapas</span><b>~9-11 din</b></div>' +
+                '<div class="muted" style="margin-top:4px">Naap: 12 din ka net ₹1,714-2,194 (median ₹1,924), 8 seeds. Godown ke saath roz ~₹47 tak - zyada.</div>';
+            } else {
+              bh += '<div class="kv"><span>Roz zyada (godown ke saath)</span><b>~₹31</b></div>' +
+                '<div class="kv"><span>Wapas</span><b>~11-14 din</b></div>' +
+                '<div class="muted" style="margin-top:4px">Sach: bina godown iska fayda ~₹1/din hi hai - stock aur paisa hadd ban jate hain. Pehle godown, phir ye.</div>';
+            }
+            bcard.innerHTML = bh;
+            var bb = el('button', 'btn primary', boff.name + ' lagao (₹' + boff.cost + ')');
+            bb.style.marginTop = '8px';
+            bb.disabled = !boff.affordable;
+            bb.addEventListener('click', function () {
+              var r = Bo.buy();
+              self.toast(r.msg, 3600);
+              self.openPanel('stall');
+            });
+            bcard.appendChild(bb);
+            body.appendChild(bcard);
+          } else if (Bo.customerBonus() > 0) {
+            var bcard2 = el('div', 'card');
+            bcard2.innerHTML = '<b>Board laga hua hai</b><div class="muted" style="margin-top:4px">' +
+              Bo.customerBonus() + ' grahak/ghante zyada aa rahe hain.</div>';
+            body.appendChild(bcard2);
+          }
+        }
+
+        // Din 27: dukaan ka dhandha - jagah (capacity), thaik se maal, godown
+        if (PE.Wholesale) {
+          var Wd = PE.Wholesale;
+          var used = Wd.used(), cap = Wd.capacity();
+          var wc0 = el('div', 'card');
+          wc0.innerHTML = '<b>Dukaan ka maal</b>' +
+            '<div class="kv" style="margin-top:4px"><span>Jagah</span><b>' + used + '/' + cap + ' unit</b></div>' +
+            '<div class="muted" style="margin-top:4px">Mandi se thaik par maal aata hai - sasta padta hai, par paisa phans jata hai aur sadne wala maal kharab ho sakta hai.</div>';
+          body.appendChild(wc0);
+
+          // thaik ke daam - sirf kheti/khane-peene ka saaman
+          var wl = el('div', 'card');
+          var whtml = '<b>Thaik se maal (10 unit)</b>';
+          var farm = (PE.Mandi && PE.Mandi.FARM) ? PE.Mandi.FARM : [];
+          var shown = 0;
+          farm.forEach(function (id) {
+            var off = Wd.offer(id);
+            // sirf wo saaman jo dukaan par asli me bik sakta hai (munafa ho, bhaav theek ho)
+            if (!off || off.margin <= 0 || off.mandi < 8 || shown >= 6) return;
+            shown++;
+            whtml += '<div class="kv" style="margin-top:6px;align-items:baseline"><span>' + U.esc(off.name) +
+              ' <span class="muted">₹' + off.unit + '/unit · becho ₹' + off.sellMax + '</span></span>' +
+              '<b>₹' + off.lot + '</b></div>' +
+              '<div class="muted">munafa ~₹' + off.lotProfit + (off.perishable ? ' · ' + off.life + ' din me sadta hai' : ' · tikne wala') +
+              (off.fits ? '' : ' · <b style="color:#e2604d">' + off.units + ' chahiye, ' + (PE.Wholesale.free()) + ' khaali</b>') + '</div>';
+          });
+          wl.innerHTML = whtml;
+          body.appendChild(wl);
+
+          // har item ka apna button (chhota)
+          var bwrap = el('div', 'card');
+          var bhtml = '<b>Thaik lo</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">';
+          var btnShown = 0;
+          farm.forEach(function (id) {
+            var off = Wd.offer(id);
+            if (!off || off.margin <= 0 || off.mandi < 8 || btnShown >= 6) return;
+            btnShown++;
+            bhtml += '<span class="tag" data-lot="' + id + '" style="font-size:11.5px;padding:5px 9px;cursor:pointer;' +
+              (off.fits && off.affordable ? '' : 'opacity:0.45;') + '">' +
+              U.esc(off.name.replace(/\s*\(.*\)/, '')) + ' ₹' + off.lot + '</span>';
+          });
+          bhtml += '</div>';
+          bwrap.innerHTML = bhtml;
+          body.appendChild(bwrap);
+          Array.prototype.forEach.call(bwrap.querySelectorAll('[data-lot]'), function (t) {
+            t.addEventListener('click', function () {
+              var r = Wd.buyLot(t.getAttribute('data-lot'));
+              self.toast(r.msg, 3400);
+              self.openPanel('stall');
+            });
+          });
+
+          // godown
+          var go = Wd.godownOffer();
+          if (go) {
+            var gc0 = el('div', 'card');
+            gc0.style.borderColor = '#e8b04b';
+            var cust = PE.Stall.customersThisHour() * go.hours;
+            gc0.innerHTML = '<b>Godown - ₹' + go.cost + '</b>' +
+              '<div class="kv" style="margin-top:4px"><span>Jagah</span><b>' + go.capNow + ' → ' + go.capAfter + ' unit</b></div>' +
+              '<div class="kv"><span>Sadne wala maal</span><b>2x din tikta hai (2 din → 4 din)</b></div>' +
+              '<div class="kv"><span>Bada thaik (20 unit)</span><b>4% aur sasta</b></div>' +
+              '<div class="muted" style="margin-top:4px">Naap (aata + shelf, 4 seeds, 12 din): godown ke saath +₹225 zyada = roz ~₹19 - yaani ~14 din me wapas. Seeds me farak tha (₹618 se ₹2,366).</div>' +
+              '<div class="muted" style="margin-top:4px">Sach: asli hadd grahak hain (' + cust + '/din). Godown se grahak nahi badhte - wo jagah, sasta thaik aur sadne se bachav deta hai.</div>';
+            var gb = el('button', 'btn primary', 'Godown banao (₹' + go.cost + ')');
+            gb.style.marginTop = '8px';
+            gb.disabled = g.player.money < go.cost;
+            gb.addEventListener('click', function () {
+              var r = Wd.buyGodown();
+              self.toast(r.msg, 3400);
+              self.openPanel('stall');
+            });
+            gc0.appendChild(gb);
+            body.appendChild(gc0);
+          } else {
+            var gc1 = el('div', 'card');
+            gc1.innerHTML = '<b>Godown hai</b><div class="muted" style="margin-top:4px">Jagah ' + cap + ' unit tak.</div>';
+            body.appendChild(gc1);
+          }
+        }
+
+
         // Din 26: shelf ka faisla (payback ke number ke saath) - panel ke sabse upar
         if (PE.Stall && PE.Stall.shelfOffer) {
           var sh = PE.Stall.shelfOffer();
@@ -8545,6 +9532,77 @@ window.PE = window.PE || {};
         body.appendChild(el('p', 'muted', 'Din aage badhao (upar 1x / 3x / 10x) - fasal din se hi badhti hai. ' +
           'Tez waqt muft nahi: har din dukaan ka kiraya ₹15 chalta hai, kasbe ke daam aur logon ki baat badalti hai, ' +
           'aur bimar ho to din yun hi nikal jate hain.'));
+      }
+
+      if (which === 'akhbar') {
+        // Din 31: KASBA KA AKHBAAR - jo hua wahi, numbers ke saath
+        title.textContent = 'Kasba ka akhbaar';
+        var A31 = PE.Akhbar;
+        var iss = A31 && A31.state ? A31.state.issue : null;
+        var card31 = el('div', 'card');
+        if (!iss) {
+          card31.innerHTML = '<div class="muted">Abhi koi akhbaar nahi - ek din khelo, phir subah yahan kal ka hisaab milega.</div>';
+        } else {
+          card31.innerHTML = '<div class="brand" style="font-size:10px">KASBA KA AKHBAAR · DIN ' + iss.day + '</div>' +
+            (iss.headlines || []).map(function (h) {
+              return '<div class="logrow"><span class="grow">' + U.esc(h) + '</span></div>';
+            }).join('') +
+            '<div class="muted" style="font-size:11px;margin-top:6px">' + U.esc(iss.numbers || '') + '</div>';
+        }
+        body.appendChild(card31);
+      }
+
+      if (which === 'wage') {
+        // Din 29: MAZDURI KA LEVER - ek faisla, agle din poore kasbe me dikhta hai.
+        // Compact rakha hai taaki landscape (390px) me bhi hisaab bina scroll dikhe.
+        title.textContent = 'Mazduri';
+        var W = PE.Wage;
+        var st = W.state;
+        var day = PE.Sim.clock.day;
+        var pick = st.pending ? st.pending.rate : st.rate;
+        var head = el('div', 'card');
+        head.style.padding = '7px 10px';
+        head.innerHTML =
+          '<div class="kv"><span>Aaj ki mazduri</span><b>₹' + st.rate + ' / din</b></div>' +
+          '<div class="kv"><span>Tumhari dihari</span><b>' + W.payMul().toFixed(2) + 'x</b></div>' +
+          '<div class="kv"><span>Ghar ka kharcha</span><b>' + (W.costDelta() >= 0 ? '+' : '') + '₹' + W.costDelta() + ' / din</b></div>';
+        body.appendChild(head);
+
+        var pickCard = el('div', 'card');
+        pickCard.style.cssText = 'margin-top:6px;padding:7px 10px';
+        var showPick = function () {
+          pickCard.innerHTML = '<div class="row" style="align-items:center;gap:8px">' +
+            '<div class="grow"><div class="muted" style="font-size:10px">Kal se dena hai</div>' +
+            '<b style="font-size:17px">₹' + pick + ' / din</b></div></div>';
+        };
+        showPick();
+        body.appendChild(pickCard);
+        var row = el('div', 'btnrow');
+        row.style.marginTop = '6px';
+        var less = el('button', 'btn grow', '- ₹' + W.STEP);
+        var more = el('button', 'btn grow', '+ ₹' + W.STEP);
+        var apply = el('button', 'btn primary grow', 'Kal se lagao');
+        [less, more, apply].forEach(function (x) { x.style.cssText = 'padding:8px 6px;font-size:12px'; });
+        less.addEventListener('click', function () { pick = W.clamp(pick - W.STEP); showPick(); });
+        more.addEventListener('click', function () { pick = W.clamp(pick + W.STEP); showPick(); });
+        apply.addEventListener('click', function () {
+          var r = W.setRate(pick, day);
+          self.toast(r.effectiveDay > day ? ('Mazduri ₹' + r.rate + ' kal se lagegi') : ('Mazduri ₹' + r.rate + ' hi hai'), 3600);
+          self.openPanel('wage');
+        });
+        row.appendChild(less); row.appendChild(more); row.appendChild(apply);
+        body.appendChild(row);
+
+        var dg = W.state.digest;
+        var dcard = el('div', 'card');
+        dcard.style.cssText = 'margin-top:6px;padding:7px 10px;font-size:12px;line-height:1.45';
+        dcard.innerHTML = dg
+          ? '<div class="muted" style="font-size:10px">Kal ka hisaab (Din ' + dg.day + ')</div>' +
+            '<b>₹' + dg.rate + '/din</b> par ' + dg.earners + ' logon ne <b>₹' + dg.earned + '</b> kamaye, ' +
+            'bazaar me <b>₹' + dg.spent + '</b> kharch, <b>' + dg.stayedHome + '</b> log shaam ghar par.<br>' +
+            'Mood <b>' + dg.moodAvg + '/100</b> · Izzat <b>' + (dg.izzatDelta > 0 ? '+' : '') + dg.izzatDelta + '</b> (' + dg.izzat + '/100)'
+          : '<div class="muted">Kal ka hisaab subah dikhega - ek din khelo.</div>';
+        body.appendChild(dcard);
       }
 
       if (which === 'mandi') {
@@ -8952,6 +10010,33 @@ window.PE = window.PE || {};
     },
 
     /* ---------------- modals ---------------- */
+    /* Din 31: akhbaar card - wapas aane par ya naya din shuru hone par */
+    showAkhbar: function (issue) {
+      if (!issue || !issue.headlines || !issue.headlines.length) return false;
+      var modal = $('modal');
+      modal.classList.remove('hidden');
+      modal.innerHTML = '';
+      var sheet = el('div', 'sheet');
+      var days = Math.max(1, Math.round(((issue.to || 0) - (issue.from || 0)) / 1440));
+      var head = '<div class="brand">Kasba ka akhbaar</div>' +
+        '<h1 class="title" style="font-size:20px">Din ' + issue.day + ' ka haal</h1>' +
+        '<div class="sub">' + (days > 1 ? days + ' din me ' : '') + 'kasbe me ye hua:</div>';
+      var list = (issue.headlines || []).map(function (h) {
+        return '<div class="logrow"><span class="grow">' + U.esc(h) + '</span></div>';
+      }).join('');
+      sheet.innerHTML = head +
+        '<div class="card" style="margin-top:10px">' + list +
+        '<div class="muted" style="font-size:11px;margin-top:6px">' + U.esc(issue.numbers || '') + '</div></div>' +
+        '<button class="btn primary wide" id="btnAkhbarOk" style="margin-top:8px">Theek hai</button>';
+      modal.appendChild(sheet);
+      var close = function () {
+        modal.classList.add('hidden');
+        if (PE.Akhbar) PE.Akhbar.markSeen(PE.Sim);
+      };
+      sheet.querySelector('#btnAkhbarOk').addEventListener('click', close);
+      return true;
+    },
+
     showDigest: function (digest) {
       if (!digest || digest.skipped) return;
       var modal = $('modal');
@@ -9102,6 +10187,7 @@ window.PE = window.PE || {};
         else if (ev.kind === 'help') PE.UI.toast('🤝 ' + ev.text);
         else if (ev.kind === 'day') PE.UI.toast('☀️ ' + ev.text);
         else if (ev.kind === 'khabar') PE.UI.toast('📰 ' + ev.text, 4200);
+        else if (ev.kind === 'wage') PE.UI.toast('💰 ' + ev.text, 4600);
       };
 
       this.bindInput();
@@ -9111,6 +10197,9 @@ window.PE = window.PE || {};
       this.log('ready in ' + Math.round(performance.now() - t0) + 'ms');
       this.ready = true;
       this.running = true;
+      // Din 28 FIX: jab tak player ne khel shuru nahi kiya, kuch bhi save nahi hona chahiye.
+      // Warna start screen par khada khaali game 25 second me purane save ko overwrite kar deta hai.
+      this.sessionActive = false;
       this.loop();
 
       // storage mode may resolve after boot; refresh the label
@@ -9160,26 +10249,40 @@ window.PE = window.PE || {};
       PE.UI.setNear(null);
       PE.UI.toast('Kasbe me swagat hai, ' + this.player.name + '. Log se baat karo.', 4200);
       PE.Sim.pushEvent({ kind: 'player', text: this.player.name + ' kasbe me aaya', icon: 'walk' });
+      this.sessionActive = true;
+      if (PE.Akhbar) PE.Akhbar.markSeen(PE.Sim);   // Din 31: naya khel = akhbaar ka naya hisaab
       PE.Save.saveNow(this, true);
     },
 
     startContinue: function (data) {
       var self = this;
-      PE.UI.hideStart();
       var elapsed = data.savedAt ? (Date.now() - data.savedAt) : 0;
-      var ok = PE.Save.apply(this, data);
-      if (!ok) { this.startNew(); return; }
+      // Din 28 FIX: pehle jaanch, phir lagao. Kharab save par naya khel shuru karke
+      // purane save ke upar likhna band - ab purana save jaisa hai waisa hi rehta hai.
+      var bad = PE.Save.validate(data);
+      var ok = false;
+      if (!bad) ok = PE.Save.apply(this, data);
+      if (!ok) {
+        this.sessionActive = false;          // is session me koi save write nahi
+        PE.UI.startLoadError(bad || 'save poora nahi khul paya');
+        return false;
+      }
+      PE.UI.hideStart();
+      this.sessionActive = true;
       PE.UI.buildRotateOverlay();
       // offline progression
       if (elapsed > 45000) {
         var digest = PE.Sim.fastForward(elapsed, 7);
+        // Din 31: wapas aane par kasba ka akhbaar (asli events se bana hua)
+        var issue31 = PE.Akhbar ? PE.Akhbar.buildForReturn(PE.Sim) : null;
         setTimeout(function () {
-          PE.UI.showDigest(digest);
+          if (!(PE.Akhbar && PE.UI.showAkhbar(issue31))) PE.UI.showDigest(digest);
           if (digest && !digest.skipped) {
             PE.Sim.pushEvent({ kind: 'player', text: self.player.name + ' wapas aaya', icon: 'walk' });
           }
         }, 400);
       }
+      if (PE.Akhbar && elapsed <= 45000) PE.Akhbar.markSeen(PE.Sim);   // thodi der pehle hi dekha tha
       PE.UI.toast('Wapas aa gaye, ' + this.player.name + '.', 3000);
       PE.Save.saveNow(this, true);
     },
@@ -9338,7 +10441,7 @@ window.PE = window.PE || {};
       this._acc += dt;
       if (this._acc > 25) {
         this._acc = 0;
-        if (!riding) PE.Save.saveNow(this, true);   // safar ke beech save nahi
+        if (!riding && this.sessionActive) PE.Save.saveNow(this, true);   // safar ke beech save nahi
       }
     },
 
@@ -10824,10 +11927,13 @@ window.PE = window.PE || {};
       var stSnap26 = JSON.parse(JSON.stringify(St26.serialize()));
       S26.reset(); this.player.money = 1000; this.player.inventory = { tamatar: 40 };
       var off26 = S26.shelfOffer();
-      check('shelf ka payback ka number aata hai', !!off26 && off26.cost === 400 && off26.payback >= 10 && off26.payback <= 15,
+      // number din ke mandi bhaav par tika hai, isliye band ko dhela rakho aur ganit ko pakka check karo
+      check('shelf ka payback ka number aata hai', !!off26 && off26.cost === 400 && off26.payback > 0 &&
+        off26.payback === Math.ceil(off26.cost / off26.perDay) && off26.payback <= 30,
         JSON.stringify(off26 && { cost: off26.cost, perDay: off26.perDay, payback: off26.payback, fair: off26.perDayFair }));
-      check('shelf par sachcha number dikhta hai (fair daam par kam, sehni hadd par zyada)',
-        !!off26 && off26.perDayFair < off26.perDay && off26.payback >= 10 && off26.payback <= 15,
+      check('shelf par sachcha number dikhta hai (fair daam par kam ya barabar, sehni hadd par zyada)',
+        !!off26 && off26.perDayFair <= off26.perDay && off26.perDay > 0 &&
+        (off26.paybackFair === null || off26.paybackFair >= off26.payback),
         'fair ₹' + (off26 && off26.perDayFair) + '/din, sehni hadd ₹' + (off26 && off26.perDay) + '/din, wapas ~' + (off26 && off26.payback) + ' din');
       // dukaan kholo, tabhi grahak ginte hain
       var opened26 = S26.open(true);
@@ -10857,6 +11963,163 @@ window.PE = window.PE || {};
       check('purane save par shelf default band', S26.hasShelf() === false, 'false');
       // wapas
       S26.apply(stallSnap26); this.player.money = moneySnap26; PE.Sim.clock.day = daySnap26; St26.apply(stSnap26);
+
+      // ---- Din 27: dukaan ka dhandha (thaik + godown + stock) ----
+      var W27 = PE.Wholesale, S27 = PE.Stall;
+      var wSnap = JSON.parse(JSON.stringify(W27.serialize()));
+      var sSnap27 = JSON.parse(JSON.stringify(S27.serialize()));
+      var moneySnap27 = this.player.money, invSnap27 = JSON.parse(JSON.stringify(this.player.inventory || {}));
+      var daySnap27 = PE.Sim.clock.day;
+
+      W27.reset(); S27.reset(); this.player.inventory = {}; this.player.money = 2000;
+      var off27 = W27.offer('aata');
+      check('thaik ka daam mandi se sasta hai', !!off27 && off27.unit < off27.mandi && off27.margin > 0,
+        'unit ₹' + (off27 && off27.unit) + ' vs mandi ₹' + (off27 && off27.mandi) + ', munafa ₹' + (off27 && off27.margin) + '/unit');
+      var buy27 = W27.buyLot('aata');
+      check('thaik lene par 10 unit aate hain', buy27.ok && (this.player.inventory.aata || 0) === 10,
+        JSON.stringify(this.player.inventory));
+      check('thaik ka paisa katta hai', this.player.money === 2000 - off27.lot, this.player.money);
+      // jagah ki hadd
+      this.player.money = 5000;
+      var filled = 0;
+      while (W27.free() >= W27.LOT && filled < 10) { if (W27.buyLot('aata').ok) filled++; else break; }
+      var over = W27.buyLot('aata');
+      check('jagah khatam hone par thaik nahi aata', over.ok === false && W27.used() <= W27.capacity(),
+        W27.used() + '/' + W27.capacity() + ' · ' + over.msg);
+      // stock khatam -> bikri ruk jati hai
+      S27.reset(); this.player.inventory = { tamatar: 2 }; this.player.money = 500;
+      var op27 = S27.open(true);
+      S27.setPrice('tamatar', S27.fairPrice('tamatar'));
+      for (var h27 = 9; h27 <= 13; h27++) { PE.Sim.clock.minuteOfDay = h27 * 60; S27.tick(true); }
+      var soldOut = S27.state.ledger.sold || 0;
+      check('do unit bechne ke baad stock khatam ho jata hai', op27.ok && soldOut === 2 && S27.stock().length === 0,
+        'sold ' + soldOut + ', stock ' + S27.stock().length);
+      check('stock khatam hone ka pata chalta hai', S27.stockOut() === true, S27.stockOut());
+      // godown
+      W27.reset(); this.player.money = 2000;
+      var capBefore27 = W27.capacity();
+      var go27 = W27.buyGodown();
+      check('godown se jagah badhti hai', go27.ok && W27.capacity() === capBefore27 + W27.GODOWN_CAP,
+        capBefore27 + ' -> ' + W27.capacity());
+      check('godown ka paisa katta hai', this.player.money === 2000 - W27.GODOWN_COST, this.player.money);
+      check('godown dobara nahi banta', W27.godownOffer() === null, 'null');
+      // save
+      var ser27 = PE.Save.serialize(this);
+      check('save me wholesale jata hai', !!ser27.wholesale && ser27.wholesale.godown === true, JSON.stringify(ser27.wholesale));
+      W27.apply(null);
+      check('purane save par godown default band', W27.hasGodown() === false && W27.capacity() === W27.BASE_CAP, W27.capacity());
+      // wapas
+      W27.apply(wSnap); S27.apply(sSnap27); this.player.money = moneySnap27;
+      this.player.inventory = invSnap27; PE.Sim.clock.day = daySnap27;
+
+      // ---- Din 28: signboard ----
+      var Bo28 = PE.Board, S28 = PE.Stall;
+      var bSnap = JSON.parse(JSON.stringify(Bo28.serialize()));
+      var sSnap28 = JSON.parse(JSON.stringify(S28.serialize()));
+      var moneySnap28 = this.player.money, invSnap28 = JSON.parse(JSON.stringify(this.player.inventory || {}));
+      var daySnap28 = PE.Sim.clock.day;
+
+      Bo28.reset(); S28.reset(); this.player.money = 1000; this.player.inventory = { aata: 10 };
+      S28.open(true);
+      var custBefore28 = S28.customersThisHour();
+      var boff28 = Bo28.offer();
+      check('board ka number aata hai (Rs300, +1 grahak)', !!boff28 && boff28.id === 'board' && boff28.cost === 300 && boff28.extra === 1,
+        JSON.stringify(boff28 && { id: boff28.id, cost: boff28.cost, extra: boff28.extra }));
+      var mb28 = this.player.money;
+      var bbuy28 = Bo28.buy();
+      check('board lagne par ek grahak zyada', bbuy28.ok && S28.customersThisHour() === custBefore28 + 1,
+        custBefore28 + ' -> ' + S28.customersThisHour());
+      check('board ka paisa katta hai', this.player.money === mb28 - 300, mb28 + ' -> ' + this.player.money);
+      // doosra tier: bada hoarding
+      var boff2 = Bo28.offer();
+      check('board ke baad bada hoarding khulta hai', !!boff2 && boff2.id === 'hoarding' && boff2.cost === 400, JSON.stringify(boff2 && boff2.id));
+      this.player.money = 1000;
+      var b2 = Bo28.buy();
+      check('bada hoarding lagne par do grahak zyada', b2.ok && Bo28.customerBonus() === 2 && S28.customersThisHour() === custBefore28 + 2,
+        Bo28.customerBonus() + ' / ' + S28.customersThisHour());
+      check('do ke baad koi tier nahi bacha', Bo28.offer() === null, 'null');
+      // chain: hoarding bina board nahi milta
+      Bo28.reset();
+      Bo28.state.owned = {};
+      var first28 = Bo28.nextTier();
+      check('chain board se shuru hoti hai', !!first28 && first28.id === 'board', first28 && first28.id);
+      // save
+      this.player.money = 1000; Bo28.buy();
+      var ser28 = PE.Save.serialize(this);
+      check('save me board jata hai', !!ser28.board && ser28.board.owned.board === true, JSON.stringify(ser28.board));
+      Bo28.apply(null);
+      check('purane save par board default band', Bo28.customerBonus() === 0 && Bo28.offer().id === 'board', Bo28.customerBonus());
+      // wapas
+      Bo28.apply(bSnap); S28.apply(sSnap28); this.player.money = moneySnap28;
+      this.player.inventory = invSnap28; PE.Sim.clock.day = daySnap28;
+
+      // Din 29: MAZDURI KA LEVER
+      var W29 = PE.Wage;
+      var wSnap = W29 ? JSON.parse(JSON.stringify(W29.state)) : null;
+      var moneySnap29 = PE.Sim.agents.map(function (a) { return a.money; });
+      var standSnap29 = PE.Standing ? JSON.parse(JSON.stringify(PE.Standing.state)) : null;
+      check('wage module hai', !!W29);
+      W29.reset();
+      check('mazduri default 50', W29.rate() === 50, W29.rate());
+      check('mazduri clamp 20..100', W29.clamp(7) === 20 && W29.clamp(999) === 100 && W29.clamp(53) === 55,
+        W29.clamp(7) + '/' + W29.clamp(999) + '/' + W29.clamp(53));
+      var set29 = W29.setRate(80, 7);
+      check('naya rate kal se lagta hai', set29.effectiveDay === 8 && W29.nextRate() === 80 && W29.rate() === 50,
+        set29.effectiveDay + ' / next ' + W29.nextRate() + ' / aaj ' + W29.rate());
+      W29.reset();
+      check('kharch mazduri se badalta hai', W29.eatMul() === 1, W29.eatMul());
+      W29.state.rate = 100; check('zyada mazduri par zyada kharch', Math.abs(W29.eatMul() - 2) < 0.001, W29.eatMul());
+      W29.state.rate = 20; check('kam mazduri par kam kharch', Math.abs(W29.eatMul() - 0.4) < 0.001, W29.eatMul());
+      check('kam mazduri par shaam ghar par', W29.eveningHome() === true);
+      W29.state.rate = 50; check('theek mazduri par shaam bahar', W29.eveningHome() === false);
+      check('ghar ka kharcha mazduri se juda', W29.costDelta() === 0 && (W29.state.rate = 100, W29.costDelta() === 18), W29.costDelta());
+      W29.state.rate = 100;
+      var moodBefore29 = PE.Sim.agents.reduce(function (x, a) { return x + a.mood; }, 0) / PE.Sim.agents.length;
+      var dg29 = W29.onNewDay(PE.Sim.clock.day, PE.Sim);
+      check('kal ka hisaab banta hai', !!dg29 && typeof dg29.earned === 'number' && typeof dg29.stayedHome === 'number' && dg29.rate === 100,
+        dg29 && (dg29.earners + ' log / Rs' + dg29.earned + ' / ghar ' + dg29.stayedHome));
+      check('mazduri se kamai hoti hai', dg29 && dg29.earned > 0 && dg29.earners >= 10, dg29 && dg29.earned);
+      check('mazduri mood badhati hai', PE.Sim.agents.reduce(function (x, a) { return x + a.mood; }, 0) / PE.Sim.agents.length > moodBefore29);
+      W29.state.rate = 20;
+      var izzatB29 = PE.Standing.score();
+      W29.onNewDay(PE.Sim.clock.day, PE.Sim);
+      check('kam mazduri par izzat girti hai', PE.Standing.score() < izzatB29, izzatB29 + ' -> ' + PE.Standing.score());
+      var ser29 = PE.Save.serialize(this);
+      check('save me mazduri jati hai', !!ser29.wage && typeof ser29.wage.rate === 'number', JSON.stringify(ser29.wage && ser29.wage.rate));
+      W29.apply(null);
+      check('purane save par mazduri default 50', W29.rate() === 50, W29.rate());
+      // wapas
+      if (wSnap) W29.state = wSnap;
+      if (standSnap29) PE.Standing.state = standSnap29;
+      PE.Sim.agents.forEach(function (a, i) { if (typeof moneySnap29[i] === 'number') a.money = moneySnap29[i]; });
+
+      // Din 31: KASBA KA AKHBAAR
+      var A31 = PE.Akhbar;
+      var aSnap = A31 ? JSON.parse(JSON.stringify(A31.state)) : null;
+      check('akhbar module hai', !!A31);
+      A31.reset();
+      // sach me kuch na ho (koi band dukaan bhi nahi) to jhooti khabar nahi banani chahiye
+      var closedSnap31 = PE.Econ.shops.map(function (sh) { return sh.closedUntil || 0; });
+      PE.Econ.shops.forEach(function (sh) { sh.closedUntil = 0; });
+      var empty31 = A31.build(0, 0, PE.Sim);
+      check('kuch na ho to akhbaar shaant kehta hai', empty31.shant === true && empty31.headlines.length === 1,
+        empty31.headlines[0]);
+      PE.Econ.shops.forEach(function (sh, k) { sh.closedUntil = closedSnap31[k]; });
+      W29.reset(); W29.state.rate = 80;
+      var dg31 = W29.onNewDay(PE.Sim.clock.day, PE.Sim);
+      A31.reset();
+      var iss31 = A31.build(PE.Sim.clock.totalMinutes - 1440, PE.Sim.clock.totalMinutes + 1, PE.Sim);
+      check('akhbaar me mazduri ka asli number aata hai',
+        iss31.headlines.some(function (h) { return h.indexOf('₹' + dg31.earned) >= 0; }), iss31.headlines[0]);
+      check('akhbaar 5 line se zyada nahi', iss31.headlines.length <= 5 && iss31.headlines.length >= 1, iss31.headlines.length);
+      check('akhbaar me numbers line hai', /Din \d+:/.test(iss31.numbers || ''), iss31.numbers);
+      var ser31 = PE.Save.serialize(this);
+      check('save me akhbaar jata hai', !!ser31.akhbar && typeof ser31.akhbar.lastSeenTs === 'number', JSON.stringify(ser31.akhbar && Object.keys(ser31.akhbar)));
+      A31.markSeen(PE.Sim);
+      check('markSeen waqt yaad rakhta hai', A31.state.lastSeenTs === PE.Sim.clock.totalMinutes, A31.state.lastSeenTs);
+      A31.apply(null);
+      check('purane save par akhbaar khaali', A31.state.lastSeenTs === 0 && A31.state.issue === null);
+      if (aSnap) A31.state = aSnap;
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));

@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v336";</script>
+<script>window.NC_VERSION="v469";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -235,6 +235,12 @@ class CollisionWorld {
      The result object is reused: read x/z straight away, do not keep it. */
   resolveCircle(x, z, r, height = 1.8) {
     const out = this._circleOut || (this._circleOut = { x: 0, z: 0 });
+    /* three passes: one pass is not enough in a dense corner, because a box
+       handled later can push the point back inside a box handled earlier. The
+       player then stood inside a wall. Each pass is cheap and the loop stops as
+       soon as nothing moves. */
+    for (let pass = 0; pass < 3; pass++) {
+    let moved = false;
     for (let i = 0; i < this.boxes.length; i++) {
       const b = this.boxes[i];
       if (b.tall < 0.4) continue;
@@ -245,6 +251,7 @@ class CollisionWorld {
       const d2 = dx * dx + dz * dz;
       if (d2 < r * r) {
         const d = Math.sqrt(d2);
+        moved = true;
         if (d > 0.0001) {
           x = cx + (dx / d) * r;
           z = cz + (dz / d) * r;
@@ -256,6 +263,18 @@ class CollisionWorld {
           else if (m === dt) z = b.minZ - r; else z = b.maxZ + r;
         }
       }
+    }
+    if (!moved) break;
+    }
+    /* still inside something (a teleport into a dense corner): step out of the
+       box that is holding the point, along its shortest side. One correction,
+       then accept - chasing it further is how a player ends up sliding forever. */
+    const blk = this.pointBlocked(x, z);
+    if (blk) {
+      const dl = x - blk.minX, dr = blk.maxX - x, dt = z - blk.minZ, db = blk.maxZ - z;
+      const m = Math.min(dl, dr, dt, db);
+      if (m === dl) x = blk.minX - r; else if (m === dr) x = blk.maxX + r;
+      else if (m === dt) z = blk.minZ - r; else z = blk.maxZ + r;
     }
     out.x = x; out.z = z;
     return out;
@@ -652,6 +671,7 @@ function dressStreet(scene, city, game) {
   buildSurfaces();
   textureMaterialFactory();
   const group = new T.Group();
+  group.name = 'streetProps';   /* named so the merge pass can find it */
   scene.add(group);
   const CX = -18, CZ = 44, R = 150;
 
@@ -8578,7 +8598,10 @@ function charMat(color, rough = 0.8) {
      material a plaster/fabric albedo + normal + roughness set, which turned the
      character's skin into bark and the hands into wood. Characters keep a flat
      colour. */
-  if (!m) { m = new T.MeshStandardMaterial({ color, roughness: rough, __skipTex: true }); CharMats.set(k, m); }
+  /* the flag is set AFTER construction: passing it to the constructor made three
+     warn " '__skipTex' is not a property of THREE.MeshStandardMaterial" on every
+     character material, which is the warning that filled the console */
+  if (!m) { m = new T.MeshStandardMaterial({ color, roughness: rough }); m.__skipTex = true; CharMats.set(k, m); }
   return m;
 }
 
@@ -8593,7 +8616,8 @@ function charMat(color, rough = 0.8) {
 const __PED_MERGE_OFF = (() => {
   try { return /(?:^|[?&])pedmerge=0/.test(location.search); } catch (e) { return false; }
 })();
-const PedBakeMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, __skipTex: true });
+const PedBakeMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 });
+PedBakeMat.__skipTex = true;   /* see the note above: after construction, not in the params */
 
 function bakeLeafMeshes(group) {
   if (!group) return null;
@@ -8691,6 +8715,11 @@ class Character {
       hair: opts.hair ?? pick(HAIR_COLORS)
     };
     this.hairStyle = opts.hairStyle ?? randi(0, 4);
+    this.buildType = opts.buildType || 'average';
+    /* a female ped reads as female from across the street mostly through the
+       silhouette: narrow shoulders, waist pulled in, wider hips, long hair.
+       The rig is the same, so the walk cycle still works. */
+    if (this.buildType === 'female' && opts.hairStyle === undefined) this.hairStyle = Math.random() < 0.6 ? 2 : 4;
     this.lowDetail = !!opts.lowDetail;
     /* lowDetail peds skip shoulders, collar and the whole face; a pedestrian you
        stand next to still needs eyes, and the part merge folds them into the
@@ -8723,6 +8752,17 @@ class Character {
   build() {
     const root = this.root;
     const P = this.parts;
+    /* three silhouettes: the same rig, a narrower or a broader frame. Peds pick
+       one at random so a crowd is not one body repeated. */
+    const bt = this.buildType || 'average';
+    const female = bt === 'female';
+    const BW = female ? 0.84 : bt === 'slim' ? 0.90 : bt === 'stocky' ? 1.16 : 1.0;
+    /* per-part multipliers on top of the frame width */
+    const HIPW = female ? 1.07 : 1.0;    /* hips wider than the shoulders */
+    const WAISTW = female ? 0.80 : 1.0;  /* waist pulled in */
+    const SHW = female ? 0.86 : 1.0;     /* shoulders narrower */
+    const LIMB = female ? 0.87 : 1.0;    /* arms and legs slimmer */
+    const SH = bt === 'slim' ? 0.95 : bt === 'stocky' ? 1.06 : 1.0;
     const skin = charMat(this.colors.skin, 0.72);
     const shirt = charMat(this.colors.shirt, 0.85);
     const pants = charMat(this.colors.pants, 0.9);
@@ -8730,12 +8770,12 @@ class Character {
     const hair = charMat(this.colors.hair, 0.95);
 
     const hips = new T.Group();
-    hips.position.y = 0.86;
+    hips.position.y = 0.90;
     root.add(hips);
     P.hips = hips;
 
     /* pelvis block (pants) */
-    const pelvis = new T.Mesh(Cache.geoBox(0.42, 0.22, 0.26), pants);
+    const pelvis = new T.Mesh(Cache.geoBox(0.375 * BW * HIPW, 0.20, 0.235), pants);
     pelvis.position.y = 0.02;
     hips.add(pelvis);
 
@@ -8745,91 +8785,105 @@ class Character {
     P.torso = torso;
 
     /* chest: slightly tapered so it reads as a body, not a crate */
-    const chest = new T.Mesh(Cache.geoBox(0.50, 0.50, 0.28), shirt);
-    chest.position.y = 0.26;
+    const chest = new T.Mesh(Cache.geoBox(0.44 * BW * SHW, 0.46, (female ? 0.215 : 0.25 * (0.9 + BW * 0.1))), shirt);
+    chest.position.y = 0.24;
     torso.add(chest);
-    const waist = new T.Mesh(Cache.geoBox(0.44, 0.14, 0.25), shirt);
+    const waist = new T.Mesh(Cache.geoBox(0.37 * BW * WAISTW, 0.13, female ? 0.20 : 0.23), shirt);
     waist.position.y = 0.01;
     torso.add(waist);
     /* shoulders */
     if (!this.lowDetail) {
       const shL = new T.Mesh(new T.SphereGeometry(0.5, 10, 8), shirt);
-      shL.scale.set(0.22, 0.26, 0.44);
-      shL.position.set(-0.25, 0.44, 0); torso.add(shL);
-      const shR = shL.clone(); shR.position.x = 0.27; torso.add(shR);
+      /* the shoulder caps were 0.175-wide balls sitting proud of the chest and
+         read as pauldrons; smaller and tucked in, they round the corner instead */
+      shL.scale.set(female ? 0.105 : 0.128, female ? 0.135 : 0.155, female ? 0.26 : 0.30);
+      shL.position.set(-0.205 * BW * SHW, 0.415, 0); torso.add(shL);
+      const shR = shL.clone(); shR.position.x = 0.205 * BW * SHW; torso.add(shR);
     }
     /* collar */
     if (!this.lowDetail) {
-      const collar = new T.Mesh(Cache.geoBox(0.22, 0.06, 0.22), charMat(0xf2f2ee, 0.8));
-      collar.position.y = 0.52; torso.add(collar);
+      const collar = new T.Mesh(Cache.geoBox(0.19, 0.055, 0.19), charMat(0xf2f2ee, 0.8));
+      collar.position.y = 0.47; torso.add(collar);
     }
 
     /* neck + head */
-    const neck = new T.Mesh(new T.CylinderGeometry(0.075, 0.085, 0.10, 8), skin);
-    neck.position.y = 0.56; torso.add(neck);
+    const neck = new T.Mesh(new T.CylinderGeometry(0.062, 0.072, 0.09, 8), skin);
+    neck.position.y = 0.50; torso.add(neck);
     const head = new T.Group();
-    head.position.y = 0.60;
+    head.position.y = 0.545;
     torso.add(head);
     P.head = head;
     /* a hard cube for a head reads as a cardboard box up close; a low-poly
        ellipsoid keeps the style but softens the silhouette */
     const skullGeo = new T.SphereGeometry(0.5, 12, 9);
     const skull = new T.Mesh(skullGeo, skin);
-    skull.scale.set(0.33, 0.35, 0.31);
-    skull.position.y = 0.18;
+    skull.scale.set(0.285, 0.30, 0.27);
+    skull.position.y = 0.155;
     head.add(skull);
     /* jaw + ears + nose give the silhouette a face */
     if (!this.lowDetail || this.face) {
-      const jaw = new T.Mesh(Cache.geoBox(0.26, 0.07, 0.27), skin);
+      const jaw = new T.Mesh(Cache.geoBox(0.225, 0.06, 0.235), skin);
       jaw.position.set(0, 0.02, 0.005); head.add(jaw);
-      const nose = new T.Mesh(Cache.geoBox(0.05, 0.06, 0.05), skin);
-      nose.position.set(0, 0.16, 0.16); head.add(nose);
+      const nose = new T.Mesh(Cache.geoBox(0.042, 0.052, 0.045), skin);
+      nose.position.set(0, 0.14, 0.138); head.add(nose);
       const earL = new T.Mesh(Cache.geoBox(0.04, 0.08, 0.06), skin);
-      earL.position.set(-0.17, 0.18, 0); head.add(earL);
-      const earR = earL.clone(); earR.position.x = 0.17; head.add(earR);
+      earL.position.set(-0.147, 0.155, 0); head.add(earL);
+      const earR = earL.clone(); earR.position.x = 0.147; head.add(earR);
       const eyeMat = charMat(0x161616, 0.4);
       const eyeL = new T.Mesh(Cache.geoBox(0.05, 0.06, 0.02), eyeMat);
-      eyeL.position.set(-0.08, 0.22, 0.151); head.add(eyeL);
-      const eyeR = eyeL.clone(); eyeR.position.x = 0.08; head.add(eyeR);
+      eyeL.position.set(-0.068, 0.19, 0.131); head.add(eyeL);
+      const eyeR = eyeL.clone(); eyeR.position.x = 0.068; head.add(eyeR);
+      /* brows and a chin plane: the face was two dots on a blank egg */
+      const browMat = charMat(this.colors.hair, 0.9);
+      const browL = new T.Mesh(Cache.geoBox(0.062, 0.016, 0.02), browMat);
+      browL.position.set(-0.068, 0.225, 0.128); head.add(browL);
+      const browR = browL.clone(); browR.position.x = 0.068; head.add(browR);
+      const chin = new T.Mesh(Cache.geoBox(0.10, 0.045, 0.06), skin);
+      chin.position.set(0, 0.045, 0.115); head.add(chin);
     }
 
     /* hair styles */
     const hairGroup = new T.Group();
     head.add(hairGroup);
     P.hairGroup = hairGroup;
-    const cap = new T.Mesh(Cache.geoBox(0.345, 0.10, 0.325), hair);
-    cap.position.y = 0.345;
-    const back = new T.Mesh(Cache.geoBox(0.33, 0.16, 0.06), hair);
-    back.position.set(0, 0.27, -0.145);
-    const fringe = new T.Mesh(Cache.geoBox(0.345, 0.06, 0.05), hair);
-    fringe.position.set(0, 0.31, 0.145);
-    const longPanel = new T.Mesh(Cache.geoBox(0.33, 0.30, 0.08), hair);
-    longPanel.position.set(0, 0.10, -0.15);
-    const afro = new T.Mesh(new T.SphereGeometry(0.235, 10, 8), hair);
-    afro.position.y = 0.33;
+    const cap = new T.Mesh(Cache.geoBox(0.30, 0.088, 0.285), hair);
+    cap.position.y = 0.295;
+    const back = new T.Mesh(Cache.geoBox(0.285, 0.14, 0.055), hair);
+    back.position.set(0, 0.23, -0.125);
+    const fringe = new T.Mesh(Cache.geoBox(0.30, 0.052, 0.045), hair);
+    fringe.position.set(0, 0.265, 0.125);
+    const longPanel = new T.Mesh(Cache.geoBox(0.285, 0.26, 0.07), hair);
+    longPanel.position.set(0, 0.085, -0.13);
+    const afro = new T.Mesh(new T.SphereGeometry(0.205, 10, 8), hair);
+    afro.position.y = 0.285;
     afro.scale.set(1.05, 0.9, 1.05);
-    const tail = new T.Mesh(Cache.geoBox(0.10, 0.26, 0.10), hair);
-    tail.position.set(0, 0.10, -0.22);
-    const styleParts = [cap, back, fringe, longPanel, afro, tail];
+    const tail = new T.Mesh(Cache.geoBox(0.088, 0.23, 0.088), hair);
+    tail.position.set(0, 0.085, -0.19);
+    /* side curtains: hair falling past the ears. Visible from the front, which
+       is what actually reads as long hair when a ped walks toward you. */
+    const sideL = new T.Mesh(Cache.geoBox(0.058, 0.30, 0.115), hair);
+    sideL.position.set(-0.135, 0.115, -0.015);
+    const sideR = sideL.clone(); sideR.position.x = 0.135;
+    const styleParts = [cap, back, fringe, longPanel, afro, tail, sideL, sideR];
     styleParts.forEach((m) => { m.visible = false; hairGroup.add(m); });
-    this.hairParts = { cap, back, fringe, longPanel, afro, tail };
+    this.hairParts = { cap, back, fringe, longPanel, afro, tail, sideL, sideR };
     this.applyHair();
 
     /* arms */
     const mkArm = (side) => {
       const shoulder = new T.Group();
-      shoulder.position.set(side * 0.31, 0.40, 0);
+      shoulder.position.set(side * 0.225 * BW * SHW, 0.375, 0);
       torso.add(shoulder);
-      const upper = new T.Mesh(Cache.geoBox(0.135, 0.30, 0.155), shirt);
+      const upper = new T.Mesh(Cache.geoBox(0.112 * LIMB, 0.30, 0.128 * LIMB), shirt);
       upper.position.y = -0.15;
       shoulder.add(upper);
       const elbow = new T.Group();
       elbow.position.y = -0.30;
       shoulder.add(elbow);
-      const fore = new T.Mesh(Cache.geoBox(0.115, 0.26, 0.135), skin);
+      const fore = new T.Mesh(Cache.geoBox(0.10 * LIMB, 0.26, 0.118 * LIMB), skin);
       fore.position.y = -0.13;
       elbow.add(fore);
-      const hand = new T.Mesh(Cache.geoBox(0.10, 0.085, 0.12), skin);
+      const hand = new T.Mesh(Cache.geoBox(0.084, 0.072, 0.10), skin);
       hand.position.y = -0.30;
       elbow.add(hand);
       /* four fingers and a thumb: one solid box read as a paddle, especially on
@@ -8864,19 +8918,19 @@ class Character {
     /* legs */
     const mkLeg = (side) => {
       const hip = new T.Group();
-      hip.position.set(side * 0.115, -0.02, 0);
+      hip.position.set(side * 0.105 * BW * HIPW, -0.02, 0);
       hips.add(hip);
-      const thigh = new T.Mesh(Cache.geoBox(0.175, 0.40, 0.20), pants);
-      thigh.position.y = -0.20;
+      const thigh = new T.Mesh(Cache.geoBox(0.165 * LIMB, 0.44, 0.19 * LIMB), pants);
+      thigh.position.y = -0.22;
       hip.add(thigh);
       const knee = new T.Group();
-      knee.position.y = -0.40;
+      knee.position.y = -0.44;
       hip.add(knee);
-      const shin = new T.Mesh(Cache.geoBox(0.155, 0.36, 0.18), pants);
+      const shin = new T.Mesh(Cache.geoBox(0.145 * LIMB, 0.36, 0.17 * LIMB), pants);
       shin.position.y = -0.18;
       knee.add(shin);
-      const foot = new T.Mesh(Cache.geoBox(0.17, 0.10, 0.27), shoes);
-      foot.position.set(0, -0.40, 0.045);
+      const foot = new T.Mesh(Cache.geoBox(0.16, 0.095, 0.255), shoes);
+      foot.position.set(0, -0.397, 0.045);
       knee.add(foot);
       return { hip, knee, thigh, shin, foot };
     };
@@ -8937,6 +8991,8 @@ class Character {
     h.back.visible = s === 0 || s === 2;
     h.fringe.visible = s === 0 || s === 2 || s === 4;
     h.longPanel.visible = s === 2;
+    h.sideL.visible = s === 2 || s === 4;
+    h.sideR.visible = s === 2 || s === 4;
     h.afro.visible = s === 3;
     h.tail.visible = s === 4;
     if (s === 1) { h.cap.visible = true; h.cap.scale.y = 0.5; } else { h.cap.scale.y = 1; }
@@ -8948,7 +9004,8 @@ class Character {
       this.colors.hair = color;
       const m = charMat(color, 0.95);
       [this.hairParts.cap, this.hairParts.back, this.hairParts.fringe, this.hairParts.longPanel,
-        this.hairParts.afro, this.hairParts.tail].forEach((p) => { p.material = m; });
+        this.hairParts.afro, this.hairParts.tail, this.hairParts.sideL, this.hairParts.sideR]
+        .forEach((p) => { p.material = m; });
     }
     this.applyHair();
     this.refreshBake();
@@ -9068,7 +9125,11 @@ const CAR_TYPES = [
   { id: 'muscle', name: 'Muscle', body: 'sports', len: 4.9, wid: 2.0, hgt: 1.30, color: 0x8a2f1f, top: 56, accel: 12.6, grip: 8.4, mass: 1.15 },
   { id: 'brute', name: 'Brute', body: 'sports', len: 5.0, wid: 2.02, hgt: 1.34, color: 0x1f3a5a, top: 53, accel: 11.6, grip: 8.0, mass: 1.22 },
   { id: 'executive', name: 'Executive', body: 'sedan', len: 4.8, wid: 1.9, hgt: 1.38, color: 0x23262b, top: 48, accel: 8.4, grip: 9.9, mass: 1.1 },
-  { id: 'truck', name: 'Box truck', body: 'van', len: 6.2, wid: 2.2, hgt: 2.5, color: 0xd8d2c0, top: 30, accel: 4.6, grip: 6.9, mass: 1.9 }
+  { id: 'truck', name: 'Box truck', body: 'van', len: 6.2, wid: 2.2, hgt: 2.5, color: 0xd8d2c0, top: 30, accel: 4.6, grip: 6.9, mass: 1.9 },
+  /* a city bus: the same van body, stretched and tall. Long, slow and heavy -
+     it changes the shape of the traffic around it, which is what a street with
+     only saloons was missing */
+  { id: 'bus', name: 'City bus', body: 'van', len: 9.4, wid: 2.45, hgt: 2.95, color: 0x2f6f4a, top: 26, accel: 3.6, grip: 6.4, mass: 2.6 }
 ];
 
 function buildCarMesh(type, colorOverride, opts) {
@@ -9431,6 +9492,12 @@ function buildCarMesh(type, colorOverride, opts) {
     vertexColors: true, roughness: 0.44, metalness: 0.22,
     clearcoat: 0.42, clearcoatRoughness: 0.22, envMapIntensity: 0.75
   });
+  if (spec.id === 'bus') {
+    /* a bus is a box on wheels: one straight roof line the whole length and a
+       flat front. The van body's stepped bonnet is what made it read as a van. */
+    const roofY = bodyY + H * 0.86;
+    B.box(0, (roofY + bodyY) / 2, 0, Wb * 1.005, roofY - bodyY, L * 0.995, color);
+  }
   const bodyMesh = B.build(bodyMat);
   bodyMesh.castShadow = true;
   detail.add(bodyMesh);
@@ -9452,6 +9519,17 @@ function buildCarMesh(type, colorOverride, opts) {
         B.box(sx * (cabinW / 2 + 0.004), py0 + ph / 2, pz, 0.045, ph, pw, color);
       }
     }
+  }
+  if (spec.id === 'bus') {
+    /* windows are what make a bus a bus: a continuous band down each side,
+       cut by pillars, plus a rear window and a flat standing windscreen */
+    const wy0 = bodyY + H * 0.50, wh = H * 0.28;
+    for (const sx of [-1, 1]) {
+      G.box(sx * (W / 2 + 0.002), wy0 + wh / 2, 0, 0.03, wh, L * 0.84, 0x24343f);
+      for (let i = -2; i <= 2; i++) B.box(sx * (W / 2 + 0.008), wy0 + wh / 2, i * L * 0.168, 0.02, wh, 0.075, color);
+    }
+    G.box(0, wy0 + wh / 2, -L / 2 - 0.003, W * 0.74, wh * 0.92, 0.03, 0x24343f);
+    G.box(0, wy0 + wh / 2, L / 2 + 0.003, W * 0.84, wh, 0.03, 0x24343f);
   }
   const glassMesh = G.build(glassMat);
   detail.add(glassMesh);
@@ -9576,9 +9654,26 @@ class Vehicle {
     this.singleMeshCar = !!(isAI || staticWheels);
     this.mesh = buildCarMesh(this.spec.id, color,
       this.singleMeshCar ? { singleMesh: true } : undefined);
+    /* the light each car throws on the road. Attached HERE, after whichever
+       builder made the mesh: AI cars use the single-mesh car and never went
+       through the detailed builder, which is why the first attempt produced no
+       pools at all. */
+    this.lightPools = Vehicle.makeLightPools(this.mesh, this.spec.len);
     this.wheels = this.mesh.userData.wheels;
     this.isAI = isAI;
     this.pos = new T.Vector3();
+    /* vertical state: ramps throw the car up, gravity brings it down */
+    this.y = 0;
+    this.vY = 0;
+    this.airborne = false;
+    this.bounce = 0;
+    this.landImpact = 0;
+    /* stunt bookkeeping: how long we were in the air, how far we travelled,
+       how much we spun - the score is paid out on landing */
+    this.airTime = 0;
+    this.airSpin = 0;
+    this.airDist = 0;
+    this.airYaw0 = 0;
     this.yaw = 0;
     this.vF = 0;            // forward speed m/s
     this.vR = 0;            // sideways speed m/s
@@ -9696,6 +9791,7 @@ class Vehicle {
 
   reset(x, z, yaw) {
     this.pos.set(x, 0, z);
+    this.y = 0; this.vY = 0; this.airborne = false; this.bounce = 0;
     this.yaw = yaw;
     this.vF = 0; this.vR = 0; this.steer = 0; this.drift = 0;
     this.syncMesh();
@@ -9703,6 +9799,9 @@ class Vehicle {
 
   /* controls: {throttle -1..1, steer -1..1, brake 0..1, handbrake bool} */
   update(dt, ctl) {
+    /* frozen: a cinematic or a frame capture holds the car exactly where it is,
+       so the traffic pass cannot pull it back to the road */
+    if (this.frozen) { this.syncMesh(); return 0; }
     const spec = this.spec;
     this.throttle = ctl.throttle || 0;
     this.steerInput = ctl.steer || 0;
@@ -9771,6 +9870,52 @@ class Vehicle {
     this.pos.x += (fx * this.vF + rx * this.vR) * dt;
     this.pos.z += (fz * this.vF + rz * this.vR) * dt;
 
+    /* vertical: the ramp surface under the wheels, gravity, and a landing that
+       compresses the suspension. A car on flat road never leaves y = 0. */
+    const R = window.RAMPS;
+    const groundY = R && R.ready ? R.heightAt(this.pos.x, this.pos.z) : 0;
+    if (!this.airborne) {
+      if (groundY > this.y + 0.02) {
+        /* climbing the wedge: the rise over this step becomes vertical speed,
+           so leaving the lip keeps the momentum the slope gave it */
+        this.vY = Math.max(this.vY, (groundY - this.y) / Math.max(dt, 1e-3));
+        this.y = groundY;
+      } else if (groundY < this.y - 0.04) {
+        this.airborne = true;                 /* the lip ran out from under us */
+        this.airTime = 0; this.airSpin = 0; this.airDist = 0;
+        this.airYaw0 = this.yaw;
+        this.airX0 = this.pos.x; this.airZ0 = this.pos.z;
+      } else {
+        this.y = groundY;
+        this.vY = 0;
+      }
+    }
+    if (this.airborne) {
+      this.vY -= 22 * dt;                     /* arcade gravity, not 9.8 */
+      this.y += this.vY * dt;
+      this.airTime += dt;
+      this.airSpin = Math.abs(this.yaw - this.airYaw0);
+      this.airDist = Math.hypot(this.pos.x - this.airX0, this.pos.z - this.airZ0);
+      if (this.y <= groundY) {
+        if (this.vY < -2.5) {
+          this.bounce = Math.min(1, -this.vY / 16);
+          this.landImpact = -this.vY;
+        }
+        /* pay the jump out: air time, distance and spin, nothing for a hop */
+        if (this.airTime > 0.35) {
+          const pts = Math.round(this.airTime * 120 + this.airDist * 1.6 + this.airSpin * 45);
+          const g = window.game;
+          if (g && g.onStunt) {
+            try { g.onStunt({ points: pts, airTime: +this.airTime.toFixed(2), dist: +this.airDist.toFixed(1), spin: +this.airSpin.toFixed(2), impact: +this.landImpact.toFixed(1) }); } catch (e) {}
+          }
+        }
+        this.y = groundY;
+        this.vY = 0;
+        this.airborne = false;
+      }
+    }
+    this.bounce = Math.max(0, this.bounce - dt * 3.0);
+
     /* suspension look: roll into corners, squat under power, dive on the brakes */
     const targetRoll = clamp(-this.vR * 0.012 - this.steer * this.vF * 0.0035, -0.09, 0.09);
     const targetPitch = clamp((this.throttle > 0 ? -0.02 : 0) + (brakeIn || this.throttle < 0 ? 0.035 : 0) * sgn(this.vF), -0.05, 0.05);
@@ -9803,14 +9948,51 @@ class Vehicle {
     this.mesh.rotation.z = this.roll;
     this.mesh.rotation.x = this.pitch;
     /* keep the body clear of the ground while it leans */
-    this.mesh.position.y = 0.02 + Math.abs(this.roll) * 0.12;
+    this.mesh.position.y = 0.02 + this.y + Math.abs(this.roll) * 0.12 - this.bounce * 0.16;
   }
 
   setHeadlights(on) {
     this.headlights = on;
     const L = this.mesh.userData.lights;
-    L.head.color.set(on ? 0xfff3c4 : 0x8a8a80);
-    L.tail.color.set(on ? 0xff2a1a : 0x8a1010);
+    if (L && L.head) L.head.color.set(on ? 0xfff3c4 : 0x8a8a80);
+    if (L && L.tail) L.tail.color.set(on ? 0xff2a1a : 0x8a1010);
+    const P = this.lightPools;
+    if (P) { P.beam.visible = !!on; P.tail.visible = !!on; }
+  }
+
+  /* two soft additive planes on the road: a beam ahead, a red glow behind.
+     One shared texture for every car. */
+  static makeLightPools(mesh, len) {
+    try {
+      if (!Vehicle.__poolTex) {
+        const cv = makeCanvas(64, 64);
+        const c = cv.x;
+        const g2 = c.createRadialGradient(32, 32, 2, 32, 32, 31);
+        g2.addColorStop(0, 'rgba(255,255,255,0.95)');
+        g2.addColorStop(0.45, 'rgba(255,255,255,0.32)');
+        g2.addColorStop(1, 'rgba(255,255,255,0)');
+        c.fillStyle = g2; c.fillRect(0, 0, 64, 64);
+        Vehicle.__poolTex = canvasTexture(cv.c);
+      }
+      const tex = Vehicle.__poolTex;
+      const mk = (color, opacity) => {
+        const m = new T.MeshBasicMaterial({ map: tex, color, transparent: true, opacity,
+          blending: T.AdditiveBlending, depthWrite: false });
+        m.toneMapped = false;
+        return m;
+      };
+      const L = len || 4.6;
+      const beam = new T.Mesh(new T.PlaneGeometry(3.4, 7.6), mk(0xfff0c8, 0.8));
+      beam.rotation.x = -Math.PI / 2;
+      beam.position.set(0, 0.06, L * 0.5 + 3.7);
+      beam.visible = false;
+      const tail = new T.Mesh(new T.PlaneGeometry(2.9, 4.4), mk(0xff2a1a, 0.5));
+      tail.rotation.x = -Math.PI / 2;
+      tail.position.set(0, 0.06, -L * 0.5 - 2.1);
+      tail.visible = false;
+      mesh.add(beam); mesh.add(tail);
+      return { beam, tail };
+    } catch (e) { return null; }
   }
 
   /* rough footprint for collision. Reuses one object per car: the old version
@@ -10009,6 +10191,93 @@ class MergeBuilder {
     else { p = [[cx, cy - hh, cz - hw], [cx, cy - hh, cz + hw], [cx, cy + hh, cz + hw], [cx, cy + hh, cz - hw]]; n = [-1, 0, 0]; }
     this._quad(p, n, 0xffffff, [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]]);
   }
+  /* Same vertices, split into tiles by triangle centroid. One merged mesh for
+     the whole city has one bounding sphere covering the map, so the frustum can
+     never drop it and every frame draws all 1.1M triangles. Tiling gives each
+     piece a tight sphere and culling finally works. */
+  buildTiled(material, tileSize) {
+    if (!this.pos.length) return [];
+    const buckets = new Map();
+    const nv = this.pos.length / 3;
+    for (let v = 0; v + 2 < nv; v += 3) {
+      const cx = (this.pos[v * 3] + this.pos[(v + 1) * 3] + this.pos[(v + 2) * 3]) / 3;
+      const cz = (this.pos[v * 3 + 2] + this.pos[(v + 1) * 3 + 2] + this.pos[(v + 2) * 3 + 2]) / 3;
+      const k = Math.floor(cx / tileSize) + ',' + Math.floor(cz / tileSize);
+      let b = buckets.get(k);
+      if (!b) { b = { pos: [], norm: [], col: [], uv: [] }; buckets.set(k, b); }
+      for (let j = v; j < v + 3; j++) {
+        b.pos.push(this.pos[j * 3], this.pos[j * 3 + 1], this.pos[j * 3 + 2]);
+        b.norm.push(this.norm[j * 3], this.norm[j * 3 + 1], this.norm[j * 3 + 2]);
+        b.col.push(this.col[j * 3], this.col[j * 3 + 1], this.col[j * 3 + 2]);
+        if (this.withUV) b.uv.push(this.uv[j * 2], this.uv[j * 2 + 1]);
+      }
+    }
+    const out = [];
+    for (const [k, b] of buckets.entries()) {
+      for (let i = 0; i < b.pos.length; i++) if (!Number.isFinite(b.pos[i])) b.pos[i] = 0;
+      for (let i = 0; i < b.norm.length; i++) if (!Number.isFinite(b.norm[i])) b.norm[i] = 0;
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(b.pos, 3));
+      g.setAttribute('normal', new T.Float32BufferAttribute(b.norm, 3));
+      g.setAttribute('color', new T.Float32BufferAttribute(b.col, 3));
+      if (this.withUV) g.setAttribute('uv', new T.Float32BufferAttribute(b.uv, 2));
+      g.computeBoundingSphere();
+      const m = new T.Mesh(g, material);
+      m.matrixAutoUpdate = false;
+      m.userData.tile = k;
+      out.push(m);
+    }
+    return out;
+  }
+
+  /* the same tiles, but only the big triangles: a building's wall and roof
+     survive, its window frames and trim (under minTri across) do not. This is
+     the far-distance stand-in for a city tile - same silhouette and colours,
+     a fraction of the triangles. */
+  buildTiledLod(material, tileSize, minTri) {
+    if (!this.pos.length) return [];
+    const buckets = new Map();
+    const nv = this.pos.length / 3;
+    const lo = minTri * minTri;
+    for (let v = 0; v + 2 < nv; v += 3) {
+      let ax = Infinity, ay = Infinity, az = Infinity, bx = -Infinity, by = -Infinity, bz = -Infinity;
+      for (let j = v; j < v + 3; j++) {
+        const x = this.pos[j * 3], y = this.pos[j * 3 + 1], z = this.pos[j * 3 + 2];
+        if (x < ax) ax = x; if (x > bx) bx = x;
+        if (y < ay) ay = y; if (y > by) by = y;
+        if (z < az) az = z; if (z > bz) bz = z;
+      }
+      const dx = bx - ax, dy = by - ay, dz = bz - az;
+      if (dx * dx + dy * dy + dz * dz < lo) continue;
+      const cx = (this.pos[v * 3] + this.pos[(v + 1) * 3] + this.pos[(v + 2) * 3]) / 3;
+      const cz = (this.pos[v * 3 + 2] + this.pos[(v + 1) * 3 + 2] + this.pos[(v + 2) * 3 + 2]) / 3;
+      const k = Math.floor(cx / tileSize) + ',' + Math.floor(cz / tileSize);
+      let b = buckets.get(k);
+      if (!b) { b = { pos: [], norm: [], col: [], uv: [] }; buckets.set(k, b); }
+      for (let j = v; j < v + 3; j++) {
+        b.pos.push(this.pos[j * 3], this.pos[j * 3 + 1], this.pos[j * 3 + 2]);
+        b.norm.push(this.norm[j * 3], this.norm[j * 3 + 1], this.norm[j * 3 + 2]);
+        b.col.push(this.col[j * 3], this.col[j * 3 + 1], this.col[j * 3 + 2]);
+        if (this.withUV) b.uv.push(this.uv[j * 2], this.uv[j * 2 + 1]);
+      }
+    }
+    const out = [];
+    for (const [k, b] of buckets.entries()) {
+      for (let i = 0; i < b.pos.length; i++) if (!Number.isFinite(b.pos[i])) b.pos[i] = 0;
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(b.pos, 3));
+      g.setAttribute('normal', new T.Float32BufferAttribute(b.norm, 3));
+      g.setAttribute('color', new T.Float32BufferAttribute(b.col, 3));
+      if (this.withUV) g.setAttribute('uv', new T.Float32BufferAttribute(b.uv, 2));
+      g.computeBoundingSphere();
+      const m = new T.Mesh(g, material);
+      m.matrixAutoUpdate = false;
+      m.userData.tile = k;
+      out.push(m);
+    }
+    return out;
+  }
+
   build(material) {
     if (!this.pos.length) return null;
     for (let i = 0; i < this.pos.length; i++) {
@@ -10065,13 +10334,15 @@ function buildSignAtlas() {
   }
   const tex = canvasTexture(c);
   tex.flipY = false;
-  return { tex, uvFor(i) { const cx = (i % 4) / 4, cy = Math.floor(i / 4) / 4; return [cx, cy, cx + 0.25, cy + 0.25]; } };
+  /* the sign's own colour, so the light it throws on the pavement matches it */
+  const colors = names.map((n) => parseInt(n[2].slice(1), 16));
+  return { tex, colors, uvFor(i) { const cx = (i % 4) / 4, cy = Math.floor(i / 4) / 4; return [cx, cy, cx + 0.25, cy + 0.25]; } };
 }
 
 const CITY = {
   ROAD_W: 18, BLOCK: 62, N: 5, PITCH: 80, SIDEWALK: 5,
   roadCenters: [], blockCenters: [],
-  colliders: [], parkedSpots: [], lampSpots: [], signalNodes: [], seats: [], interiors: []
+  colliders: [], parkedSpots: [], lampSpots: [], signalNodes: [], seats: [], interiors: [], signPools: []
 };
 
 const PAL = {
@@ -10176,7 +10447,7 @@ function buildCity(scene) {
     x.fillRect(28, 0, 6, 1024);
     x.fillRect(478, 0, 6, 1024);
     /* centre dash: 0.26 m wide, 3.8 m of a 9 m tile */
-    x.fillRect(250, 40, 12, 440);
+    x.fillRect(252, 40, 9, 440);
     const rTex = canvasTexture(c);
     rTex.wrapS = T.RepeatWrapping; rTex.wrapT = T.RepeatWrapping;
     rTex.repeat.set(1, (HALF * 2) / 9);
@@ -10198,12 +10469,14 @@ function buildCity(scene) {
   for (const rx of S.roadCenters) {
     for (const rz of S.roadCenters) {
       for (const dir of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        /* real zebra: 0.55 m bars with 0.55 m gaps. At 1.1 m wide and 2.2 m
+           apart the crossing read as a painted logo, not road paint. */
         for (let k = -3; k <= 3; k++) {
-          const off = k * 2.2;
+          const off = k * 1.1;
           /* the bars sat at 0.035 while the road plane is at 0.045, so they read
              grey. Above the road now, and brighter, so they show from 20 m. */
-          if (dir[0] !== 0) solid.plane(rx + dir[0] * (S.ROAD_W / 2 - 2.4), 0.056, rz + off, 2.6, 1.1, 0xf7f7f2);
-          else solid.plane(rx + off, 0.056, rz + dir[1] * (S.ROAD_W / 2 - 2.4), 1.1, 2.6, 0xf7f7f2);
+          if (dir[0] !== 0) solid.plane(rx + dir[0] * (S.ROAD_W / 2 - 2.4), 0.056, rz + off, 2.8, 0.55, 0xf7f7f2);
+          else solid.plane(rx + off, 0.056, rz + dir[1] * (S.ROAD_W / 2 - 2.4), 0.55, 2.8, 0xf7f7f2);
         }
       }
       S.signalNodes.push({ x: rx, z: rz });
@@ -10677,11 +10950,29 @@ function buildCity(scene) {
   const signMat = new T.MeshBasicMaterial({ map: atlas.tex });
   signMat.color.setScalar(0.95);
 
-  const solidMesh = solid.build(solidMat);
-  solidMesh.castShadow = true; solidMesh.receiveShadow = true;
-  group.add(solidMesh);
-  group.add(glow.build(glowMat));
-  group.add(signs.build(signMat));
+  const CITY_TILE = 64;
+  const solidParts = solid.buildTiled(solidMat, CITY_TILE);
+  const solidMesh = solidParts[0] || null;
+  for (const m of solidParts) { m.castShadow = true; m.receiveShadow = true; group.add(m); }
+  /* far-distance city LOD: one cheap twin per tile, swapped in beyond
+     CITY_LOD_DIST. Nothing is added or removed from the scene at runtime, only
+     the two twins' visibility flips, so there is no hitch. */
+  const lodParts = solid.buildTiledLod(solidMat, CITY_TILE, 1.6);
+  const lodByTile = new Map();
+  for (const m of lodParts) {
+    m.castShadow = true; m.receiveShadow = true; m.visible = false;
+    lodByTile.set(m.userData.tile, m);
+    group.add(m);
+  }
+  const cityLod = [];
+  for (const m of solidParts) {
+    const twin = lodByTile.get(m.userData.tile);
+    if (!twin) continue;
+    const c = m.geometry.boundingSphere ? m.geometry.boundingSphere.center : new T.Vector3();
+    cityLod.push({ full: m, lod: twin, x: c.x, z: c.z });
+  }
+  for (const m of glow.buildTiled(glowMat, CITY_TILE)) group.add(m);
+  for (const m of signs.buildTiled(signMat, CITY_TILE)) group.add(m);
 
   const sigMats = {
     red: new T.MeshBasicMaterial({ vertexColors: true, color: 0x220000 }),
@@ -10700,18 +10991,21 @@ function buildCity(scene) {
      polygon edge and no white blowout in the middle */
   const poolCv = makeCanvas(128, 128);
   const pg = poolCv.x.createRadialGradient(64, 64, 2, 64, 64, 63);
-  pg.addColorStop(0.0, 'rgba(255,226,178,0.55)');
-  pg.addColorStop(0.35, 'rgba(255,214,158,0.30)');
-  pg.addColorStop(0.70, 'rgba(255,198,138,0.10)');
+  /* a tight, bright disc: at 17 m across the pools overlapped into a general
+     wash of light and read as "no pools at all" from the pavement */
+  pg.addColorStop(0.0, 'rgba(255,232,190,0.95)');
+  pg.addColorStop(0.22, 'rgba(255,220,168,0.55)');
+  pg.addColorStop(0.55, 'rgba(255,205,145,0.18)');
   pg.addColorStop(1.0, 'rgba(255,190,130,0)');
   poolCv.x.fillStyle = pg;
   poolCv.x.fillRect(0, 0, 128, 128);
   const poolTex = canvasTexture(poolCv.c);
-  const poolGeo = new T.PlaneGeometry(17, 17);
+  const poolGeo = new T.PlaneGeometry(9.5, 9.5);
   const poolMat = new T.MeshBasicMaterial({
     map: poolTex, color: 0xffe6c0, transparent: true, opacity: 0,
     blending: T.AdditiveBlending, depthWrite: false
   });
+  poolMat.toneMapped = false;
   const pools = new T.InstancedMesh(poolGeo, poolMat, S.lampSpots.length);
   const m4 = new T.Matrix4(), q = new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2, 0, 0));
   const sc = new T.Vector3(1, 1, 1);
@@ -10723,21 +11017,200 @@ function buildCity(scene) {
   pools.frustumCulled = false;
   group.add(pools);
 
+  /* ---------- shop light on the pavement ----------
+     A night street is lit by what spills out of the shops, not only by the lamp
+     heads. Every block face gets a run of soft pools in warm and neon colours,
+     one instanced mesh with per-instance colour, so the pavement under a lit
+     shop front reads as lit and the sign has a relationship with the ground. */
+  const shopPoolMat = new T.MeshBasicMaterial({
+    map: poolTex, color: 0xffffff, transparent: true, opacity: 0,
+    blending: T.AdditiveBlending, depthWrite: false
+  });
+  /* skip tone mapping: at night the tone curve was crushing the pools to a faint
+     smear, which is why the road still read as flat */
+  shopPoolMat.toneMapped = false;
+  const shopPoolGeo = new T.PlaneGeometry(1, 1);
+  const half = CITY.BLOCK / 2;
+  const spotList = [];
+  const NEON = [0xffd9a0, 0xffd9a0, 0x9fe8ff, 0xff9ec4, 0xffd166, 0x8affc0];
+  for (const bx of S.blockCenters) {
+    for (const bz of S.blockCenters) {
+      for (let k = -2; k <= 2; k++) {
+        const along = k * (CITY.BLOCK / 5);
+        const c1 = NEON[Math.abs((bx * 7 + bz * 13 + k * 5) | 0) % NEON.length];
+        const c2 = NEON[Math.abs((bx * 11 + bz * 3 + k * 7) | 0) % NEON.length];
+        /* two rows: one on the pavement under the shop front, one out on the
+           asphalt, so the light reaches the road and not only the kerb */
+        spotList.push([bx + along, bz + half + 2.4, c1]);
+        spotList.push([bx + along, bz + half + 6.0, c1]);
+        spotList.push([bx + along, bz - half - 2.4, c2]);
+        spotList.push([bx + along, bz - half - 6.0, c2]);
+        spotList.push([bx + half + 2.4, bz + along, c2]);
+        spotList.push([bx + half + 6.0, bz + along, c2]);
+        spotList.push([bx - half - 2.4, bz + along, c1]);
+        spotList.push([bx - half - 6.0, bz + along, c1]);
+      }
+    }
+  }
+  const shopPools = new T.InstancedMesh(shopPoolGeo, shopPoolMat, spotList.length);
+  {
+    const m = new T.Matrix4(), qq = new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2, 0, 0));
+    const sv = new T.Vector3(), col = new T.Color();
+    for (let i = 0; i < spotList.length; i++) {
+      const [x, z, c] = spotList[i];
+      sv.set(6.4, 4.6, 1);
+      m.compose(new T.Vector3(x, 0.29, z), qq, sv);
+      shopPools.setMatrixAt(i, m);
+      shopPools.setColorAt(i, col.setHex(c).multiplyScalar(1.8));
+    }
+    shopPools.instanceMatrix.needsUpdate = true;
+    if (shopPools.instanceColor) shopPools.instanceColor.needsUpdate = true;
+  }
+  shopPools.frustumCulled = false;
+  shopPools.visible = false;
+  group.add(shopPools);
+
+  /* ---------- the sign's own colour on the pavement ----------
+     The pools above are a palette; these are keyed to the actual shop signs, so
+     the tea stall throws a warm gold and the medical store a cold blue. */
+  const signPoolMat = new T.MeshBasicMaterial({ map: poolTex, color: 0xffffff, transparent: true,
+    opacity: 0, blending: T.AdditiveBlending, depthWrite: false });
+  signPoolMat.toneMapped = false;
+  const signPools = new T.InstancedMesh(new T.PlaneGeometry(1, 1), signPoolMat, Math.max(1, S.signPools.length));
+  {
+    const m = new T.Matrix4(), qq = new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2, 0, 0));
+    const sv = new T.Vector3(), col = new T.Color();
+    for (let i = 0; i < S.signPools.length; i++) {
+      const sp = S.signPools[i];
+      sv.set(6.2, 7.4, 1);
+      m.compose(new T.Vector3(sp.x, 0.30, sp.z), qq, sv);
+      signPools.setMatrixAt(i, m);
+      signPools.setColorAt(i, col.setHex(sp.c || 0xffd9a0).multiplyScalar(2.3));
+    }
+    signPools.instanceMatrix.needsUpdate = true;
+    if (signPools.instanceColor) signPools.instanceColor.needsUpdate = true;
+    signPools.count = S.signPools.length;
+  }
+  signPools.frustumCulled = false;
+  signPools.visible = false;
+  group.add(signPools);
+
+  /* ---------- wet road: puddles and lamp reflections ---------- */
+  /* puddles: flat discs on the asphalt, invisible when dry. They sit just above
+     the road so they never z-fight, and they take their brightness from the
+     sky at night so they read as water rather than as grey paint. */
+  const pudCv = makeCanvas(128, 128);
+  const qg = pudCv.x.createRadialGradient(64, 64, 6, 64, 64, 62);
+  qg.addColorStop(0.0, 'rgba(150,180,205,0.55)');
+  qg.addColorStop(0.62, 'rgba(120,150,180,0.30)');
+  qg.addColorStop(0.88, 'rgba(90,120,150,0.12)');
+  qg.addColorStop(1.0, 'rgba(80,110,140,0)');
+  pudCv.x.fillStyle = qg;
+  pudCv.x.fillRect(0, 0, 128, 128);
+  const pudTex = canvasTexture(pudCv.c);
+  const PUD = 150;
+  const pudMat = new T.MeshBasicMaterial({ map: pudTex, color: 0xbcd4e4, transparent: true,
+    opacity: 0, depthWrite: false, blending: T.NormalBlending });
+  const pudGeo = new T.PlaneGeometry(1, 1);
+  const puddles = new T.InstancedMesh(pudGeo, pudMat, PUD);
+  const pm = new T.Matrix4(), pq = new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2, 0, 0));
+  const pv = new T.Vector3(), ps = new T.Vector3();
+  for (let i = 0; i < PUD; i++) {
+    /* spread them over the road grid, hugging the kerb where water sits */
+    const alongX = Math.random() < 0.5;
+    const line = S.roadCenters[Math.floor(Math.random() * S.roadCenters.length)] || 0;
+    const t = (Math.random() - 0.5) * (HALF * 2 - 20);
+    const off = (Math.random() - 0.5) * (S.ROAD_W - 5);
+    const x = alongX ? line + off : t;
+    const z = alongX ? t : line + off;
+    const w = 1.6 + Math.random() * 3.4, d = 1.2 + Math.random() * 2.6;
+    pv.set(x, 0.045, z); ps.set(w, d, 1);
+    pm.compose(pv, pq, ps);
+    puddles.setMatrixAt(i, pm);
+  }
+  puddles.instanceMatrix.needsUpdate = true;
+  puddles.frustumCulled = false;
+  puddles.visible = false;
+  group.add(puddles);
+
+  /* a lamp's reflection is a long soft streak on wet asphalt, not a mirror:
+     one additive quad per lamp, stretched along the road */
+  const strCv = makeCanvas(64, 128);
+  /* an ellipse, not a rectangle: the first version had hard side edges and read
+     as a lit carpet lying on the road */
+  const sg2 = strCv.x.createRadialGradient(32, 40, 3, 32, 60, 62);
+  sg2.addColorStop(0.0, 'rgba(255,228,184,0.60)');
+  sg2.addColorStop(0.35, 'rgba(255,214,160,0.26)');
+  sg2.addColorStop(0.72, 'rgba(255,200,140,0.07)');
+  sg2.addColorStop(1.0, 'rgba(255,196,136,0)');
+  strCv.x.fillStyle = sg2;
+  strCv.x.fillRect(0, 0, 64, 128);
+  const strTex = canvasTexture(strCv.c);
+  const strMat = new T.MeshBasicMaterial({ map: strTex, color: 0xffe0b4, transparent: true,
+    opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
+  const strGeo = new T.PlaneGeometry(1.7, 8.5);
+  const streaks = new T.InstancedMesh(strGeo, strMat, S.lampSpots.length);
+  const sm = new T.Matrix4(), sq = new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2, 0, 0));
+  const sv = new T.Vector3(), ss = new T.Vector3(1, 1, 1);
+  S.lampSpots.forEach((p, i) => {
+    sv.set(p.x, 0.05, p.z + 6.4);          /* the streak runs away from the pole */
+    sm.compose(sv, sq, ss);
+    streaks.setMatrixAt(i, sm);
+  });
+  streaks.instanceMatrix.needsUpdate = true;
+  streaks.frustumCulled = false;
+  streaks.visible = false;
+  group.add(streaks);
+
   return {
     group, solidMesh, glowMat, signMat, solidMat, pools, poolMat, oceanMat, oceanUniforms, HALF,
     groundMat: ground.material,
     colliders: S.colliders, lampSpots: S.lampSpots, parkedSpots: S.parkedSpots,
     signalNodes: S.signalNodes, roadCenters: S.roadCenters, blockCenters: S.blockCenters,
     interiors: S.interiors, seats: S.seats,
+    /* wet = 0 (dry) .. 1 (heavy rain); night 0..1 */
+    setWet(wet, night) {
+      const on = wet > 0.08;
+      puddles.visible = on;
+      pudMat.opacity = wet * 0.55;
+      /* lamp reflections used to need rain. A dry city street at night still
+         throws the light back off the asphalt, and without it the road read as a
+         flat dark strip - so they are on whenever it is dark, brighter in rain. */
+      streaks.visible = night > 0.15;
+      strMat.opacity = night * (0.16 + wet * 0.30);
+    },
     setNight(n) {
       glowMat.color.setScalar(lerp(0.13, 2.30, n));
       signMat.color.setScalar(lerp(0.55, 1.75, n));
-      poolMat.opacity = n * 0.55;
+      poolMat.opacity = n * 0.8;
+      /* the pavement light: brighter than a lamp pool because it is what makes
+         the shop fronts belong to the street at night */
+      shopPoolMat.opacity = n * 1.0;
+      shopPools.visible = n > 0.12;
+      signPoolMat.opacity = n * 1.0;
+      signPools.visible = n > 0.12 && signPools.count > 0;
       if (oceanMatCheap) {
         oceanMatCheap.color.setHex(n > 0.5 ? 0x3a6f88 : 0x9fd8e8);
       } else {
         oceanUniforms.uDeep.value.setHex(n > 0.5 ? 0x06263c : 0x0a4a6e);
         oceanUniforms.uShallow.value.setHex(n > 0.5 ? 0x1a7fae : 0x2fd8ff);
+      }
+    },
+    /* swap each city tile between its detailed mesh and its cheap twin.
+       window.__CITYLOD overrides the distance for measurement (0 = LOD off). */
+    updateLod(camPos) {
+      const d = window.__CITYLOD === undefined ? 110 : window.__CITYLOD;
+      if (!d) {
+        for (const t of cityLod) { if (!t.full.visible) t.full.visible = true; if (t.lod.visible) t.lod.visible = false; }
+        return;
+      }
+      const d2 = d * d;
+      for (const t of cityLod) {
+        const dx = t.x - camPos.x, dz = t.z - camPos.z;
+        const far = dx * dx + dz * dz > d2;
+        if (t.full.visible === !far) continue;
+        t.full.visible = !far;
+        t.lod.visible = far;
       }
     },
     setSignals(phase) {
@@ -10753,6 +11226,128 @@ function buildCity(scene) {
     }
   };
 }
+
+/* ===== 41_ramps.js ===== */
+/* ============================================================
+   Ramps - the one piece of ground that is not flat.
+   A ramp is a wedge on the road: drive up it and the car leaves
+   the lip with vertical speed, gravity brings it down, and the
+   landing compresses the suspension. Ramps are data (position,
+   heading, length, width, height), so the height query is a few
+   lines of maths and costs nothing per car.
+   ============================================================ */
+
+const RAMP_SPECS = [
+  /* near the spawn crossing, pointing down the avenue */
+  { x: 6, z: 20, yaw: 0, len: 7.0, wid: 4.2, h: 1.35 },
+  { x: -34, z: -6, yaw: Math.PI / 2, len: 7.0, wid: 4.2, h: 1.35 },
+  { x: 42, z: 60, yaw: Math.PI, len: 7.0, wid: 4.2, h: 1.35 },
+  { x: -70, z: 40, yaw: -Math.PI / 2, len: 6.4, wid: 4.0, h: 1.2 }
+];
+
+class RampField {
+  constructor(game) {
+    this.game = game;
+    this.ramps = [];
+    this.ready = false;
+    this.build();
+  }
+
+  build() {
+    const scene = this.game && this.game.scene;
+    if (!scene) return;
+    const RC = (typeof CITY !== 'undefined' && CITY.roadCenters) ? CITY.roadCenters : null;
+    const snap = (v) => {
+      if (!RC) return v;
+      let best = RC[0], bd = 1e9;
+      for (const c of RC) { const d = Math.abs(c - v); if (d < bd) { bd = d; best = c; } }
+      return best;
+    };
+    for (const s0 of RAMP_SPECS) {
+      const s = Object.assign({}, s0);
+      /* a ramp has to sit on a road: snap the across-road coordinate to a road
+         centre, so the wedge lands on asphalt and not on a plaza */
+      const along = Math.abs(Math.sin(s.yaw)) > 0.5;
+      if (along) s.z = snap(s.z); else s.x = snap(s.x);
+      const r = Object.assign({}, s);
+      r.cos = Math.cos(-s.yaw);
+      r.sin = Math.sin(-s.yaw);
+      this.ramps.push(r);
+      /* the visible wedge: a real triangular prism, not a tilted slab - the
+         slope face, both sides and the back wall, so it reads as a ramp from
+         any angle */
+      const w = s.wid, L = s.len, H = s.h;
+      const verts = [
+        /* slope face (two triangles) */
+        -w/2, 0, 0,  w/2, 0, 0,  w/2, H, L,
+        -w/2, 0, 0,  w/2, H, L, -w/2, H, L,
+        /* back wall */
+        -w/2, 0, L, -w/2, H, L,  w/2, H, L,
+        -w/2, 0, L,  w/2, H, L,  w/2, 0, L,
+        /* left side */
+        -w/2, 0, 0, -w/2, H, L, -w/2, 0, L,
+        /* right side */
+         w/2, 0, 0,  w/2, 0, L,  w/2, H, L,
+        /* floor (facing down, so the wedge is closed) */
+        -w/2, 0, 0, -w/2, 0, L,  w/2, 0, L,
+        -w/2, 0, 0,  w/2, 0, L,  w/2, 0, 0
+      ];
+      const geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.BufferAttribute(new Float32Array(verts), 3));
+      geo.computeVertexNormals();
+      const mat = new T.MeshStandardMaterial({ color: 0x3a3f47, roughness: 0.78, metalness: 0.18 });
+      const m = new T.Mesh(geo, mat);
+      m.position.set(s.x, 0.02, s.z);
+      m.rotation.y = s.yaw;
+      scene.add(m);
+
+      /* hazard chevrons across the whole slope, alternating, like a construction
+         ramp: they sit just above the face so they never z-fight with it */
+      const ang = Math.atan2(H, L);
+      const slopeLen = Math.hypot(L, H);
+      const bands = 7;
+      const bandLen = slopeLen / bands;
+      const yellow = new T.MeshStandardMaterial({ color: 0xf0c94a, roughness: 0.55, emissive: 0x2a2000, emissiveIntensity: 0.5 });
+      const black = new T.MeshStandardMaterial({ color: 0x15171a, roughness: 0.8 });
+      const group = new T.Group();
+      group.position.set(s.x, 0.02, s.z);
+      group.rotation.y = s.yaw;
+      for (let i = 0; i < bands; i++) {
+        const t = (i + 0.5) / bands;
+        const band = new T.Mesh(new T.BoxGeometry(w * 0.96, 0.05, bandLen * 0.86), i % 2 === 0 ? yellow : black);
+        band.position.set(0, H * t + 0.03, L * t);
+        band.rotation.x = -ang;
+        group.add(band);
+      }
+      /* lip across the full width at the top edge */
+      const lip = new T.Mesh(new T.BoxGeometry(w, 0.09, 0.34), yellow);
+      lip.position.set(0, H + 0.05, L - 0.14);
+      lip.rotation.x = -ang;
+      group.add(lip);
+      scene.add(group);
+      r.mesh = m; r.lip = lip; r.group = group;
+      r.mesh = m; r.lip = lip;
+    }
+    this.ready = true;
+  }
+
+  /* height of the ramp surface at a world point, 0 when off every ramp */
+  heightAt(x, z) {
+    let best = 0;
+    for (const r of this.ramps) {
+      const dx = x - r.x, dz = z - r.z;
+      const lx = dx * r.cos - dz * r.sin;
+      const lz = dx * r.sin + dz * r.cos;
+      if (Math.abs(lx) > r.wid * 0.5) continue;
+      if (lz < 0 || lz > r.len) continue;
+      const h = r.h * (lz / r.len);
+      if (h > best) best = h;
+    }
+    return best;
+  }
+}
+
+window.RAMPS = null;
 
 /* ===== 42_buildings.js ===== */
 /* ============================================================
@@ -10809,9 +11404,11 @@ function windowGrid(glow, solid, f, opts) {
      slightly smaller panes - a uniform grid is what reads as "fake" */
   const stairAt = count > 2 ? Math.floor(Math.random() * count) : -1;
   const smallUp = Math.random() < 0.5;
-  /* frame/sill contrast: some buildings get white trim, others dark grey */
-  const frameCol = Math.random() < 0.6 ? 0xf7f5ee : 0x5a5f66;
-  const sillCol = Math.random() < 0.6 ? 0xe8e4d8 : 0x767b82;
+  /* every window gets a light trim, no exceptions: dark grey trim on a dark
+     pane vanished at street distance and the window read as a hole in the wall.
+     The pane colour stays as it is - the trim is what makes it a window. */
+  const frameCol = 0xf7f5ee;
+  const sillCol = 0xe8e4d8;
   /* window dressing style per building: 0 plain, 1 shutters, 2 chhajja
      (a projecting sunshade), 3 a small balcony on the upper floors */
   const style = opts.style !== undefined ? opts.style : Math.floor(Math.random() * 4);
@@ -10838,7 +11435,10 @@ function windowGrid(glow, solid, f, opts) {
          flat filled rectangle. The pane now sits just proud of the wall and the
          frame is four bars around it, which is what makes a window read. */
       const gw = ww * scaleW, gh = floorH * 0.52;
-      const off = Math.random() < 0.15;
+      /* ground-floor panes sit right next to a shopfront: a lit warm pane there
+         read as a blank cream placeholder panel. Ground row stays dark glass. */
+      const groundRow = fl === 0;
+      const off = groundRow || Math.random() < 0.15;
       tmpC.copy(base);
       if (!off) {
         const warmPane = Math.random() < 0.38;
@@ -11013,11 +11613,32 @@ function shopFront(ctx, o, f) {
       /* a paler tip on every other panel: the classic striped valance */
       solid.box(vx, ay - 0.14 - drop + 0.02, vz, w * 1.01, 0.05, d * 1.01, 0xf2f0e6);
     }
+    /* tie bars: an awning on a building whose wall is set back read as a slab
+       hanging in the air. Two thin struts run from the wall out to the front
+       edge, plus a drop leg at each end, so it is carried, not floating. */
+    for (const sg of [-1, 1]) {
+      const ux = f.px + f.tx * sg * (aw / 2 - 0.14);
+      const uz = f.pz + f.tz * sg * (aw / 2 - 0.14);
+      const cx2 = ux + f.nx * 0.8, cz2 = uz + f.nz * 0.8;
+      solid.box(cx2, ay + 0.02, cz2,
+        Math.abs(f.tx) > 0.5 ? 1.6 : 0.09, 0.09, Math.abs(f.tz) > 0.5 ? 1.6 : 0.09, 0x2b2f33);
+      /* wall plate where the strut meets the building: without it the strut
+         ended in a thin line that disappeared into the wall. */
+      solid.box(ux + f.nx * 0.03, ay + 0.02, uz + f.nz * 0.03,
+        Math.abs(f.tx) > 0.5 ? 0.25 : 0.07, 0.25, Math.abs(f.tz) > 0.5 ? 0.25 : 0.07, 0x2b2f33);
+      const ex = ux + f.nx * 1.5, ez = uz + f.nz * 1.5;
+      solid.box(ex, ay - 0.30, ez, 0.09, 0.62, 0.09, 0x2b2f33);
+    }
   }
   /* fascia + sign */
   facePanel(solid, f, 0, ay + 0.30, aw, 0.55, 0.10, 0x14161a, 0.02);
-  const uv = atlas.uvFor(o.signIdx % 16);
+  const signIdx = o.signIdx % 16;
+  const uv = atlas.uvFor(signIdx);
   const sx = f.px + f.nx * 0.16, sz = f.pz + f.nz * 0.16;
+  /* the light this sign throws on the pavement, in the sign's own colour */
+  if (atlas.colors && CITY.signPools) {
+    CITY.signPools.push({ x: f.px + f.nx * 3.2, z: f.pz + f.nz * 3.2, c: atlas.colors[signIdx] });
+  }
   if (Math.abs(f.tx) > 0.5) signs.signQuad(sx, ay + 0.34, sz, aw * 0.92, 0.9, f.nx > 0 ? 0 : 1, uv);
   else signs.signQuad(sx, ay + 0.34, sz, aw * 0.92, 0.9, f.nx > 0 ? 2 : 3, uv);
   /* entrance light */
@@ -11461,8 +12082,8 @@ function buildWall(ctx, o) {
 function boxMesh(ctx, x, y, z, w, h, d, color, opts = {}) {
   const geo = new T.BoxGeometry(w, h, d);
   const mat = opts.emissive
-    ? new T.MeshStandardMaterial({ color, emissive: opts.emissive, emissiveIntensity: opts.emissiveIntensity ?? 1, roughness: opts.rough ?? 0.6 })
-    : new T.MeshStandardMaterial({ color, roughness: opts.rough ?? 0.8, metalness: opts.metal ?? 0 });
+    ? new T.MeshStandardMaterial({ color, emissive: opts.emissive, emissiveIntensity: opts.emissiveIntensity ?? 1, roughness: opts.rough ?? 0.6, envMapIntensity: 0.12 })
+    : new T.MeshStandardMaterial({ color, roughness: opts.rough ?? 0.8, metalness: opts.metal ?? 0, envMapIntensity: 0.12 });
   const m = new T.Mesh(geo, mat);
   m.position.set(x, y, z);
   if (opts.rotY) m.rotation.y = opts.rotY;
@@ -11474,7 +12095,7 @@ function boxMesh(ctx, x, y, z, w, h, d, color, opts = {}) {
 
 function cylMesh(ctx, x, y, z, r, h, color, opts = {}) {
   const m = new T.Mesh(new T.CylinderGeometry(r, r, h, opts.sides || 12),
-    new T.MeshStandardMaterial({ color, roughness: opts.rough ?? 0.7, metalness: opts.metal ?? 0 }));
+    new T.MeshStandardMaterial({ color, roughness: opts.rough ?? 0.7, metalness: opts.metal ?? 0, envMapIntensity: 0.12 }));
   m.position.set(x, y, z);
   m.castShadow = true;
   ctx.group.add(m);
@@ -11608,14 +12229,14 @@ function buildHouseInterior(scene, spec, game) {
 
   /* floor */
   const floor = new T.Mesh(new T.PlaneGeometry(W, D),
-    new T.MeshStandardMaterial({ color: 0xb08a5e, roughness: 0.75 }));
+    new T.MeshStandardMaterial({ color: 0xb08a5e, roughness: 0.75, envMapIntensity: 0.1 }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = 0.02;
   floor.receiveShadow = true;
   group.add(floor);
   /* tiles in the kitchen corner */
   const tiles = new T.Mesh(new T.PlaneGeometry(W * 0.45, D * 0.45),
-    new T.MeshStandardMaterial({ color: 0xd8d4c8, roughness: 0.5 }));
+    new T.MeshStandardMaterial({ color: 0xd8d4c8, roughness: 0.5, envMapIntensity: 0.1 }));
   tiles.rotation.x = -Math.PI / 2;
   tiles.position.set(-W * 0.25, 0.03, -D * 0.25);
   tiles.receiveShadow = true;
@@ -11648,7 +12269,7 @@ function buildHouseInterior(scene, spec, game) {
 
   /* ceiling + roof */
   const ceil = new T.Mesh(new T.PlaneGeometry(W, D),
-    new T.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.95, side: T.DoubleSide }));
+    new T.MeshStandardMaterial({ color: 0xe8e2d4, roughness: 0.95, side: T.DoubleSide, envMapIntensity: 0.1 }));
   ceil.rotation.x = Math.PI / 2;
   ceil.position.y = H;
   group.add(ceil);
@@ -11673,10 +12294,17 @@ function buildHouseInterior(scene, spec, game) {
   win(W / 2 - TH / 2, -1.2, 1.9, 1.3, 1.75, Math.PI / 2);
 
   /* ---- furniture ---- */
-  const wood = 0x9a6b3f, woodDark = 0x6b4a2b, fabric = 0x2f6fd0, white = 0xf2efe6;
+  /* Interiors must not all be the same room. A small variation seeded from the
+     building position changes the soft goods and the art, so walking into two
+     houses does not feel like the same house twice. */
+  const VSEED = Math.abs(Math.round(spec.x * 13 + spec.z * 7)) % 4;
+  const SOFA = [0x2f6fd0, 0x9a3b46, 0x2f7a5a, 0x6a4a8a][VSEED];
+  const RUG = [0x8a4a5a, 0x2a4a6a, 0x6a5a2a, 0x3a5a4a][VSEED];
+  const ART = [0xd8a13a, 0x3a8ad8, 0xc85a7a, 0x6ac87a][VSEED];
+  const wood = 0x9a6b3f, woodDark = 0x6b4a2b, fabric = SOFA, white = 0xf2efe6;
 
   /* living room: sofa, rug, coffee table, TV unit, plant */
-  boxMesh(ctx, -3.2, 0.06, 3.2, 4.2, 0.08, 3.0, 0x8a4a5a, { shadow: false });     // rug
+  boxMesh(ctx, -3.2, 0.06, 3.2, 4.2, 0.08, 3.0, RUG, { shadow: false });          // rug
   boxMesh(ctx, -3.2, 0.42, 4.6, 3.4, 0.6, 1.2, fabric);                          // sofa seat
   boxMesh(ctx, -3.2, 0.95, 5.1, 3.4, 0.75, 0.3, fabric);                         // sofa back
   boxMesh(ctx, -4.9, 0.72, 4.6, 0.35, 0.55, 1.2, fabric);
@@ -11702,14 +12330,14 @@ function buildHouseInterior(scene, spec, game) {
   const tvLight = new T.PointLight(0x9fc8ff, 0, 9, 2);
   tvLight.position.set(0.4, 1.5, 2.2);
   group.add(tvLight);
-  let tvOn = false, tvTime = 0;
+  let tvOn = true, tvTime = 0;
   const drawTV = () => {
     const g = tvCanvas.x, w = 256, h = 144;
-    g.fillStyle = '#0b1a2a'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#2f5f8a'; g.fillRect(0, 0, w, h);
     /* moving skyline + scrolling bar: reads as a broadcast */
     for (let i = 0; i < 14; i++) {
       const bh = 30 + ((i * 37) % 70);
-      g.fillStyle = i % 2 ? '#123a5a' : '#0e2a44';
+      g.fillStyle = i % 2 ? '#6f9fc8' : '#4a7aa4';
       g.fillRect(i * 19 - (tvTime * 12 % 19), h - bh - 20, 15, bh);
     }
     const grad = g.createLinearGradient(0, 0, w, 0);
@@ -11775,6 +12403,31 @@ function buildHouseInterior(scene, spec, game) {
   boxMesh(ctx, 4.0, 0.98, 4.4, 1.7, 0.22, 0.6, 0xf2f2ee);            // pillows
   boxMesh(ctx, 5.6, 0.42, 3.2, 0.5, 0.8, 0.5, woodDark);             // nightstand
   boxMesh(ctx, 4.2, 1.1, 0.2, 2.2, 2.2, 0.55, 0x8a6a4a);             // wardrobe
+
+  /* ---- wall dressing + small props ---- */
+  boxMesh(ctx, 4.0, 1.9, -D / 2 + 0.32, 1.5, 1.1, 0.06, woodDark, { shadow: false });
+  boxMesh(ctx, 4.0, 1.9, -D / 2 + 0.38, 1.3, 0.9, 0.03, ART, { shadow: false });
+  boxMesh(ctx, 5.4, 1.75, -D / 2 + 0.32, 0.8, 0.6, 0.06, woodDark, { shadow: false });
+  boxMesh(ctx, 5.4, 1.75, -D / 2 + 0.38, 0.66, 0.46, 0.03, 0xe8e4d8, { shadow: false });
+  cylMesh(ctx, -W / 2 + 0.35, 2.1, 4.9, 0.3, 0.06, 0xf2efe6);
+  boxMesh(ctx, -W / 2 + 0.38, 2.1, 4.9, 0.02, 0.22, 0.03, 0x22262a, { shadow: false });
+  for (const [cx, cz, ry] of [[-W * 0.2, -D / 2 + 0.34, 0], [-W / 2 + 0.34, 0.4, 1], [W / 2 - 0.34, -1.2, 1]]) {
+    for (const off of [-1.05, 1.05]) {
+      const px = ry ? cx : cx + off;
+      const pz = ry ? cz + off : cz;
+      boxMesh(ctx, px, 1.75, pz, ry ? 0.1 : 0.35, 1.9, ry ? 0.35 : 0.1, 0x8a6a8a, { shadow: false });
+    }
+  }
+  boxMesh(ctx, -3.5, 0.54, 2.2, 0.34, 0.05, 0.24, ART, { shadow: false });
+  boxMesh(ctx, -3.5, 0.59, 2.2, 0.3, 0.05, 0.22, 0xe8e4d8, { shadow: false });
+  cylMesh(ctx, -2.9, 0.56, 2.2, 0.06, 0.11, 0xf2efe6);
+  boxMesh(ctx, -4.0, 0.82, 4.6, 0.45, 0.35, 0.18, ART, { shadow: false });
+  boxMesh(ctx, -2.4, 0.82, 4.6, 0.45, 0.35, 0.18, 0xe8e4d8, { shadow: false });
+  cylMesh(ctx, 5.6, 1.02, 3.2, 0.05, 0.4, 0x9a8a7a);
+  boxMesh(ctx, 5.6, 1.3, 3.2, 0.32, 0.24, 0.32, 0xfff2d0, { emissive: 0xffd9a0, emissiveIntensity: 0.9, shadow: false });
+  const lampLight = new T.PointLight(0xffd9a0, 0.85, 6, 2);
+  lampLight.position.set(5.6, 1.3, 3.2);
+  group.add(lampLight);
 
   /* bathroom: toilet, sink, small mirror */
   boxMesh(ctx, 3.6, 0.3, -3.4, 0.7, 0.6, 0.9, 0xf2f2ee);
@@ -11968,19 +12621,35 @@ function buildShopInterior(scene, spec, game) {
   const ctx = {
     group, colliders: [], wallMeshes: [],
     wallMat(color) {
-      if (!wallMats.has(color)) wallMats.set(color, new T.MeshStandardMaterial({ color, roughness: 0.9 }));
+      if (!wallMats.has(color)) wallMats.set(color, new T.MeshStandardMaterial({ color, roughness: 0.9, envMapIntensity: 0.1 }));
       return wallMats.get(color);
     }
   };
   const H = 3.2, TH = 0.24;
-  const wallColor = 0xf0ece2;
+  /* the interior walls are seen through the display glass from the street:
+     pure white there read as an unfinished slab, so they carry the same warm
+     cream the indoor lighting is tuned for. */
+  const wallColor = 0xe6dcc6;
 
   const floor = new T.Mesh(new T.PlaneGeometry(W, D),
-    new T.MeshStandardMaterial({ color: 0xd8d4c8, roughness: 0.4 }));
+    new T.MeshStandardMaterial({ color: 0x8a8376, roughness: 0.78, envMapIntensity: 0.1 }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = 0.02;
   floor.receiveShadow = true;
   group.add(floor);
+  /* a bare plane reads as a dark void from eye height: tile seams give the
+     floor a scale so the room has a near, a middle and a far. */
+  /* grout, not a drawn grid: a hairline the same value as the tile, just
+     slightly lighter than the tile face. */
+  const seamMat = new T.MeshStandardMaterial({ color: 0x9a9284, roughness: 0.92, envMapIntensity: 0.1 });
+  for (let gx = -W / 2 + 2; gx < W / 2 - 0.4; gx += 2) {
+    const m = new T.Mesh(new T.BoxGeometry(0.018, 0.004, D - 0.3), seamMat);
+    m.position.set(gx, 0.024, 0); group.add(m);
+  }
+  for (let gz = -D / 2 + 2; gz < D / 2 - 0.4; gz += 2) {
+    const m = new T.Mesh(new T.BoxGeometry(W - 0.3, 0.004, 0.018), seamMat);
+    m.position.set(0, 0.024, gz); group.add(m);
+  }
 
   /* the display window needs a real opening: the glass pane used to hang in
      front of a SOLID wall, so from the street the shop was a white slab with a
@@ -12006,7 +12675,7 @@ function buildShopInterior(scene, spec, game) {
   });
 
   const ceil = new T.Mesh(new T.PlaneGeometry(W, D),
-    new T.MeshStandardMaterial({ color: 0xf4f1e8, roughness: 0.95, side: T.DoubleSide }));
+    new T.MeshStandardMaterial({ color: 0xdcd6c8, roughness: 0.95, side: T.DoubleSide, envMapIntensity: 0.1 }));
   ceil.rotation.x = Math.PI / 2;
   ceil.position.y = H;
   group.add(ceil);
@@ -12031,15 +12700,184 @@ function buildShopInterior(scene, spec, game) {
   group.add(dispHead);
 
   /* shelves: three aisles of stock */
-  const stockColors = [0xe8402c, 0xf0c94a, 0x35b58a, 0xff7a3d, 0x9b59b6, 0x39e0ff, 0xf2f2ee, 0x2f6fd0];
+  /* every shop is not the same shop: name on the board and the stock palette
+     come from the building position */
+  const SHOP_NAMES = ['KIRANA STORE', 'CITY MEDICAL', 'TEA STALL', '24/7 MART'];
+  const SHOP_SEED = Math.abs(Math.round(spec.x * 13 + spec.z * 7)) % 4;
+  const SHOP_NAME = SHOP_NAMES[SHOP_SEED];
+  const PALETTES = [
+    [0xe8402c, 0xf0c94a, 0x35b58a, 0xff7a3d, 0x9b59b6, 0x39e0ff, 0xf2f2ee, 0x2f6fd0],
+    [0xf2f2ee, 0x9ad8f0, 0x2f6fd0, 0xc8d8e0, 0x39e0ff, 0xe8402c, 0xf0c94a, 0x35b58a],
+    [0xd8a13a, 0x8a5a2a, 0xf0e0c0, 0x3a6a4a, 0xc85a3a, 0xf2f2ee, 0x6a4a2a, 0xd8d4c8],
+    [0x39e0ff, 0xff5fd2, 0x2a2d31, 0xf2f2ee, 0x9b59b6, 0x35b58a, 0xf0c94a, 0xe8402c]
+  ];
+  const stockColors = PALETTES[SHOP_SEED];
+  /* from the street the shop was a white slab: the name board only existed
+     inside. Street pass: sign band over the window, a canvas awning, and the
+     pavement furniture a real shopfront has. */
+  {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+    const c2 = cv.getContext('2d');
+    c2.fillStyle = '#121a22'; c2.fillRect(0, 0, 512, 128);
+    c2.strokeStyle = '#39e0ff'; c2.lineWidth = 7; c2.strokeRect(5, 5, 502, 118);
+    c2.textAlign = 'center'; c2.textBaseline = 'middle';
+    c2.fillStyle = '#f4f7fa'; c2.font = 'bold 50px sans-serif';
+    c2.fillText(SHOP_NAME, 256, 46);
+    c2.fillStyle = '#39e0ff'; c2.font = 'bold 26px sans-serif';
+    c2.fillText('OPEN  ·  ALL DAY', 256, 99);
+    const tex = new T.CanvasTexture(cv);
+    tex.colorSpace = T.SRGBColorSpace;   /* without this the canvas renders washed out */
+    const signMat = new T.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex,
+      emissiveIntensity: 0.3, roughness: 0.7 });
+    const signW = Math.min(6.6, W * 0.7);
+    const sign = new T.Mesh(new T.BoxGeometry(signW, 0.62, 0.1), signMat);
+    /* the sign used to sit flat on the wall behind the awning, so from any
+       eye height the awning's front edge projected across its lower line.
+       It now hangs on the awning's front edge, outboard of every other part
+       of the shopfront, so nothing can cross it from any camera. */
+    sign.position.set(-W * 0.06, 2.52, D / 2 + 0.09);  /* awning front edge + 0.07 */
+    group.add(sign);
+
+    /* awning: a flat red band read as a stripe on the wall. A real awning
+       slopes down and out from the wall, is sewn from panels, and hangs side
+       flaps at both ends with a valance along the front edge. */
+    const awnMat = new T.MeshStandardMaterial({ color: 0xb8402f, roughness: 0.88, envMapIntensity: 0.1 });
+    const awnMat2 = new T.MeshStandardMaterial({ color: 0xc9533f, roughness: 0.88, envMapIntensity: 0.1 });
+    const awnW = W * 0.66, awnOut = 0.40, awnDrop = 0.10, awnTop = 2.03;
+    const awnX = -W * 0.12;
+    for (let pi = 0; pi < 3; pi++) {
+      const pw = awnW / 3;
+      const panel = new T.Mesh(new T.BoxGeometry(pw, 0.05, awnOut), pi % 2 ? awnMat2 : awnMat);
+      panel.position.set(awnX - awnW / 2 + awnW / 6 + pi * (awnW / 3), awnTop - awnDrop / 2, D / 2 + awnOut / 2);
+      panel.rotation.x = -Math.atan2(awnDrop, awnOut);
+      group.add(panel);
+    }
+    /* one continuous sloped plane: the separate side skirts made the ends read
+       as two levels. The valance now sits flush under the front edge, same
+       width as the canvas, so the silhouette is one plane plus its hem. */
+    const valance = new T.Mesh(new T.BoxGeometry(awnW, 0.20, 0.05), awnMat2);
+    valance.position.set(awnX, awnTop - awnDrop - 0.10, D / 2 + awnOut);
+    group.add(valance);
+
+    /* the wall right of the window was a big white nothing: a poster, a meter
+       box and a service door give it something to read. */
+    const poster = new T.Mesh(new T.BoxGeometry(0.72, 0.96, 0.04),
+      new T.MeshStandardMaterial({ color: 0x2f6fd0, roughness: 0.8, envMapIntensity: 0.1 }));
+    poster.position.set(W * 0.30, 1.62, D / 2 + 0.05);
+    group.add(poster);
+    const poster2 = new T.Mesh(new T.BoxGeometry(0.56, 0.2, 0.02),
+      new T.MeshStandardMaterial({ color: 0xf0c94a, roughness: 0.8, envMapIntensity: 0.1 }));
+    poster2.position.set(W * 0.30, 1.86, D / 2 + 0.08);
+    group.add(poster2);
+    boxMesh(ctx, W * 0.30, 0.86, D / 2 + 0.07, 0.34, 0.46, 0.12, 0x9aa0a6, { shadow: false });
+    boxMesh(ctx, W * 0.30, 0.86, D / 2 + 0.14, 0.2, 0.3, 0.02, 0x6b7076, { shadow: false });
+
+    /* bin + bench on the pavement in front */
+    cylMesh(ctx, W * 0.44, 0.36, D / 2 + 1.15, 0.26, 0.72, 0x2f6a4a);
+    cylMesh(ctx, W * 0.44, 0.75, D / 2 + 1.15, 0.29, 0.06, 0x1e4a33);
+    boxMesh(ctx, -W * 0.34, 0.46, D / 2 + 2.0, 1.5, 0.08, 0.46, 0x8a6a44, { shadow: false });
+    for (const bx of [-0.62, 0.62]) {
+      boxMesh(ctx, -W * 0.34 + bx, 0.23, D / 2 + 2.0, 0.07, 0.46, 0.4, 0x4a4e53, { shadow: false });
+    }
+    ctx.colliders.push({ minX: W * 0.44 - 0.3, maxX: W * 0.44 + 0.3, minZ: D / 2 + 0.85, maxZ: D / 2 + 1.45, tall: 0.8 });
+    /* the pavement was a bare cobble field, which is what reads most as "not a
+       city". Everything sits on the kerb line so the shopfront stays readable;
+       the first pass put figures in front of the glass and a scooter whose parts
+       were each yawed on their own, so it fell apart. */
+    const kerb = D / 2 + 4.0;
+    const potMat = new T.MeshStandardMaterial({ color: 0x8a6a52, roughness: 0.9, envMapIntensity: 0.1 });
+    const leafMat = new T.MeshStandardMaterial({ color: 0x3f7a46, roughness: 0.95, envMapIntensity: 0.1 });
+    const potGeo = new T.CylinderGeometry(0.26, 0.21, 0.5, 8);
+    const leafGeo = new T.CylinderGeometry(0.24, 0.16, 0.34, 7);
+    for (const px2 of [-W * 0.54, W * 0.06, W * 0.26]) {
+      for (const [geo, mat, yy] of [[potGeo, potMat, 0.25], [leafGeo, leafMat, 0.62]]) {
+        const m = new T.Mesh(geo, mat); m.position.set(px2, yy, kerb); group.add(m);
+      }
+      ctx.colliders.push({ minX: px2 - 0.28, maxX: px2 + 0.28, minZ: kerb - 0.28, maxZ: kerb + 0.28, tall: 0.85 });
+    }
+    /* scooter in its own group, so one yaw turns the whole thing. The first
+       version was a blue blob: wheels buried inside the body box and no
+       mudguards, so nothing told you what it was. Parts are laid out along x
+       with the wheels proud of the body. */
+    {
+      const sc = new T.Group();
+      sc.position.set(W * 0.46, 0, D / 2 + 3.2);
+      sc.rotation.y = -0.18;
+      group.add(sc);
+      const bodyMat = new T.MeshStandardMaterial({ color: 0x2f6fd0, roughness: 0.45, metalness: 0.3, envMapIntensity: 0.1 });
+      const darkMat = new T.MeshStandardMaterial({ color: 0x15181b, roughness: 0.95, envMapIntensity: 0.1 });
+      const steelMat = new T.MeshStandardMaterial({ color: 0x8b9199, roughness: 0.4, metalness: 0.6, envMapIntensity: 0.1 });
+      const add = (geo, mat, x, y, z, rx) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); if (rx) m.rotation.x = rx; sc.add(m); };
+      const wheelGeo = new T.CylinderGeometry(0.28, 0.28, 0.11, 12);
+      const hubGeo = new T.CylinderGeometry(0.10, 0.10, 0.12, 8);
+      for (const wx of [-0.55, 0.52]) {
+        add(wheelGeo, darkMat, wx, 0.28, 0, Math.PI / 2);
+        add(hubGeo, steelMat, wx, 0.28, 0, Math.PI / 2);
+        /* mudguard over each wheel */
+        add(new T.BoxGeometry(0.46, 0.09, 0.20), bodyMat, wx, 0.60, 0);
+      }
+      /* floorboard + leg shield + seat */
+      add(new T.BoxGeometry(0.70, 0.09, 0.34), bodyMat, -0.02, 0.36, 0);
+      add(new T.BoxGeometry(0.30, 0.62, 0.34), bodyMat, 0.34, 0.70, 0);
+      add(new T.BoxGeometry(0.46, 0.16, 0.30), darkMat, -0.30, 0.70, 0);
+      add(new T.BoxGeometry(0.30, 0.34, 0.30), bodyMat, -0.34, 0.52, 0);
+      /* fork, handlebar column, bar */
+      add(new T.BoxGeometry(0.09, 0.62, 0.09), steelMat, 0.52, 0.78, 0);
+      add(new T.BoxGeometry(0.07, 0.07, 0.50), steelMat, 0.52, 1.08, 0);
+      add(new T.BoxGeometry(0.14, 0.12, 0.12), darkMat, 0.52, 1.16, 0);
+      ctx.colliders.push({ minX: W * 0.46 - 0.75, maxX: W * 0.46 + 0.75, minZ: D / 2 + 2.85, maxZ: D / 2 + 3.55, tall: 1.2 });
+    }
+    /* A-board near the door */
+    const boardMat = new T.MeshStandardMaterial({ color: 0xf2f0e6, roughness: 0.85, envMapIntensity: 0.1 });
+    const abX = -W * 0.36, abZ = D / 2 + 3.0;
+    for (const [dz, tilt] of [[-0.13, 0.18], [0.13, -0.18]]) {
+      const m = new T.Mesh(new T.BoxGeometry(0.58, 0.86, 0.035), boardMat);
+      m.position.set(abX, 0.52, abZ + dz); m.rotation.x = tilt; group.add(m);
+    }
+    /* two figures on the kerb, clear of the window */
+    const coatMats = [0x2a3a52, 0x7a3a3a].map(c => new T.MeshStandardMaterial({ color: c, roughness: 0.95, envMapIntensity: 0.1 }));
+    const skinMat = new T.MeshStandardMaterial({ color: 0xc9a284, roughness: 0.95, envMapIntensity: 0.1 });
+    [[-W * 0.62, kerb + 0.2, 0.55], [W * 0.20, kerb + 1.5, -0.8]].forEach(([fx, fz, ry], fi) => {
+      const fig = new T.Group();
+      fig.position.set(fx, 0, fz); fig.rotation.y = ry;
+      group.add(fig);
+      const add = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); fig.add(m); };
+      add(new T.BoxGeometry(0.38, 0.98, 0.22), coatMats[fi], 0, 1.02, 0);
+      add(new T.BoxGeometry(0.14, 0.82, 0.16), coatMats[fi], -0.11, 0.42, 0);
+      add(new T.BoxGeometry(0.14, 0.82, 0.16), coatMats[fi], 0.11, 0.42, 0);
+      add(new T.SphereGeometry(0.13, 10, 8), skinMat, 0, 1.64, 0);
+      ctx.colliders.push({ minX: fx - 0.28, maxX: fx + 0.28, minZ: fz - 0.28, maxZ: fz + 0.28, tall: 1.8 });
+    });
+  }
+
+
+  /* a shelf is boards with air between them, not a solid block with goods
+     floating above it: four planks, two end panels, stock standing on planks */
+  const SHELF_H = [0.18, 0.62, 1.06, 1.5];
   for (let s = 0; s < 3; s++) {
     const sx = -3.6 + s * 2.6;
-    boxMesh(ctx, sx, 0.55, -0.6, 1.6, 1.1, 5.0, 0xdfe3e6);
+    for (const py of SHELF_H) {
+      boxMesh(ctx, sx, py, -0.6, 1.6, 0.05, 5.0, 0x9a9ea2, { shadow: false });
+    }
+    /* the ends used to be full 1.6 x 1.5 slabs, so every unit read as a solid
+       grey block from the side. Thin uprights instead: the boards and the air
+       between them are what the aisle shows. */
+    for (const ez of [-3.05, 1.85]) {
+      for (const px of [-0.77, 0.77]) {
+        boxMesh(ctx, sx + px, 0.85, ez, 0.07, 1.5, 0.07, 0x7c8084, { shadow: false });
+      }
+      boxMesh(ctx, sx, 1.56, ez, 1.6, 0.06, 0.07, 0x7c8084, { shadow: false });
+    }
     for (let lvl = 0; lvl < 3; lvl++) {
-      boxMesh(ctx, sx, 0.35 + lvl * 0.42, -0.6, 1.7, 0.06, 5.1, 0xc8ccd0, { shadow: false });
-      for (let i = 0; i < 10; i++) {
-        boxMesh(ctx, sx - 0.6 + (i % 2) * 0.5, 0.48 + lvl * 0.42, -2.6 + Math.floor(i / 2) * 1.0,
-          0.34, 0.26, 0.5, stockColors[(i + lvl + s) % stockColors.length], { shadow: false });
+      /* the box bottom sits exactly on the board top (board is 0.05 thick, so
+         its top is py + 0.025) and every box stays inside the uprights: the old
+         placement left a 5 mm gap and ran the end boxes through the uprights. */
+      for (let i = 0; i < 12; i++) {
+        const row = Math.floor(i / 2), col = i % 2;
+        const hgt = 0.24 + ((i + lvl) % 3) * 0.07;
+        boxMesh(ctx, sx - 0.55 + col * 0.55, SHELF_H[lvl] + 0.025 + hgt / 2,
+          -2.60 + row * 0.82, 0.40, hgt, 0.54,
+          stockColors[(i + lvl + s) % stockColors.length], { shadow: false });
       }
     }
     ctx.colliders.push({ minX: sx - 0.85, maxX: sx + 0.85, minZ: -3.2, maxZ: 2.0, tall: 1.7 });
@@ -12065,7 +12903,7 @@ function buildShopInterior(scene, spec, game) {
 
   /* counter + register + clerk */
   boxMesh(ctx, 3.4, 0.5, 3.0, 3.2, 1.0, 0.9, 0x8a6a4a);
-  boxMesh(ctx, 3.4, 1.03, 3.0, 3.3, 0.08, 1.0, 0x3a3f45);
+  boxMesh(ctx, 3.4, 1.03, 3.0, 3.3, 0.08, 1.0, 0x6f5436);
   const register = boxMesh(ctx, 2.4, 1.28, 3.0, 0.6, 0.4, 0.5, 0x2a2d31);
   boxMesh(ctx, 2.4, 1.5, 2.85, 0.4, 0.16, 0.2, 0x39e0ff, { emissive: 0x39e0ff, emissiveIntensity: 0.8 });
   const clerk = new Character({ lowDetail: true, shirt: 0x2f6fd0, pants: 0x1c1c1e });
@@ -12073,21 +12911,61 @@ function buildShopInterior(scene, spec, game) {
   clerk.root.rotation.y = Math.PI;
   group.add(clerk.root);
 
+  /* the shop's name, painted on a board over the display window, facing in */
+  {
+    const sc = makeCanvas(512, 192);
+    const g2 = sc.x;
+    g2.fillStyle = '#101a24'; g2.fillRect(0, 0, 512, 192);
+    g2.strokeStyle = '#39e0ff'; g2.lineWidth = 6; g2.strokeRect(10, 10, 492, 172);
+    g2.fillStyle = '#ffffff'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
+    g2.font = '900 58px system-ui, Arial, sans-serif';
+    g2.fillText(SHOP_NAME, 256, 74);
+    g2.fillStyle = '#39e0ff'; g2.font = '600 22px system-ui, Arial, sans-serif';
+    g2.fillText('OPEN  ·  ALL DAY', 256, 150);
+    const stex = canvasTexture(sc.c);
+    const boardMat = new T.MeshBasicMaterial({ map: stex, toneMapped: false });
+    /* over the display window, facing into the shop */
+    const board = new T.Mesh(new T.PlaneGeometry(3.4, 1.06), boardMat);
+    board.position.set(W * 0.06, 2.62, D / 2 - TH - 0.06);
+    board.rotation.y = Math.PI;
+    group.add(board);
+    /* and on the back wall, so the name is in shot when you walk in */
+    const board2 = new T.Mesh(new T.PlaneGeometry(3.0, 0.94), boardMat);
+    board2.position.set(-1.6, 2.5, -D / 2 + TH + 0.06);
+    group.add(board2);
+  }
+
+  /* things on the counter: basket, snacks, a bag and the weighing scale */
+  boxMesh(ctx, 4.3, 1.2, 3.0, 0.5, 0.28, 0.4, 0xc8a24a, { shadow: false });
+  boxMesh(ctx, 3.1, 1.14, 2.9, 0.26, 0.16, 0.2, stockColors[0], { shadow: false });
+  boxMesh(ctx, 3.4, 1.14, 2.9, 0.26, 0.16, 0.2, stockColors[2], { shadow: false });
+  boxMesh(ctx, 3.1, 1.3, 2.9, 0.26, 0.16, 0.2, stockColors[4], { shadow: false });
+  boxMesh(ctx, 4.75, 1.3, 3.1, 0.34, 0.44, 0.24, 0xf2f2ee, { shadow: false });
+  boxMesh(ctx, 2.9, 1.14, 3.3, 0.4, 0.12, 0.4, 0x3a3f45, { shadow: false });
+  boxMesh(ctx, 2.9, 1.22, 3.3, 0.3, 0.06, 0.3, 0x9ad8f0, { shadow: false });
+
   /* neon sign inside */
-  const neon = new T.Mesh(new T.PlaneGeometry(4.2, 1.1),
-    new T.MeshBasicMaterial({ color: 0xff5fd2 }));
-  neon.position.set(0, 2.55, -D / 2 + 0.3);
-  group.add(neon);
-  const neonLight = new T.PointLight(0xff5fd2, 3, 9, 2);
-  neonLight.position.set(0, 2.4, -D / 2 + 1.0);
+  /* a neon tube frame around the name board, not a pink slab */
+  const neonMat = new T.MeshBasicMaterial({ color: 0xff5fd2, toneMapped: false });
+  const NBX = -1.6, NBY = 2.5, NBW = 3.2, NBH = 1.08, NBZ = -D / 2 + TH + 0.02;
+  for (const [ox, oy, w, h] of [[0, NBH / 2, NBW, 0.06], [0, -NBH / 2, NBW, 0.06], [-NBW / 2, 0, 0.06, NBH], [NBW / 2, 0, 0.06, NBH]]) {
+    const tube = new T.Mesh(new T.BoxGeometry(w, h, 0.05), neonMat);
+    tube.position.set(NBX + ox, NBY + oy, NBZ + 0.01);
+    group.add(tube);
+  }
+  const neonLight = new T.PointLight(0xff5fd2, 2.6, 8, 2);
+  neonLight.position.set(NBX, NBY, NBZ + 0.8);
   group.add(neonLight);
+  const bounce = new T.PointLight(0xffd9b0, 1.6, 9, 2);
+  bounce.position.set(0, 0.45, 0.5);
+  group.add(bounce);
 
   /* ceiling strip lights */
   for (let i = 0; i < 3; i++) {
-    boxMesh(ctx, -4 + i * 4, H - 0.05, 0.4, 2.6, 0.08, 0.5, 0xffffff,
-      { emissive: 0xffffff, emissiveIntensity: 1.4, shadow: false });
+    boxMesh(ctx, -4 + i * 4, H - 0.05, 0.4, 2.6, 0.08, 0.5, 0xfff0d8,
+      { emissive: 0xffe2b0, emissiveIntensity: 0.55, shadow: false });
   }
-  const lights = [new T.PointLight(0xffffff, 9, 14, 2), new T.PointLight(0xffffff, 7, 14, 2)];
+  const lights = [new T.PointLight(0xffe2b4, 3.6, 12, 2), new T.PointLight(0xffe2b4, 2.9, 12, 2)];
   lights[0].position.set(-2.5, H - 0.4, 1.0);
   lights[1].position.set(2.5, H - 0.4, 1.0);
   group.add(lights[0], lights[1]);
@@ -12138,8 +13016,9 @@ function buildShopInterior(scene, spec, game) {
       drinksAngle = damp(drinksAngle, target, 8, dt);
       drinksPivot.rotation.y = drinksAngle;
       fridgeLight.intensity = drinksOpen ? 3 : 0;
-      neon.material.color.setHSL((game.time * 0.1) % 1, 0.9, 0.6);
-      neonLight.color.copy(neon.material.color);
+      /* the tube frame cycles hue; the point light follows it */
+      neonMat.color.setHSL((game.time * 0.1) % 1, 0.9, 0.6);
+      neonLight.color.copy(neonMat.color);
     },
     isInside(px, pz) {
       return px > bounds.minX && px < bounds.maxX && pz > bounds.minZ && pz < bounds.maxZ;
@@ -13271,6 +14150,9 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
   const api = {
     kind: cfg.kind || 'room',
     doorX, doorZ,
+    /* the world-space door position: doorX/doorZ are local to the room, and a
+       test (or a minimap) needs the spot you actually walk up to */
+    doorWorld: { x: doorWorld.x, z: doorWorld.z },
     label: cfg.label || '',
     group, colliders, dynamicColliders: dyn, interactables, bounds, wallMeshes: ctx.wallMeshes,
     mirror, mirror2: null, flags,
@@ -16009,6 +16891,44 @@ function buildDhaba(scene, spec, game) {
 
     /* ---- string lights across the dining room ---- */
     for (let i = 0; i < 8; i++) R.glow(-6.3 + i * 1.85, 2.9, 2.6, 0.13, 0.13, 0.13, 0xffd166);
+
+    /* ---- things you can do. A dhaba you can walk into but not eat at is a
+       diorama: order a thali at the pass, take a chai at the tandoor, read the
+       board, lie down on the charpai ---- */
+    const passP = R.world(-3.2, -2.9);
+    R.add(new PropAction({
+      x: passP.x, z: passP.z, radius: 2.2,
+      label: () => 'Order a thali  $60',
+      fn: () => {
+        if ((game.player.money || 0) < 60) { game.hud.toast('Not enough money for a thali'); game.audio.blip(180, 0.12, 'square', 0.06); return; }
+        game.player.money -= 60;
+        game.hud.toast('Dal, paneer, two roti - thali on the pass  -$60');
+        game.audio.blip(660, 0.1, 'sine', 0.08);
+      }
+    }));
+    const tandoorP = R.world(-5.9, -4.4);
+    R.add(new PropAction({
+      x: tandoorP.x, z: tandoorP.z, radius: 2.0,
+      label: () => 'Take a chai  $15',
+      fn: () => {
+        if ((game.player.money || 0) < 15) { game.hud.toast('No change for chai'); game.audio.blip(180, 0.1, 'square', 0.05); return; }
+        game.player.money -= 15;
+        game.hud.toast('Hot chai, straight off the tandoor  -$15');
+        game.audio.blip(520, 0.1, 'sine', 0.07);
+      }
+    }));
+    const menuP2 = R.world(1.9, -2.9);
+    R.add(new PropAction({
+      x: menuP2.x, z: menuP2.z, radius: 2.0,
+      label: () => 'Read the menu board',
+      fn: () => { game.hud.toast('Dal tadka 90, paneer butter 140, tandoori roti 12, chai 15'); game.audio.blip(420, 0.08, 'sine', 0.05); }
+    }));
+    const charpaiP = R.world(-6.6, 0.6);
+    R.add(new PropAction({
+      x: charpaiP.x, z: charpaiP.z, radius: 1.9,
+      label: () => 'Stretch out on the charpai',
+      fn: () => { game.hud.toast('You lie back on the charpai for a minute'); game.audio.blip(300, 0.12, 'sine', 0.05); }
+    }));
   });
 }
 
@@ -16031,8 +16951,180 @@ EXTRA_INTERIORS.cafe = { label: 'Cafe', w: 14.6, d: 12.0, build: buildCafe, kind
   views: { in: { p: [-6.6, 1.65, 4.8], t: [1.0, 1.15, -1.8] }, in2: { p: [5.6, 1.65, -2.6], t: [-3.4, 1.15, 1.4] } } };
 
 /* kinds still to be placed in the city, in the order they should appear */
-const INTERIOR_QUEUE = ['penthouse', 'garage', 'dhaba', 'police', 'office', 'restaurant', 'gym',
+const INTERIOR_QUEUE = ['penthouse', 'garage', 'boutique', 'dhaba', 'police', 'office', 'restaurant', 'gym',
   'store', 'cafe', 'classroom', 'salon', 'clinic', 'apartment'];
+
+
+/* ---- Boutique: clothes racks, a fitting mirror and a barber chair ----
+   Everything you buy here is worn the moment you pay for it, and it rides in
+   the save's `look` block so a reload puts the same clothes back on. */
+const OUTFITS = [
+  { name: 'Street grey',   shirt: 0x9aa3ab, pants: 0x2f3338, shoes: 0xf2f2ee, price: 0 },
+  { name: 'Neon cyan',     shirt: 0x39e0ff, pants: 0x14181e, shoes: 0xf2f2ee, price: 180 },
+  { name: 'Midnight suit', shirt: 0x1d2530, pants: 0x1d2530, shoes: 0x101216, price: 420 },
+  { name: 'Desert tan',    shirt: 0xd9c48a, pants: 0x6b4a2f, shoes: 0x3a2a20, price: 260 },
+  { name: 'Blood red',     shirt: 0xb8402f, pants: 0x24262a, shoes: 0x101216, price: 340 },
+  { name: 'Mint runner',   shirt: 0x8fe0c0, pants: 0x2a4a5e, shoes: 0xf2f2ee, price: 300 },
+  { name: 'All black',     shirt: 0x14161a, pants: 0x14161a, shoes: 0x0c0d10, price: 500 },
+  { name: 'Gold hour',     shirt: 0xf0c94a, pants: 0x1d2530, shoes: 0x6b4a2f, price: 760 }
+];
+/* style indexes match HAIR_STYLES in 20_character.js (0-4) */
+const HAIRCUTS = [
+  { name: 'Crop', style: 0, price: 80 }, { name: 'Fade', style: 1, price: 140 },
+  { name: 'Long', style: 2, price: 180 }, { name: 'Afro', style: 3, price: 160 },
+  { name: 'Top knot', style: 4, price: 200 }
+];
+
+function buildBoutique(scene, spec, game) {
+  return makeRoom(scene, spec, game, {
+    kind: 'boutique', label: 'Boutique',
+    w: 13.6, d: 12.0, h: 3.2,
+    wall: 0x4a4f5c, floor: 0x6e6a66, floorRough: 0.9, ceiling: 0xeceae6, fillBase: 48,
+    floorTex: 'wood', floorTile: 2.0, floorTint: 0x6b4a2f,
+    roof: 0x24282c, parapet: 0x2a2d31, cornice: 0x2a2d31,
+    doorX: -4.0, doorW: 1.3, doorH: 2.3, doorColor: 0x1a1c20, doorFrame: 0x14161a, doorGlass: true,
+    sign: { text: 'THREAD & CO', bg: '#101820', fg: '#39e0ff', w: 3.4, sub: 'FITS  ·  FADES  ·  FRESH' },
+    awning: 0x2f6f8f,
+    windows: [{ side: 'front', at: 1.4, w: 3.0, h: 1.5, y: 0.9 }],
+    fixtures: [[-3.0, 2.6, 1.0, 1.0], [2.6, 2.6, 1.0, 1.0], [-3.0, -2.6, 1.0, 1.0], [2.6, -2.6, 1.0, 1.0]],
+    lights: [[-2.6, 2.4, 40, 15], [2.6, 2.4, 40, 15], [0.0, -2.4, 26, 15], [0.0, 4.6, 40, 16], [4.6, 2.2, 34, 14]],
+    lightColor: 0xfff2e0,
+    floorAccents: [{ x: 0.6, z: 0.4, w: 5.6, d: 4.6, color: 0x4e4a46, rough: 0.92, tex: true }]
+  }, (R) => {
+    /* three rails along the left wall. A rack has to read as clothes, not as
+       coloured slabs: each garment hangs off its own hook, has shoulders, a
+       body and sleeves, and stands out from the wall so it casts a shadow. */
+    for (let r = 0; r < 3; r++) {
+      const rz = -2.9 + r * 2.9;
+      R.mbox(-5.45, 1.78, rz, 0.06, 0.06, 2.5);                    /* rail */
+      R.mbox(-5.45, 0.9, rz - 1.25, 0.06, 1.8, 0.06);              /* uprights */
+      R.mbox(-5.45, 0.9, rz + 1.25, 0.06, 1.8, 0.06);
+      R.box(-5.35, 0.06, rz, 0.7, 0.08, 2.5, 0x6b4a2f);            /* shelf under */
+      R.box(-5.35, 0.36, rz, 0.55, 0.5, 2.4, 0x4a3a30);            /* shelf box */
+      for (let i = 0; i < 8; i++) {
+        const o = OUTFITS[(r * 8 + i) % OUTFITS.length];
+        const hz = rz - 1.05 + i * 0.3;
+        const x = -5.28;                                            /* clear of the wall */
+        R.cyl(x, 1.72, hz, 0.012, 0.1, 0xb9c3c8, 6);                /* hook */
+        R.box(x, 1.62, hz, 0.02, 0.06, 0.26, 0xb9c3c8);             /* hanger bar */
+        R.box(x, 1.5, hz, 0.08, 0.1, 0.42, o.shirt);                /* shoulders */
+        R.box(x, 1.16, hz, 0.09, 0.58, 0.34, o.shirt);              /* body */
+        R.box(x - 0.06, 1.2, hz, 0.02, 0.4, 0.06, o.shirt);         /* sleeve */
+        R.box(x + 0.06, 1.2, hz, 0.02, 0.4, 0.06, o.shirt);
+        if (i % 3 === 0) R.box(x, 0.62, hz, 0.07, 0.7, 0.3, o.pants); /* trousers below */
+      }
+    }
+    /* a display table of folded stacks and shoes under the window wall */
+    R.box(4.2, 0.44, 5.0, 3.6, 0.88, 0.9, 0x3a3a40);
+    R.box(4.2, 0.9, 5.0, 3.7, 0.05, 1.0, 0xb9c3c8);
+    for (let i = 0; i < 5; i++) {
+      const o = OUTFITS[i + 1];
+      for (let k = 0; k < 3; k++) R.box(2.7 + i * 0.72, 0.96 + k * 0.07, 4.8, 0.5, 0.06, 0.34, o.pants);
+      R.box(2.7 + i * 0.72, 1.02, 5.2, 0.3, 0.12, 0.18, o.shoes);
+      R.box(2.7 + i * 0.72, 1.08, 5.2, 0.26, 0.05, 0.16, o.shirt);
+    }
+    /* wall posters over the table */
+    R.board(ipBoardTexture(['#THREAD & CO', 'New season', '', 'Denim   1200', 'Linen    900', 'Tees      450'],
+      '#0d1418', '#39e0ff', {}), 4.2, 1.95, 5.85, 1.5, 1.05, Math.PI);
+    R.board(ipBoardTexture(['FIT GUIDE', 'S  M  L  XL', '', 'Alterations', 'in 20 min'],
+      '#141018', '#ff9ecb', {}), 1.6, 1.95, 5.85, 1.1, 0.85, Math.PI);
+
+    /* fitting mirror: a lit frame and a mat you stand on */
+    R.box(0.6, 1.5, -5.4, 1.5, 2.2, 0.06, 0x2a2d31);
+    R.glow(0.6, 1.5, -5.36, 1.28, 2.0, 0.03, 0xbfe8ff);
+    R.box(0.6, 0.02, -4.9, 1.7, 0.04, 0.9, 0x2a2a2e);
+
+    /* barber chair in the corner, with a trolley */
+    pBarberChair(R, 3.6, -2.4, -Math.PI / 2, 0x7a5a46);
+    R.box(3.8, 0.02, -2.4, 1.5, 0.02, 1.5, 0x2a2a2e);
+    R.mbox(3.1, 0.78, -3.5, 0.5, 0.05, 0.4);
+    R.cyl(3.05, 0.81, -3.42, 0.03, 0.12, 0x39e0ff, 6);
+
+    /* counter by the door: till, card machine, a stack of bags and a mirror */
+    R.box(-3.4, 0.52, 4.2, 1.9, 1.04, 0.7, 0x2f3338);
+    R.box(-3.4, 1.06, 4.2, 2.0, 0.06, 0.78, 0xb9c3c8);
+    R.box(-2.9, 1.16, 4.2, 0.34, 0.14, 0.28, 0x1a1c20);
+    R.box(-2.86, 1.24, 4.2, 0.2, 0.03, 0.16, 0x39e0ff);
+    R.box(-3.6, 1.12, 4.1, 0.18, 0.08, 0.12, 0x24262a);            /* card machine */
+    for (let i = 0; i < 4; i++) R.box(-4.1, 1.12 + i * 0.03, 4.35, 0.34, 0.02, 0.24, 0xf2f2ee);  /* bags */
+    R.box(-4.1, 1.3, 4.35, 0.1, 0.3, 0.04, 0x14161a);
+    /* tall mirror on the right wall so the shop has depth on that side too */
+    R.mbox(6.3, 1.5, -0.4, 0.08, 2.2, 1.3);
+    R.glow(6.24, 1.5, -0.4, 0.03, 2.0, 1.1, 0xbfe8ff);
+    for (const sz of [-3.9, -2.9]) { R.mbox(sz, 2.5, 4.2, 0.1, 0.26, 0.1); R.glow(sz, 2.42, 4.2, 0.14, 0.16, 0.3, 0xffd9a8); }
+    pPlant(R, -6.0, 4.6, 1.0);
+
+    /* ---- the till: try on and buy an outfit ---- */
+    let pick = 0;
+    const tillP = R.world(-3.4, 3.2);
+    R.add(new PropAction({
+      x: tillP.x, z: tillP.z, radius: 2.0,
+      label: () => {
+        const o = OUTFITS[pick];
+        return o.price ? `Buy the ${o.name} outfit  $${o.price}` : `Wear the ${o.name} outfit  free`;
+      },
+      fn: () => {
+        const o = OUTFITS[pick], ch = game.character, p = game.player;
+        if (!ch) return;
+        const worn = ch.colors.shirt === o.shirt && ch.colors.pants === o.pants;
+        if (worn) { game.hud.toast(`You are already wearing the ${o.name}`); return; }
+        if (p.money < o.price) {
+          game.audio.blip(220, 0.16, 'sawtooth', 0.06);
+          game.hud.toast(`Not enough cash - the ${o.name} costs $${o.price}, you have $${Math.round(p.money)}`);
+          return;
+        }
+        p.money -= o.price;
+        ch.setColor('shirt', o.shirt);
+        ch.setColor('pants', o.pants);
+        ch.setColor('shoes', o.shoes);
+        if (ch.refreshBake) ch.refreshBake();
+        game.audio.blip(880, 0.1, 'sine', 0.12);
+        game.hud.toast(o.price ? `Bought the ${o.name}  -$${o.price}` : `Wearing the ${o.name}`);
+        if (game.save) game.save.save();
+      }
+    }));
+    const nextP = R.world(-5.0, 3.6);
+    R.add(new PropAction({
+      x: nextP.x, z: nextP.z, radius: 1.8, label: 'Next outfit on the rail',
+      fn: () => {
+        pick = (pick + 1) % OUTFITS.length;
+        game.audio.blip(520, 0.07, 'triangle', 0.06);
+        game.hud.toast(`On the rail: ${OUTFITS[pick].name}  $${OUTFITS[pick].price}`);
+      }
+    }));
+
+    /* ---- the chair: a haircut, one price, done ---- */
+    let cut = 1;
+    const chairP = R.world(3.6, -1.0);
+    R.add(new PropAction({
+      x: chairP.x, z: chairP.z, radius: 1.9,
+      label: () => `Haircut: ${HAIRCUTS[cut].name}  $${HAIRCUTS[cut].price}`,
+      fn: () => {
+        const h = HAIRCUTS[cut], ch = game.character, p = game.player;
+        if (!ch) return;
+        if (p.money < h.price) {
+          game.audio.blip(220, 0.16, 'sawtooth', 0.06);
+          game.hud.toast(`Not enough cash - the ${h.name} costs $${h.price}`);
+          return;
+        }
+        p.money -= h.price;
+        ch.setHair(h.style);
+        game.audio.blip(660, 0.08, 'square', 0.09);
+        game.hud.toast(`${h.name} done  -$${h.price}`);
+        if (game.save) game.save.save();
+      }
+    }));
+    const cutP = R.world(3.6, 0.2);
+    R.add(new PropAction({
+      x: cutP.x, z: cutP.z, radius: 1.6, label: 'Next style in the book',
+      fn: () => {
+        cut = (cut + 1) % HAIRCUTS.length;
+        game.audio.blip(520, 0.07, 'triangle', 0.06);
+        game.hud.toast(`Next up: ${HAIRCUTS[cut].name}  $${HAIRCUTS[cut].price}`);
+      }
+    }));
+  });
+}
 
 EXTRA_INTERIORS.dhaba = { label: 'Roadside dhaba', w: 14.6, d: 12.4, build: buildDhaba, kind: 'shop',
   views: { in: { p: [-6.0, 1.62, 5.2], t: [2.4, 1.15, -2.6] }, in2: { p: [4.6, 1.62, 4.6], t: [-4.0, 1.1, -1.0] } } };
@@ -16046,6 +17138,8 @@ EXTRA_INTERIORS.classroom = { label: 'Classroom', w: 14.2, d: 12.2, build: build
   views: { in: { p: [-4.6, 1.6, 5.2], t: [1.0, 1.15, -3.0] }, in2: { p: [4.0, 1.6, 4.6], t: [-2.0, 1.2, -2.0] } } };
 EXTRA_INTERIORS.police = { label: 'Police station', w: 15.2, d: 13.0, build: buildPolice, kind: 'shop',
   views: { in: { p: [-6.2, 1.7, 5.4], t: [2.0, 1.2, -1.4] }, in2: { p: [4.4, 1.7, -0.2], t: [3.0, 1.2, -4.6] } } };
+EXTRA_INTERIORS.boutique = { label: 'Boutique', w: 13.6, d: 12.0, build: buildBoutique, kind: 'shop',
+  views: { in: { p: [-6.0, 1.62, 4.6], t: [2.0, 1.15, -1.6] }, in2: { p: [3.4, 1.62, 4.2], t: [-3.0, 1.2, -2.4] } } };
 EXTRA_INTERIORS.salon = { label: 'Salon', w: 13.2, d: 11.5, build: buildSalon, kind: 'shop',
   views: { in: { p: [-5.4, 1.6, 4.4], t: [3.6, 1.2, -1.0] }, in2: { p: [3.6, 1.6, 3.8], t: [5.4, 1.4, 0.6] } } };
 
@@ -16143,6 +17237,10 @@ class WeatherSystem {
     this.haze = 0;
     this.thunderIn = 4 + Math.random() * 8;
     this.flash = 0;
+    this.restrike = 0;
+    this.flashCol = new T.Color(0xdfeaf4);
+    this.flashHor = new T.Color(0xe6eef6);
+    this.flashZen = new T.Color(0x9fb8cc);
     this.lastAudio = -1;
     this.audioClock = 0;
     this.baseFog = game.sky && game.sky.fog ? game.sky.fog.density : 0.0028;
@@ -16183,6 +17281,51 @@ class WeatherSystem {
     this.rainGroup = new T.Group();
     this.rainGroup.add(this.rainMesh);
     this.scene.add(this.rainGroup);
+    this.buildBolt();
+  }
+
+  /* ---------- the bolt ----------
+     One jagged polyline in the sky, moved to a new bearing on every strike.
+     It is a line, not a mesh: cheap, and against a dark sky it reads as
+     lightning without a shader. */
+  buildBolt() {
+    const SEG = 22;
+    const pos = new Float32Array(SEG * 6);
+    let px = 0, py = 132;
+    for (let i = 0; i < SEG; i++) {
+      const t = (i + 1) / SEG;
+      const nx = px + (Math.random() - 0.5) * 9.0;
+      const ny = py - 5.4 - Math.random() * 1.8;
+      const nz = (Math.random() - 0.5) * 3.0;
+      pos[i * 6 + 0] = px; pos[i * 6 + 1] = py; pos[i * 6 + 2] = 0;
+      pos[i * 6 + 3] = nx; pos[i * 6 + 4] = ny; pos[i * 6 + 5] = nz;
+      px = nx; py = ny;
+    }
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+    const mat = new T.LineBasicMaterial({
+      color: 0xf2f7ff, transparent: true, opacity: 1, depthWrite: false, fog: false
+    });
+    this.bolt = new T.LineSegments(geo, mat);
+    this.bolt.frustumCulled = false;
+    this.bolt.visible = false;
+    this.boltGroup = new T.Group();
+    this.boltGroup.add(this.bolt);
+    this.scene.add(this.boltGroup);
+  }
+
+  /* a strike: flash, a second smaller pulse, a fresh bearing for the bolt */
+  strike() {
+    this.flash = 1;
+    this.restrike = 0.10;
+    const a = Math.random() * Math.PI * 2;
+    const p = (this.game && this.game.player && this.game.player.pos) || { x: 0, z: 0 };
+    const d = 130 + Math.random() * 90;
+    if (this.boltGroup) {
+      this.boltGroup.position.set(p.x + Math.sin(a) * d, 0, p.z + Math.cos(a) * d);
+      this.boltGroup.rotation.y = -a;
+    }
+    return a;
   }
 
   /* the harness and the player can both ask for a phase by name */
@@ -16219,6 +17362,10 @@ class WeatherSystem {
 
     const px = o.x || 0, pz = o.z || 0;
     this.rainGroup.position.set(px, 0, pz);
+    /* puddles and the lamp reflections on them follow the wetness */
+    if (this.game && this.game.city && this.game.city.setWet) {
+      this.game.city.setWet(this.wet, this.game.sky ? this.game.sky.night : 0);
+    }
 
     /* streaks fall, drift with the wind, and wrap around the player */
     const on = this.rain > 0.02;
@@ -16272,9 +17419,29 @@ class WeatherSystem {
       sky.fog.color.copy(c);
     }
     if (sky && sky.sun) sky.sun.intensity *= 1 - 0.55 * this.wet - 0.30 * this.haze;
+    /* lightning: the sky itself brightens, not just the sun - a sun already
+       dimmed by wet weather barely shows a boost, and at night the sun is
+       below the horizon so only ambient and the sky shader can flash. */
+    if (this.restrike > 0) {
+      this.restrike -= dt;
+      if (this.restrike <= 0) this.flash = Math.max(this.flash, 0.55);
+    }
     if (this.flash > 0) {
       this.flash = Math.max(0, this.flash - dt * 2.6);
-      if (sky && sky.sun) sky.sun.intensity += this.flash * 1.4;
+      const f = this.flash;
+      if (sky && sky.sun) sky.sun.intensity += f * 2.2;
+      if (sky && sky.hemi) sky.hemi.intensity += f * 1.5;
+      if (sky && sky.amb) sky.amb.intensity += f * 1.1;
+      if (sky && sky.fog) sky.fog.color.lerp(this.flashCol, f * 0.55);
+      const u = sky && sky.uniforms;
+      if (u && u.uHorizon && u.uHorizon.value) u.uHorizon.value.lerp(this.flashHor, f * 0.70);
+      if (u && u.uZenith && u.uZenith.value) u.uZenith.value.lerp(this.flashZen, f * 0.50);
+      if (this.bolt) {
+        this.bolt.visible = true;
+        this.bolt.material.opacity = Math.min(1, f * 1.7);
+      }
+    } else if (this.bolt && this.bolt.visible) {
+      this.bolt.visible = false;
     }
 
     /* wet asphalt: darker and a little shiny */
@@ -16290,7 +17457,7 @@ class WeatherSystem {
       this.thunderIn -= dt;
       if (this.thunderIn <= 0) {
         this.thunderIn = 6 + Math.random() * 13;
-        this.flash = 1;
+        this.strike();
         if (this.game.audio && this.game.audio.thunder) this.game.audio.thunder();
       }
     }
@@ -16791,10 +17958,27 @@ class SkySystem {
        feeds this.indoor from the room the player is standing in. */
     if (this.indoor === undefined) this.indoor = 0;
     this.sun.intensity = s.sunI * (1 - 0.94 * this.indoor);
-    this.hemi.intensity = (s.amb * 0.9 + this.night * 0.18) * (1 - 0.45 * this.indoor);
+    /* with the probe gone the warm hemisphere is the room's fill, so indoors it
+       goes up instead of down: same light every surface, no blue. */
+    this.hemi.intensity = (s.amb * 0.9 + this.night * 0.18) * (1 + 1.15 * this.indoor);
     this.hemi.color.copy(s.hor).lerp(new T.Color(0xffffff), 0.5);
+    if (this.indoor > 0.01) this.hemi.color.lerp(new T.Color(0xffd9b0), Math.min(1, 0.95 * this.indoor));
     this.hemi.groundColor.setHex(this.night > 0.5 ? 0x2a2438 : 0x4a4238);
-    this.amb.intensity = 0.16 + s.amb * 0.30 + this.night * 0.16;
+    /* flat ambient is what washed every room out: it lit the floor and the
+       shelves to the same value as the street. Indoors it drops by half and the
+       room is carried by its own lamps. */
+    this.amb.intensity = (0.16 + s.amb * 0.30 + this.night * 0.16) * (1 + 0.45 * this.indoor);
+    /* the sky IBL probe is literally a blue-sky environment, and it was the
+       room's main light: that is what painted the shop floor and shelves blue.
+       scene.environmentIntensity is a no-op on this three build (measured: 0
+       changed nothing, null changed everything), so the probe itself is pulled
+       while the player is indoors and put back on the way out. */
+    if (this.hemi && this.hemi.parent) {
+      const sc = this.hemi.parent;
+      if (this.indoor > 0.5) {
+        if (sc.environment) { this._heldEnv = sc.environment; sc.environment = null; }
+      } else if (this._heldEnv) { sc.environment = this._heldEnv; this._heldEnv = null; }
+    }
     this.fog.color.copy(s.fog);
     this.fog.density = lerp(0.0024, 0.0032, this.night);
 
@@ -16838,6 +18022,7 @@ const PED_WHO = [
   { name: 'Vikram', job: 'delivery boy', home: 'app ke address pe', worry: 'Teen order late hain, phone baj raha hai.' },
   { name: 'Asha', job: 'painter', home: 'yahan kaam pe aayi hoon', worry: 'Deewar ka rang do baar karna padega, dhoop se ud raha hai.' }
 ];
+const PED_BUILD = ['slim', 'average', 'stocky', 'female', 'female', 'female'];  /* ~half the crowd are women */
 
 /* ============================================================
    Traffic: lane-following AI cars that obey the signals, plus
@@ -16861,13 +18046,19 @@ class TrafficSystem {
   }
 
   /* block centres within `r` of a point, for spawning a crowd around the player */
+  /* blocks whose CENTRE is within r on x and on z. The old version compared ONE
+     coordinate against both axes (|b - x| and |b - z|), which almost never matched,
+     so it silently fell back to every block in the city: the crowd spread over the
+     whole map and the street the player stood on was empty. */
   blocksNear(x, z, r = 110) {
     const S = CITY;
     const out = [];
-    for (const b of S.blockCenters) {
-      if (Math.abs(b - x) <= r && Math.abs(b - z) <= r) out.push(b);
+    for (const bx of S.blockCenters) for (const bz of S.blockCenters) {
+      if (Math.abs(bx - x) <= r && Math.abs(bz - z) <= r) out.push({ bx, bz });
     }
-    return out.length >= 4 ? out : S.blockCenters;
+    if (out.length >= 4) return out;
+    if (r < 400) return this.blocksNear(x, z, r + 40);
+    return out;
   }
 
   signalState(axis) {
@@ -16877,8 +18068,24 @@ class TrafficSystem {
     return p === 2 ? 'green' : p === 3 ? 'amber' : 'red';
   }
 
+  /* what a city street is made of: saloons, taxis, vans and SUVs, a few
+     pickups, the odd truck. Sports cars used to be 1 in 11 - every street read
+     like a car meet instead of traffic. */
+  pickTrafficType() {
+    const r = Math.random();
+    if (r < 0.34) return 'sedan';
+    if (r < 0.50) return 'taxi';
+    if (r < 0.66) return 'suv';
+    if (r < 0.78) return 'van';
+    if (r < 0.86) return 'pickup';
+    if (r < 0.92) return 'truck';
+    if (r < 0.95) return 'bus';
+    if (r < 0.97) return 'sports';
+    return 'executive';
+  }
+
   spawnCar(type, x, z, yaw) {
-    const v = new Vehicle(type || pick(CAR_TYPES).id, undefined, true);
+    const v = new Vehicle(type || this.pickTrafficType(), undefined, true);
     v.aiDriver = true;
     v.reset(x, z, yaw);
     v.mesh.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
@@ -16906,7 +18113,9 @@ class TrafficSystem {
       if (!best) return 0;
       for (let i = 0; i < n; i++) {
         const v = this.spawnCar(undefined, 0, 0, 0);
-        this.placeOnLane(v, 'z', 1, best.x, best.z - 16 - i * 7.4);
+        let at = best.z - 16 - i * 7.4;
+        for (let k = 0; k < 4 && this.onRampFootprint(best.x + (1 > 0 ? 3.2 : 0), at); k++) at -= 9;
+        this.placeOnLane(v, 'z', 1, best.x, at);
         v.ai.speed = 0;
         v.setHeadlights(true);
       }
@@ -16922,6 +18131,20 @@ class TrafficSystem {
     else v.reset(along, roadCoord - lane * dir, dir > 0 ? Math.PI / 2 : -Math.PI / 2);
   }
 
+  /* is this point on a ramp? Traffic must not be spawned or queued on the
+     wedge: a car standing on a ramp has the chevron band poking out of its
+     side, which is exactly what a still frame showed. */
+  onRampFootprint(x, z, pad = 1.6) {
+    const rs = (window.RAMPS && window.RAMPS.ramps) || [];
+    for (const r of rs) {
+      const dx = x - r.x, dz = z - r.z;
+      const c = Math.cos(-r.yaw), s = Math.sin(-r.yaw);
+      const lx = dx * c - dz * s, lz = dx * s + dz * c;
+      if (Math.abs(lz) < r.len / 2 + pad && Math.abs(lx) < r.wid / 2 + pad) return true;
+    }
+    return false;
+  }
+
   init(count = 22, pedCount = 34) {
     const S = CITY;
     const roads = S.roadCenters;
@@ -16935,6 +18158,8 @@ class TrafficSystem {
       const along = pick(Math.random() < 0.72 && nearRoads.length ? nearRoads : roads) + rand(-20, 20);
       const v = this.spawnCar(undefined, 0, 0, 0);
       this.placeOnLane(v, axis, dir, road, along);
+      /* step off the ramp if we landed on one */
+      for (let k = 0; k < 4 && this.onRampFootprint(v.pos.x, v.pos.z); k++) this.placeOnLane(v, axis, dir, road, along + (k + 1) * 9);
       v.setHeadlights(true);
     }
     this.seedQueue(6);
@@ -16950,16 +18175,22 @@ class TrafficSystem {
         shirt: PED_SHIRT[Math.floor(Math.random() * PED_SHIRT.length)],
         pants: PED_PANTS[Math.floor(Math.random() * PED_PANTS.length)],
         hair: PED_HAIR[Math.floor(Math.random() * PED_HAIR.length)],
-        hairStyle: Math.floor(Math.random() * 5)
+        hairStyle: Math.floor(Math.random() * 5),
+        buildType: PED_BUILD[Math.floor(Math.random() * PED_BUILD.length)]
       });
-      const hScale = 0.92 + Math.random() * 0.18;          /* 1.55 m - 1.90 m people */
+      const hScale = ch.buildType === 'female' ? 0.92 + Math.random() * 0.12   /* 1.55 m - 1.75 m */
+                                               : 0.94 + Math.random() * 0.12;  /* 1.58 m - 1.78 m */
       const wScale = 0.90 + Math.random() * 0.22;
       ch.root.scale.set(wScale, hScale, wScale);
       /* the crowd used to be scattered over every block in the city, which is
          why the street you stand on had nobody on it. Pick a block near the
          player instead, so the pavement around them is populated. */
-      const near = this.nearBlocks || (this.nearBlocks = this.blocksNear(this.anchorX ?? 2, this.anchorZ ?? 47, 62));
-      const bx = pick(near), bz = pick(near);
+      /* 62 m picked blocks whose sidewalk line sits ~90 m from the player (block
+         centre + the 28.5 m walking line), so the nearest person in view was 91 m
+         away and the street still looked empty. 34 m keeps the crowd on the blocks
+         the player can actually see. */
+      const near = this.nearBlocks || (this.nearBlocks = this.blocksNear(this.anchorX ?? 2, this.anchorZ ?? 47, 34));
+      const blk = pick(near), bx = blk.bx, bz = blk.bz;
       /* the sidewalk band sits INSIDE the block edge (block half = 31, road
          starts at 31), so the walking line is 28.5 m out, not 33.5: the old
          value put every pedestrian in the roadway */
@@ -17029,7 +18260,8 @@ class TrafficSystem {
             shirt: PED_SHIRT[Math.floor(Math.random() * PED_SHIRT.length)],
             pants: PED_PANTS[Math.floor(Math.random() * PED_PANTS.length)],
             hair: PED_HAIR[Math.floor(Math.random() * PED_HAIR.length)],
-            hairStyle: Math.floor(Math.random() * 5)
+            hairStyle: Math.floor(Math.random() * 5),
+        buildType: PED_BUILD[Math.floor(Math.random() * PED_BUILD.length)]
           });
           const hs = 0.92 + Math.random() * 0.18;
           ch.root.scale.set(0.92 + Math.random() * 0.2, hs, 0.92 + Math.random() * 0.2);
@@ -17072,6 +18304,72 @@ class TrafficSystem {
   }
 
   /* stop every walking pedestrian within r metres for sec seconds; returns how many were startled */
+  /* a gunshot: everyone within r runs away from the noise for a few seconds */
+  /* a car hit: the pedestrian goes down, slides, then gets up and runs. Before
+     this the hit just set p.hidden and the person vanished mid-street. */
+  knockPed(p, dirX, dirZ, speed) {
+    if (!p || !p.ch || !p.ch.root) return false;
+    const at = this.pedPos(p);
+    p.hidden = false;
+    p.ch.root.visible = true;
+    p.down = true;
+    p.fleeT = 0;
+    p.stand = null;
+    p.reviveAt = 0;
+    p.kx = at.x; p.kz = at.z;
+    const sp = Math.min(10, 2 + (speed || 8) * 0.6);
+    const dl = Math.hypot(dirX || 0, dirZ || 0) || 1;
+    p.knockDirX = (dirX || 0) / dl; p.knockDirZ = (dirZ || 0) / dl;
+    p.knockVX = p.knockDirX * sp; p.knockVZ = p.knockDirZ * sp;
+    p.knockYaw = Math.atan2(p.knockDirX, p.knockDirZ);
+    p.knockSpin = (Math.random() < 0.5 ? -1 : 1) * (0.8 + Math.random() * 0.8);
+    p.knockT = 1.1;
+    return true;
+  }
+
+  scarePeds(x, z, r = 30, sec = 5) {
+    let n = 0;
+    for (const p of this.peds) {
+      /* hidden means culled by distance, not gone: a shot still scares them,
+         and they are already running when they come back into view */
+      if (!p.ch) continue;
+      const q = this.pedPos(p);
+      const d = Math.hypot(q.x - x, q.z - z);
+      if (d > r) continue;
+      p.fx = q.x; p.fz = q.z;
+      p.fleeFrom = { x, z };
+      p.fleeT = sec * (0.7 + Math.random() * 0.6);
+      p.fleeSpeed = 3.9 + Math.random() * 1.5;
+      p.idleTimer = 0;
+      n++;
+    }
+    return n;
+  }
+
+  /* a horn: people in front of the car step out of its path sideways */
+  dodgeHorn(x, z, yaw, r = 15) {
+    let n = 0;
+    const perpX = Math.cos(yaw), perpZ = -Math.sin(yaw);
+    for (const p of this.peds) {
+      if (p.hidden || !p.ch) continue;
+      const q = this.pedPos(p);
+      const dx = q.x - x, dz = q.z - z;
+      const d = Math.hypot(dx, dz);
+      if (d > r) continue;
+      /* only the ones the car is actually pointed at */
+      const ahead = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+      if (ahead < 0) continue;
+      const side = (dx * perpX + dz * perpZ) >= 0 ? 1 : -1;
+      p.fx = q.x; p.fz = q.z;
+      p.fleeFrom = { x: q.x - perpX * side * 7, z: q.z - perpZ * side * 7 };
+      p.fleeT = 1.0 + Math.random() * 0.5;
+      p.fleeSpeed = 3.2;
+      p.idleTimer = 0;
+      n++;
+    }
+    return n;
+  }
+
   startle(x, z, r, sec) {
     let n = 0;
     for (const p of this.peds) {
@@ -17098,6 +18396,9 @@ class TrafficSystem {
   }
 
   pedPos(ped) {
+    /* a panicking pedestrian is not on the walking path any more: their own
+       position is the truth until they settle */
+    if (ped.fx !== undefined) return { x: ped.fx, z: ped.fz, yaw: ped.fyaw || 0 };
     const t = ped.t, half = CITY.BLOCK / 2 - CITY.SIDEWALK * 0.5;
     /* segment length must be the walking line's side (2 * 28.5 = 57), not the
        block edge: with the old value every pedestrian ran up to 10 m past the
@@ -17161,10 +18462,58 @@ class TrafficSystem {
 
     /* pedestrians */
     for (const p of this.peds) {
-      if (p.hidden) continue;
+      /* a culled pedestrian stays put, unless it is running from something: a
+         shot off screen still has to move people, or they arrive frozen */
+      if (p.hidden && !(p.fleeT > 0) && !p.down) continue;
       p.idleTimer -= dt;
       let moving = 0, pos;
-      if (p.cross) {
+      if (p.down) {
+        /* knocked down by a car: slide, lie flat for a moment, get up and run */
+        p.knockT -= dt;
+        p.kx += p.knockVX * dt;
+        p.kz += p.knockVZ * dt;
+        p.knockVX *= 0.90;
+        p.knockVZ *= 0.90;
+        pos = { x: p.kx, z: p.kz, yaw: p.knockYaw || 0 };
+        if (p.ch && p.ch.root) {
+          p.ch.root.position.set(p.kx, 0.18, p.kz);
+          p.ch.root.rotation.y = pos.yaw;
+          /* 0 = on their feet, 1 = flat on their back */
+          const lie = p.knockT > 0 ? Math.min(1, (1.1 - p.knockT) / 0.22)
+                                   : Math.max(0, (p.knockT + 0.55) / 0.55);
+          p.ch.root.rotation.x = -1.35 * lie;
+          p.ch.root.rotation.z = (p.knockSpin || 0) * 0.35 * lie;
+        }
+        if (p.knockT <= -0.55) {
+          p.down = false;
+          if (p.ch && p.ch.root) { p.ch.root.rotation.x = 0; p.ch.root.rotation.z = 0; }
+          p.fx = p.kx; p.fz = p.kz;
+          p.fleeFrom = { x: p.kx - (p.knockDirX || 0) * 4, z: p.kz - (p.knockDirZ || 0) * 4 };
+          p.fleeT = 3.5 + Math.random() * 2;
+          p.fleeSpeed = 4.2 + Math.random();
+        }
+      } else if (p.fleeT > 0) {
+        /* panic: run straight away from whatever scared them, then settle where
+           they stopped instead of snapping back to the pavement path */
+        p.fleeT -= dt;
+        let dx = p.fx - p.fleeFrom.x, dz = p.fz - p.fleeFrom.z;
+        let dl = Math.hypot(dx, dz);
+        if (dl < 0.5) {           /* stood right on the noise: pick a direction */
+          const a = Math.random() * Math.PI * 2;
+          dx = Math.sin(a); dz = Math.cos(a); dl = 1;
+        }
+        const sp = p.fleeSpeed || 4.4;
+        const nx = p.fx + (dx / dl) * sp * dt;
+        const nz = p.fz + (dz / dl) * sp * dt;
+        p.fx = nx; p.fz = nz;
+        const yaw = Math.atan2(dx, dz);
+        pos = { x: nx, z: nz, yaw };
+        moving = sp;
+        p.ch.root.position.set(nx, 0.18, nz);
+        p.ch.root.rotation.y = yaw;
+        p.fyaw = yaw;
+        if (p.fleeT <= 0) p.stand = { x: nx, z: nz, yaw };
+      } else if (p.cross) {
         /* zebra crossers obey the light: they walk only while the road they are
            crossing has a red for cars, otherwise they wait at the kerb */
         const cr = p.cross;
@@ -17228,16 +18577,20 @@ class TrafficSystem {
       p.lodAcc = (p.lodAcc || 0) + dt;
       /* hide distance is tunable at runtime so the LOD cost can be measured
          in one page: window.__PEDFAR (default 70 m) */
+      /* visibility has ONE owner: main.refreshPedVisibility keeps the nearest N.
+         This pass used to hide and show the root as well, and it hid every ped on
+         the first step (measured: 20 visible at boot, 0 after one step, 20 again
+         after a refresh) - the two owners disagreed and the street ended up empty.
+         Here we only skip the expensive LOD work for peds that are far away. */
       const farD = window.__PEDFAR || 70;
-      if (d2 > farD * farD) {
-        if (p.ch.root.visible) p.ch.root.visible = false;
-        continue;
-      }
-      if (!p.ch.root.visible) p.ch.root.visible = true;
+      if (d2 > farD * farD) continue;
       /* mid-distance: one baked mesh instead of the 19-part rig (the detail is
          not readable at that range, and it is ~18 draws per pedestrian) */
       if (p.ch.setFar) {
-        const lod2 = window.__PEDLOD2 || 0;      /* 0 = off; ?pedlod=NN sets it */
+        /* ON at 28 m by default. Measured on the spawn view: 553 visible ped
+           meshes with the rig everywhere, 120 with the one-mesh stand-in beyond
+           28 m. ?pedlod=NN overrides it, 0 turns the LOD off. */
+        const lod2 = window.__PEDLOD2 === undefined ? 28 : window.__PEDLOD2;
         p.ch.setFar(lod2 > 0 ? d2 > lod2 * lod2 : false);
       }
       if (d2 > 38 * 38) {
@@ -17492,6 +18845,12 @@ class TrafficSystem {
       targetX = alongPos + ai.dir * look;
       targetZ = ai.road - lane * ai.dir;
     }
+    /* NOTE: a "steer round the ramp" rule lived here and was removed - it made
+       no measurable difference (100 car-frames on a ramp footprint at 1 m
+       padding before and after; 39 at 0 m padding out of ~75,000 car-frames, so
+       traffic only grazes a ramp edge in turning arcs). It added steering risk
+       for no gain, so it is gone. The spawn guard below stays: a car spawned ON
+       a ramp is the case that actually looked broken. */
     const wantYaw = Math.atan2(targetX - v.pos.x, targetZ - v.pos.z);
     const err = wrapAngle(wantYaw - v.yaw);
     let steer = clamp(err * 1.8, -1, 1);
@@ -17500,8 +18859,12 @@ class TrafficSystem {
     let desired = ai.speed;
     const axisKey = ai.axis === 'z' ? 'ns' : 'ew';
     const st = this.signalState(axisKey);
-    if (st !== 'green' && distToTarget > 0 && distToTarget < 16) {
-      desired = Math.max(0, (distToTarget - 4) * 0.9);
+    /* stop line BEHIND the crosswalk. The zebra sits ~5 m before the node and the
+       old rule held 4 m from the node, which parked the bumper on the stripes -
+       that reads as "the cars ignore the light". Brake from 22 m out, hold 6.5 m
+       short of the node. */
+    if (st !== 'green' && distToTarget > 0 && distToTarget < 22) {
+      desired = Math.max(0, (distToTarget - 6.5) * 0.9);
     }
     /* one car through an intersection at a time: the car closest to the node
        goes first, everyone else waits. Without this, cars turning across each
@@ -17834,6 +19197,7 @@ class Police {
 
   clear() {
     for (const v of this.cars) {
+      if (v.officer && v.officer.root && v.officer.root.parent) v.officer.root.parent.remove(v.officer.root);
       if (v.mesh && v.mesh.parent) v.mesh.parent.remove(v.mesh);
       const i = this.game.traffic.cars.indexOf(v);
       if (i >= 0) this.game.traffic.cars.splice(i, 1);
@@ -17845,6 +19209,51 @@ class Police {
     this.escapeClock = 0;
     if (this.game.hud) this.game.hud.setWanted(0);
     if (this.game.audio && this.game.audio.sirenSet) this.game.audio.sirenSet(false);
+  }
+
+  /* two cruisers across the road ahead: stop, swing round them, or hit them */
+  spawnRoadBlock(player) {
+    const g = this.game;
+    if (!g.traffic) return null;
+    const tp = player.vehicle ? player.vehicle.pos : player.pos;
+    const yaw = (player.vehicle && player.vehicle.yaw) || player.yaw || 0;
+    const S = CITY;
+    const snap = (v) => {
+      let best = S.roadCenters[0], bd = 1e9;
+      for (const c of S.roadCenters) { const d = Math.abs(c - v); if (d < bd) { bd = d; best = c; } }
+      return best;
+    };
+    const bx = snap(tp.x + Math.sin(yaw) * 75);
+    const bz = snap(tp.z + Math.cos(yaw) * 75);
+    const perp = yaw + Math.PI / 2;
+    const made = [];
+    for (const s of [-1, 1]) {
+      const v = this.spawnCar(player);
+      if (!v) continue;
+      v.reset(bx + Math.sin(perp) * 3.2 * s, bz + Math.cos(perp) * 3.2 * s, perp);
+      v.aiDriver = false;
+      v.pursue = false;
+      v.roadblock = true;
+      if (v.ai) v.ai.speed = 0;
+      /* an officer out beside the car: an empty cruiser across the road reads
+         as scenery, a figure standing next to it reads as a stop */
+      try {
+        const off = new Character({
+          lowDetail: true, face: true, mergeParts: true,
+          shirt: 0x1b2a44, pants: 0x14161a, shoes: 0x0c0d10, hairStyle: 1, buildType: 'stocky'
+        });
+        const rx = Math.cos(perp), rz = -Math.sin(perp);
+        off.root.position.set(
+          v.pos.x + rx * 1.7 * s, 0, v.pos.z + rz * 1.7 * s
+        );
+        off.root.rotation.y = yaw + Math.PI;   /* facing the oncoming road */
+        g.scene.add(off.root);
+        v.officer = off;
+      } catch (e) { /* an officer must never stop the block from forming */ }
+      made.push(v);
+    }
+    if (made.length && g.hud && g.hud.toast) g.hud.toast('Road block ahead');
+    return made;
   }
 
   update(dt, player) {
@@ -17897,6 +19306,20 @@ class Police {
       if (g.audio && g.audio.sirenSet) g.audio.sirenSet(close < 60);
     }
 
+    /* road blocks: three stars and up, cruisers park across the road ahead.
+       They are the same cruiser as a pursuit car, so the light bar comes free,
+       and they are dropped once the player is far past them. */
+    this.blockClock = Math.max(0, (this.blockClock || 0) - dt);
+    this.cars = this.cars.filter((v) => {
+      if (!(v.roadblock && Math.hypot(v.pos.x - tp.x, v.pos.z - tp.z) > 230)) return true;
+      if (v.officer && v.officer.root && v.officer.root.parent) v.officer.root.parent.remove(v.officer.root);
+      return false;
+    });
+    if (this.level >= 3 && this.blockClock <= 0) {
+      this.spawnRoadBlock(player);
+      this.blockClock = 18 + Math.random() * 10;
+    }
+
     /* light bar: red and blue alternate */
     this.flash += dt;
     const on = Math.floor(this.flash * 3) % 2 === 0;
@@ -17911,7 +19334,13 @@ class Police {
       const pv = player.vehicle;
       for (const c of this.cars) {
         if (Math.hypot(c.pos.x - pv.pos.x, c.pos.z - pv.pos.z) < 3.6) {
-          this.report(1, 'You rammed a police car');
+          /* a barricade is a line you crossed, not a fender bender */
+          if (c.roadblock) {
+            this.report(2, 'You smashed through a road block');
+            c.roadblock = false;
+          } else {
+            this.report(1, 'You rammed a police car');
+          }
           this.ramClock = 4;
           break;
         }
@@ -18028,15 +19457,27 @@ class Police {
     if (!g.traffic || !player.vehicle) return;
     const v = player.vehicle;
     if (Math.abs(v.vF) < 5) return;
+    /* one hit is one crime: two people under the same bumper used to add two
+       stars because the report sat inside the loop */
+    let reported = false;
     for (const p of g.traffic.peds) {
-      if (p.hidden) continue;
+      if (p.hidden || p.down) continue;
       const at = g.traffic.pedPos(p);
       const d = Math.hypot(at.x - v.pos.x, at.z - v.pos.z);
       if (d < 2.0) {
-        p.hidden = true;
-        p.reviveAt = this.now + 20;
-        if (p.ch && p.ch.root) p.ch.root.visible = false;
-        this.report(1, 'You hit a pedestrian - the cops saw that');
+        /* the pedestrian goes down and slides; only if that is not possible does
+           the old vanish-in-place fallback run */
+        const nx = (at.x - v.pos.x) / (d || 1), nz = (at.z - v.pos.z) / (d || 1);
+        const down = g.traffic.knockPed ? g.traffic.knockPed(p, nx, nz, Math.abs(v.vF)) : false;
+        if (!down) {
+          p.hidden = true;
+          p.reviveAt = this.now + 20;
+          if (p.ch && p.ch.root) p.ch.root.visible = false;
+        }
+        if (!reported) {
+          this.report(1, 'You hit a pedestrian - the cops saw that');
+          reported = true;
+        }
       }
     }
   }
@@ -18082,7 +19523,11 @@ const MISSION_CHAIN = [
   { kind: 'bounty', title: 'Fugitive', reward: 900 },
   { kind: 'defend', title: 'Guard duty', reward: 1100 },
   { kind: 'sprint', title: 'City sprint', reward: 1300 },
-  { kind: 'multi', title: 'Three stops', reward: 1600 }
+  { kind: 'multi', title: 'Three stops', reward: 1600 },
+  /* the two kinds that put pressure on the drive itself: one with the cops
+     already on you, one where the car ahead must never notice you */
+  { kind: 'heat', title: 'Smuggler run', reward: 950 },
+  { kind: 'tail', title: 'Tail job', reward: 850 }
 ];
 
 class MissionSystem {
@@ -18285,6 +19730,32 @@ class MissionSystem {
       }
       this.active = { kind, stage: 0, time: 90, points, text: 'Hit all 7 checkpoints', reward: 1300 };
       this.markers.push(this.marker(points[0].x, points[0].z, 0x4dffb0));
+    } else if (kind === 'heat') {
+      /* a tip-off means the cops are already looking: grab it and run */
+      this.active = {
+        kind, stage: 0, time: 170, pickup: a, dropoff: b,
+        text: 'Grab the crate - the cops already have your plate', reward: 950
+      };
+      this.markers.push(this.marker(a.x, a.z, 0xff7a3d));
+      if (this.game && this.game.police && this.game.police.report) {
+        this.game.police.report(1, 'A tip-off put the cops on you');
+      }
+    } else if (kind === 'tail') {
+      /* follow a car at a distance: too far and you lose him, too close and he
+         spots you. No shooting, no timer pressure - just the gap */
+      let target = null, best = 0;
+      for (const v of vehicles) {
+        if (!v.aiDriver || v.hidden) continue;
+        const d = Math.hypot(v.pos.x - player.pos.x, v.pos.z - player.pos.z);
+        if (d > best) { best = d; target = v; }
+      }
+      if (!target) { return this.start(player, vehicles, null, 'delivery'); }
+      if (target.ai) target.ai.speed = 12;
+      this.active = {
+        kind, stage: 0, time: 210, target, hold: 0, spotted: 0,
+        text: 'Pick up the tail - stay 10-45 m behind', reward: 850
+      };
+      this.markers.push(this.marker(target.pos.x, target.pos.z, 0x9b59b6));
     } else if (kind === 'multi') {
       /* three stops: pick up, drop, pick up, drop - a new marker after each leg */
       this.active = {
@@ -18311,7 +19782,13 @@ class MissionSystem {
       };
       this.markers.push(this.marker(points[0].x, points[0].z, 0x4dffb0));
     }
+    /* the pay a branch just set is the truth for a kind the player picked; the
+       chain's own pay belongs to the chain. Tagging a forced kind with the
+       chain's reward paid a smuggler run like a courier run - caught by the
+       mission test, not by the frame. */
+    const branchReward = this.active ? this.active.reward : 0;
     this.tagJob(step, job, mult);
+    if (forceKind && this.active) { this.active.reward = branchReward; this.active.job = null; }
     return this.active;
   }
 
@@ -18459,6 +19936,33 @@ class MissionSystem {
           this.sfx(hud, 'checkpoint');
         }
       }
+    } else if (m.kind === 'heat') {
+      if (m.stage === 0 && near(m.pickup)) {
+        m.stage = 1;
+        m.text = 'Run it to the drop - do not get busted';
+        this.clear();
+        this.markers.push(this.marker(m.dropoff.x, m.dropoff.z, 0xff7a3d));
+        if (hud) hud.toast('Crate in hand - go');
+        this.sfx(hud, 'pickup');
+      } else if (m.stage === 1 && near(m.dropoff)) {
+        this.complete(player, m.reward, 'Smuggled past them', hud);
+      }
+    } else if (m.kind === 'tail') {
+      const t = m.target;
+      if (t && !t.hidden && t.mesh && t.mesh.parent) {
+        const d = Math.hypot(px - t.pos.x, pz - t.pos.z);
+        for (const mk of this.markers) mk.position.set(t.pos.x, 0, t.pos.z);
+        const inBand = d >= 10 && d <= 45;
+        m.hold = inBand ? m.hold + dt : Math.max(0, m.hold - dt * 0.6);
+        m.spotted = d < 7 ? m.spotted + dt : Math.max(0, m.spotted - dt * 0.5);
+        m.dist = Math.round(d);
+        m.text = `Tail · ${m.dist} m · ${Math.min(100, Math.round(m.hold / 25 * 100))}%` +
+          (m.spotted > 0.3 ? ' · <span style="color:#ff6b6b">too close</span>' : '');
+        if (m.hold >= 25) this.complete(player, m.reward, 'Tail kept - he led you to the meet', hud);
+        else if (m.spotted >= 1.5) this.fail(hud, 'He spotted you. Keep 10-45 m back.');
+      } else if (hud) {
+        this.fail(hud, 'The target got away.');
+      }
     } else if (m.kind === 'race') {
       const p = m.points[m.stage];
       if (near(p, 4.5)) {
@@ -18546,6 +20050,258 @@ class MissionSystem {
         hud.result(true, 'Mission complete', `${label} &nbsp;·&nbsp; <b>+$${reward}</b><br>Time ${secs}s &nbsp;·&nbsp; ${left}s to spare &nbsp;·&nbsp; Missions done ${this.completed}${jobLine}${nextLine}`);
       }
     }
+  }
+}
+
+/* ===== 81_jobs.js ===== */
+/* ============================================================
+   Job board - the player picks the work.
+   The ten mission kinds already existed, but the game dealt them
+   out on its own, so the player never chose. Press J on foot and
+   three offers come up: each one names a kind, says what it pays
+   and what it asks for. Number keys take one, J closes.
+   Payouts here are the exact numbers the mission branches pay, so
+   the board can never advertise more than the job hands over.
+   ============================================================ */
+
+const JOB_INFO = {
+  delivery: { title: 'Courier run', payout: 350, brief: 'Package uthao, sheher ke doosre kinare chhodo', car: false },
+  taxi: { title: 'Night shift', payout: 400, brief: 'Gaadi le kar sawaari bithao, time par chhodo', car: true },
+  race: { title: 'Street race', payout: 500, brief: 'Checkpoints, ghadi ke khilaaf', car: true },
+  theft: { title: 'Boost job', payout: 600, brief: 'Gaadi churao aur drop par pahuchao', car: true },
+  chase: { title: 'Bounty', payout: 700, brief: 'Suspect ko bumper par teen second rakho', car: true },
+  express: { title: 'Express parcel', payout: 700, brief: 'Tight clock - jitni der, utna kam paisa', car: false },
+  bounty: { title: 'Fugitive', payout: 900, brief: 'Bhaagta fugitive, tez gaadi', car: true },
+  defend: { title: 'Guard duty', payout: 1100, brief: 'Corner 45 second hold karo', car: false },
+  sprint: { title: 'City sprint', payout: 1300, brief: 'Saat checkpoints, ek hi saans me', car: false },
+  multi: { title: 'Three stops', payout: 1600, brief: 'Teen stops - sabse bada payout', car: true },
+  heat: { title: 'Smuggler run', payout: 950, brief: 'Cops pehle se tumhare peeche - crate pahuchao', car: true },
+  tail: { title: 'Tail job', payout: 850, brief: 'Aage wali gaadi ko 10-45 m par follow karo', car: true }
+};
+
+class JobBoard {
+  constructor(game) {
+    this.game = game;
+    this.open = false;
+    this.el = null;
+    this.offers = [];
+    this.roll();
+    this.bind();
+  }
+
+  /* three different kinds, never the same one twice on one board */
+  roll() {
+    const kinds = Object.keys(JOB_INFO);
+    const out = [];
+    let guard = 0;
+    while (out.length < 3 && guard++ < 60) {
+      const k = kinds[Math.floor(Math.random() * kinds.length)];
+      if (out.indexOf(k) < 0) out.push(k);
+    }
+    this.offers = out.map((k) => Object.assign({ kind: k }, JOB_INFO[k]));
+    if (this.open) this.render();
+    return this.offers;
+  }
+
+  bind() {
+    /* capture phase: the panel owns 1-3 while it is up, so the game never sees
+       those keys as anything else */
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      const k = e.code;
+      if (k === 'KeyJ') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (this.open) this.hide(); else this.show();
+        return;
+      }
+      if (!this.open) return;
+      if (k === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); this.hide(); return; }
+      const n = ['Digit1', 'Digit2', 'Digit3'].indexOf(k);
+      if (n >= 0) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        this.pick(n);
+      }
+    }, true);
+  }
+
+  show() {
+    if (!this.el) this.build();
+    this.open = true;
+    this.render();
+    this.el.style.display = 'block';
+  }
+
+  hide() {
+    this.open = false;
+    if (this.el) this.el.style.display = 'none';
+  }
+
+  build() {
+    const el = document.createElement('div');
+    el.id = 'jobBoard';
+    el.style.cssText = [
+      'position:fixed', 'left:50%', 'transform:translateX(-50%)', 'bottom:78px',
+      'width:min(520px,92vw)', 'background:rgba(8,16,24,0.93)', 'border:1px solid #1d3a4d',
+      'border-radius:12px', 'padding:12px 14px', 'color:#dff3ff',
+      'font:600 13px system-ui,-apple-system,sans-serif', 'display:none', 'z-index:40',
+      'box-shadow:0 12px 40px rgba(0,0,0,0.55)'
+    ].join(';');
+    document.body.appendChild(el);
+    this.el = el;
+  }
+
+  render() {
+    if (!this.el) this.build();
+    const rows = this.offers.map((o, i) => `
+      <div style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;background:rgba(24,44,60,0.55);margin-top:6px">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;background:#39e0ff;color:#04222c;font:800 12px system-ui">${i + 1}</span>
+        <span style="flex:1">
+          <span style="color:#eaf7ff">${o.title}</span>
+          <span style="color:#8fb3c6;font-weight:600"> &middot; ${o.brief}</span>
+        </span>
+        <span style="color:#39e0ff;font-weight:800">$${o.payout}</span>
+      </div>`).join('');
+    this.el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <span style="letter-spacing:.08em;color:#39e0ff;font-weight:800;font-size:12px">JOBS</span>
+        <span style="color:#7fa3b8;font-weight:600;font-size:11px">1-3 pick &nbsp; J close</span>
+      </div>${rows}`;
+  }
+
+  pick(i) {
+    const o = this.offers[i];
+    if (!o) return null;
+    this.hide();
+    const g = this.game;
+    try {
+      g.mission.start(g.player, g.vehicles, null, o.kind);
+    } catch (err) {
+      if (g.hud && g.hud.toast) g.hud.toast('Job start failed');
+      return null;
+    }
+    if (g.hud && g.hud.toast) g.hud.toast('Job: ' + o.title + '   $' + o.payout);
+    this.roll();
+    return o;
+  }
+}
+
+/* ===== 82_freeroam.js ===== */
+/* ============================================================
+   Free roam - neon packages.
+   Twenty-four pickups sit on pavements across the city: walk or
+   drive into one and it is yours. They are one InstancedMesh, so
+   the whole set costs a single draw call, and the counter lives
+   next to the cash so the player can see the hunt without a menu.
+   ============================================================ */
+
+const PICKUP_COUNT = 24;
+
+class PickupField {
+  constructor(game) {
+    this.game = game;
+    this.total = PICKUP_COUNT;
+    this.taken = 0;
+    this.spots = [];
+    this.mesh = null;
+    this.build();
+    this.makeHud();
+  }
+
+  /* spots: pavements around the block grid, seeded so the layout is the same
+     every session and a player can learn where they are */
+  build() {
+    const S = CITY;
+    const RC = S.roadCenters;
+    let seed = 20260101;
+    const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const t = S.BLOCK / 2 - S.SIDEWALK * 0.5;
+    for (let i = 0; i < PICKUP_COUNT; i++) {
+      const bx = RC[Math.floor(rnd() * RC.length)];
+      const bz = RC[Math.floor(rnd() * RC.length)];
+      const side = Math.floor(rnd() * 4);
+      const along = (rnd() - 0.5) * (S.BLOCK - S.SIDEWALK);
+      const x = side === 0 ? bx + t : side === 1 ? bx - t : bx + along;
+      const z = side === 2 ? bz + t : side === 3 ? bz - t : bz + along;
+      this.spots.push({ x, z, got: false });
+    }
+    const geo = new T.BoxGeometry(0.42, 0.42, 0.42);
+    const mat = new T.MeshStandardMaterial({
+      color: 0x39e0ff, emissive: 0x1f9fc0, emissiveIntensity: 1.7, roughness: 0.28, metalness: 0.25
+    });
+    const inst = new T.InstancedMesh(geo, mat, PICKUP_COUNT);
+    inst.frustumCulled = false;
+    const m = new T.Matrix4();
+    for (let i = 0; i < this.spots.length; i++) {
+      m.makeTranslation(this.spots[i].x, 1.05, this.spots[i].z);
+      inst.setMatrixAt(i, m);
+    }
+    inst.instanceMatrix.needsUpdate = true;
+    this.mesh = inst;
+    this.game.scene.add(inst);
+  }
+
+  makeHud() {
+    const cash = document.getElementById('cash');
+    if (!cash || !cash.parentNode) return;
+    const el = document.createElement('div');
+    el.id = 'packs';
+    el.style.cssText = 'color:#39e0ff;font-size:12px;letter-spacing:0.4px;margin-top:2px;text-shadow:0 0 10px rgba(57,224,255,0.45)';
+    el.textContent = '0/' + this.total + ' packages';
+    cash.parentNode.appendChild(el);
+    this.el = el;
+  }
+
+  update(dt, player) {
+    if (!this.mesh) return;
+    /* the HUD is built after this field, so the counter element is looked for
+       again until it exists instead of being lost at construction time */
+    if (!this.el) this.makeHud();
+    const p = player.vehicle ? player.vehicle.pos : player.pos;
+    let changed = false;
+    const m = new T.Matrix4();
+    const zero = new T.Matrix4().makeScale(0, 0, 0);
+    for (let i = 0; i < this.spots.length; i++) {
+      const s = this.spots[i];
+      if (s.got) continue;
+      if (Math.hypot(p.x - s.x, p.z - s.z) > 1.9) continue;
+      s.got = true;
+      this.taken++;
+      changed = true;
+      this.mesh.setMatrixAt(i, zero);
+      const g = this.game;
+      if (g.hud) {
+        if (g.hud.toast) g.hud.toast('Package ' + this.taken + '/' + this.total);
+        if (this.taken % 6 === 0) {
+          g.player.money += 250;
+          if (g.hud.setCash) g.hud.setCash(g.player.money);
+          if (g.hud.toast) g.hud.toast('Six packages  +$250');
+        }
+      }
+      if (this.el) this.el.textContent = this.taken + '/' + this.total + ' packages';
+      if (g.audio && g.audio.blip) g.audio.blip(720, 0.1, 'triangle', 0.05);
+    }
+    if (changed) this.mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  serialize() { return { taken: this.taken, got: this.spots.map((s) => (s.got ? 1 : 0)).join('') }; }
+
+  restore(d) {
+    if (!d || !d.got || d.got.length !== this.spots.length) return false;
+    const m = new T.Matrix4(), zero = new T.Matrix4().makeScale(0, 0, 0);
+    this.taken = 0;
+    for (let i = 0; i < this.spots.length; i++) {
+      const got = d.got[i] === '1';
+      this.spots[i].got = got;
+      if (got) { this.taken++; this.mesh.setMatrixAt(i, zero); }
+      else this.mesh.setMatrixAt(i, m.makeTranslation(this.spots[i].x, 1.05, this.spots[i].z));
+    }
+    this.mesh.instanceMatrix.needsUpdate = true;
+    if (this.el) this.el.textContent = this.taken + '/' + this.total + ' packages';
+    return true;
   }
 }
 
@@ -18960,6 +20716,10 @@ class Weapons {
         mx = wp.x; my = wp.y; mz = wp.z;
       } catch (e) {}
     }
+    /* a shot is the loudest thing on the street: everyone nearby runs */
+    if (g.traffic && g.traffic.scarePeds) {
+      try { g.traffic.scarePeds(mx, mz, def.id === 'shotgun' ? 38 : 30, 5); } catch (e) {}
+    }
     this.light.position.set(mx, my, mz);
     this.light.intensity = def.id === 'shotgun' ? 14 : def.id === 'smg' ? 7 : 9;
     this.light.visible = true;
@@ -19171,9 +20931,12 @@ class SaveSystem {
       look: g.character ? {
         hairStyle: g.character.hairStyle,
         hair: g.character.colors.hair, shirt: g.character.colors.shirt,
-        pants: g.character.colors.pants, skin: g.character.colors.skin
+        pants: g.character.colors.pants, skin: g.character.colors.skin,
+        shoes: g.character.colors.shoes
       } : null,
-      mission: g.mission.serialize()
+      mission: g.mission.serialize(),
+      /* the package hunt survives a reload: which ones are gone, and how many */
+      pickups: g.pickups ? g.pickups.serialize() : null
     };
   }
   read() {
@@ -19201,6 +20964,7 @@ class SaveSystem {
     g.mission.chainStep = Number.isFinite(d.chainStep) && d.chainStep >= 0 ? Math.floor(d.chainStep) : 0;
     g.mission.chapter = Number.isFinite(d.chainChapter) && d.chainChapter >= 0 ? Math.floor(d.chainChapter) : 0;
     /* rounds bought with real money have to survive a reload too */
+    if (g.pickups && d.pickups) { try { g.pickups.restore(d.pickups); } catch (e) {} }
     if (g.weapons) {
       if (d.gunPool && typeof d.gunPool === 'object') {
         for (const k of ['pistol', 'shotgun', 'smg']) {
@@ -19225,7 +20989,8 @@ class SaveSystem {
       try {
         if (Number.isFinite(L.hairStyle)) g.character.setHair(L.hairStyle);
         if (Number.isFinite(L.hair)) g.character.setHair(undefined, L.hair);
-        for (const k of ['shirt', 'pants', 'skin']) if (Number.isFinite(L[k])) g.character.setColor(k, L[k]);
+        for (const k of ['shirt', 'pants', 'skin', 'shoes']) if (Number.isFinite(L[k])) g.character.setColor(k, L[k]);
+        if (g.character.refreshBake) g.character.refreshBake();
       } catch (e) {}
     }
     g.player.pos.set(d.x, 0.0, d.z);
@@ -22034,6 +23799,30 @@ const NC_SHOTS = {
   ],
   "label": "Close-up"
  }
+, "doorwalk": {
+  "name": "door-walk",
+  "label": "Street to shop to house",
+  "w": 1920, "h": 1080, "fps": 30, "seconds": 22.4,
+  "vignette": 0.3, "grain": 0.02, "contrast": 1.05,
+  "camera": [
+   { "t": 0,    "pos": [-6.5, 1.75, 45.0], "look": [-4.2, 1.3, 34.0], "fov": 50, "ease": "inOut" },
+   { "t": 2.6,  "pos": [-4.6, 1.65, 38.5], "look": [-4.2, 1.35, 33.5], "fov": 50, "ease": "inOut" },
+   { "t": 4,    "pos": [-4.2, 1.6, 33.2], "look": [-6.0, 1.3, 29.0], "fov": 52, "ease": "inOut" },
+   { "t": 5.4,  "pos": [-6.2, 1.55, 30.0], "look": [-10.5, 1.25, 27.5], "fov": 56, "ease": "inOut" },
+   { "t": 6.8,  "pos": [-9.2, 1.55, 27.6], "look": [-13.5, 1.2, 25.5], "fov": 56, "ease": "inOut" },
+   { "t": 8.2,  "pos": [-7.6, 1.55, 29.2], "look": [-4.2, 1.4, 36.0], "fov": 56, "ease": "inOut" },
+   { "t": 9.8,  "pos": [-4.2, 1.62, 33.6], "look": [-3.7, 1.5, 45.0], "fov": 54, "ease": "inOut" },
+   { "t": 11.6, "pos": [-4.0, 1.72, 45.0], "look": [-3.6, 1.5, 60.0], "fov": 50, "ease": "inOut" },
+   { "t": 13.4, "pos": [-3.4, 1.7, 58.0], "look": [-2.0, 1.5, 70.0], "fov": 50, "ease": "inOut" },
+   { "t": 15,   "pos": [2.5, 1.7, 62.5], "look": [5.5, 1.5, 70.0], "fov": 50, "ease": "inOut" },
+   { "t": 16.4, "pos": [6.2, 1.7, 71.0], "look": [2.0, 1.55, 78.0], "fov": 50, "ease": "inOut" },
+   { "t": 17.8, "pos": [3.0, 1.68, 78.5], "look": [-3.0, 1.55, 77.0], "fov": 50, "ease": "inOut" },
+   { "t": 19.2, "pos": [-3.4, 1.62, 76.6], "look": [-3.5, 1.45, 71.0], "fov": 52, "ease": "inOut" },
+   { "t": 20.4, "pos": [-3.0, 1.58, 72.6], "look": [-2.6, 1.35, 68.0], "fov": 56, "ease": "inOut" },
+   { "t": 21.4, "pos": [-4.2, 1.55, 69.8], "look": [-6.0, 1.3, 65.5], "fov": 56, "ease": "inOut" },
+   { "t": 22.4, "pos": [-5.6, 1.5, 67.6], "look": [-8.5, 1.25, 64.5], "fov": 56, "ease": "inOut" }
+  ]
+ }
 };
 window.NC_SHOTS = NC_SHOTS;
 
@@ -22219,6 +24008,30 @@ const NC_SHOTS_P = {
   ],
   "label": "Close-up"
  }
+, "doorwalk": {
+  "name": "door-walk",
+  "label": "Street to shop to house · 9:16",
+  "w": 1080, "h": 1920, "fps": 30, "seconds": 22.4,
+  "vignette": 0.3, "grain": 0.02, "contrast": 1.05,
+  "camera": [
+   { "t": 0,    "pos": [-6.5, 1.75, 45.0], "look": [-4.2, 1.3, 34.0], "fov": 62, "ease": "inOut" },
+   { "t": 2.6,  "pos": [-4.6, 1.65, 38.5], "look": [-4.2, 1.35, 33.5], "fov": 62, "ease": "inOut" },
+   { "t": 4,    "pos": [-4.2, 1.6, 33.2], "look": [-6.0, 1.3, 29.0], "fov": 64, "ease": "inOut" },
+   { "t": 5.4,  "pos": [-6.2, 1.55, 30.0], "look": [-10.5, 1.25, 27.5], "fov": 68, "ease": "inOut" },
+   { "t": 6.8,  "pos": [-9.2, 1.55, 27.6], "look": [-13.5, 1.2, 25.5], "fov": 68, "ease": "inOut" },
+   { "t": 8.2,  "pos": [-7.6, 1.55, 29.2], "look": [-4.2, 1.4, 36.0], "fov": 68, "ease": "inOut" },
+   { "t": 9.8,  "pos": [-4.2, 1.62, 33.6], "look": [-3.7, 1.5, 45.0], "fov": 66, "ease": "inOut" },
+   { "t": 11.6, "pos": [-4.0, 1.72, 45.0], "look": [-3.6, 1.5, 60.0], "fov": 62, "ease": "inOut" },
+   { "t": 13.4, "pos": [-3.4, 1.7, 58.0], "look": [-2.0, 1.5, 70.0], "fov": 62, "ease": "inOut" },
+   { "t": 15,   "pos": [2.5, 1.7, 62.5], "look": [5.5, 1.5, 70.0], "fov": 62, "ease": "inOut" },
+   { "t": 16.4, "pos": [6.2, 1.7, 71.0], "look": [2.0, 1.55, 78.0], "fov": 62, "ease": "inOut" },
+   { "t": 17.8, "pos": [3.0, 1.68, 78.5], "look": [-3.0, 1.55, 77.0], "fov": 62, "ease": "inOut" },
+   { "t": 19.2, "pos": [-3.4, 1.62, 76.6], "look": [-3.5, 1.45, 71.0], "fov": 64, "ease": "inOut" },
+   { "t": 20.4, "pos": [-3.0, 1.58, 72.6], "look": [-2.6, 1.35, 68.0], "fov": 68, "ease": "inOut" },
+   { "t": 21.4, "pos": [-4.2, 1.55, 69.8], "look": [-6.0, 1.3, 65.5], "fov": 68, "ease": "inOut" },
+   { "t": 22.4, "pos": [-5.6, 1.5, 67.6], "look": [-8.5, 1.25, 64.5], "fov": 68, "ease": "inOut" }
+  ]
+ }
 };
 window.NC_SHOTS_P = NC_SHOTS_P;
 
@@ -22321,7 +24134,10 @@ const OfflineRender = (() => {
     const total = segments.reduce((a, seg) => a + Math.round(seg.seconds * fps), 0);
     const onProgress = opts.onProgress || (() => {});
     const shouldStop = opts.shouldStop || (() => false);
-    const useWebCodecs = typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
+    /* opts.mode = 'rec' forces the MediaRecorder path: on a software renderer the
+       WebCodecs route pays a 7 s canvas readback per frame at 720x1280, while
+       captureStream stays inside the compositor. */
+    const useWebCodecs = opts.mode !== 'rec' && typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
     /* optional burned-in text: the frame is copied into a 2D canvas first, the
        text is drawn there, and the encoder reads that canvas */
     const ov = opts.overlay && (opts.overlay.title || opts.overlay.subtitle) ? opts.overlay : null;
@@ -22382,13 +24198,24 @@ const OfflineRender = (() => {
       /* MP4/H.264 is the default: it is what Instagram, WhatsApp and YouTube all
          take. VP9/WebM stays as the fallback for browsers without an H.264
          encoder, and opts.container can force either. */
-      let codec = opts.codec || 'avc1.42001E';
+      /* H.264 profile/level is a hard cap on frame size, not a suggestion:
+         Chrome's software baseline encoder stops at level 3.0 (480x854),
+         Main goes to level 3.1 (720x1280 exactly), High to 4.0. Ask for the
+         best profile first and step down, so a 9:16 clip really is H.264. */
+      const AVC_CANDIDATES = ['avc1.640028', 'avc1.4D401F', 'avc1.42E01E', 'avc1.42001E'];
+      let codec = opts.codec || null;
       if (opts.container === 'webm') codec = opts.codec || 'vp09.00.10.08';
       let avcC = null;
-      try {
-        const sup = await VideoEncoder.isConfigSupported({ codec, width: W, height: H, bitrate: opts.bitrate || 12000000, framerate: fps });
-        if (!sup.supported) codec = 'vp09.00.10.08';
-      } catch (e) { codec = 'vp09.00.10.08'; }
+      const tryCodec = async (c) => {
+        try {
+          const sup = await VideoEncoder.isConfigSupported({ codec: c, width: W, height: H, bitrate: opts.bitrate || 12000000, framerate: fps });
+          return !!sup.supported;
+        } catch (e) { return false; }
+      };
+      if (!codec) {
+        codec = 'vp09.00.10.08';
+        for (const c of AVC_CANDIDATES) { if (await tryCodec(c)) { codec = c; break; } }
+      }
       const isAvc = /^avc1/.test(codec);
       const chunks = [];
       let encErr = null;
@@ -22409,6 +24236,13 @@ const OfflineRender = (() => {
       encoder.configure(cfg);
       const speedCurve = [], slipCurve = [];
       let segIdx = -1, segLeft = 0, done = 0;
+      /* chunked rendering: a long 9:16 clip does not fit in one browser call on
+         a software renderer, so render frames [opts.from, opts.from+opts.frames)
+         and let the caller join the pieces. The step is fixed, so frame N is the
+         same frame whatever chunk it lands in. */
+      const firstFrame = Math.max(0, opts.from | 0);
+      const lastFrame = opts.frames > 0 ? Math.min(total, firstFrame + opts.frames) : total;
+      const stamp = (i) => Math.round(((i - firstFrame) * 1e6) / fps);
       for (let i = 0; i < total; i++) {
         if (shouldStop()) { try { encoder.close(); } catch (e) {} restore(); return { cancelled: true, frames: i }; }
         if (segLeft <= 0) {
@@ -22432,11 +24266,12 @@ const OfflineRender = (() => {
            draw here through the same post pipeline the game uses */
         if (game.post && game.post.render) game.post.render(game.scene, game.camera, 1 / fps);
         else r.render(game.scene, game.camera);
+        if (i < firstFrame || i >= lastFrame) continue;
         const srcCanvas = ov ? drawOverlay() : cv;
-        const frame = new VideoFrame(srcCanvas, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
-        encoder.encode(frame, { keyFrame: i % Math.max(1, fps * 2) === 0 });
+        const frame = new VideoFrame(srcCanvas, { timestamp: stamp(i), duration: Math.round(1e6 / fps) });
+        encoder.encode(frame, { keyFrame: i === firstFrame || i % Math.max(1, fps * 2) === 0 });
         frame.close();
-        if (i % 5 === 0) { await new Promise((res) => setTimeout(res, 0)); onProgress(i + 1, total); }
+        if (done % 5 === 0) { await new Promise((res) => setTimeout(res, 0)); onProgress(done, lastFrame - firstFrame); }
         if (encErr) break;
       }
       await encoder.flush();
@@ -22444,44 +24279,51 @@ const OfflineRender = (() => {
       restore();
       if (encErr || !chunks.length) return { failed: true, reason: encErr ? String(encErr) : 'no encoded frames', frames: 0 };
       /* audio: procedural ambience, encoded to AAC and muxed into the same file */
-      let audio = null;
-      if (opts.audio !== false && typeof AudioEncoder !== 'undefined') {
+      let audio = null, wavBytes = null;
+      if (opts.audio !== false) {
         try {
-          const pcm = ShotAudio.synth(total / fps, speedCurve, slipCurve);
-          const SR = ShotAudio.SR;
-          const aChunks = [];
-          let asc = null, aErr = null;
-          const aenc = new AudioEncoder({
-            output: (chunk, meta) => {
-              const d = new Uint8Array(chunk.byteLength);
-              chunk.copyTo(d);
-              if (!asc && meta && meta.decoderConfig && meta.decoderConfig.description) {
-                const dd = meta.decoderConfig.description;
-                asc = dd instanceof Uint8Array ? dd : new Uint8Array(dd);
-              }
-              aChunks.push(d);
-            },
-            error: (e) => { aErr = e; }
-          });
-          aenc.configure({ codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 1, bitrate: 96000 });
-          const STEP = 1024;
-          for (let off = 0; off < pcm.length; off += STEP) {
-            const slice = pcm.subarray(off, Math.min(pcm.length, off + STEP));
-            const ad = new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: slice.length,
-              numberOfChannels: 1, timestamp: Math.round((off / SR) * 1e6), data: slice.slice() });
-            aenc.encode(ad);
-            ad.close();
+          const pcm = ShotAudio.synth(Math.max(0, lastFrame - firstFrame) / fps, speedCurve, slipCurve);
+          wavBytes = ShotAudio.wav(pcm);
+          if (typeof AudioEncoder !== 'undefined') {
+            const SR = ShotAudio.SR;
+            const aChunks = [];
+            let asc = null, aErr = null;
+            const aenc = new AudioEncoder({
+              output: (chunk, meta) => {
+                const d = new Uint8Array(chunk.byteLength);
+                chunk.copyTo(d);
+                if (!asc && meta && meta.decoderConfig && meta.decoderConfig.description) {
+                  const dd = meta.decoderConfig.description;
+                  asc = dd instanceof Uint8Array ? dd : new Uint8Array(dd);
+                }
+                aChunks.push(d);
+              },
+              error: (e) => { aErr = e; }
+            });
+            /* AAC first (what phones and Instagram want). Chrome on this box
+               reports it unsupported, so fall back to Opus only if the muxer
+               can carry it - otherwise the clip stays silent and the WAV
+               travels next to it. */
+            aenc.configure({ codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 1, bitrate: 96000 });
+            const STEP = 1024;
+            for (let off = 0; off < pcm.length; off += STEP) {
+              const slice = pcm.subarray(off, Math.min(pcm.length, off + STEP));
+              const ad = new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: slice.length,
+                numberOfChannels: 1, timestamp: Math.round((off / SR) * 1e6), data: slice.slice() });
+              aenc.encode(ad);
+              ad.close();
+            }
+            await aenc.flush();
+            try { aenc.close(); } catch (e) {}
+            if (!aErr && aChunks.length && asc) audio = { chunks: aChunks, sampleRate: SR, channels: 1, asc };
           }
-          await aenc.flush();
-          try { aenc.close(); } catch (e) {}
-          if (!aErr && aChunks.length && asc) audio = { chunks: aChunks, sampleRate: SR, channels: 1, asc };
-        } catch (e) { /* a silent clip is better than a failed render */ }
+        } catch (e) { audio = null; }
       }
       if (isAvc && avcC) {
-        return { blob: Mp4Writer.mux(chunks, W, H, fps, avcC, audio), frames: chunks.length, mime: 'video/mp4', mode: 'webcodecs-mp4', codec, audio: !!audio };
+        return { blob: Mp4Writer.mux(chunks, W, H, fps, avcC, audio), wav: wavBytes, frames: chunks.length, mime: 'video/mp4', mode: 'webcodecs-mp4', codec, audio: !!audio };
       }
       const codecId = /^vp09|^vp9/.test(codec) ? 'V_VP9' : 'V_VP8';
-      return { blob: muxWebM(chunks, W, H, fps, codecId), frames: chunks.length, mime: 'video/webm', mode: 'webcodecs-webm', codec };
+      return { blob: muxWebM(chunks, W, H, fps, codecId), wav: wavBytes, frames: chunks.length, mime: 'video/webm', mode: 'webcodecs-webm', codec };
     }
 
     /* fallback: MediaRecorder on a manually driven capture stream */
@@ -22747,7 +24589,25 @@ const ShotAudio = (() => {
     return out;
   }
 
-  return { synth, SR };
+  /* 16-bit mono WAV so the audio can travel next to the clip and be muxed
+     anywhere - a phone editor, ffmpeg, or the deploy pipeline. */
+  function wav(pcm) {
+    const n = pcm.length;
+    const buf = new ArrayBuffer(44 + n * 2);
+    const v = new DataView(buf);
+    const str = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE');
+    str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, SR, true); v.setUint32(28, SR * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    str(36, 'data'); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) {
+      const x = Math.max(-1, Math.min(1, pcm[i]));
+      v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true);
+    }
+    return new Uint8Array(buf);
+  }
+
+  return { synth, wav, SR };
 })();
 
 /* ===== 99_main.js ===== */
@@ -22943,8 +24803,14 @@ class Game {
     this.scene.add(this.explosionLight);
     this.explosionTimer = 0;
 
+    /* ramps: the only non-flat ground, read by the car physics */
+    window.RAMPS = new RampField(this);
     this.mission = new MissionSystem(this.scene, this.city);
     this.mission.game = this;
+    /* the player picks the work: J on foot opens three offers */
+    this.jobBoard = new JobBoard(this);
+    /* free roam: neon packages on the pavements, one instanced mesh in total */
+    this.pickups = new PickupField(this);
     this.missionNext = 0;
     this.save = new SaveSystem(this);
     this.savedState = this.save.load();
@@ -23028,8 +24894,18 @@ class Game {
            props share one material each, so they collapse into one mesh */
         const cityRoot = this.scene.getObjectByName('city') || this.city.group || null;
         try {
+          /* canopy/post merge only: a full merge of the city measured WORSE (draw calls
+             -7%, triangles +30%) because a merged mesh culls as one big block. The
+             real call hog is the actor group (245 cars/peds, ~13 meshes each). */
           this.__mergeInfo = cityRoot ? this.mergeStatic(cityRoot, (o) => o.geometry.type === 'SphereGeometry' || o.geometry.type === 'CylinderGeometry') : null;
         } catch (e) { this.__mergeInfo = { err: String(e).slice(0, 120) }; }
+        /* street props (bins, hydrants, AC boxes, footpath slabs, hoardings) were
+           ~275 separate meshes and ~250 of the frame's draw calls. Merge them by
+           material and 48 m tile: same look, a fraction of the calls. */
+        try {
+          const props = this.scene.getObjectByName('streetProps');
+          this.__propMerge = props ? this.mergeStatic(props, null, 48, 2) : null;
+        } catch (e) { this.__propMerge = { err: String(e).slice(0, 120) }; }
         this.trimShadowCasters();
       }
       if (it.attach) it.attach(this.collision);
@@ -23371,7 +25247,7 @@ class Game {
       <h2>Controls</h2>
       <div class="keys">
         <kbd>W A S D</kbd> walk / drive &nbsp; <kbd>Shift</kbd> sprint &nbsp; <kbd>Space</kbd> jump · handbrake<br>
-        <kbd>E</kbd> enter / leave car &nbsp; <kbd>H</kbd> horn &nbsp; <kbd>T</kbd> skip time &nbsp; <kbd>R</kbd> respawn<br>
+        <kbd>E</kbd> enter / leave car &nbsp; <kbd>J</kbd> jobs &nbsp; <kbd>H</kbd> horn &nbsp; <kbd>T</kbd> skip time &nbsp; <kbd>R</kbd> respawn<br>
         Drag the mouse to look around. <kbd>Esc</kbd> opens this menu.
       </div>
     </div>`;
@@ -23659,7 +25535,13 @@ class Game {
     if (this.lastStartle !== undefined && t - this.lastStartle < 0.6) return 0;
     this.lastStartle = t;
     const pv = this.player.vehicle, pos = pv ? pv.pos : this.player.pos;
-    return this.traffic && this.traffic.startle ? this.traffic.startle(pos.x, pos.z, 14, 2.0) : 0;
+    const yaw = pv ? pv.yaw : (this.player.yaw || 0);
+    /* people in front of the car step aside; everyone else nearby just freezes
+       and looks up, which is what the horn used to do to everybody */
+    let n = 0;
+    if (this.traffic && this.traffic.dodgeHorn) n += this.traffic.dodgeHorn(pos.x, pos.z, yaw, 15);
+    if (this.traffic && this.traffic.startle) n += this.traffic.startle(pos.x, pos.z, 22, 1.4);
+    return n;
   }
 
   /* health: it used to drop and never come back, and at 0 nothing happened. Now it heals
@@ -23944,6 +25826,32 @@ class Game {
     return this.isMobile ? Math.min(base, 512) : base;
   }
 
+  /* Capture-only level of detail. This sandbox is a single CPU core, so a
+     720x1280 frame costs ~6.7 s of software rasterisation, almost all of it in
+     the merged city chunks (1.14M triangles). Hiding the chunks that are beyond
+     `radius` metres takes the same frame to ~1.1-1.9 s. Off by default - the
+     game's normal look is untouched; only the offline capture turns it on. */
+  captureLOD(radius) {
+    const city = this.scene.getObjectByName('city') || (this.city && this.city.group);
+    if (!city) return 0;
+    if (!this.__capMeshes) { this.__capMeshes = []; city.traverse((o) => { if (o.isMesh) this.__capMeshes.push(o); }); }
+    let hidden = 0;
+    for (const o of this.__capMeshes) {
+      if (!radius) {
+        if (o.userData.__capHidden) { o.visible = true; o.userData.__capHidden = false; }
+        continue;
+      }
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      const bs = o.geometry.boundingSphere;
+      const c = bs.center.clone().applyMatrix4(o.matrixWorld);
+      const far = c.distanceTo(this.camera.position) - bs.radius > radius;
+      if (far && o.visible) { o.visible = false; o.userData.__capHidden = true; }
+      else if (!far && o.userData.__capHidden) { o.visible = true; o.userData.__capHidden = false; }
+      if (o.userData.__capHidden) hidden++;
+    }
+    return hidden;
+  }
+
   /* drop parked cars that ended up inside a wall or a street prop. Runs at world
      build and again when play starts, because props add their colliders late */
   pruneParkedCars() {
@@ -24014,8 +25922,16 @@ class Game {
 
   updatePropCull() {
     if (!this.nearProps || !this.nearProps.length) return;
-    const far = this.qualityName === 'low' ? 55 : this.qualityName === 'medium' ? 90 : 140;
+    /* propCullFar overrides the preset distance so the pop test can drive 50/60/80 m
+       on one build instead of shipping three of them */
+    const far = this.propCullFar || (this.qualityName === 'low' ? 55 : this.qualityName === 'medium' ? 90 : 140);
     const px = this.player.pos.x, pz = this.player.pos.z;
+    /* recompute when the player has actually moved (or the distance changed), not on
+       a timer: 1922 props per step is wasted work while standing still, and a timer
+       makes the frame cost depend on whether the pass happened to run. */
+    const last = this.propCullAt;
+    if (last && last.far === far && Math.abs(last.x - px) < 3 && Math.abs(last.z - pz) < 3) return;
+    this.propCullAt = { x: px, z: pz, far };
     const far2 = far * far;
     for (const o of this.nearProps) {
       const w = o.getWorldPosition(this._tmpVec || (this._tmpVec = new T.Vector3()));
@@ -24051,7 +25967,9 @@ class Game {
     for (let i = 0; i < max && i < order.length; i++) keep.add(order[i][0]);
     for (let i = 0; i < peds.length; i++) {
       const p = peds[i];
-      p.hidden = !keep.has(i);
+      /* someone knocked down by a car stays on screen until they get up: hiding
+         them here would delete the hit the player just caused */
+      p.hidden = !keep.has(i) && !p.down;
       if (p.ch && p.ch.root) p.ch.root.visible = !p.hidden;
     }
     this.pedRefreshAt = { x: me.x, z: me.z };
@@ -24062,6 +25980,18 @@ class Game {
   applyDetail() {
     const q = this.quality || {};
     const cars = (this.traffic && this.traffic.cars) || [];
+    /* keep the cars NEAREST the player, not the first N in the array. The index
+       cut showed cars on the far side of the map and hid the one waiting at the
+       light in front of you - the same two-owner mess the crowd had. */
+    const me = this.player ? this.player.pos : { x: 0, z: 0 };
+    const order = [];
+    for (let i = 0; i < cars.length; i++) {
+      const v = cars[i];
+      if (!v.pos) continue;
+      order.push([i, (v.pos.x - me.x) ** 2 + (v.pos.z - me.z) ** 2]);
+    }
+    order.sort((a, b) => a[1] - b[1]);
+    const keepSet = new Set(order.slice(0, q.cars || 8).map((o) => o[0]));
     for (let i = 0; i < cars.length; i++) {
       const v = cars[i];
       /* a quality change must not delete the suspect in the middle of a chase (it paid out as
@@ -24070,7 +26000,7 @@ class Game {
       /* police cruisers and anything chasing must never be trimmed: with a bigger
          crowd they sit at the end of the list and used to be hidden by the count */
       const keep = isSuspect || v.police || v.pursue || v.hunt;
-      v.hidden = i >= (q.cars || 8) && !keep;
+      v.hidden = !keepSet.has(i) && !keep;
       if (v.mesh) v.mesh.visible = !v.hidden;
     }
     this.refreshPedVisibility();
@@ -24435,9 +26365,18 @@ class Game {
 
   step(dt) {
     this.tutorialTick(dt);
-    /* walk far enough and the nearest-crowd set has to be re-picked */
-    const pr = this.pedRefreshAt;
-    if (pr && (Math.abs(pr.x - this.player.pos.x) > 30 || Math.abs(pr.z - this.player.pos.z) > 30)) this.refreshPedVisibility();
+    /* the nearest-crowd set is re-picked on EVERY step, not when the player
+       happens to have walked 30 m. The staleness gate made the frame cost depend
+       on whether the pass had run yet: the same street pose measured 299 draw
+       calls in one run and 1007 in the next (154 peds x ~4.6 meshes ~ 708), and
+       a real player paid the same random cost. 154 distance compares per step is
+       nothing next to that. */
+    this.refreshPedVisibility();
+    /* small props (poles, signs, bins, hydrants) are hidden past the preset distance.
+       This pass existed but was never called from anywhere: nearProps held 1922 meshes
+       and every one of them drew at every distance, which is where the avenue's 1375
+       draw calls came from. */
+    this.updatePropCull();
     /* the mix follows the simulation step, so it also runs in the scripted
        tests that drive step() directly */
     if (this.audio && this.audio.mixUpdate) this.audio.mixUpdate(dt, this.audioState());
@@ -24586,6 +26525,7 @@ class Game {
     if (this.police) this.police.update(dt, this.player);
     if (this.animals) this.animals.update(dt, this.player);
     this.city.setSignals(this.traffic.signalPhase);
+    if (this.city.updateLod) this.city.updateLod(this.camera.position);
     this.sky.update(dt, this.player.vehicle ? this.player.vehicle.pos : this.player.pos, false);
     this.city.setNight(this.sky.night);
     this.setEnvBand(this.sky.hour);
@@ -24605,6 +26545,7 @@ class Game {
       this.explosionLight.intensity = 0;
     }
     this.mission.update(dt, this.player, this.hud);
+    if (this.pickups) this.pickups.update(dt, this.player);
     if (this.save) this.save.update(dt);
 
     /* next mission a few seconds after the last one ends */
@@ -24624,6 +26565,15 @@ class Game {
       it.update(dt);
       if (it.isInside(ppos.x, ppos.z)) indoors = true;
     }
+    /* every shop has a till behind its counter - a hold-up is the one thing the
+       street could not do before: free money, paid for with two stars */
+    /* interiors stream in as you move, so a shop built later still gets its
+       till: wire per interior, not once at boot */
+    if (!this.tills) this.tills = [];
+    for (const it of this.interiors) {
+      if (!it.__till && it.kind === 'shop' && it.bounds) this.addTill(it);
+    }
+    for (const t of this.tills) if (t.cooldown > 0) t.cooldown -= dt;
     const wasIndoor = this.indoor;
     this.indoor = indoors && !this.player.vehicle;
     this.player.indoor = this.indoor;
@@ -24677,20 +26627,50 @@ class Game {
      924 tree canopies alone, each its own draw call. Meshes that share a
      material and a geometry type are static scenery, so their geometry is
      merged into one mesh. No texture work, no visual change. */
-  mergeStatic(root, filter) {
+  mergeStatic(root, filter, tileSize, minCount, vcolor) {
     if (!root) return { merged: 0, removed: 0 };
     const groups = new Map();
+    const tv = new T.Vector3();
+    root.updateMatrixWorld(true);
     root.traverse((o) => {
       if (!o.isMesh || !o.geometry || Array.isArray(o.material)) return;
       if (filter && !filter(o)) return;
-      const k = o.material.uuid + '|' + o.geometry.type;
+      /* tile key: two props 200 m apart can never share a merged mesh, because
+         one huge mesh has one bounding sphere and the frustum then keeps it
+         whole. Splitting by tile is what makes culling do its job. */
+      let tk = '';
+      if (tileSize) {
+        o.getWorldPosition(tv);
+        tk = '|' + Math.floor(tv.x / tileSize) + ',' + Math.floor(tv.z / tileSize);
+      }
+      /* with tiles, geometry type does not matter: anything with position,
+         normal and uv can live in the same buffer, so a bin and a kerb slab of
+         the same material become one mesh */
+      const hasCol = !!(o.geometry.attributes && o.geometry.attributes.color);
+      let k;
+      if (vcolor) {
+        /* same recipe = same merged mesh; the per-mesh colour rides in vertex
+           colours, so two hundred differently painted windows become one call. */
+        const m = o.material;
+        /* roughness/metalness are quantised: props pick them from a range, and a
+           0.02 difference must not cost a whole draw call */
+        k = [m.type, m.map ? m.map.uuid : '', m.emissiveMap ? m.emissiveMap.uuid : '',
+             m.roughness !== undefined ? m.roughness.toFixed(1) : '',
+             m.metalness !== undefined ? m.metalness.toFixed(1) : '',
+             m.transparent ? 1 : 0, m.opacity,
+             m.side, m.emissive ? m.emissive.getHexString() : '',
+             m.emissiveIntensity, m.alphaTest, m.depthWrite ? 1 : 0].join('|') + tk;
+      } else {
+        k = o.material.uuid + '|' + o.geometry.type + (hasCol ? '|vc' : '') + tk;
+      }
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(o);
     });
     let merged = 0, removed = 0;
     const v = new T.Vector3(), nmat = new T.Matrix3();
+    const need = minCount || 8;
     for (const list of groups.values()) {
-      if (list.length < 8) continue;
+      if (list.length < need) continue;
       let ok = true, total = 0;
       for (const m of list) {
         const g2 = m.geometry;
@@ -24698,7 +26678,9 @@ class Game {
         total += g2.index ? g2.index.count : g2.attributes.position.count;
       }
       if (!ok || !total) continue;
+      const withCol = !!vcolor || !!(list[0].geometry.attributes && list[0].geometry.attributes.color);
       const pos = new Float32Array(total * 3), nrm = new Float32Array(total * 3), uvs = new Float32Array(total * 2);
+      const cols = withCol ? new Float32Array(total * 3) : null;
       let k2 = 0;
       for (const m of list) {
         const g2 = m.geometry;
@@ -24714,6 +26696,13 @@ class Game {
           v.fromBufferAttribute(N, j).applyMatrix3(nmat).normalize();
           nrm[k2 * 3] = v.x; nrm[k2 * 3 + 1] = v.y; nrm[k2 * 3 + 2] = v.z;
           uvs[k2 * 2] = U ? U.getX(j) : 0; uvs[k2 * 2 + 1] = U ? U.getY(j) : 0;
+          if (cols) {
+            const C = g2.attributes.color;
+            const mc = m.material.color;
+            const cr = mc ? mc.r : 1, cg = mc ? mc.g : 1, cb = mc ? mc.b : 1;
+            if (C) { cols[k2 * 3] = C.getX(j) * cr; cols[k2 * 3 + 1] = C.getY(j) * cg; cols[k2 * 3 + 2] = C.getZ(j) * cb; }
+            else { cols[k2 * 3] = cr; cols[k2 * 3 + 1] = cg; cols[k2 * 3 + 2] = cb; }
+          }
           k2++;
         }
       }
@@ -24721,8 +26710,17 @@ class Game {
       geo.setAttribute('position', new T.BufferAttribute(pos, 3));
       geo.setAttribute('normal', new T.BufferAttribute(nrm, 3));
       geo.setAttribute('uv', new T.BufferAttribute(uvs, 2));
+      if (cols) geo.setAttribute('color', new T.BufferAttribute(cols, 3));
       geo.computeBoundingSphere();
-      const mesh = new T.Mesh(geo, list[0].material);
+      let mat = list[0].material;
+      if (cols) {
+        mat = list[0].material.clone();
+        mat.vertexColors = true;
+        /* the colour now lives in the vertices; a non-white base would tint it twice */
+        if (vcolor && mat.color) mat.color.setRGB(1, 1, 1);
+        mat.needsUpdate = true;
+      }
+      const mesh = new T.Mesh(geo, mat);
       mesh.castShadow = list[0].castShadow;
       mesh.receiveShadow = list[0].receiveShadow;
       const parent = list[0].parent || root;
@@ -24889,6 +26887,74 @@ class Game {
     return v;
   }
 
+  /* ---------- stunt score ----------
+     A jump is worth what it looked like: time in the air, distance covered and
+     the spin on the way. Paid from the vehicle's landing, so a hop off a kerb
+     earns nothing. */
+  onStunt(info) {
+    if (!info || info.points <= 0) return 0;
+    this.stuntScore = (this.stuntScore || 0) + info.points;
+    this.stuntBest = Math.max(this.stuntBest || 0, info.points);
+    if (this.hud) {
+      if (this.hud.toast) {
+        this.hud.toast('Stunt  +' + info.points + '   (' + info.airTime + 's air, ' + info.dist + ' m)' +
+          (info.spin > 0.6 ? '  spin!' : ''));
+      }
+      if (this.hud.setCash) this.hud.setCash(this.player.money);
+    }
+    /* every 500 stunt points pays a bonus, once per threshold: one jump is
+       worth about 116, so the first bonus lands after four or five of them */
+    const mark = Math.floor(this.stuntScore / 500);
+    if (mark > (this.stuntPaid || 0)) {
+      this.stuntPaid = mark;
+      this.player.money += 200;
+      if (this.hud && this.hud.toast) this.hud.toast('Stunt bonus  +$200');
+    }
+    return info.points;
+  }
+
+  /* ---------- hold-ups ----------
+     Walk into any shop, stand at the counter, press E: the drawer opens, the
+     money is yours and the alarm reports you. The till then stays empty for a
+     couple of minutes, so it is a hit, not a farm. */
+  addTill(it) {
+    const game = this;
+    {
+      if (!it || !it.bounds || it.kind !== 'shop' || it.__till) return null;
+      const b = it.bounds;
+      const x = (b.minX + b.maxX) / 2;
+      const z = (b.minZ + b.maxZ) / 2;
+      const till = {
+        x, z, radius: 2.8, cooldown: 0, shop: it,
+        get label() { return this.cooldown > 0 ? 'Till is empty' : 'Rob the till'; },
+        inRange(px, pz) { return (px - this.x) ** 2 + (pz - this.z) ** 2 < this.radius * this.radius; },
+        fn() { game.robTill(till); }
+      };
+      it.interactables.push(till);
+      it.__till = till;
+      this.tills.push(till);
+      return till;
+    }
+  }
+
+  robTill(till) {
+    if (!till) return 0;
+    if (till.cooldown > 0) {
+      if (this.hud && this.hud.toast) this.hud.toast('The drawer is empty - come back later');
+      return 0;
+    }
+    const haul = 120 + Math.floor(Math.random() * 200);
+    this.player.money += haul;
+    if (this.hud) {
+      if (this.hud.setCash) this.hud.setCash(this.player.money);
+      if (this.hud.toast) this.hud.toast('Till robbed  +$' + haul);
+    }
+    till.cooldown = 150;
+    if (this.police && this.police.report) this.police.report(2, 'Armed robbery - the cops are on you');
+    if (this.audio && this.audio.thunder) this.audio.thunder();
+    return haul;
+  }
+
   updateObjective() {
     const m = this.mission.active;
     if (!m) { this.hud.setObjective(''); return; }
@@ -24928,7 +26994,7 @@ if (location.protocol.startsWith('http')) {
   document.head.appendChild(mf);
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js?v=50', { updateViaCache: 'none' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
     });
   }
 }

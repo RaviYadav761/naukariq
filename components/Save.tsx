@@ -98,7 +98,7 @@ export function SavedList({ rows }: { rows: SavedRow[] }) {
           browser only: no account, nothing sent to a server.
         </p>
         <a href="/latest/" className="mt-4 inline-flex rounded-full bg-ink px-4 py-[9px] text-[12.5px] font-semibold text-onink">
-          Browse 346 launches
+          Browse all launches
         </a>
       </div>
     );

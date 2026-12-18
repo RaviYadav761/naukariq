@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-15T01:07:43.451Z",
- "day": "2026-12-15",
+ "updated": "2026-12-18T05:53:20.778Z",
+ "day": "2026-12-18",
  "source": "TheSportsDB",
  "events": [
   {
-   "name": "Brisbane Heat vs Sydney Sixers",
+   "name": "Melbourne Stars vs Adelaide Strikers",
    "league": "Australian Big Bash League",
-   "home": "Brisbane Heat",
-   "away": "Sydney Sixers",
+   "home": "Melbourne Stars",
+   "away": "Adelaide Strikers",
    "homeScore": null,
    "awayScore": null,
    "status": "",
-   "venue": "The Gabba",
+   "venue": "Melbourne Cricket Ground",
    "time": "08:15:00",
-   "id": "2620632"
+   "id": "2620636"
   }
  ],
  "error": null
