@@ -36,6 +36,8 @@ export default function HeroClip() {
             {/* height 210% keeps the top ~45% of the screenshot in frame */}
             <img
               src={`/shots-w/${r.slug}.webp`}
+              srcSet={`/shots-w/${r.slug}-400.webp 400w, /shots-w/${r.slug}-600.webp 600w, /shots-w/${r.slug}.webp 760w`}
+              sizes="(max-width: 640px) 46vw, 22vw"
               alt={`${r.name} homepage, top of the page`}
               loading="lazy"
               decoding="async"

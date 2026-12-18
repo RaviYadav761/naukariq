@@ -139,6 +139,8 @@ export default function LatestPage() {
                     <span className="relative block h-[46px] w-[72px] overflow-hidden rounded-[8px] border border-line/70 bg-surf2">
                       <img
                         src={`/shots-w/${r.slug}.webp`}
+                        srcSet={`/shots-w/${r.slug}-400.webp 400w, /shots-w/${r.slug}.webp 760w`}
+                        sizes="72px"
                         alt=""
                         loading="lazy"
                         decoding="async"

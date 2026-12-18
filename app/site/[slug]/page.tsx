@@ -200,6 +200,8 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
               <figure className="mt-5">
                 <img
                   src={`/shots-w/${r.slug}.webp`}
+                  srcSet={`/shots-w/${r.slug}-400.webp 400w, /shots-w/${r.slug}-600.webp 600w, /shots-w/${r.slug}.webp 760w`}
+                  sizes="(max-width: 1024px) 92vw, 900px"
                   alt={`${r.name} homepage, top of the page`}
                   width={960}
                   height={540}

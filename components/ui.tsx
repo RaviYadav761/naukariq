@@ -290,6 +290,8 @@ export function LaunchCard({ r }: { r: Row }) {
         <div className="relative mb-1 aspect-[3/2] w-full overflow-hidden rounded-[14px] border border-line/70 bg-surf2">
           <img
             src={`/shots-w/${r.slug}.webp`}
+            srcSet={`/shots-w/${r.slug}-400.webp 400w, /shots-w/${r.slug}-600.webp 600w, /shots-w/${r.slug}.webp 760w`}
+            sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 30vw"
             alt={`${r.name} homepage, top of the page`}
             loading="lazy"
             decoding="async"
@@ -366,6 +368,8 @@ export function LaunchCardFeatured({ r, label, note }: { r: Row; label?: string;
       {r.hasShot ? (
         <img
           src={`/shots-w/${r.slug}.webp`}
+          srcSet={`/shots-w/${r.slug}-400.webp 400w, /shots-w/${r.slug}-600.webp 600w, /shots-w/${r.slug}.webp 760w`}
+          sizes="(max-width: 640px) 92vw, (max-width: 1024px) 60vw, 46vw"
           alt={`${r.name} preview`}
           loading="lazy"
           decoding="async"
