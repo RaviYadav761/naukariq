@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v536";</script>
+<script>window.NC_VERSION="v540";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -23731,11 +23731,8 @@ class Director {
   capture(n, quality) {
     const dt = 1 / this.shot.fps;
     const out = [];
-    this.shotCullPrepare();
     for (let i = 0; i < n; i++) {
       this.tick(dt);
-      this.shotCull(this.g.camera, this.cullDist || 240);
-      this.shotClearance(this.g.camera);
       out.push(this.g.renderer.domElement.toDataURL('image/jpeg', quality || 0.93));
     }
     return out;
@@ -26135,15 +26132,25 @@ class Game {
         fn: () => { if (this.startVendorJob) this.startVendorJob(vSpot.x, vSpot.z); }
       });
       /* a courier leans by the stalls: three drops, one after another */
-      const courier = new Character({
-        lowDetail: true, mergeParts: true, face: false, farLod: false,
-        skin: 0x8a6a4a, shirt: 0x2f6a8a, pants: 0x24282e, hair: 0x14100c,
-        hairStyle: 1, buildType: 'male'
-      });
-      courier.root.position.set(vSpot.x - 4.2, 0, vSpot.z + 1.4);
-      courier.root.rotation.y = Math.PI * 0.85;
-      group.add(courier.root);
-      this.marketCourier = courier;
+      /* a full Character costs 14 draw calls here (one per material) and the
+         courier never moves, so he is three boxes instead: body, head, legs */
+      const courier = new T.Group();
+      const coat = new T.Mesh(new T.BoxGeometry(0.52, 0.72, 0.3),
+        new T.MeshStandardMaterial({ color: 0x2f6a8a, roughness: 0.85 }));
+      coat.position.y = 1.18;
+      courier.add(coat);
+      const head = new T.Mesh(new T.BoxGeometry(0.24, 0.26, 0.24),
+        new T.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 0.9 }));
+      head.position.y = 1.66;
+      courier.add(head);
+      const legs = new T.Mesh(new T.BoxGeometry(0.42, 0.82, 0.28),
+        new T.MeshStandardMaterial({ color: 0x24282e, roughness: 0.9 }));
+      legs.position.y = 0.41;
+      courier.add(legs);
+      courier.position.set(vSpot.x - 4.2, 0, vSpot.z + 1.4);
+      courier.rotation.y = Math.PI * 0.85;
+      group.add(courier);
+      this.marketCourier = { root: courier };
       this.marketActions.push({
         x: vSpot.x - 4.2, z: vSpot.z + 2.7, radius: 1.8, label: 'Courier: 3 drops',
         inRange(px, pz) { return (px - this.x) ** 2 + (pz - this.z) ** 2 < this.radius * this.radius; },
