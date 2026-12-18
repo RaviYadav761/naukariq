@@ -165,10 +165,10 @@ export default function Home() {
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
-              <Link href="/latest/" className="btn btn-primary">
+              <Link href="/latest/" prefetch={false} className="btn btn-primary">
                 Browse all {ROWS.length} launches
               </Link>
-              <Link href="/rankings/" className="btn">
+              <Link href="/rankings/" prefetch={false} className="btn">
                 See the 0-100 ranking
               </Link>
             </div>

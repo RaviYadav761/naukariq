@@ -73,7 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {adsLoaded ? (
           <script
             dangerouslySetInnerHTML={{
-              __html: `(function(){function go(){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS.client}';document.head.appendChild(s);}function later(){setTimeout(go,2500);}if(document.readyState==='complete'){later();}else{window.addEventListener('load',later,{once:true});}})();`,
+              __html: `(function(){var done=false;function go(){if(done)return;done=true;var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS.client}';document.head.appendChild(s);}['scroll','pointerdown','keydown','touchstart'].forEach(function(e){window.addEventListener(e,go,{once:true,passive:true});});function arm(){setTimeout(go,8000);}if(document.readyState==='complete'){arm();}else{window.addEventListener('load',arm,{once:true});}})();`,
             }}
           />
         ) : null}
