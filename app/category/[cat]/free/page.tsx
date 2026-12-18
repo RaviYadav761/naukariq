@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CATNAME, FREE_CATS, FREE_ROWS } from '@/lib/data';
+import { CATNAME, FREE_CATS, FREE_ROWS, isThinPath } from '@/lib/data';
 import { Crumbs, Eyebrow, H1, Lede, RowList, Shell } from '@/components/ui';
 import { JsonLd, listLd } from '@/components/JsonLd';
 
@@ -20,6 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ cat: stri
     title: `Free ${n} tools, ranked by traction | NaukriQ`,
     description: `${items.length} free ${n} tools and websites, ordered by the traction they got at launch.`.slice(0, 158),
     alternates: { canonical: `/category/${cat}/free/` },
+    robots: isThinPath(`/category/${cat}/free/`) ? { index: false, follow: true } : undefined,
   };
 }
 

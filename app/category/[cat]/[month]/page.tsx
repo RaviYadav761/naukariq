@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BY_MONTH, CATNAME, MONTHS, monthName } from '@/lib/data';
+import { BY_MONTH, CATNAME, MONTHS, isThinPath, monthName } from '@/lib/data';
 import { Crumbs, Eyebrow, H1, Lede, MonthLinks, RowList, Shell } from '@/components/ui';
 import { JsonLd, listLd } from '@/components/JsonLd';
 
@@ -26,6 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ cat: stri
     title: `${n} launches in ${monthName(month)}, ranked by traction | NaukriQ`,
     description: `${items.length} ${n} websites and tools announced in ${monthName(month)}, ordered by the traction they got at launch.`.slice(0, 158),
     alternates: { canonical: `/category/${cat}/${month}/` },
+    robots: isThinPath(`/category/${cat}/${month}/`) ? { index: false, follow: true } : undefined,
   };
 }
 

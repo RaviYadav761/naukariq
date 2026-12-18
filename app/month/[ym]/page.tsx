@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { BY_MONTH, MONTHS, monthName, prettyDate } from '@/lib/data';
+import { BY_MONTH, MONTHS, isThinPath, monthName, prettyDate } from '@/lib/data';
 import { Btn, Crumbs, Eyebrow, H1, Lede, MonthLinks, RowList, Shell } from '@/components/ui';
 import { JsonLd, listLd } from '@/components/JsonLd';
 
@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ ym: strin
     title: `New launches in ${monthName(ym)} | NaukriQ`,
     description: `${items.length} websites and tools were announced in ${monthName(ym)}, ordered by launch traction. Each one links to its facts: what it does, its platform score and its domain rank.`.slice(0, 158),
     alternates: { canonical: `/month/${ym}/` },
+    robots: isThinPath(`/month/${ym}/`) ? { index: false, follow: true } : undefined,
   };
 }
 

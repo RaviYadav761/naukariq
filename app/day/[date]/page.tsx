@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BY_DAY, DAYS, prettyDate } from '@/lib/data';
+import { BY_DAY, DAYS, isThinPath, prettyDate } from '@/lib/data';
 import { Btn, Crumbs, Eyebrow, H1, Lede, RowList, Shell } from '@/components/ui';
 import { JsonLd, listLd } from '@/components/JsonLd';
 
@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ date: str
     title: `Every website and tool launched on ${human} | NaukriQ`,
     description: `${items.length} launches announced on ${human}, ordered by the traction each one got. Each name opens its page with the platform score, the pricing and the thread it was announced on.`.slice(0, 158),
     alternates: { canonical: `/day/${date}/` },
+    robots: isThinPath(`/day/${date}/`) ? { index: false, follow: true } : undefined,
   };
 }
 

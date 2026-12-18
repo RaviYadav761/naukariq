@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  ADSENSE_PUB, API_ROWS, CATNAME, DOMAIN, INDEXABLE, ROWS, TODAY, UPDATED, ORDER, metricLabel, prettyDate, shortDesc,
+  ADSENSE_PUB, API_ROWS, CATNAME, DOMAIN, INDEXABLE, ROWS, THIN_PATHS, TODAY, UPDATED, ORDER, metricLabel, prettyDate, shortDesc,
 } from '../lib/data.ts';
 
 const OUT = path.join(process.cwd(), 'out');
@@ -41,7 +41,12 @@ const pages = files
   .filter((p) => {
     const m = p.match(/^\/site\/([^/]+)\/$/);
     return !m || INDEXABLE.has(m[1]);
-  });
+  })
+  // Thin listing pages (fewer than MIN_INDEX_LAUNCHES launches) carry noindex on the
+  // page itself, so they stay out of the sitemap too. The page and the sitemap read
+  // the same set from lib/data.ts, so the two cannot drift apart, and a page clears
+  // itself out of it as soon as it has enough launches.
+  .filter((p) => !THIN_PATHS.has(p));
 
 // Public mini-games are shipped as static files, outside Next's app routes. Include
 // the dedicated game sitemap in the generated site sitemap too, so sitemap.xml

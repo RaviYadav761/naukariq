@@ -620,6 +620,28 @@ export const DAYS: string[] = Object.keys(
 export const BY_DAY: Record<string, Row[]> = {};
 for (const r of ROWS) (BY_DAY[r.date] ||= []).push(r);
 
+// A listing page needs at least this many launches before it is worth indexing.
+// Below the threshold the page is thin: a handful of items on a page of its own,
+// which is exactly what makes a young site look low quality to Google. The set is
+// computed from the data on every build, so a page stops being noindex by itself the
+// moment it reaches the threshold, and nobody has to remember to switch it back.
+export const MIN_INDEX_LAUNCHES = 8;
+export const THIN_PATHS: Set<string> = (() => {
+  const thin = new Set<string>();
+  const check = (n: number, path: string) => {
+    if (n < MIN_INDEX_LAUNCHES) thin.add(path);
+  };
+  for (const [cat] of CATS) {
+    check(ORDER.filter((r) => r.category === cat).length, `/category/${cat}/`);
+    check(FREE_ROWS.filter((r) => r.category === cat).length, `/category/${cat}/free/`);
+    for (const m of MONTHS) check((BY_MONTH[m] || []).filter((r) => r.category === cat).length, `/category/${cat}/${m}/`);
+  }
+  for (const m of MONTHS) check((BY_MONTH[m] || []).length, `/month/${m}/`);
+  for (const d of DAYS) check((BY_DAY[d] || []).length, `/day/${d}/`);
+  return thin;
+})();
+export const isThinPath = (path: string): boolean => THIN_PATHS.has(path);
+
 export const USECASES: [string, string, string[]][] = [
   ['coding', 'Coding and developer tools', ['coding', 'code', 'developer', 'programming', 'compiler', 'debug', 'repository', 'sdk', 'cli']],
   ['video-editing', 'Video editing and video tools', ['video edit', 'video', 'editing', 'editor', 'timeline', 'render', 'footage', 'subtitle']],

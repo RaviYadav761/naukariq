@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CATS, CATNAME, FREE_CATS, ORDER, ROWS, metricLabel } from '@/lib/data';
+import { CATS, CATNAME, FREE_CATS, ORDER, ROWS, isThinPath, metricLabel } from '@/lib/data';
 import { CatNav, Crumbs, Eyebrow, H1, Lede, MonthLinks, Note, RowList, SectionTitle, Shell } from '@/components/ui';
 
 export const dynamicParams = false;
@@ -18,6 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ cat: stri
     title: `${n} launches, ranked by traction | NaukriQ`,
     description: `${rows.length} ${n} websites and tools launched recently, ordered by the traction each one got on Hacker News, GitHub, Lobsters or toolhype.dev.`.slice(0, 158),
     alternates: { canonical: `/category/${cat}/` },
+    robots: isThinPath(`/category/${cat}/`) ? { index: false, follow: true } : undefined,
   };
 }
 

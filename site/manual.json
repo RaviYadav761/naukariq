@@ -614,6 +614,66 @@
       "score": 6,
       "metric": "Lobsters score",
       "slug": "advent-of-kludge"
+    },
+    {
+      "name": "Keybytes",
+      "url": "https://github.com/notaroomba/keybytes",
+      "domain": "github.com",
+      "date": "2026-10-25",
+      "category": "hardware",
+      "pricing": "free",
+      "source": "auto: hacker news",
+      "source_url": "https://news.ycombinator.com/item?id=50228115",
+      "desc": "A modular keyboard whose parts rearrange into different layouts instead of being fixed at build time.",
+      "score": 320,
+      "metric": "HN points",
+      "slug": "keybytes",
+      "id": "a-mxsfqgv0-a9hyc"
+    },
+    {
+      "name": "Skiva",
+      "url": "https://simedw.com/2026/12/10/skiva-retro-console/",
+      "domain": "simedw.com",
+      "date": "2026-12-10",
+      "category": "hardware",
+      "pricing": "unknown",
+      "source": "auto: hacker news",
+      "source_url": "https://news.ycombinator.com/item?id=50838363",
+      "desc": "A retro game console built at home for the author's children, written up with the build.",
+      "score": 414,
+      "metric": "HN points",
+      "slug": "skiva",
+      "id": "a-mxsfqgxo-okr0a"
+    },
+    {
+      "name": "Coldframe",
+      "url": "https://github.com/hedgerow-dev/coldframe",
+      "domain": "github.com",
+      "date": "2026-11-07",
+      "category": "security",
+      "pricing": "free",
+      "source": "auto: hacker news",
+      "source_url": "https://news.ycombinator.com/item?id=50406292",
+      "desc": "A low-interaction honeypot that poses as a supermarket refrigeration controller, covering the Danfoss AK-SM 800A and Dixell XWEB 500.",
+      "score": 291,
+      "metric": "HN points",
+      "slug": "coldframe",
+      "id": "a-mxsfqh6b-m3sjn"
+    },
+    {
+      "name": "Egron",
+      "url": "https://github.com/Azzurriii/egron",
+      "domain": "github.com",
+      "date": "2026-12-12",
+      "category": "security",
+      "pricing": "free",
+      "source": "auto: hacker news",
+      "source_url": "https://news.ycombinator.com/item?id=50865651",
+      "desc": "An open-source application firewall and network monitor for macOS, in the spirit of Little Snitch.",
+      "score": 103,
+      "metric": "HN points",
+      "slug": "egron",
+      "id": "a-mxsfqh94-ejw1l"
     }
   ]
 }
