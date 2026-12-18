@@ -1,4 +1,4 @@
-/* Project Eternity v0.36.0 build dukaan */
+/* Project Eternity v0.36.1 build dukaan-fix */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -7885,8 +7885,25 @@ window.PE = window.PE || {};
       }
       var jhagda = log.filter(function (e) { return e.kind === 'quarrel'; })[0];
       if (jhagda) lines.push(withLabel('Jhagda', jhagda.text));
-      var khuli = log.filter(function (e) { return e.kind === 'dukaan'; });
-      if (khuli.length && lines.length < MAX_LINES) lines.push(withLabel('Dukaan khuli', khuli[khuli.length - 1].text));
+      // Din 36 FIX: dukaan khulne ki khabar sirf event log par na tike - log 260 par
+      // purane events gira deta hai, isliye offline catch-up me khuli dukaan gum ho jati thi.
+      // Ab PE.Dukaan ka apna record (jo save me rehta hai) bhi dekha jata hai.
+      var fromDayK = Math.floor(from / 1440) + 1, toDayK = Math.floor(to / 1440) + 1;
+      var khuliLog = log.filter(function (e) { return e.kind === 'dukaan'; });
+      var khuli = khuliLog.map(function (e) { return e.text; });
+      var khuliLogCount = khuliLog.length;
+      if (PE.Dukaan && PE.Dukaan.state && PE.Dukaan.state.open) {
+        PE.Dukaan.state.open.forEach(function (o) {
+          if (o.day >= fromDayK && o.day <= toDayK) {
+            var own36 = (PE.Sim && PE.Sim.agents) ? PE.Sim.agents.filter(function (a) { return a.id === o.owner; })[0] : null;
+            var t36 = (own36 ? (own36.short + ' ne nayi dukaan kholi - ') : 'Nayi dukaan khuli - ') + o.label;
+            var already = khuli.some(function (x) { return x.indexOf(o.label) >= 0; });
+            if (!already) khuli.push(t36.replace(/^\s+/, ''));
+          }
+        });
+      }
+      counts.khuli = Math.max(counts.khuli, khuliLogCount + (khuli.length - khuliLogCount));
+      if (khuli.length && lines.length < MAX_LINES) lines.push(withLabel('Dukaan khuli', khuli[khuli.length - 1]));
       var madad = log.filter(function (e) { return e.kind === 'help'; })[0];
       if (madad && lines.length < MAX_LINES) lines.push(withLabel('Madad', madad.text));
       // ek hi tarah ki khabar do baar na aaye (do gharon me wahi baat = ek line)
@@ -8814,7 +8831,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.36.0';
+  var VERSION = '0.36.1';
 
   var Save = {
     KEY: 'slot1',
