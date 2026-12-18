@@ -136,7 +136,7 @@ export default function Home() {
                 Browse all {ROWS.length} launches
               </Link>
               <Link href="/rankings/" className="btn">
-                See the full ranking
+                See the 0-100 ranking
               </Link>
             </div>
 
@@ -224,7 +224,7 @@ export default function Home() {
 
         {/* ---------------- ranking preview ---------------- */}
         <SectionTitle
-          note={`The first ten rows of the ranking, and the number behind each one. Change is the move in the platform's own count since the snapshot on ${prettyDate(TODAY)}, so most rows show a dash until the next refresh.`}
+          note={`The first ten rows of the ranking, and the number behind each one. Change is the move in the platform's own count since the snapshot this page was built from on ${prettyDate(TODAY)} (IST), so most rows show a dash until the next refresh.`}
         >
           The top ten, and the number behind each
         </SectionTitle>

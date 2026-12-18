@@ -75,12 +75,13 @@ export default function SubmitForm({ recipient }: { recipient: string }) {
           </div>
           <div>
             <label htmlFor="tagline" className="text-[12.5px] font-semibold text-txt">One line about it *</label>
-            <input id="tagline" name="tagline" required pattern={'.*\\S.*'} maxLength={80} className={field} placeholder="A mail server in TypeScript you can run in one command." />
+            <input id="tagline" name="tagline" required pattern={'.*\\S.*'} maxLength={80} className={field} placeholder="e.g. A mail server in TypeScript" />
             <p className="mt-1 text-[11px] text-dim">80 characters. What it is, not what it will change the world into.</p>
           </div>
           <div>
             <label htmlFor="category" className="text-[12.5px] font-semibold text-txt">Category *</label>
-            <select id="category" name="category" required className={field} defaultValue="dev">
+            <select id="category" name="category" required className={field} defaultValue="">
+              <option value="" disabled>Select a category</option>
               {CATS.map(([v, l]) => (
                 <option key={v} value={v}>{l}</option>
               ))}
@@ -99,7 +100,7 @@ export default function SubmitForm({ recipient }: { recipient: string }) {
 
           <button
             type="submit"
-            className="rounded-xl bg-ink px-4 py-2.5 text-[12.5px] font-semibold text-onink hover:opacity-90 disabled:opacity-60"
+            className="w-full rounded-xl bg-ink px-4 py-2.5 text-[12.5px] font-semibold text-onink hover:opacity-90 disabled:opacity-60 sm:w-auto"
           >
             Open email draft
           </button>
@@ -130,7 +131,7 @@ export default function SubmitForm({ recipient }: { recipient: string }) {
       )}
       <p className="text-[12.5px] leading-relaxed text-mut">
         You can also email us directly at{' '}
-        <a href={mailto} className="break-all text-txt underline decoration-line underline-offset-2">{recipient}</a>.
+        <a href={mailto} className="whitespace-nowrap text-txt underline decoration-line underline-offset-2">{recipient}</a>.
       </p>
     </div>
   );

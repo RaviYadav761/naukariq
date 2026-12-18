@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { SaveButton } from '@/components/Save';
 import Favicon from './Favicon';
 import MobileNav from './MobileNav';
+import BottomNavActive from './BottomNavActive';
 import ThemeToggle from './ThemeToggle';
 import type { Row } from '@/lib/data';
 import AdSlot from './AdSlot';
@@ -132,7 +133,7 @@ export function Nav({ active = '' }: { active?: string }) {
           <ThemeToggle />
           <Link
             href="/submit/"
-            className={`hidden sm:inline-flex ${active === '/' ? 'btn' : 'btn btn-primary'}`}
+            className="btn btn-primary hidden sm:inline-flex"
           >
             Submit a launch
           </Link>
@@ -253,23 +254,7 @@ export function Foot() {
 }
 
 export function BottomNav() {
-  const items: [string, string][] = [
-    ['/', 'Home'],
-    ['/latest/', 'Latest'],
-    ['/rankings/', 'Rankings'],
-    ['/ai/', 'AI tools'],
-  ];
-  return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surf/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-      <div className="flex justify-around">
-        {items.map(([href, label]) => (
-          <Link key={href} href={href} className="px-4 py-2.5 text-[11.5px] text-mut hover:text-txt">
-            {label}
-          </Link>
-        ))}
-      </div>
-    </nav>
-  );
+  return <BottomNavActive />;
 }
 
 export function Avatar({ r }: { r: Row }) {

@@ -225,7 +225,7 @@ export default async function LaunchPage({ params }: { params: Promise<{ slug: s
               </p>
                 <p className="disp mt-1 text-[40px] leading-none tabular-nums">#{r.trank}</p>
               </div>
-              <p className="pb-1 text-right text-[11px] text-dim">of {ROWS.length}<br />launches</p>
+              <p className="pb-1 whitespace-nowrap text-right text-[11px] text-dim">of {ROWS.length} launches</p>
             </div>
             <p className="mt-2 text-[10.5px] leading-snug text-dim">
               By launch traction, not traffic. See the <Link href="/rankings/" className="underline decoration-line underline-offset-2 hover:text-txt">method</Link>.

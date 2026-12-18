@@ -62,7 +62,7 @@ export default function RankingsPage() {
           <H1>Every launch, ranked.</H1>
           <Lede>
             {ROWS.length} launches in one table, ordered by the traction each one got on the platform that announced it:
-            Hacker News points, GitHub stars, Lobsters score or toolhype buzz. Each row also carries the domain popularity
+            Show HN and Launch HN points, GitHub stars, Lobsters score or toolhype buzz. Each row also carries the domain popularity
             rank where the launch owns its domain, and the date it launched.
           </Lede>
         </div>
@@ -86,7 +86,7 @@ export default function RankingsPage() {
         <p className="eyebrow">What is being ranked</p>
         <p className="mt-2 max-w-[80ch] text-[14px] leading-relaxed text-txt">
           <b className="font-semibold">Launch traction</b>: the number the announcing platform published for that launch
-          (Hacker News points, GitHub stars, Lobsters score, toolhype buzz), turned into a 0-100 percentile within its own platform so different platforms
+          (Show HN and Launch HN points, GitHub stars, Lobsters score, toolhype buzz), turned into a 0-100 percentile within its own platform so different platforms
           can be compared. It is not a traffic rank, and no row is paid for. The Tranco column is a separate domain
           popularity rank and only exists where the launch owns its domain.
         </p>
