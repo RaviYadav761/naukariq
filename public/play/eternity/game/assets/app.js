@@ -1,4 +1,4 @@
-/* Project Eternity v0.48.0 build batch-47-48 */
+/* Project Eternity v0.50.0 build batch-49-50 */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -9778,7 +9778,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.48.0';
+  var VERSION = '0.50.0';
 
   var Save = {
     KEY: 'slot1',
@@ -12158,7 +12158,7 @@ window.PE = window.PE || {};
           'Din 20: apni dukaan - bazaar me apni dukaan kholo, jo saaman tumhare paas hai uska daam khud lagao, aur grahak har ghante khud aate hain. Izzat zyada ho to zyada grahak, afwah failne par kam; kiraya ₹15/din.<br>' +
           'Din 21: sehat aur bimari - kaam karne se sehat girti hai, sehat khatam ho to bimar pad jate ho aur kaam band. Dawa Kirana Store se (₹30), ya dost khud le kar aata hai (rishta theek ho to); afwah faili ho to koi nahi aata. Ek din aaram se bhi theek.<br>' +
           'Din 22: kheti - khet me teen kiyariyan, beej boyo, roz paani do (ek din pehle taiyar), fasal kaato aur apni dukaan par becho.<br>' +
-          'Din 23 (ab): mandi ka bhaav - har saaman ka roz ka bhaav (upar-neeche), ek din me bahut becho to bhaav girta hai, aur tamatar jaisi cheez 2 din me sad jati hai. Kaam ki sehat keemat bhi ab button par likhi hai.</p>';
+          'Din 23 (ab): mandi ka bhaav - har saaman ka roz ka bhaav (upar-neeche), ek din me bahut becho to bhaav girta hai, aur tamatar jaisi cheez 2 din me sad jati hai. Kaam ki sehat keemat bhi ab button par likhi hai.Din 24: ghar ka kharcha - roz ka kiraya, khana aur bijli; paisa khatam ho to Seth se udhaar.<br>Din 25: bima aur sehat ke hadse - bima ka card, aur chot-bimari ka kharcha.<br>Din 26: dukaan ki shelf - shelf lagao, har ghante ek grahak zyada (payback ka number card par).<br>Din 27: dukaan ka asli dhandha - thaik me saaman, godown, stock ka hisaab.<br>Din 28: signboard - board lagao, grahak badhte hain.<br>Din 29: mazduri ka lever - roz ki tankhwah, kaam ka rate, izzat ka asar.<br>Din 30: save file me bachao aur file se laao - start screen par export/import.<br>Din 31: kasba ka akhbaar - roz subah paper, headlines asli data se.<br>Din 32: logon ka yaad - madad ka badla 2-4 din me, jhagde ka asar 7 din.<br>Din 33: bahar se aaya aadmi - saath do / chhodo / bhaga do.<br>Din 34: hafta aur zaroorat - hafte ka maqsad, poora hone par inaam.<br>Din 35: log apne faisle lein - dukandaar khud stock, daam aur band karna tay karte hain.<br>Din 36: dukaan ko poora karo - nayi dukaan khulti hai, band bhi hoti hai.<br>Din 37: dukaan ka maujooda haal - grahak, munafa, stock, malik ka mood, sabse kamzor dukaan.<br>Din 38: purana hisaab - tumhare pichhle faisle log 2-10 din baad khud uthate hain.<br>Din 39: rishta badalta hai - jaan-pehchan se apna tak, stage ka daam aur udhaar par asar.<br>Din 40: roz rishte hilte hain - ek khele hue din me kam se kam ek rishta badalta hai.<br>Din 41: kasbe ka khazana - paisa daalo, kasbe me kaam banta hai.<br>Din 42: purane akhbaar - kasba apna itihaas yaad rakhta hai (pichhle 8 paper).<br>Din 43: kasba bada hota hai - naye log aate hain, ghar aur dukaan badhti hain.<br>Din 44: kasbe ki pehchan - kaam aur rishton se kasbe ka naam banta hai.<br>Din 45: HUD saaf - ek hi arrival toast, portrait me chips kata nahi.<br>Din 46: banaya kaam roz kaam aata hai - path se speed, chabutra se rishta, kuan se energy.<br>Din 47: HUD par Aaj: line - din ki sabse badi baat.<br>Din 48: Rishte se aadmi ka card - uske saath ka hisaab aur wo tumhare baare me kya sochta hai.<br>Din 49: yaadein saaf - card par us aadmi ki apni yaadein, do hisson me.<br>Din 50 (ab): ye list Din 50 tak.</p>';
         body.appendChild(p);
         var lim = el('div', 'card');
         lim.innerHTML = '<b>Jo abhi nahi hai</b><p class="muted">' +
@@ -12214,15 +12214,33 @@ window.PE = window.PE || {};
         '<div class="muted" style="margin-top:8px">Abhi: ' + a.activityLabel() + ' · ' + PE.Sim.locName(a.locId) + '</div>';
       body.appendChild(rel);
 
+      // Din 49: ye yaadein is aadmi ki apni hain - uski nazar se. Do hisson me:
+      // jo tumhare baare me hai, aur kasbe ki baaki baatein. Suni baat alag se nishan.
       var mem = el('div', 'card');
       var seenM = {};
-      var all = a.shortMem.concat(a.longMem).filter(function (m) { if (seenM[m.id]) return false; seenM[m.id] = 1; return true; }).sort(function (x, y) { return y.ts - x.ts; }).slice(0, 10);
-      var html = '<b>Yaadein (' + all.length + ')</b>';
-      if (!all.length) html += '<p class="muted">Koi khaas yaad nahi.</p>';
+      var all = a.shortMem.concat(a.longMem).filter(function (m) { if (seenM[m.id]) return false; seenM[m.id] = 1; return true; }).sort(function (x, y) { return y.ts - x.ts; });
+      var pname = (PE.Sim.player && PE.Sim.player.name) ? String(PE.Sim.player.name) : '';
+      var aboutMe = [], other = [];
       all.forEach(function (m) {
-        var ago = U.agoLabel(PE.Sim.clock.totalMinutes - m.ts);
-        html += '<div class="logrow"><span class="t">' + (m.long ? '★' : '') + '</span><span class="grow">' + U.esc(m.t) + ' <span class="muted">· ' + ago + '</span></span></div>';
+        var t = String(m.t || '');
+        var mine = /\btum(ne|he|hara|hari|se|ko)?\b/i.test(t) || (pname && t.toLowerCase().indexOf(pname.toLowerCase()) >= 0);
+        (mine ? aboutMe : other).push(m);
       });
+      var rowM = function (m) {
+        var ago = U.agoLabel(PE.Sim.clock.totalMinutes - m.ts);
+        var suni = /ne bataya:/.test(String(m.t || ''));
+        return '<div class="logrow"><span class="t">' + (m.long ? '★' : '') + '</span><span class="grow">' + U.esc(m.t) +
+          ' <span class="muted">· ' + ago + (suni ? ' · suni baat' : '') + '</span></span></div>';
+      };
+      var html = '<b>' + U.esc(a.short) + ' ki yaadein</b> <span class="muted" style="font-size:11px">(' + all.length + ')</span>' +
+        '<div class="muted" style="font-size:11px;margin-top:2px">Ye ' + U.esc(a.short) + ' ki apni yaadein hain - jo usne khud dekha ya suna.</div>';
+      if (!all.length) html += '<p class="muted">Koi khaas yaad nahi.</p>';
+      if (aboutMe.length) {
+        html += '<div class="brand" style="font-size:10px;margin-top:8px">TUMHARE BAARE ME (' + aboutMe.length + ')</div>' + aboutMe.slice(0, 6).map(rowM).join('');
+      }
+      if (other.length) {
+        html += '<div class="brand" style="font-size:10px;margin-top:8px">KASBE KI BAAKI BAATEIN (' + other.length + ')</div>' + other.slice(0, 6).map(rowM).join('');
+      }
       mem.innerHTML = html;
       body.appendChild(mem);
 
