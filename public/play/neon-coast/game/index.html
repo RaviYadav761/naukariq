@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v543";</script>
+<script>window.NC_VERSION="v545";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -23485,6 +23485,22 @@ class Director {
     }
     this.cullList = out;
     this.cullOff = 0;
+    /* small street furniture near the lens is what ruins a shot frame (a hydrant
+       filled half of one): these get their own list so a shot can hide whatever
+       sits right in front of the camera */
+    const props = [];
+    const propGroup = g.scene.getObjectByName && g.scene.getObjectByName('streetProps');
+    if (propGroup) {
+      for (const ch of propGroup.children) {
+        if (!ch.isObject3D) continue;
+        try { box.setFromObject(ch); } catch (e) { continue; }
+        if (!isFinite(box.min.x) || box.isEmpty()) continue;
+        box.getCenter(c); box.getSize(size);
+        props.push({ obj: ch, x: c.x, y: c.y, z: c.z, r: Math.max(size.x, size.z) * 0.6 + size.y * 0.3 });
+      }
+    }
+    this.propList = props;
+    this.hiddenProps = [];
     return out.length;
   }
 
@@ -23533,7 +23549,29 @@ class Director {
         cam.updateMatrixWorld(true);
       }
     }
+    /* last, once the lens has stopped moving: anything of street furniture within
+       4 m of the lens is hidden for the shot. Moving the camera alone still left a
+       hydrant in the bottom of the frame. */
+    if (this.propList) {
+      const p = cam.position;
+      for (const it of this.propList) {
+        if (!it.obj.visible) continue;
+        const dx = it.x - p.x, dy = it.y - p.y, dz = it.z - p.z;
+        if (Math.sqrt(dx * dx + dy * dy + dz * dz) < 4 + it.r) {
+          it.obj.visible = false;
+          this.hiddenProps.push(it.obj);
+        }
+      }
+    }
     return moved;
+  }
+
+  /* put back every prop the shot hid */
+  shotRestore() {
+    if (this.hiddenProps) {
+      for (const o of this.hiddenProps) { try { o.visible = true; } catch (e) {} }
+    }
+    this.hiddenProps = [];
   }
 
   applyCamera(t) {
@@ -26401,6 +26439,7 @@ class Game {
         hud.innerHTML = '<b style="color:#ff8090">Export failed</b><br>' + info.reason +
           '<br><span style="opacity:0.75">this browser could not encode the canvas. Try Chrome on Android, or a desktop browser with a graphics card. Nothing was saved.</span>';
         setTimeout(() => hud.remove(), 12000);
+        if (this.director && this.director.shotRestore) this.director.shotRestore();
         if (this._prevPixelRatio && this.renderer.setPixelRatio) this.renderer.setPixelRatio(this._prevPixelRatio);
         this.renderer.setSize(window.innerWidth, window.innerHeight, true);
         this.camera.aspect = window.innerWidth / window.innerHeight;
@@ -26415,6 +26454,7 @@ class Game {
         mb + ' MB · ' + shot.seconds + ' s · ' + W + 'x' + H + ' · ' + shot.fps + ' fps · ' + nFrames + ' frames' +
         '<br><span style="opacity:0.75">saved to your Downloads folder</span>';
       setTimeout(() => hud.remove(), 14000);
+      if (this.director && this.director.shotRestore) this.director.shotRestore();
       if (this._prevPixelRatio && this.renderer.setPixelRatio) this.renderer.setPixelRatio(this._prevPixelRatio);
       this.renderer.setSize(window.innerWidth, window.innerHeight, true);
       this.camera.aspect = window.innerWidth / window.innerHeight;

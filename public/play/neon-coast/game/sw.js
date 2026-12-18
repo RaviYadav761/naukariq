@@ -1,5 +1,5 @@
 /* Neon Coast service worker. Version 49 fetches documents from the network first. */
-const CACHE = 'neon-coast-61';
+const CACHE = 'neon-coast-62';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 
 self.addEventListener('install', (event) => {
