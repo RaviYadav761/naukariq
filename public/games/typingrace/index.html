@@ -398,6 +398,11 @@
     if (!NQ.isPaused()) update(dt);
   }
 
+  function caseFor(ch){
+    var want = passage[idx] || '';
+    return /[A-Z]/.test(want) ? ch.toUpperCase() : ch.toLowerCase();
+  }
+
   function buildKeyboard(){
     kbEl.innerHTML = '';
     'abcdefghijklmnopqrstuvwxyz'.split('').forEach(function(c){
@@ -405,7 +410,7 @@
       b.type = 'button';
       b.className = 'tr-key';
       b.textContent = c.toUpperCase();
-      b.addEventListener('click', function(){ typeChar(c); });
+      b.addEventListener('click', function(){ typeChar(caseFor(c)); });
       kbEl.appendChild(b);
     });
     var space = document.createElement('button');

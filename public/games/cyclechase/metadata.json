@@ -1,0 +1,52 @@
+{
+  "name": "Cycle Chase",
+  "category": "Racing",
+  "title": "Cycle Chase - Free Track Cycling Race Game",
+  "h1": "Cycle Chase - Tap in Rhythm, Ride Down the Rival",
+  "tagline": "A kilometre of track cycling against a rider you can see.",
+  "metaDescription": "Play Cycle Chase free online, a track cycling race game. Tap in rhythm to build speed, watch your stamina, and beat the other rider over one kilometre. साइकिल रेस गेम मुफ़्त खेलें।",
+  "keywords": [
+    "cycling game",
+    "bike race",
+    "track cycling",
+    "racing game",
+    "rhythm game",
+    "free racing game",
+    "साइकिल गेम",
+    "साइकिल रेस"
+  ],
+  "related": [
+    "motosprint",
+    "dragsprint",
+    "hillclimb"
+  ],
+  "controls": {
+    "mobile": "Tap Pedal when the marker is in the green band.",
+    "desktop": "Space or click Pedal.",
+    "keyboard": "Space pedals, R restarts."
+  },
+  "howToPlay": [
+    "You and one other rider race over one kilometre.",
+    "Tap Pedal when the marker is in the green band.",
+    "A good tap adds speed; a bad one adds almost nothing.",
+    "Every pedal costs stamina, and stamina refills slowly.",
+    "Cross the line first."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "cyclechase.best"
+  },
+  "features": [
+    "a rhythm power meter",
+    "stamina that limits sprinting",
+    "a rival you can watch pull ahead",
+    "one kilometre race",
+    "best time saved"
+  ],
+  "slug": "cyclechase",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,52 @@
+{
+  "name": "GK Quiz",
+  "category": "Knowledge",
+  "title": "GK Quiz - Free General Knowledge Quiz with Answers",
+  "h1": "GK Quiz - Ten Questions, Four Choices",
+  "tagline": "Ten general knowledge questions, a short explanation after each one.",
+  "metaDescription": "Play a free general knowledge quiz online. Ten GK questions on India, the world, science and sports, with the right answer explained after every question. हर सवाल का जवाब समझाया जाता है।",
+  "keywords": [
+    "gk quiz",
+    "general knowledge quiz",
+    "gk questions",
+    "quiz with answers",
+    "india gk",
+    "free quiz",
+    "जीके क्विज़",
+    "सामान्य ज्ञान"
+  ],
+  "related": [
+    "quizrush",
+    "indiastates",
+    "capitalquiz"
+  ],
+  "controls": {
+    "mobile": "Tap an option.",
+    "desktop": "Click an option, or press 1 to 4.",
+    "keyboard": "1-4 answers, R restarts."
+  },
+  "howToPlay": [
+    "Ten questions are picked from a bigger bank each round.",
+    "Each question has four options and only one is right.",
+    "Pick an option and the correct answer is explained straight away.",
+    "A right answer continues your streak; a wrong one resets it.",
+    "Your score out of ten and your best streak are saved."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "gkquiz.best"
+  },
+  "features": [
+    "ten questions per round",
+    "answers explained",
+    "streak counter",
+    "questions shuffled every round",
+    "best score saved"
+  ],
+  "slug": "gkquiz",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

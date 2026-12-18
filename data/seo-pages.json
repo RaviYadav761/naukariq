@@ -1016,5 +1016,143 @@
     "io"
    ]
   }
+ },
+ {
+  "slug": "typing-games",
+  "label": "Typing games",
+  "title": "Free typing games online: speed tests, races and falling words",
+  "description": "Eight free typing games in the browser: Typing Race, Word Rush, TypeRush, Falling Words, Hindi Typing, Number Typing, Code Typing and Sentence Typing.",
+  "h1": "Free typing games that measure you",
+  "lede": "Eight typing games, from a 30-second speed test to full sentences with capitals and punctuation. Every one of them reports how fast and how accurate you were.",
+  "sections": [
+   {
+    "h": "Measure your speed",
+    "p": "TypeRush gives you thirty seconds and a word per second, so the number at the end is honest: words per minute with the mistakes still in it. Typing Race puts a computer typist on the same passage, which turns a score into a race you can lose. Word Rush keeps the next word on screen before you finish the last one, which is the fastest of the set."
+   },
+   {
+    "h": "Accuracy under pressure",
+    "p": "Falling Words drops words from the top of the screen and the floor is the deadline, so speed only helps if the letters are right. Sentence Typing adds capitals and punctuation, and it counts errors per sentence rather than per word. Number Typing is the one that catches people out: phone numbers and codes have no rhythm to lean on."
+   },
+   {
+    "h": "Beyond English",
+    "p": "Hindi Typing shows a Hindi sentence and asks for the Roman spelling below it, which is the layout most people actually type in. Code Typing uses real code lines with brackets, quotes and semicolons, so the symbols count as much as the letters."
+   }
+  ],
+  "faq": [
+   {
+    "q": "How is typing speed measured?",
+    "a": "In words per minute over a fixed time or a fixed passage. A word is five characters, which is the standard measure."
+   },
+   {
+    "q": "Do the games count mistakes?",
+    "a": "Yes. Each game shows accuracy alongside speed, and the sentence game counts errors per sentence."
+   },
+   {
+    "q": "Can I practise Hindi typing?",
+    "a": "Yes, Hindi Typing takes a Hindi sentence and asks for the Roman spelling."
+   },
+   {
+    "q": "Do these work on a phone?",
+    "a": "They work, but they are built for a physical keyboard; on a phone you are typing on the on-screen keyboard."
+   }
+  ],
+  "filter": {
+   "kind": "tags",
+   "values": [
+    "typing"
+   ]
+  }
+ },
+ {
+  "slug": "racing-games",
+  "label": "Racing games",
+  "title": "Free racing games online: rally, karts, drag and drift",
+  "description": "Ten free racing games in the browser: Rally Dash, Kart Battle, Drift King, Drag Sprint, Moto Sprint, Hill Climb, Traffic Dash, Boat Dash and more.",
+  "h1": "Free racing games, no download",
+  "lede": "Ten racing games for a browser tab: a rally stage, a kart battle, a drag strip, a hill that never ends. Each one is a single run, and each one keeps your best.",
+  "sections": [
+   {
+    "h": "Grip and drift",
+    "p": "Rally Dash is the one about a road that will not stay straight: the clock is the opponent, not another car. Drift King is the opposite discipline - hold the angle, keep the drift, and stay off the wall - and Racing is the plain circuit game where the line matters more than the speed."
+   },
+   {
+    "h": "Timing games",
+    "p": "Drag Sprint is three decisions: launch on green, shift at the right moment, and do not bog down. Moto Sprint adds ramps and landings, so the bike has to come down the right way up. Hill Climb is the two-pedal one: one for the throttle, one for the brake, and a hill that keeps going."
+   },
+   {
+    "h": "Traffic and water",
+    "p": "Traffic Dash is three lanes at rising speed with no brakes, which makes it a reflex game in a racing suit. Boat Dash is a speedboat through a line of buoys in sixty seconds. Kart Battle is the only one with items: two karts, boxes on the track, and whatever they give you."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Are these racing games free?",
+    "a": "Yes, all ten run in the browser with no account and no download."
+   },
+   {
+    "q": "Do they work on a phone?",
+    "a": "Yes. The steering games use touch controls on a phone and arrow keys on a desktop."
+   },
+   {
+    "q": "Which racing game is easiest to start with?",
+    "a": "Racing or Traffic Dash: one control, one direction, and the speed does the rest."
+   },
+   {
+    "q": "Is there a multiplayer race?",
+    "a": "Kart Battle is a race against one computer kart. The rest are time or survival runs."
+   }
+  ],
+  "filter": {
+   "kind": "tags",
+   "values": [
+    "racing"
+   ]
+  }
+ },
+ {
+  "slug": "quiz-games",
+  "label": "Quiz games",
+  "title": "Free quiz games online: general knowledge, flags, capitals",
+  "description": "Eight free quiz games in the browser: GK Quiz, English Quiz, Computer GK, India States, Periodic Table, Flag Quiz, Capital Quiz and Quiz Rush.",
+  "h1": "Free quiz games with the answer explained",
+  "lede": "Eight quizzes, ten to twenty questions each, and an explanation after every answer rather than only a score at the end.",
+  "sections": [
+   {
+    "h": "Knowledge quizzes",
+    "p": "GK Quiz is ten general knowledge questions with a short explanation after each one, which is the format all the knowledge quizzes here use. English Quiz covers grammar and vocabulary and names the rule behind the answer. Computer GK is the basics: hardware, software, and the terms people use without defining."
+   },
+   {
+    "h": "Geography and science",
+    "p": "India States asks twelve questions about states, capitals and cities. Capital Quiz is twenty countries with four choices each. Flag Quiz shows ten flags and gives you no second guess. Periodic Table Quiz is twelve questions on element symbols, names and atomic numbers."
+   },
+   {
+    "h": "Speed",
+    "p": "Quiz Rush is the fast one: twelve quick questions where the score depends on answering quickly, so it rewards what you know cold over what you can work out."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Do the quizzes explain the answers?",
+    "a": "Yes. Most show a short explanation after each question, so a wrong answer teaches you something."
+   },
+   {
+    "q": "Are the quizzes free?",
+    "a": "Yes, all eight, with no account and no download."
+   },
+   {
+    "q": "Which quiz is best for a quick break?",
+    "a": "Quiz Rush: twelve questions, and speed is part of the score."
+   },
+   {
+    "q": "Do the quizzes work on a phone?",
+    "a": "Yes, the answer buttons are built for touch."
+   }
+  ],
+  "filter": {
+   "kind": "tags",
+   "values": [
+    "quiz"
+   ]
+  }
  }
 ]

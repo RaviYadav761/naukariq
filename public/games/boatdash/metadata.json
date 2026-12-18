@@ -1,0 +1,52 @@
+{
+  "name": "Boat Dash",
+  "category": "Racing",
+  "title": "Boat Dash - Free Speedboat Slalom Racing Game",
+  "h1": "Boat Dash - Thread the Buoys at Speed",
+  "tagline": "A speedboat, a line of buoys, and sixty seconds.",
+  "metaDescription": "Play Boat Dash free online, a speedboat slalom racing game. Steer the boat through the buoys at full speed, miss one and lose a second. Sixty seconds to pass as many as you can. स्पीडबोट गेम मुफ़्त खेलें।",
+  "keywords": [
+    "boat game",
+    "speedboat",
+    "slalom game",
+    "water game",
+    "racing game",
+    "free racing game",
+    "बोट गेम",
+    "नाव गेम"
+  ],
+  "related": [
+    "rallydash",
+    "motosprint",
+    "hillclimb"
+  ],
+  "controls": {
+    "mobile": "Hold left or right to steer the boat.",
+    "desktop": "Arrow keys or A and D.",
+    "keyboard": "Left and right steer, R restarts."
+  },
+  "howToPlay": [
+    "The boat moves forward all the time.",
+    "Buoys come at you in a line.",
+    "Steer through the gap between them.",
+    "Pass a buoy and you score one.",
+    "Miss a buoy and you lose a second off the clock."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "boatdash.best"
+  },
+  "features": [
+    "buoys that come faster",
+    "a wake trail behind the boat",
+    "miss penalty on the clock",
+    "sixty second run",
+    "best score saved"
+  ],
+  "slug": "boatdash",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

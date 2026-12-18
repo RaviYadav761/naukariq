@@ -1,0 +1,52 @@
+{
+  "name": "Kart Battle",
+  "category": "Racing",
+  "title": "Kart Battle - Free Kart Racing Game with Items",
+  "h1": "Kart Battle - Three Laps, Two Rivals, One Item Slot",
+  "tagline": "Race two karts and use what the boxes give you.",
+  "metaDescription": "Play Kart Battle free online, a kart racing game with items. Race two computer karts over three laps, pick up boosts and oil from the boxes, and finish first. कार्ट रेसिंग गेम मुफ़्त खेलें।",
+  "keywords": [
+    "kart game",
+    "kart racing",
+    "racing game",
+    "car race game",
+    "battle racing",
+    "free racing game",
+    "कार्ट गेम",
+    "रेसिंग गेम"
+  ],
+  "related": [
+    "racing",
+    "dragsprint",
+    "rallydash"
+  ],
+  "controls": {
+    "mobile": "Hold left or right to steer, tap Item to use it.",
+    "desktop": "Arrows to steer, space for the item.",
+    "keyboard": "Arrows steer, space uses the item, R restarts."
+  },
+  "howToPlay": [
+    "Three karts start on the same line.",
+    "The karts accelerate on their own; you steer.",
+    "Boxes on the track give you a boost or a patch of oil.",
+    "Tap Item to use what you are carrying.",
+    "Three laps, and the first kart across wins."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "kartbattle.best"
+  },
+  "features": [
+    "two computer rivals",
+    "boost and oil items",
+    "three lap race",
+    "live position",
+    "best finishing position saved"
+  ],
+  "slug": "kartbattle",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

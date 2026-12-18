@@ -414,6 +414,14 @@
     }
   }
 
+  function caseFor(ch){
+    var want = '';
+    for (var i = 0; i < words.length; i++){
+      if (words[i].text.indexOf(typed) === 0){ want = words[i].text[typed.length] || ''; break; }
+    }
+    return /[A-Z]/.test(want) ? ch.toUpperCase() : ch.toLowerCase();
+  }
+
   function buildKeyboard(){
     kbEl.innerHTML = '';
     'abcdefghijklmnopqrstuvwxyz'.split('').forEach(function(c){
@@ -421,7 +429,7 @@
       b.type = 'button';
       b.className = 'fw-key';
       b.textContent = c.toUpperCase();
-      b.addEventListener('click', function(){ key(c); });
+      b.addEventListener('click', function(){ key(caseFor(c)); });
       kbEl.appendChild(b);
     });
   }

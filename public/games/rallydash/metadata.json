@@ -1,0 +1,52 @@
+{
+  "name": "Rally Dash",
+  "category": "Racing",
+  "title": "Rally Dash - Free Endless Rally Driving Game",
+  "h1": "Rally Dash - Stay on the Road at Full Speed",
+  "tagline": "A road that will not stay straight, and a clock that will not wait.",
+  "metaDescription": "Play Rally Dash free online, an endless rally driving game. The road curves and narrows, and the moment you drop a wheel off the tarmac you lose speed. Sixty seconds to cover as much ground as you can. रैली गेम मुफ़्त खेलें।",
+  "keywords": [
+    "rally game",
+    "driving game",
+    "car game",
+    "endless driving",
+    "racing game",
+    "free racing game",
+    "रैली गेम",
+    "कार गेम"
+  ],
+  "related": [
+    "hillclimb",
+    "dragsprint",
+    "racing"
+  ],
+  "controls": {
+    "mobile": "Hold the left or right button to steer.",
+    "desktop": "Arrow keys or A and D.",
+    "keyboard": "Left and right steer, R restarts."
+  },
+  "howToPlay": [
+    "The car drives forward on its own.",
+    "Steer left and right to stay on the road.",
+    "The road curves, so you are always correcting.",
+    "Drop a wheel off the tarmac and you slow down.",
+    "Sixty seconds, and the distance you covered is your score."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "rallydash.best"
+  },
+  "features": [
+    "a road that curves and narrows",
+    "speed loss off the tarmac",
+    "sixty second run",
+    "steering that rewards small corrections",
+    "best distance saved"
+  ],
+  "slug": "rallydash",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

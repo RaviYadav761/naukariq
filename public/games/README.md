@@ -17,6 +17,15 @@ Newest game is first in the hub, in `games.json` and in the table below.
 
 | Game | Slug | Category | Hook |
 |---|---|---|---|
+| Rally Dash | `rallydash` | Racing | A road that will not stay straight, and a clock that will not wait. |
+| Kart Battle | `kartbattle` | Racing | Race two karts and use what the boxes give you. |
+| Cycle Chase | `cyclechase` | Racing | A kilometre of track cycling against a rider you can see. |
+| Boat Dash | `boatdash` | Racing | A speedboat, a line of buoys, and sixty seconds. |
+| Drift King | `driftking` | Racing | Hold the drift, keep the angle, and do not touch the wall. |
+| GK Quiz | `gkquiz` | Knowledge | Ten general knowledge questions, a short explanation after each one. |
+| English Quiz | `englishquiz` | Knowledge | Ten grammar and vocabulary questions with the rule explained. |
+| Computer GK | `computergk` | Knowledge | Ten computer basics questions, explained after every answer. |
+| Hindi Typing | `hindityping` | Typing | A Hindi sentence on top, the Roman spelling to type below. |
 | Territory | `territory` | Arcade | Leave your land, draw a loop, and close it to claim everything inside. |
 | Hole Eater | `holeio` | Arcade | Move the hole, swallow what fits, and grow until nothing is too big. |
 | Bump Arena | `bumparena` | Arcade | A shrinking platform, four players, and only one of them stays on. |

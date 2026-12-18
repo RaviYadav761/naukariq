@@ -2,8 +2,218 @@
  "section": "games",
  "basePath": "/games/",
  "updated": "2026-12-18",
- "count": 184,
+ "count": 193,
  "games": [
+  {
+   "slug": "rallydash",
+   "name": "Rally Dash",
+   "category": "Racing",
+   "path": "/games/rallydash/",
+   "entry": "index.html",
+   "logo": "/games/rallydash/logo.svg",
+   "screenshot": "/games/rallydash/screenshot-1.webp",
+   "metaFile": "rallydash/metadata.json",
+   "tagline": "A road that will not stay straight, and a clock that will not wait.",
+   "searchTerms": [
+    "rally game",
+    "driving game",
+    "car game",
+    "endless driving",
+    "racing game",
+    "free racing game"
+   ],
+   "tags": [
+    "racing",
+    "arcade"
+   ]
+  },
+  {
+   "slug": "kartbattle",
+   "name": "Kart Battle",
+   "category": "Racing",
+   "path": "/games/kartbattle/",
+   "entry": "index.html",
+   "logo": "/games/kartbattle/logo.svg",
+   "screenshot": "/games/kartbattle/screenshot-1.webp",
+   "metaFile": "kartbattle/metadata.json",
+   "tagline": "Race two karts and use what the boxes give you.",
+   "searchTerms": [
+    "kart game",
+    "kart racing",
+    "racing game",
+    "car race game",
+    "battle racing",
+    "free racing game"
+   ],
+   "tags": [
+    "racing",
+    "action"
+   ]
+  },
+  {
+   "slug": "cyclechase",
+   "name": "Cycle Chase",
+   "category": "Racing",
+   "path": "/games/cyclechase/",
+   "entry": "index.html",
+   "logo": "/games/cyclechase/logo.svg",
+   "screenshot": "/games/cyclechase/screenshot-1.webp",
+   "metaFile": "cyclechase/metadata.json",
+   "tagline": "A kilometre of track cycling against a rider you can see.",
+   "searchTerms": [
+    "cycling game",
+    "bike race",
+    "track cycling",
+    "racing game",
+    "rhythm game",
+    "free racing game"
+   ],
+   "tags": [
+    "racing",
+    "timing"
+   ]
+  },
+  {
+   "slug": "boatdash",
+   "name": "Boat Dash",
+   "category": "Racing",
+   "path": "/games/boatdash/",
+   "entry": "index.html",
+   "logo": "/games/boatdash/logo.svg",
+   "screenshot": "/games/boatdash/screenshot-1.webp",
+   "metaFile": "boatdash/metadata.json",
+   "tagline": "A speedboat, a line of buoys, and sixty seconds.",
+   "searchTerms": [
+    "boat game",
+    "speedboat",
+    "slalom game",
+    "water game",
+    "racing game",
+    "free racing game"
+   ],
+   "tags": [
+    "racing",
+    "arcade"
+   ]
+  },
+  {
+   "slug": "driftking",
+   "name": "Drift King",
+   "category": "Racing",
+   "path": "/games/driftking/",
+   "entry": "index.html",
+   "logo": "/games/driftking/logo.svg",
+   "screenshot": "/games/driftking/screenshot-1.webp",
+   "metaFile": "driftking/metadata.json",
+   "tagline": "Hold the drift, keep the angle, and do not touch the wall.",
+   "searchTerms": [
+    "drift game",
+    "drifting",
+    "car game",
+    "drift score",
+    "racing game",
+    "free racing game"
+   ],
+   "tags": [
+    "racing",
+    "skill"
+   ]
+  },
+  {
+   "slug": "gkquiz",
+   "name": "GK Quiz",
+   "category": "Knowledge",
+   "path": "/games/gkquiz/",
+   "entry": "index.html",
+   "logo": "/games/gkquiz/logo.svg",
+   "screenshot": "/games/gkquiz/screenshot-1.webp",
+   "metaFile": "gkquiz/metadata.json",
+   "tagline": "Ten general knowledge questions, a short explanation after each one.",
+   "searchTerms": [
+    "gk quiz",
+    "general knowledge quiz",
+    "gk questions",
+    "quiz with answers",
+    "india gk",
+    "free quiz"
+   ],
+   "tags": [
+    "quiz",
+    "knowledge",
+    "gk"
+   ]
+  },
+  {
+   "slug": "englishquiz",
+   "name": "English Quiz",
+   "category": "Knowledge",
+   "path": "/games/englishquiz/",
+   "entry": "index.html",
+   "logo": "/games/englishquiz/logo.svg",
+   "screenshot": "/games/englishquiz/screenshot-1.webp",
+   "metaFile": "englishquiz/metadata.json",
+   "tagline": "Ten grammar and vocabulary questions with the rule explained.",
+   "searchTerms": [
+    "english quiz",
+    "grammar quiz",
+    "english grammar test",
+    "vocabulary quiz",
+    "preposition quiz",
+    "free quiz"
+   ],
+   "tags": [
+    "quiz",
+    "english",
+    "grammar"
+   ]
+  },
+  {
+   "slug": "computergk",
+   "name": "Computer GK",
+   "category": "Knowledge",
+   "path": "/games/computergk/",
+   "entry": "index.html",
+   "logo": "/games/computergk/logo.svg",
+   "screenshot": "/games/computergk/screenshot-1.webp",
+   "metaFile": "computergk/metadata.json",
+   "tagline": "Ten computer basics questions, explained after every answer.",
+   "searchTerms": [
+    "computer gk",
+    "computer quiz",
+    "basic computer knowledge",
+    "computer questions",
+    "interview questions",
+    "free quiz"
+   ],
+   "tags": [
+    "quiz",
+    "knowledge",
+    "computer"
+   ]
+  },
+  {
+   "slug": "hindityping",
+   "name": "Hindi Typing",
+   "category": "Typing",
+   "path": "/games/hindityping/",
+   "entry": "index.html",
+   "logo": "/games/hindityping/logo.svg",
+   "screenshot": "/games/hindityping/screenshot-1.webp",
+   "metaFile": "hindityping/metadata.json",
+   "tagline": "A Hindi sentence on top, the Roman spelling to type below.",
+   "searchTerms": [
+    "hindi typing",
+    "hindi typing practice",
+    "hindi test",
+    "hindi typing in english",
+    "typing practice",
+    "free typing game"
+   ],
+   "tags": [
+    "typing",
+    "hindi"
+   ]
+  },
   {
    "slug": "territory",
    "name": "Territory",

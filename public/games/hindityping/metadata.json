@@ -1,0 +1,52 @@
+{
+  "name": "Hindi Typing",
+  "category": "Typing",
+  "title": "Hindi Typing Practice - Type Hindi Sentences in English Letters",
+  "h1": "Hindi Typing - Read Hindi, Type Roman",
+  "tagline": "A Hindi sentence on top, the Roman spelling to type below.",
+  "metaDescription": "Practise Hindi typing free online. Read a Hindi sentence and type it in English letters, the way most people type Hindi on a phone. Sixty seconds, accuracy counted. हिंदी टाइपिंग प्रैक्टिस मुफ़्त।",
+  "keywords": [
+    "hindi typing",
+    "hindi typing practice",
+    "hindi test",
+    "hindi typing in english",
+    "typing practice",
+    "free typing game",
+    "हिंदी टाइपिंग",
+    "हिंदी टाइपिंग टेस्ट"
+  ],
+  "related": [
+    "wordrush",
+    "sentencetype",
+    "typingrace"
+  ],
+  "controls": {
+    "mobile": "Tap the on-screen keyboard, including space and the full stop.",
+    "desktop": "Type normally.",
+    "keyboard": "Any key, R restarts."
+  },
+  "howToPlay": [
+    "A Hindi sentence appears in Devanagari.",
+    "Under it is the same sentence in English letters.",
+    "Type the Roman line exactly.",
+    "Finish it and the next sentence appears.",
+    "Sixty seconds, as many sentences as you can."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "hindityping.best"
+  },
+  "features": [
+    "sixty common Hindi sentences",
+    "Devanagari on top, Roman below",
+    "sixty second sprint",
+    "accuracy counted",
+    "best score saved"
+  ],
+  "slug": "hindityping",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

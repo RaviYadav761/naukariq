@@ -1,0 +1,52 @@
+{
+  "name": "Drift King",
+  "category": "Racing",
+  "title": "Drift King - Free Drifting Score Attack Game",
+  "h1": "Drift King - Score Points Sideways",
+  "tagline": "Hold the drift, keep the angle, and do not touch the wall.",
+  "metaDescription": "Play Drift King free online, a drifting score attack game. Hold the drift button through a corner, keep the angle and the speed up, and bank points before you hit a wall. ड्रिफ्टिंग गेम मुफ़्त खेलें।",
+  "keywords": [
+    "drift game",
+    "drifting",
+    "car game",
+    "drift score",
+    "racing game",
+    "free racing game",
+    "ड्रिफ्ट गेम",
+    "कार गेम"
+  ],
+  "related": [
+    "hillclimb",
+    "rallydash",
+    "kartbattle"
+  ],
+  "controls": {
+    "mobile": "Hold left or right to steer, hold Drift to slide.",
+    "desktop": "Arrows steer, space holds the drift.",
+    "keyboard": "Arrows and space, R restarts."
+  },
+  "howToPlay": [
+    "Your car moves forward all the time.",
+    "Hold Drift while you turn and the back end slides out.",
+    "Points build while you are sliding, at a rate set by the angle.",
+    "Hit a wall and the combo resets to zero.",
+    "Bank as many points as you can before the clock runs out."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "driftking.best"
+  },
+  "features": [
+    "drift angle scoring",
+    "a combo that resets on a wall",
+    "sixty second runs",
+    "speed that carries through a slide",
+    "best score saved"
+  ],
+  "slug": "driftking",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}
