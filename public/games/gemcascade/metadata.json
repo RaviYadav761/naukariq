@@ -1,0 +1,52 @@
+{
+  "name": "Gem Cascade",
+  "category": "Puzzle",
+  "title": "Gem Cascade - Free Match 3 Game with 20 Levels",
+  "h1": "Gem Cascade - Twenty Levels of Swap and Match",
+  "tagline": "Swap two gems, match three, and clear the target before your moves run out.",
+  "metaDescription": "Play Gem Cascade free online, a match 3 puzzle game with twenty levels. Swap gems to line up three or more, clear the level target before the moves run out, and watch the board cascade. जेम कैस्केड मुफ़्त खेलें।",
+  "keywords": [
+    "match 3 game",
+    "gem game",
+    "candy crush style",
+    "swap game",
+    "puzzle game",
+    "free match 3",
+    "मैच 3 गेम",
+    "जेम गेम"
+  ],
+  "related": [
+    "match3",
+    "fruitmerge",
+    "jewelrush"
+  ],
+  "controls": {
+    "mobile": "Tap a gem, then tap the one next to it.",
+    "desktop": "Click two neighbouring gems.",
+    "keyboard": "R restarts the level."
+  },
+  "howToPlay": [
+    "The board is full of gems in six colours.",
+    "Swap two neighbouring gems to make a line of three or more.",
+    "Matched gems disappear and everything above falls down.",
+    "Each level gives you a score target and a limited number of moves.",
+    "Reach the target before the moves run out to unlock the next level."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "gemcascade.best"
+  },
+  "features": [
+    "twenty levels",
+    "cascades that score extra",
+    "a move limit on every level",
+    "level progress saved",
+    "works with taps on a phone"
+  ],
+  "slug": "gemcascade",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -17,6 +17,16 @@ Newest game is first in the hub, in `games.json` and in the table below.
 
 | Game | Slug | Category | Hook |
 |---|---|---|---|
+| Gem Cascade | `gemcascade` | Puzzle | Swap two gems, match three, and clear the target before your moves run out. |
+| Jewel Rush | `jewelrush` | Puzzle | The same swap, but against a clock instead of a move limit. |
+| Block Cascade | `blockcascade` | Puzzle | Every level asks for one colour. Clear enough of it before the moves run out. |
+| Pair Hunt | `pairhunt` | Memory | Find the pairs before the moves run out. Every third pair, the board shuffles. |
+| Order Recall | `orderrecall` | Memory | Four pads flash in a sequence. Then you repeat it, in the same order. |
+| Grid Flash | `gridflash` | Memory | A pattern lights up for a second. Then the grid goes dark and you rebuild it. |
+| Anagram Hunt | `anagramhunt` | Word | Scrambled letters, one hidden word, and a clue if you need it. |
+| Word Finder | `wordfinder` | Word | A grid of letters and a list of words. Find them before the time runs out. |
+| Letter Blitz | `letterblitz` | Word | Seven letters, sixty seconds, and every word you can build from them. |
+| Word Paths | `wordpaths` | Word | Drag across neighbouring letters to spell words. |
 | Rally Dash | `rallydash` | Racing | A road that will not stay straight, and a clock that will not wait. |
 | Kart Battle | `kartbattle` | Racing | Race two karts and use what the boxes give you. |
 | Cycle Chase | `cyclechase` | Racing | A kilometre of track cycling against a rider you can see. |

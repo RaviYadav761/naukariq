@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Grid Flash - Free Pattern Memory Game, 20 Levels</title>
+<meta name="description" content="Play Grid Flash free online, a pattern memory game with twenty levels. Watch the squares light up, then tap the same squares once the grid goes dark. पैटर्न मेमोरी गेम मुफ़्त खेलें।" />
+<meta name="keywords" content="memory game, pattern game, brain training, memory test, grid game, free memory game, मेमोरी गेम, पैटर्न गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/gridflash/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Grid Flash - Free Pattern Memory Game, 20 Levels" />
+<meta property="og:description" content="Play Grid Flash free online, a pattern memory game with twenty levels. Watch the squares light up, then tap the same squares once the grid goes dark. पैटर्न मेमोरी गेम मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/gridflash/" />
+<meta property="og:image" content="https://naukriq.me/games/gridflash/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/gridflash/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .gf-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+  .gf-grid{display:grid;gap:6px;width:100%;max-width:300px;aspect-ratio:1}
+  .gf-cell{border-radius:8px;background:#1b2437;border:1px solid rgba(255,255,255,.08);cursor:pointer;transition:background .1s}
+  .gf-cell.lit{background:#6ee7ff;border-color:#6ee7ff}
+  .gf-cell.right{background:#7dfba8;border-color:#7dfba8}
+  .gf-cell.wrong{background:#e2566a;border-color:#e2566a}
+  .gf-msg{margin:0;min-height:20px;text-align:center;font-size:13px;color:#93a1bd}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Grid Flash",
+  "description": "Play Grid Flash free online, a pattern memory game with twenty levels. Watch the squares light up, then tap the same squares once the grid goes dark. पैटर्न मेमोरी गेम मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/gridflash/",
+  "image": "https://naukriq.me/games/gridflash/logo.svg",
+  "genre": [
+    "Memory",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Grid Flash",
+      "item": "https://naukriq.me/games/gridflash/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/gridflash/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Grid Flash - See the Pattern, Rebuild It</h1>
+      <p class="tagline">A pattern lights up for a second. Then the grid goes dark and you rebuild it.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Level</div><div class="v" id="level">1</div></div>
+        <div class="stat"><div class="k">Squares</div><div class="v" id="squares">3</div></div>
+        <div class="stat"><div class="k">Best</div><div class="v" id="best">1</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="gf-wrap">
+            <div class="gf-grid" id="grid"></div>
+            <p class="gf-msg" id="msg">Watch the pattern.</p>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">Restart level</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Watch which squares light up, then tap them once the grid goes dark.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Grid Flash</h2>
+        <p>A grid of dark squares, and a few of them light up. The pattern stays for about a second, then the grid goes dark and it is your turn: tap every square that was lit. One wrong square ends the level.</p>
+        <p>Twenty levels. The pattern grows and so does the grid, from four squares to twenty five, which is where remembering positions stops being something you can do by staring and becomes something you have to structure.</p>
+        <ol>
+          <li>Watch the pattern.</li>
+          <li>Wait for the grid to go dark.</li>
+          <li>Tap every square that was lit.</li>
+          <li>A wrong square ends the level.</li>
+          <li>The next level adds squares.</li>
+        </ol>
+
+        <h3>How to remember a pattern</h3>
+        <ul>
+          <li><strong>See it as a shape.</strong> Three squares in a row is a line; four in a corner is an L. Shapes are remembered far better than lists of positions.</li>
+          <li><strong>Use the grid as a map.</strong> Say "top left, middle, bottom right" rather than "one, two, three".</li>
+          <li><strong>Group by proximity.</strong> Squares next to each other are one thing to remember, not four.</li>
+          <li><strong>Start from a corner.</strong> Always read the pattern in the same order, so you do not lose your place.</li>
+          <li><strong>Tap calmly.</strong> A wrong tap is the whole level, and panic is what produces wrong taps.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> tap the squares.</li>
+          <li><strong>Desktop:</strong> click the squares.</li>
+          <li><strong>Keys:</strong> R restarts the level.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>Your best level is kept in this browser.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/orderrecall/"><img src="/games/orderrecall/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Order Recall</strong><span>Four pads flash in a sequence. Then you repeat it, in the same order.</span></span></a>
+          <a class="card-link" href="/games/pairhunt/"><img src="/games/pairhunt/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Pair Hunt</strong><span>Find the pairs before the moves run out. Every third pair, the board shuffles.</span></span></a>
+          <a class="card-link" href="/games/numbermemory/"><img src="/games/numbermemory/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Number Memory</strong><span>A number flashes up. Type it back. The next one is longer.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    <!-- nq-more -->
+<section class="nq-more"><style>.nq-more{margin:2rem 0 1rem;padding-top:1rem;border-top:1px solid rgba(128,128,128,.3)}.nq-more h3{margin:0 0 .6rem;font-size:1rem}.nq-more ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.5rem}.nq-more a{display:inline-block;padding:.5rem .8rem;border:1px solid rgba(128,128,128,.35);border-radius:999px;text-decoration:none;font-size:.85rem}</style><h3>More free games like this</h3><ul><li><a href="/free/brain-training-games/">Brain training (43)</a></li><li><a href="/free/kids-games/">Games for kids (56)</a></li><li><a href="/free/memory-games/">Memory games (6)</a></li><li><a href="/games/">All 203 browser games</a></li></ul></section>
+<!-- /nq-more -->
+</main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var gridEl = document.getElementById('grid');
+  var msgEl = document.getElementById('msg');
+  var levelEl = document.getElementById('level');
+  var squaresEl = document.getElementById('squares');
+  var bestEl = document.getElementById('best');
+  var BEST = 'gridflash.best';
+
+  var level, size, pattern, picked, showing, lock, cells;
+
+  function startLevel(n){
+    level = n;
+    size = n <= 5 ? 3 : n <= 12 ? 4 : 5;
+    var count = Math.min(size * size - 2, 3 + Math.floor(n * 0.9));
+    var total = size * size;
+    pattern = {};
+    while (Object.keys(pattern).length < count) pattern[Math.floor(Math.random() * total)] = true;
+    picked = {};
+    showing = true; lock = true;
+    levelEl.textContent = String(n);
+    squaresEl.textContent = count + ' of ' + total;
+    bestEl.textContent = String(NQ.best(BEST) || 1);
+    msgEl.textContent = 'Watch the pattern.';
+    build();
+    NQ.hide();
+    setTimeout(function(){ showPattern(); }, 500);
+  }
+
+  function reset(){ startLevel(level || 1); }
+
+  function build(){
+    gridEl.style.gridTemplateColumns = 'repeat(' + size + ', 1fr)';
+    gridEl.innerHTML = '';
+    cells = [];
+    for (var i = 0; i < size * size; i++){
+      var d = document.createElement('div');
+      d.className = 'gf-cell';
+      d.addEventListener('click', (function(idx){ return function(){ tap(idx); }; })(i));
+      gridEl.appendChild(d);
+      cells.push(d);
+    }
+  }
+
+  function showPattern(){
+    Object.keys(pattern).forEach(function(k){ cells[k].classList.add('lit'); });
+    var ms = 900 + Object.keys(pattern).length * 90;
+    setTimeout(function(){
+      Object.keys(pattern).forEach(function(k){ cells[k].classList.remove('lit'); });
+      showing = false; lock = false;
+      msgEl.textContent = 'Now tap them.';
+    }, ms);
+  }
+
+  function tap(i){
+    if (showing || lock) return;
+    if (picked[i]) return;
+    if (pattern[i]){
+      picked[i] = true;
+      cells[i].classList.add('right');
+      if (Object.keys(picked).length === Object.keys(pattern).length){
+        lock = true;
+        if (level > (NQ.best(BEST) || 0)) NQ.save(BEST, level);
+        bestEl.textContent = String(NQ.best(BEST) || 1);
+        if (level >= 20){
+          NQ.show('All twenty', 'Every pattern, every grid.', 'Play again', function(){ startLevel(1); });
+        } else {
+          NQ.show('Level ' + level + ' cleared', Object.keys(pattern).length + ' squares. Level ' + (level + 1) + ' has ' + Math.min(size * size - 2, 3 + Math.floor((level + 1) * 0.9)) + '.', 'Next level', function(){ startLevel(level + 1); });
+        }
+      }
+    } else {
+      lock = true;
+      cells[i].classList.add('wrong');
+      Object.keys(pattern).forEach(function(k){ if (!picked[k]) cells[k].classList.add('lit'); });
+      setTimeout(function(){
+        NQ.show('Wrong square', 'You found ' + Object.keys(picked).length + ' of ' + Object.keys(pattern).length + '.', 'Try again', function(){ startLevel(level); });
+      }, 500);
+    }
+  }
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'r' || e.key === 'R') startLevel(level);
+  });
+
+  NQ.onRestart(function(){ startLevel(level); });
+  level = NQ.best(BEST) || 1;
+  if (level < 1 || level > 20) level = 1;
+  startLevel(level);
+})();
+</script>
+</body>
+</html>

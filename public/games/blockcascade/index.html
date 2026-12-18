@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Block Cascade - Free Match 3 Game with Colour Targets</title>
+<meta name="description" content="Play Block Cascade free online, a match 3 game with colour objectives. Each level asks you to clear a set number of one colour, and the board does not always give you what you want. ब्लॉक कैस्केड मुफ़्त खेलें।" />
+<meta name="keywords" content="match 3 game, block game, colour match, puzzle game, objective match 3, free match 3, मैच 3 गेम, ब्लॉक गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/blockcascade/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Block Cascade - Free Match 3 Game with Colour Targets" />
+<meta property="og:description" content="Play Block Cascade free online, a match 3 game with colour objectives. Each level asks you to clear a set number of one colour, and the board does not always give you what you want. ब्लॉक कैस्केड मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/blockcascade/" />
+<meta property="og:image" content="https://naukriq.me/games/blockcascade/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/blockcascade/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .gc-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+  .gc-bar{display:flex;align-items:center;gap:8px;width:100%;max-width:340px}
+  .gc-bar i{flex:1;height:10px;border-radius:999px;background:#1b2437;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+  .gc-bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#6ee7ff,#7dfba8)}
+  .gc-bar span{font-size:11px;color:#93a1bd;min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Block Cascade",
+  "description": "Play Block Cascade free online, a match 3 game with colour objectives. Each level asks you to clear a set number of one colour, and the board does not always give you what you want. ब्लॉक कैस्केड मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/blockcascade/",
+  "image": "https://naukriq.me/games/blockcascade/logo.svg",
+  "genre": [
+    "Puzzle",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Block Cascade",
+      "item": "https://naukriq.me/games/blockcascade/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/blockcascade/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Block Cascade - Clear the Colour, Not the Score</h1>
+      <p class="tagline">Every level asks for one colour. Clear enough of it before the moves run out.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Level</div><div class="v" id="level">1</div></div>
+        <div class="stat"><div class="k">Cleared</div><div class="v" id="cleared">0</div></div>
+        <div class="stat"><div class="k">Moves</div><div class="v" id="moves">0</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="gc-wrap">
+            <canvas id="cv" width="340" height="340" aria-label="Gem board"></canvas>
+            <div class="gc-bar"><i><b id="prog"></b></i><span id="goal">0 / 0</span></div>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">Restart level</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Clear the colour shown in the objective. Other colours do not count.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Block Cascade</h2>
+        <p>Most match three games ask for a score. This one asks for a colour. Each level names one colour and a number of blocks, and only that colour counts, so the board becomes a different puzzle: not which swap clears the most, but which swap clears the right thing.</p>
+        <p>That changes how you play. A huge cascade of the wrong colour is worth nothing. A small match of the right colour in the right place, one that drops more of it down the board, is worth everything.</p>
+        <ol>
+          <li>Read the objective: a colour and a number.</li>
+          <li>Swap neighbours to clear blocks of that colour.</li>
+          <li>Other colours clear but do not count.</li>
+          <li>Reach the number before the moves run out.</li>
+          <li>The next level asks for a different colour.</li>
+        </ol>
+
+        <h3>How to clear a colour faster</h3>
+        <ul>
+          <li><strong>Read the board for your colour first.</strong> Ignore every other block until you have found the best place for yours.</li>
+          <li><strong>Clear from underneath.</strong> A match low down drops new blocks into the gaps, and some of them will be the colour you need.</li>
+          <li><strong>Set up pairs.</strong> Two of your colour one swap away from a third is the move you are looking for.</li>
+          <li><strong>Do not chase the wrong colour.</strong> A four block match of the wrong colour costs a move and gives nothing.</li>
+          <li><strong>Count your moves.</strong> If you need eight blocks and have five moves, you need cascades, not single matches.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> tap two neighbouring blocks.</li>
+          <li><strong>Desktop:</strong> click two neighbouring blocks.</li>
+          <li><strong>Keys:</strong> R restarts the level.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>Your best level is kept in this browser.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/gemcascade/"><img src="/games/gemcascade/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Gem Cascade</strong><span>Swap two gems, match three, and clear the target before your moves run out.</span></span></a>
+          <a class="card-link" href="/games/jewelrush/"><img src="/games/jewelrush/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Jewel Rush</strong><span>The same swap, but against a clock instead of a move limit.</span></span></a>
+          <a class="card-link" href="/games/match3/"><img src="/games/match3/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Jewel Match 3</strong><span>Swap two jewels, line up three, watch the cascade.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    <!-- nq-more -->
+<section class="nq-more"><style>.nq-more{margin:2rem 0 1rem;padding-top:1rem;border-top:1px solid rgba(128,128,128,.3)}.nq-more h3{margin:0 0 .6rem;font-size:1rem}.nq-more ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.5rem}.nq-more a{display:inline-block;padding:.5rem .8rem;border:1px solid rgba(128,128,128,.35);border-radius:999px;text-decoration:none;font-size:.85rem}</style><h3>More free games like this</h3><ul><li><a href="/free/puzzle-games/">Puzzle games (24)</a></li><li><a href="/free/brain-training-games/">Brain training (43)</a></li><li><a href="/free/kids-games/">Games for kids (56)</a></li><li><a href="/free/match3-games/">Match 3 games (6)</a></li><li><a href="/games/">All 203 browser games</a></li></ul></section>
+<!-- /nq-more -->
+</main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var CELL = W / 7;
+  var COLORS = ['#6ee7ff', '#f6c453', '#e2566a', '#7dfba8', '#a78bfa', '#f97316'];
+  var SHAPES = ['diamond', 'circle', 'square', 'hex', 'star', 'tri'];
+  var LEVELS = [];
+  (function(){
+    var need = 10, moves = 20;
+    for (var i = 1; i <= 20; i++){
+      LEVELS.push({ need: need, moves: moves, colour: (i - 1) % 5 });
+      need += 2;
+      if (i % 3 === 0) moves = Math.max(13, moves - 1);
+    }
+  })();
+  var COLS = 7, ROWS = 7;
+
+  var board, level, cleared, movesLeft, sel, busy, over, last, raf, levelDone, COLS, ROWS, targetColour;
+
+  function rnd(n){ return Math.floor(Math.random() * n); }
+
+  function newBoard(){
+    board = [];
+    for (var r = 0; r < ROWS; r++){
+      var row = [];
+      for (var c = 0; c < COLS; c++){
+        var v;
+        do { v = rnd(COLORS.length); }
+        while ((c >= 2 && row[c-1] === v && row[c-2] === v) ||
+               (r >= 2 && board[r-1][c] === v && board[r-2][c] === v));
+        row.push(v);
+      }
+      board.push(row);
+    }
+  }
+
+  function startLevel(n){
+    level = n;
+    movesLeft = LEVELS[n-1].moves;
+    cleared = 0;
+    targetColour = LEVELS[n-1].colour;
+    sel = null; busy = false; over = false; levelDone = false;
+    newBoard();
+    paint();
+    NQ.hide();
+  }
+
+  function reset(){
+    startLevel(level || 1);
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  function paint(){
+    document.getElementById('level').textContent = String(level);
+    document.getElementById('cleared').textContent = cleared + ' / ' + LEVELS[level-1].need;
+    document.getElementById('moves').textContent = String(movesLeft);
+    var need = LEVELS[level-1].need;
+    document.getElementById('goal').textContent = 'Clear ' + cleared + ' / ' + need;
+    document.getElementById('prog').style.width = Math.min(100, cleared / need * 100) + '%';
+  }
+
+  function findMatches(){
+    var out = [];
+    for (var r = 0; r < ROWS; r++){
+      var run = 1;
+      for (var c = 1; c <= COLS; c++){
+        if (c < COLS && board[r][c] === board[r][c-1] && board[r][c] >= 0) run++;
+        else {
+          if (run >= 3) for (var k = 0; k < run; k++) out.push([r, c-1-k]);
+          run = 1;
+        }
+      }
+    }
+    for (var c2 = 0; c2 < COLS; c2++){
+      var run2 = 1;
+      for (var r2 = 1; r2 <= ROWS; r2++){
+        if (r2 < ROWS && board[r2][c2] === board[r2-1][c2] && board[r2][c2] >= 0) run2++;
+        else {
+          if (run2 >= 3) for (var k2 = 0; k2 < run2; k2++) out.push([r2-1-k2, c2]);
+          run2 = 1;
+        }
+      }
+    }
+    return out;
+  }
+
+  function clearAndDrop(cells){
+    var gained = 0;
+    cells.forEach(function(p){
+      if (board[p[0]][p[1]] >= 0){
+        if (board[p[0]][p[1]] === targetColour) cleared++;
+        board[p[0]][p[1]] = -1;
+      }
+    });
+    for (var c = 0; c < COLS; c++){
+      var write = ROWS - 1;
+      for (var r = ROWS - 1; r >= 0; r--){
+        if (board[r][c] >= 0){
+          board[write][c] = board[r][c];
+          if (write !== r) board[r][c] = -1;
+          write--;
+        }
+      }
+      for (var r2 = write; r2 >= 0; r2--) board[r2][c] = rnd(COLORS.length);
+    }
+    return gained;
+  }
+
+  function resolve(combo){
+    var total = 0;
+    var guard = 0;
+    while (guard++ < 30){
+      var m = findMatches();
+      if (!m.length) break;
+      combo++;
+      total += clearAndDrop(m) * combo;
+    }
+    return total;
+  }
+
+  function trySwap(a, b){
+    if (Math.abs(a.r - b.r) + Math.abs(a.c - b.c) !== 1) return false;
+    var t = board[a.r][a.c];
+    board[a.r][a.c] = board[b.r][b.c];
+    board[b.r][b.c] = t;
+    if (!findMatches().length){
+      var t2 = board[a.r][a.c];
+      board[a.r][a.c] = board[b.r][b.c];
+      board[b.r][b.c] = t2;
+      return false;
+    }
+    movesLeft--;
+    resolve(0);
+    paint();
+    check();
+    return true;
+  }
+
+  function check(){
+    if (cleared >= LEVELS[level-1].need){
+      levelDone = true;
+      if (level > (NQ.best('blockcascade.best') || 0)) NQ.save('gemcascade.best', level);
+      if (level >= 20){
+        NQ.show('All twenty done', 'You cleared every level.', 'Play again', function(){ startLevel(1); });
+        over = true;
+      } else {
+        NQ.show('Level ' + level + ' cleared', 'All ' + LEVELS[level-1].need + ' cleared. Level ' + (level+1) + ' asks for ' + LEVELS[level].need + ' of another colour.', 'Next level', function(){ startLevel(level + 1); });
+      }
+      return;
+    }
+    if (movesLeft <= 0){
+      over = true;
+      NQ.show('Out of moves', 'You cleared ' + cleared + ' of ' + LEVELS[level-1].need + '.', 'Try again', function(){ startLevel(level); });
+    }
+  }
+
+  function cellAt(px, py){
+    var c = Math.floor(px / CELL), r = Math.floor(py / CELL);
+    if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return null;
+    return { r: r, c: c };
+  }
+
+  function tap(px, py){
+    if (busy || over || levelDone) return;
+    var p = cellAt(px, py);
+    if (!p) return;
+    if (!sel){ sel = p; return; }
+    if (sel.r === p.r && sel.c === p.c){ sel = null; return; }
+    var ok = trySwap(sel, p);
+    sel = ok ? null : p;
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0b0f1a';
+    ctx.fillRect(0, 0, W, H);
+    for (var r = 0; r < ROWS; r++){
+      for (var c = 0; c < COLS; c++){
+        var x = c * CELL, y = r * CELL;
+        ctx.fillStyle = (r + c) % 2 ? '#141c2e' : '#111826';
+        ctx.fillRect(x, y, CELL, CELL);
+        var v = board[r][c];
+        if (v < 0) continue;
+        var cx = x + CELL / 2, cy = y + CELL / 2, s = CELL * 0.34;
+        ctx.fillStyle = COLORS[v];
+        ctx.beginPath();
+        if (v === 0){ ctx.moveTo(cx, cy - s); ctx.lineTo(cx + s, cy); ctx.lineTo(cx, cy + s); ctx.lineTo(cx - s, cy); }
+        else if (v === 1){ ctx.arc(cx, cy, s, 0, 7); }
+        else if (v === 2){ ctx.rect(cx - s, cy - s, s * 2, s * 2); }
+        else if (v === 3){ ctx.arc(cx, cy, s, 0, 7); }
+        else if (v === 4){ for (var i = 0; i < 5; i++){ var a = -Math.PI/2 + i * Math.PI*2/5; var px = cx + Math.cos(a)*s, py = cy + Math.sin(a)*s; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } }
+        else { ctx.moveTo(cx, cy - s); ctx.lineTo(cx + s, cy + s * 0.8); ctx.lineTo(cx - s, cy + s * 0.8); }
+        ctx.closePath();
+        ctx.fill();
+        if (v === 3 || v === 1){
+          ctx.fillStyle = 'rgba(255,255,255,.25)';
+          ctx.beginPath(); ctx.arc(cx - s * 0.3, cy - s * 0.3, s * 0.22, 0, 7); ctx.fill();
+        }
+      }
+    }
+    if (sel){
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(sel.c * CELL + 2, sel.r * CELL + 2, CELL - 4, CELL - 4);
+    }
+  }
+
+  function loop(t){
+    raf = requestAnimationFrame(loop);
+    last = t;
+    draw();
+  }
+
+  function pos(e){
+    var r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+  }
+  cv.addEventListener('pointerdown', function(e){
+    var p = pos(e);
+    tap(p.x, p.y);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'r' || e.key === 'R') reset();
+  });
+
+  NQ.onRestart(reset);
+  level = NQ.best('blockcascade.best') || 1;
+  if (level < 1 || level > 20) level = 1;
+  startLevel(level);
+  if (!raf) raf = requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

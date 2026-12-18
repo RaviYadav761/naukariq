@@ -1,0 +1,52 @@
+{
+  "name": "Jewel Rush",
+  "category": "Puzzle",
+  "title": "Jewel Rush - Free Timed Match 3 Game, 20 Levels",
+  "h1": "Jewel Rush - Sixty Seconds a Level",
+  "tagline": "The same swap, but against a clock instead of a move limit.",
+  "metaDescription": "Play Jewel Rush free online, a timed match 3 game. Every level gives you sixty seconds to hit the score target, and the cascades are what get you there. Twenty levels, each faster than the last. ज्वेल रश मुफ़्त खेलें।",
+  "keywords": [
+    "match 3 game",
+    "timed match 3",
+    "jewel game",
+    "swap game",
+    "puzzle game",
+    "free match 3",
+    "मैच 3 गेम",
+    "ज्वेल गेम"
+  ],
+  "related": [
+    "gemcascade",
+    "blockcascade",
+    "match3"
+  ],
+  "controls": {
+    "mobile": "Tap a gem, then tap the one next to it.",
+    "desktop": "Click two neighbouring gems.",
+    "keyboard": "R restarts the level."
+  },
+  "howToPlay": [
+    "The board is full of jewels.",
+    "Swap two neighbours to make a line of three or more.",
+    "Every level gives you a score target and sixty seconds.",
+    "Cascades score a multiplier, so one good swap can clear a level.",
+    "Hit the target before the clock ends to unlock the next level."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "jewelrush.best"
+  },
+  "features": [
+    "twenty timed levels",
+    "cascade multipliers",
+    "score target per level",
+    "level progress saved",
+    "tap to swap on a phone"
+  ],
+  "slug": "jewelrush",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

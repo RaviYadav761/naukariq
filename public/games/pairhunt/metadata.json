@@ -1,0 +1,52 @@
+{
+  "name": "Pair Hunt",
+  "category": "Memory",
+  "title": "Pair Hunt - Free Memory Card Matching Game, 20 Levels",
+  "h1": "Pair Hunt - Twenty Levels, and the Cards Move",
+  "tagline": "Find the pairs before the moves run out. Every third pair, the board shuffles.",
+  "metaDescription": "Play Pair Hunt free online, a memory card matching game with twenty levels. Turn two cards at a time, find the pairs, and remember that the board reshuffles as you go. पेयर हंट मुफ़्त खेलें।",
+  "keywords": [
+    "memory game",
+    "card matching",
+    "pairs game",
+    "concentration game",
+    "brain game",
+    "free memory game",
+    "मेमोरी गेम",
+    "कार्ड गेम"
+  ],
+  "related": [
+    "mindmatch",
+    "orderrecall",
+    "gridflash"
+  ],
+  "controls": {
+    "mobile": "Tap a card to turn it.",
+    "desktop": "Click a card.",
+    "keyboard": "R restarts the level."
+  },
+  "howToPlay": [
+    "The board is covered in face down cards.",
+    "Turn two at a time.",
+    "A matching pair stays face up.",
+    "A wrong pair turns back over.",
+    "Every third pair you find, the remaining cards shuffle."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "pairhunt.best"
+  },
+  "features": [
+    "twenty levels with bigger boards",
+    "a shuffle every three pairs",
+    "a move limit per level",
+    "level progress saved",
+    "works with taps"
+  ],
+  "slug": "pairhunt",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

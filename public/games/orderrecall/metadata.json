@@ -1,0 +1,52 @@
+{
+  "name": "Order Recall",
+  "category": "Memory",
+  "title": "Order Recall - Free Sequence Memory Game, 20 Levels",
+  "h1": "Order Recall - Watch the Order, Repeat It",
+  "tagline": "Four pads flash in a sequence. Then you repeat it, in the same order.",
+  "metaDescription": "Play Order Recall free online, a sequence memory game with twenty levels. Watch four pads light up in order, then repeat the sequence. It gets one step longer every level. ऑर्डर रिकॉल मुफ़्त खेलें।",
+  "keywords": [
+    "memory game",
+    "sequence game",
+    "simon game",
+    "brain training",
+    "memory test",
+    "free memory game",
+    "मेमोरी गेम",
+    "दिमाग़ी खेल"
+  ],
+  "related": [
+    "simonsays",
+    "gridflash",
+    "pairhunt"
+  ],
+  "controls": {
+    "mobile": "Tap the pads in the order they flashed.",
+    "desktop": "Click the pads.",
+    "keyboard": "Keys 1-4 press the pads, R restarts."
+  },
+  "howToPlay": [
+    "Four pads light up one at a time.",
+    "Watch the order.",
+    "Then tap them in the same order.",
+    "One mistake ends the level.",
+    "Every level adds a step to the sequence."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "orderrecall.best"
+  },
+  "features": [
+    "twenty levels",
+    "sequences that grow by one step",
+    "one mistake ends the level",
+    "level progress saved",
+    "keyboard and touch"
+  ],
+  "slug": "orderrecall",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

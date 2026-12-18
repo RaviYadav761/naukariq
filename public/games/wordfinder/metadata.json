@@ -1,0 +1,52 @@
+{
+  "name": "Word Finder",
+  "category": "Word",
+  "title": "Word Finder - Free Word Search Game with 20 Levels",
+  "h1": "Word Finder - Twenty Grids of Hidden Words",
+  "tagline": "A grid of letters and a list of words. Find them before the time runs out.",
+  "metaDescription": "Play Word Finder free online, a word search game with twenty levels. Words run across, down and diagonally in a grid of letters. Find every word on the list to move on. वर्ड सर्च मुफ़्त खेलें।",
+  "keywords": [
+    "word search",
+    "word finder",
+    "find the words",
+    "word puzzle",
+    "puzzle game",
+    "free word game",
+    "वर्ड सर्च",
+    "शब्द खोज"
+  ],
+  "related": [
+    "wordsearch",
+    "anagramhunt",
+    "wordpaths"
+  ],
+  "controls": {
+    "mobile": "Tap the first letter, then the last letter of the word.",
+    "desktop": "Click the two ends of the word.",
+    "keyboard": "R restarts the level."
+  },
+  "howToPlay": [
+    "The grid is full of letters.",
+    "The words on the list are hidden in it.",
+    "They run across, down and diagonally.",
+    "Tap the first letter and the last letter to select a word.",
+    "Find them all before the timer ends."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "wordfinder.best"
+  },
+  "features": [
+    "twenty levels with bigger grids",
+    "words in eight directions",
+    "a word list that grows",
+    "timer per level",
+    "level progress saved"
+  ],
+  "slug": "wordfinder",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

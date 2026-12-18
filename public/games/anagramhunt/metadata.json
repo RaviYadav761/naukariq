@@ -1,0 +1,52 @@
+{
+  "name": "Anagram Hunt",
+  "category": "Word",
+  "title": "Anagram Hunt - Free Unscramble the Word Game, 20 Levels",
+  "h1": "Anagram Hunt - The Letters Are All There",
+  "tagline": "Scrambled letters, one hidden word, and a clue if you need it.",
+  "metaDescription": "Play Anagram Hunt free online, an anagram game with twenty levels. The letters of a word are shuffled; tap them in the right order to unspell it. Words get longer as the levels go up. एनाग्राम गेम मुफ़्त खेलें।",
+  "keywords": [
+    "anagram game",
+    "word scramble",
+    "unscramble words",
+    "word puzzle",
+    "jumbled words",
+    "free word game",
+    "एनाग्राम",
+    "शब्द पहेली"
+  ],
+  "related": [
+    "wordscramble",
+    "letterblitz",
+    "wordpaths"
+  ],
+  "controls": {
+    "mobile": "Tap the letter tiles.",
+    "desktop": "Click the tiles, or type on the keyboard.",
+    "keyboard": "Type the word, Backspace removes, R restarts."
+  },
+  "howToPlay": [
+    "A word is shown with its letters shuffled.",
+    "Tap the letters in the order they belong.",
+    "A wrong letter shakes and comes back.",
+    "Every level has a clue under the tiles.",
+    "Unscramble it and the next level starts with a longer word."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "anagramhunt.best"
+  },
+  "features": [
+    "twenty levels",
+    "words that get longer",
+    "a clue on every level",
+    "keyboard or taps",
+    "level progress saved"
+  ],
+  "slug": "anagramhunt",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

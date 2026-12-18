@@ -1,0 +1,52 @@
+{
+  "name": "Letter Blitz",
+  "category": "Word",
+  "title": "Letter Blitz - Free Make Words From Letters Game, 20 Levels",
+  "h1": "Letter Blitz - Seven Letters, Sixty Seconds",
+  "tagline": "Seven letters, sixty seconds, and every word you can build from them.",
+  "metaDescription": "Play Letter Blitz free online, a word building game with twenty levels. Seven letters, sixty seconds, and as many words as you can make from them. Longer words score more. लेटर ब्लिट्ज़ मुफ़्त खेलें।",
+  "keywords": [
+    "word game",
+    "make words",
+    "letter game",
+    "word builder",
+    "anagram game",
+    "free word game",
+    "शब्द गेम",
+    "लेटर गेम"
+  ],
+  "related": [
+    "anagramhunt",
+    "wordpaths",
+    "boggle"
+  ],
+  "controls": {
+    "mobile": "Tap letters, then Submit.",
+    "desktop": "Click letters, or type on the keyboard.",
+    "keyboard": "Type a word, Enter submits, R restarts."
+  },
+  "howToPlay": [
+    "Seven letters appear at the top.",
+    "Tap them to build a word of three letters or more.",
+    "Submit it and the word scores.",
+    "You cannot use a letter more times than it appears.",
+    "Find enough words before the sixty seconds end."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "letterblitz.best"
+  },
+  "features": [
+    "twenty levels with different letter sets",
+    "longer words score more",
+    "a word list that fills as you go",
+    "keyboard or taps",
+    "level progress saved"
+  ],
+  "slug": "letterblitz",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

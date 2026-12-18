@@ -2,8 +2,239 @@
  "section": "games",
  "basePath": "/games/",
  "updated": "2026-12-18",
- "count": 193,
+ "count": 203,
  "games": [
+  {
+   "slug": "gemcascade",
+   "name": "Gem Cascade",
+   "category": "Puzzle",
+   "path": "/games/gemcascade/",
+   "entry": "index.html",
+   "logo": "/games/gemcascade/logo.svg",
+   "screenshot": "/games/gemcascade/screenshot-1.webp",
+   "metaFile": "gemcascade/metadata.json",
+   "tagline": "Swap two gems, match three, and clear the target before your moves run out.",
+   "searchTerms": [
+    "match 3 game",
+    "gem game",
+    "candy crush style",
+    "swap game",
+    "puzzle game",
+    "free match 3"
+   ],
+   "tags": [
+    "match3",
+    "puzzle"
+   ]
+  },
+  {
+   "slug": "jewelrush",
+   "name": "Jewel Rush",
+   "category": "Puzzle",
+   "path": "/games/jewelrush/",
+   "entry": "index.html",
+   "logo": "/games/jewelrush/logo.svg",
+   "screenshot": "/games/jewelrush/screenshot-1.webp",
+   "metaFile": "jewelrush/metadata.json",
+   "tagline": "The same swap, but against a clock instead of a move limit.",
+   "searchTerms": [
+    "match 3 game",
+    "timed match 3",
+    "jewel game",
+    "swap game",
+    "puzzle game",
+    "free match 3"
+   ],
+   "tags": [
+    "match3",
+    "puzzle",
+    "arcade"
+   ]
+  },
+  {
+   "slug": "blockcascade",
+   "name": "Block Cascade",
+   "category": "Puzzle",
+   "path": "/games/blockcascade/",
+   "entry": "index.html",
+   "logo": "/games/blockcascade/logo.svg",
+   "screenshot": "/games/blockcascade/screenshot-1.webp",
+   "metaFile": "blockcascade/metadata.json",
+   "tagline": "Every level asks for one colour. Clear enough of it before the moves run out.",
+   "searchTerms": [
+    "match 3 game",
+    "block game",
+    "colour match",
+    "puzzle game",
+    "objective match 3",
+    "free match 3"
+   ],
+   "tags": [
+    "match3",
+    "puzzle"
+   ]
+  },
+  {
+   "slug": "pairhunt",
+   "name": "Pair Hunt",
+   "category": "Memory",
+   "path": "/games/pairhunt/",
+   "entry": "index.html",
+   "logo": "/games/pairhunt/logo.svg",
+   "screenshot": "/games/pairhunt/screenshot-1.webp",
+   "metaFile": "pairhunt/metadata.json",
+   "tagline": "Find the pairs before the moves run out. Every third pair, the board shuffles.",
+   "searchTerms": [
+    "memory game",
+    "card matching",
+    "pairs game",
+    "concentration game",
+    "brain game",
+    "free memory game"
+   ],
+   "tags": [
+    "memory",
+    "pairs"
+   ]
+  },
+  {
+   "slug": "orderrecall",
+   "name": "Order Recall",
+   "category": "Memory",
+   "path": "/games/orderrecall/",
+   "entry": "index.html",
+   "logo": "/games/orderrecall/logo.svg",
+   "screenshot": "/games/orderrecall/screenshot-1.webp",
+   "metaFile": "orderrecall/metadata.json",
+   "tagline": "Four pads flash in a sequence. Then you repeat it, in the same order.",
+   "searchTerms": [
+    "memory game",
+    "sequence game",
+    "simon game",
+    "brain training",
+    "memory test",
+    "free memory game"
+   ],
+   "tags": [
+    "memory",
+    "sequence"
+   ]
+  },
+  {
+   "slug": "gridflash",
+   "name": "Grid Flash",
+   "category": "Memory",
+   "path": "/games/gridflash/",
+   "entry": "index.html",
+   "logo": "/games/gridflash/logo.svg",
+   "screenshot": "/games/gridflash/screenshot-1.webp",
+   "metaFile": "gridflash/metadata.json",
+   "tagline": "A pattern lights up for a second. Then the grid goes dark and you rebuild it.",
+   "searchTerms": [
+    "memory game",
+    "pattern game",
+    "brain training",
+    "memory test",
+    "grid game",
+    "free memory game"
+   ],
+   "tags": [
+    "memory",
+    "pattern"
+   ]
+  },
+  {
+   "slug": "anagramhunt",
+   "name": "Anagram Hunt",
+   "category": "Word",
+   "path": "/games/anagramhunt/",
+   "entry": "index.html",
+   "logo": "/games/anagramhunt/logo.svg",
+   "screenshot": "/games/anagramhunt/screenshot-1.webp",
+   "metaFile": "anagramhunt/metadata.json",
+   "tagline": "Scrambled letters, one hidden word, and a clue if you need it.",
+   "searchTerms": [
+    "anagram game",
+    "word scramble",
+    "unscramble words",
+    "word puzzle",
+    "jumbled words",
+    "free word game"
+   ],
+   "tags": [
+    "wordpuzzle",
+    "anagram"
+   ]
+  },
+  {
+   "slug": "wordfinder",
+   "name": "Word Finder",
+   "category": "Word",
+   "path": "/games/wordfinder/",
+   "entry": "index.html",
+   "logo": "/games/wordfinder/logo.svg",
+   "screenshot": "/games/wordfinder/screenshot-1.webp",
+   "metaFile": "wordfinder/metadata.json",
+   "tagline": "A grid of letters and a list of words. Find them before the time runs out.",
+   "searchTerms": [
+    "word search",
+    "word finder",
+    "find the words",
+    "word puzzle",
+    "puzzle game",
+    "free word game"
+   ],
+   "tags": [
+    "wordpuzzle",
+    "wordsearch"
+   ]
+  },
+  {
+   "slug": "letterblitz",
+   "name": "Letter Blitz",
+   "category": "Word",
+   "path": "/games/letterblitz/",
+   "entry": "index.html",
+   "logo": "/games/letterblitz/logo.svg",
+   "screenshot": "/games/letterblitz/screenshot-1.webp",
+   "metaFile": "letterblitz/metadata.json",
+   "tagline": "Seven letters, sixty seconds, and every word you can build from them.",
+   "searchTerms": [
+    "word game",
+    "make words",
+    "letter game",
+    "word builder",
+    "anagram game",
+    "free word game"
+   ],
+   "tags": [
+    "wordpuzzle",
+    "anagram"
+   ]
+  },
+  {
+   "slug": "wordpaths",
+   "name": "Word Paths",
+   "category": "Word",
+   "path": "/games/wordpaths/",
+   "entry": "index.html",
+   "logo": "/games/wordpaths/logo.svg",
+   "screenshot": "/games/wordpaths/screenshot-1.webp",
+   "metaFile": "wordpaths/metadata.json",
+   "tagline": "Drag across neighbouring letters to spell words.",
+   "searchTerms": [
+    "word game",
+    "boggle",
+    "connect letters",
+    "word paths",
+    "word puzzle",
+    "free word game"
+   ],
+   "tags": [
+    "wordpuzzle",
+    "boggle"
+   ]
+  },
   {
    "slug": "rallydash",
    "name": "Rally Dash",
@@ -1302,7 +1533,8 @@
     "marble blast"
    ],
    "tags": [
-    "puzzle"
+    "puzzle",
+    "match3"
    ]
   },
   {
@@ -1686,7 +1918,8 @@
     "word game"
    ],
    "tags": [
-    "word"
+    "word",
+    "wordpuzzle"
    ]
   },
   {
@@ -1925,7 +2158,8 @@
     "word game"
    ],
    "tags": [
-    "word"
+    "word",
+    "wordpuzzle"
    ]
   },
   {
@@ -2045,7 +2279,8 @@
     "suika"
    ],
    "tags": [
-    "puzzle"
+    "puzzle",
+    "match3"
    ]
   },
   {
@@ -2380,7 +2615,8 @@
     "word game"
    ],
    "tags": [
-    "word"
+    "word",
+    "wordpuzzle"
    ]
   },
   {
@@ -2667,7 +2903,8 @@
     "jumbled words"
    ],
    "tags": [
-    "word"
+    "word",
+    "wordpuzzle"
    ]
   },
   {
@@ -2860,7 +3097,8 @@
     "five letter word"
    ],
    "tags": [
-    "word"
+    "word",
+    "wordpuzzle"
    ]
   },
   {
@@ -3075,7 +3313,8 @@
     "hidden word"
    ],
    "tags": [
-    "puzzle"
+    "puzzle",
+    "wordpuzzle"
    ]
   },
   {
@@ -3554,7 +3793,8 @@
     "match three"
    ],
    "tags": [
-    "puzzle"
+    "puzzle",
+    "match3"
    ]
   },
   {
@@ -3673,7 +3913,8 @@
     "connect letters"
    ],
    "tags": [
-    "word"
+    "word",
+    "wordpuzzle"
    ]
   },
   {
@@ -3912,7 +4153,8 @@
     "category game"
    ],
    "tags": [
-    "word"
+    "word",
+    "wordpuzzle"
    ]
   },
   {
@@ -3960,7 +4202,8 @@
     "word game"
    ],
    "tags": [
-    "word"
+    "word",
+    "wordpuzzle"
    ]
   },
   {
@@ -3984,7 +4227,8 @@
     "word game"
    ],
    "tags": [
-    "word"
+    "word",
+    "wordpuzzle"
    ]
   },
   {

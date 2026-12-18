@@ -1154,5 +1154,143 @@
     "quiz"
    ]
   }
+ },
+ {
+  "slug": "match3-games",
+  "label": "Match 3 games",
+  "title": "Free match 3 games: gem swaps, cascades and marble chains",
+  "description": "Six free match 3 style games in the browser: Jewel Match 3, Gem Cascade, Jewel Rush, Block Cascade, Marble Chain and Fruit Merge. No download.",
+  "h1": "Free match 3 games, played in a tab",
+  "lede": "Six games built on the same move: swap two pieces, line up three, and let the board fall into place. Two of them give you a move limit, one gives you a clock.",
+  "sections": [
+   {
+    "h": "Swap and clear",
+    "p": "Jewel Match 3 is the plain version: swap two neighbouring jewels, line up three or more, and the board refills. Gem Cascade is the same swap with a target to clear before you run out of moves, so the board is a budget rather than a score. Jewel Rush takes the move limit away and puts a clock in its place, which changes the game completely: fast, small matches beat one careful set-up."
+   },
+   {
+    "h": "Colour targets",
+    "p": "Block Cascade asks for one colour per level, so the whole board is judged on how much of that colour you can reach before the moves run out. That single rule is why it plays differently from the jewel games: you are not looking for the biggest match, you are looking for the right one."
+   },
+   {
+    "h": "Not quite match 3",
+    "p": "Marble Chain is the Zuma shape: fire marbles into a moving chain and clear three of a colour before the chain reaches the end. Fruit Merge is the drop-and-merge game, where equal fruit combine into a bigger one - the same instinct of matching pairs, without a grid to swap in."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Are these free match 3 games?",
+    "a": "Yes, all six run in the browser with no account, no download and no energy timer."
+   },
+   {
+    "q": "Which one has a move limit?",
+    "a": "Jewel Match 3 and Gem Cascade are move-limited. Jewel Rush is timed instead."
+   },
+   {
+    "q": "Do they work on a phone?",
+    "a": "Yes, the swaps are tap-and-drag and the boards scale to a phone screen."
+   },
+   {
+    "q": "Is there a Zuma style game here?",
+    "a": "Yes, Marble Chain: fire marbles into the chain and clear three of a colour."
+   }
+  ],
+  "filter": {
+   "kind": "tags",
+   "values": [
+    "match3"
+   ]
+  }
+ },
+ {
+  "slug": "memory-games",
+  "label": "Memory games",
+  "title": "Free memory games: pairs, sequences and pattern recall",
+  "description": "Six free memory games in the browser: Pair Hunt, Simon Says, Order Recall, Grid Flash, Number Memory and MindMatch. Test recall, not reflexes.",
+  "h1": "Free memory games that measure recall",
+  "lede": "Six games that all ask the same question in a different way: how much of what you just saw can you hold? None of them is timed for speed.",
+  "sections": [
+   {
+    "h": "Pairs",
+    "p": "Pair Hunt and MindMatch are the card games: turn two tiles, keep what matches, remember what did not. Pair Hunt adds a move limit and changes something every third pair, so a memorised board stops being enough. MindMatch is the calmer version, with no limit at all."
+   },
+   {
+    "h": "Sequences",
+    "p": "Simon Says is the four-pad game: a growing sequence of lights and tones, repeated back in order. Order Recall is the same idea without the sound, which makes it harder than it looks. Grid Flash lights a pattern for a second and then asks you to reproduce it, which tests spatial memory rather than order."
+   },
+   {
+    "h": "Numbers",
+    "p": "Number Memory shows a number and asks you to type it back, adding a digit each round. It is the most direct test here: no pattern to lean on, just the digits, and everyone finds their ceiling within a few rounds."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Which memory game is the hardest?",
+    "a": "Number Memory: the digits keep growing until you miss, and there is no trick to fall back on."
+   },
+   {
+    "q": "Are these games timed?",
+    "a": "Only the pattern display is timed. You answer at your own pace in all six."
+   },
+   {
+    "q": "Do they work on a phone?",
+    "a": "Yes, everything is tap-based, which suits a phone better than a keyboard."
+   },
+   {
+    "q": "Can I play them for free?",
+    "a": "Yes, all six, with no account and no download."
+   }
+  ],
+  "filter": {
+   "kind": "tags",
+   "values": [
+    "memory"
+   ]
+  }
+ },
+ {
+  "slug": "wordpuzzle-games",
+  "label": "Word puzzle games",
+  "title": "Free word puzzles: crosswords, word searches, anagrams, ladders",
+  "description": "Fourteen free word puzzle games in the browser: Mini Crossword, Word Search, Anagram Hunt, Word Ladder, Letter Blitz, Word Groups, WordGuess and more.",
+  "h1": "Free word puzzles, fourteen ways to play with letters",
+  "lede": "Fourteen word puzzles: a crossword you can finish in a coffee break, a grid of hidden words, an anagram with a clue, a ladder of one-letter steps.",
+  "sections": [
+   {
+    "h": "Grids",
+    "p": "Mini Crossword is the small one: a grid you can finish in one sitting, with clues that do not need a dictionary. Word Search hides a list in eight directions, and WordHunt asks for six words in a smaller grid. Word Finder and Word Grid are the timed versions - find the words before the clock does."
+   },
+   {
+    "h": "Letters and anagrams",
+    "p": "Anagram Hunt gives you scrambled letters, one hidden word and a clue if you want it. Letter Blitz gives you seven letters and sixty seconds to build as many words as you can. Word Connect and Word Paths are the drag games: join neighbouring letters into words, and the board rewards you for seeing the short ones first."
+   },
+   {
+    "h": "Build and sort",
+    "p": "Word Ladder turns one word into another a letter at a time. Word Chain continues from the last letter of the last word. Word Groups sorts sixteen words into four sets of four, which is the one that punishes a wrong first guess hardest. Word Scramble and WordGuess are the two single-word games, one with letters in the wrong order and one with six tries and colour feedback."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Is the crossword a full-size one?",
+    "a": "No, it is a mini crossword: a small grid you can finish in one sitting."
+   },
+   {
+    "q": "Which word puzzles are timed?",
+    "a": "Word Finder, Word Grid, Letter Blitz and Word Scramble run against a clock. The crossword, the ladder and Word Groups are untimed."
+   },
+   {
+    "q": "Do these work on a phone?",
+    "a": "Yes, all fourteen, including the drag-to-connect games."
+   },
+   {
+    "q": "Are they free?",
+    "a": "Yes, with no account and no download."
+   }
+  ],
+  "filter": {
+   "kind": "tags",
+   "values": [
+    "wordpuzzle"
+   ]
+  }
  }
 ]

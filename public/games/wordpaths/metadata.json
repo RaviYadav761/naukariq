@@ -1,0 +1,52 @@
+{
+  "name": "Word Paths",
+  "category": "Word",
+  "title": "Word Paths - Free Connect Letters Word Game, 20 Levels",
+  "h1": "Word Paths - Join the Letters, Make the Word",
+  "tagline": "Drag across neighbouring letters to spell words.",
+  "metaDescription": "Play Word Paths free online, a connect the letters word game with twenty levels. Join neighbouring letters in any direction to spell words, and find enough of them before the clock runs out. वर्ड पाथ्स मुफ़्त खेलें।",
+  "keywords": [
+    "word game",
+    "boggle",
+    "connect letters",
+    "word paths",
+    "word puzzle",
+    "free word game",
+    "शब्द गेम",
+    "अक्षर खेल"
+  ],
+  "related": [
+    "boggle",
+    "letterblitz",
+    "wordfinder"
+  ],
+  "controls": {
+    "mobile": "Tap the letters in order, then Submit.",
+    "desktop": "Click the letters in order.",
+    "keyboard": "R restarts the level."
+  },
+  "howToPlay": [
+    "A grid of letters fills the board.",
+    "Tap letters that touch each other, in any direction.",
+    "Build a word of three letters or more.",
+    "Submit it and it is added to your list.",
+    "Find enough words before the timer ends."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "wordpaths.best"
+  },
+  "features": [
+    "twenty levels with bigger grids",
+    "letters in all eight directions",
+    "longer words score more",
+    "a live word list",
+    "level progress saved"
+  ],
+  "slug": "wordpaths",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

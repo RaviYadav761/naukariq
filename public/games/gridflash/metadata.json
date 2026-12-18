@@ -1,0 +1,52 @@
+{
+  "name": "Grid Flash",
+  "category": "Memory",
+  "title": "Grid Flash - Free Pattern Memory Game, 20 Levels",
+  "h1": "Grid Flash - See the Pattern, Rebuild It",
+  "tagline": "A pattern lights up for a second. Then the grid goes dark and you rebuild it.",
+  "metaDescription": "Play Grid Flash free online, a pattern memory game with twenty levels. Watch the squares light up, then tap the same squares once the grid goes dark. पैटर्न मेमोरी गेम मुफ़्त खेलें।",
+  "keywords": [
+    "memory game",
+    "pattern game",
+    "brain training",
+    "memory test",
+    "grid game",
+    "free memory game",
+    "मेमोरी गेम",
+    "पैटर्न गेम"
+  ],
+  "related": [
+    "orderrecall",
+    "pairhunt",
+    "numbermemory"
+  ],
+  "controls": {
+    "mobile": "Tap the squares you saw.",
+    "desktop": "Click the squares.",
+    "keyboard": "R restarts the level."
+  },
+  "howToPlay": [
+    "A grid appears with some squares lit up.",
+    "The pattern stays for about a second.",
+    "Then it goes dark.",
+    "Tap every square that was lit.",
+    "One wrong square ends the level."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "gridflash.best"
+  },
+  "features": [
+    "twenty levels",
+    "patterns that grow",
+    "a grid that grows too",
+    "one mistake ends the level",
+    "level progress saved"
+  ],
+  "slug": "gridflash",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

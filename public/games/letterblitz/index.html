@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Letter Blitz - Free Make Words From Letters Game, 20 Levels</title>
+<meta name="description" content="Play Letter Blitz free online, a word building game with twenty levels. Seven letters, sixty seconds, and as many words as you can make from them. Longer words score more. लेटर ब्लिट्ज़ मुफ़्त खेलें।" />
+<meta name="keywords" content="word game, make words, letter game, word builder, anagram game, free word game, शब्द गेम, लेटर गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/letterblitz/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Letter Blitz - Free Make Words From Letters Game, 20 Levels" />
+<meta property="og:description" content="Play Letter Blitz free online, a word building game with twenty levels. Seven letters, sixty seconds, and as many words as you can make from them. Longer words score more. लेटर ब्लिट्ज़ मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/letterblitz/" />
+<meta property="og:image" content="https://naukriq.me/games/letterblitz/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/letterblitz/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .lb-wrap{display:flex;flex-direction:column;align-items:center;gap:9px;width:100%}
+  .lb-built{min-height:34px;font-size:19px;font-weight:800;letter-spacing:.18em;color:#6ee7ff;text-transform:uppercase}
+  .lb-built.bad{color:#e2566a}
+  .lb-tiles{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+  .lb-tile{appearance:none;font:inherit;font-size:17px;font-weight:800;width:40px;height:44px;border-radius:9px;background:#212c45;
+    border:1px solid rgba(255,255,255,.14);color:#e9eefb;cursor:pointer;text-transform:uppercase}
+  .lb-tile.used{opacity:.22}
+  .lb-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:300px}
+  .lb-btn{appearance:none;font:inherit;font-size:14px;font-weight:800;min-height:42px;border-radius:10px;background:#1b2437;
+    border:1px solid rgba(255,255,255,.12);color:#93a1bd;cursor:pointer}
+  .lb-btn.go{background:#1d3a34;border-color:rgba(45,212,191,.5);color:#9ff3e4}
+  .lb-found{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;min-height:22px}
+  .lb-w{font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;background:#1f4a35;color:#7dfba8;text-transform:uppercase}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Letter Blitz",
+  "description": "Play Letter Blitz free online, a word building game with twenty levels. Seven letters, sixty seconds, and as many words as you can make from them. Longer words score more. लेटर ब्लिट्ज़ मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/letterblitz/",
+  "image": "https://naukriq.me/games/letterblitz/logo.svg",
+  "genre": [
+    "Word",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Letter Blitz",
+      "item": "https://naukriq.me/games/letterblitz/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/letterblitz/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Letter Blitz - Seven Letters, Sixty Seconds</h1>
+      <p class="tagline">Seven letters, sixty seconds, and every word you can build from them.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Level</div><div class="v" id="level">1</div></div>
+        <div class="stat"><div class="k">Words</div><div class="v" id="words">0/0</div></div>
+        <div class="stat"><div class="k">Time</div><div class="v" id="time">60</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="lb-wrap">
+            <div class="lb-built" id="built"></div>
+            <div class="lb-tiles" id="tiles"></div>
+            <div class="lb-actions">
+              <button class="lb-btn" type="button" id="clear">Clear</button>
+              <button class="lb-btn go" type="button" id="submit">Submit</button>
+            </div>
+            <div class="lb-found" id="found"></div>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">Restart level</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Tap letters to build a word, then submit. Three letters minimum.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Letter Blitz</h2>
+        <p>Seven letters and sixty seconds. Build every word you can from them, three letters or longer, and submit each one. The letters are the whole alphabet you have: you cannot use a letter more times than it appears on the row.</p>
+        <p>Twenty levels, each with a different set of seven letters and a higher target. Longer words score far more than short ones, so the game rewards the person who finds one six letter word over the person who finds six three letter ones.</p>
+        <ol>
+          <li>Look at the seven letters.</li>
+          <li>Tap them to build a word.</li>
+          <li>Submit it. Three letters minimum.</li>
+          <li>Keep going until the timer ends.</li>
+          <li>Find the target number of words to unlock the next level.</li>
+        </ol>
+
+        <h3>How to find more words</h3>
+        <ul>
+          <li><strong>Find the long word first.</strong> Seven letters usually hide one six or seven letter word, and finding it early tells you what the letter set is for.</li>
+          <li><strong>Work the endings.</strong> Add S, ED, ER, ING, LY to what you already have. Most of your words will come from this.</li>
+          <li><strong>Two and three letter words count.</strong> They are quick, they add up, and they keep the score moving while you look for something bigger.</li>
+          <li><strong>Say the letters out loud.</strong> Reading them in a different order is what breaks the fixation on the first word you saw.</li>
+          <li><strong>Do not stop at ten.</strong> The target is always higher than it looks. Keep going until the clock ends.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> tap letters, then Submit.</li>
+          <li><strong>Desktop:</strong> click or type.</li>
+          <li><strong>Keys:</strong> type a word, Enter submits, R restarts.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>Your best level is kept in this browser.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/anagramhunt/"><img src="/games/anagramhunt/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Anagram Hunt</strong><span>Scrambled letters, one hidden word, and a clue if you need it.</span></span></a>
+          <a class="card-link" href="/games/wordpaths/"><img src="/games/wordpaths/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Word Paths</strong><span>Drag across neighbouring letters to spell words.</span></span></a>
+          <a class="card-link" href="/games/boggle/"><img src="/games/boggle/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Word Grid</strong><span>Join neighbouring letters into words before the clock runs out.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    <!-- nq-more -->
+<section class="nq-more"><style>.nq-more{margin:2rem 0 1rem;padding-top:1rem;border-top:1px solid rgba(128,128,128,.3)}.nq-more h3{margin:0 0 .6rem;font-size:1rem}.nq-more ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.5rem}.nq-more a{display:inline-block;padding:.5rem .8rem;border:1px solid rgba(128,128,128,.35);border-radius:999px;text-decoration:none;font-size:.85rem}</style><h3>More free games like this</h3><ul><li><a href="/free/word-games/">Word games (15)</a></li><li><a href="/free/word-puzzles/">Word puzzles (17)</a></li><li><a href="/free/kids-games/">Games for kids (56)</a></li><li><a href="/free/wordpuzzle-games/">Word puzzle games (14)</a></li><li><a href="/games/">All 203 browser games</a></li></ul></section>
+<!-- /nq-more -->
+</main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var DICT = ('ace act add age ago aid aim air ale all and ant any ape apt arc are ark arm art ash ask ate awe axe bad bag ban bar bat bay bed bee beg bet bid big bin bit boa bob bog bow box boy bud bug bun bus but buy cab cad can cap car cat cob cod cog con coo cop cot cow coy cry cub cue cup cut dad dam day den dew did die dig dim din dip doe dog don dot dry dub due dug duo dye ear eat ebb eel egg ego elf elk elm end era eve eye fad fan far fat fed fee few fib fig fin fir fit fix flu fly foe fog for fox fry fun fur gag gap gas gel gem get gig gin got gum gun gut guy gym had hag ham has hat hay hem hen her hew hey hid him hip his hit hob hoe hog hop hot how hub hue hug hum hut ice icy ilk ill imp ink inn ion ire irk its ivy jab jam jar jaw jet jig job jog jot joy jug jut keg key kid kin kit lab lad lag lap law lax lay led leg let lid lie lip lit lob log lot low lug mad man map mar mat maw may men met mid mix mob mop mud mug mum nab nag nap net new nib nil nip nod nor not now nub nun nut oak oar oat odd ode off oil old one opt orb ore our out owe owl own pad pal pan par pat paw pay pea peg pen pet pew pie pig pin pit ply pod pop pot pro pry pub pug pun pup put rag ram ran rap rat raw ray red ref rib rid rig rim rip rob rod roe rot row rub rue rug rum run rut rye sad sag sap sat saw say sea see set sew she shy sip sir sit six ski sky sly sob sod son sow soy spa spy sty sub sue sum sun tab tag tan tap tar tax tea ten the thy tie tin tip toe ton too top tot tow toy try tub tug tux two ugh urn use van vat vet vex via vie vow wad wag wan war was wax way web wed wet who why wig win wit woe wok won woo wow wry yak yam yap yaw yea yen yes yet yew you zap zen zip zoo able acid acre aged also area army away baby back bail bait bake bald ball band bank bare bark barn base bath bead beak beam bean bear beat beef been beer bell belt bend bent best bike bill bird bite blot blow blue blur boat body boil bold bolt bomb bond bone book boom boot born boss both bowl brag bran brew brim brow bulk bull bump burn bury bush bust busy cafe cage cake calf call calm came camp cane cape card care cart case cash cast cave cell chat chef chip chop city clam clan clap claw clay clip clog club clue coal coat code coil coin cold colt comb come cook cool cope copy cord core cork corn cost cove cozy crab crew crib crop crow cube cuff cult cure curl cute dare dark dart dash data date dawn dead deaf deal dear debt deck deed deep deer demo dent deny desk dial dice diet dime dine dire dirt dish dive dock does dome done door dose dove down drag draw drew drip drop drum duck duel duke dull dune dusk dust duty each earn ease east easy echo edge edit else emit envy even ever evil exam exit face fact fade fail fair fall fame farm fast fate fear feed feel feet fell felt fern file fill film find fine fire firm fish fist five flag flat flaw flea fled flee flew flex flip flow foam foil fold folk fond font food fool foot fork form fort foul four fowl free frog from fuel full fund fuse fuss gain gait gala game gate gave gaze gear geek gift glad glee glow glue goal goat gold golf gone good gown grab gram gray grew grey grid grim grin grip grit grow gulf gull gulp gust hair half hall halt hand hang hard hare harm harp haul have hawk haze head heal heap hear heat heel held helm help herb herd here hero hide high hike hill hint hire hive hold hole home hook hoop hope horn hose host hour huge hulk hull hunt hurl hurt hush husk hymn icon idea idle idol inch into iris iron isle item jade jail jazz jeep join joke jolt jump junk jury just keen keep kelp kept kick kiln kind king kiss kite knee knew knit knob knot know lace lack laid lake lamb lame lamp land lane lark last late lava lawn lead leaf leak lean leap left lend lens lent less levy liar lick life lift like limb lime limp line link lint lion list live load loaf loan lock loft logo lone long look loom loop loot lord lose loss lost loud love luck lull lump lung lure lush lute made mail main make male mall malt many mare mark mask mass mast mate math maul maze meal mean meat meet melon melt memo mend menu mere mesh mess mice mild mile milk mill mind mine mint mist mite moan moat mode mold mole monk mood moon more moss most moth move much mule mute myth nail name nape navy near neat neck need neon nest news next nice nine node noon nose note noun numb oath obey odds odor okra once only onto open oral oven over pace pack pact page paid pail pain pair pale palm pane park part pass past path pave pawn peak pear peat peck peel peer pelt perk pest pier pile pill pine pink pint pipe pity plan play plea plot plow plug plum plus poem poet pole poll pond pony pool poor pope pore pork port pose post pour pray prep prey prim prod prop pull pulp pump punk pure push quit quiz race rack raft rage raid rail rain rake ramp rang rank rant rare rash rate rave read real reap rear reed reef reel rein rely rent rest rice rich ride rift ring rink riot ripe rise risk rite road roar robe rock rode role roll roof rook room root rope rose rosy rude ruin rule rune rung runt rush rust sack safe sage said sail sale salt same sand sane sang sank save scan scar seal seam seat seed seek seem seen seep self sell send sent shed shin ship shoe shop shot show shun shut sick side sift sigh sign silk sill silo sing sink site size skew skid skin skip slab slam slap slat sled slid slim slip slit slot slow slug slum slur smog snag snap snip snob snow soak soap soar sock soda sofa soft soil sold sole solo some song soon soot sort soul soup sour span spar spat sped spin spit spot spun spur stab stag star stay stem step stew stir stop stow stub stud stun such suit sung sunk sure surf swan swap swat swim tack tail take tale talk tall tame tank tape task teak teal team tear tell tend tent term test text than that thaw them then they thin this thud thug thus tick tide tidy tier tile till tilt time tint tiny tire toad toll tomb tone tool toot tore torn toss tour town tram trap tray tree trek trim trio trip true tuba tube tuck tuna tune turf turn tusk twin twig type ugly undo unit unto upon urge used user vain vale vane vary vase vast veal veer veil vein vend vent verb very vest veto vial vice view vine visa void volt vote wade wage wail wait wake walk wall wand want ward ware warm warn warp wart wary wash wasp wave wavy weak wear weed week weep weld well went wept were west what when whim whip whom wick wide wife wild will wilt wind wine wing wink wipe wire wise wish with woke wolf wood wool word wore work worm worn wrap wren yard yarn yawn year yell yelp yoga yoke yolk your zeal zero zest zinc zone zoom').split(' ');
+  var INDEX = {};
+  DICT.forEach(function(w){ INDEX[w] = true; });
+
+  var builtEl = document.getElementById('built');
+  var tilesEl = document.getElementById('tiles');
+  var foundEl = document.getElementById('found');
+  var levelEl = document.getElementById('level');
+  var wordsEl = document.getElementById('words');
+  var timeEl = document.getElementById('time');
+  var BEST = 'letterblitz.best';
+
+  var SETS = ['garden', 'station', 'picture', 'monster', 'teacher', 'kitchen', 'diamond', 'freedom', 'journey', 'holiday',
+              'mystery', 'balance', 'captain', 'cabinet', 'harvest', 'library', 'machine', 'natural', 'october', 'passage'];
+
+  var level, letters, used, built, found, timeLeft, over, last, raf, target;
+
+  function startLevel(n){
+    level = n;
+    var base = SETS[(n - 1) % SETS.length].toUpperCase();
+    var extra = 'AEIOURSTLN'[Math.floor(Math.random() * 10)];
+    var arr = base.split('');
+    while (arr.length < 7) arr.push(extra);
+    letters = arr.slice(0, 7);
+    used = letters.map(function(){ return false; });
+    built = [];
+    found = [];
+    target = 6 + Math.floor(n * 1.4);
+    timeLeft = 60;
+    over = false;
+    levelEl.textContent = String(n);
+    wordsEl.textContent = '0/' + target;
+    timeEl.textContent = '60';
+    render();
+    NQ.hide();
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  function reset(){ startLevel(level || 1); }
+
+  function render(){
+    builtEl.className = 'lb-built';
+    builtEl.textContent = built.map(function(b){ return b.ch; }).join('').toUpperCase();
+    tilesEl.innerHTML = '';
+    letters.forEach(function(ch, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lb-tile' + (used[i] ? ' used' : '');
+      b.textContent = ch;
+      b.addEventListener('click', function(){ tap(i); });
+      tilesEl.appendChild(b);
+    });
+    foundEl.innerHTML = '';
+    found.forEach(function(w){
+      var s = document.createElement('span');
+      s.className = 'lb-w';
+      s.textContent = w;
+      foundEl.appendChild(s);
+    });
+  }
+
+  function tap(i){
+    if (over || used[i]) return;
+    used[i] = true;
+    built.push({ ch: letters[i], i: i });
+    render();
+  }
+
+  function clear(){
+    built = [];
+    used = letters.map(function(){ return false; });
+    render();
+  }
+
+  function submit(){
+    if (over) return;
+    var w = built.map(function(b){ return b.ch; }).join('').toLowerCase();
+    if (w.length < 3){ flash(false); return; }
+    if (!INDEX[w] || found.indexOf(w) >= 0){ flash(false); clear(); return; }
+    found.push(w);
+    wordsEl.textContent = found.length + '/' + target;
+    clear();
+    if (found.length >= target) win();
+  }
+
+  function flash(ok){
+    builtEl.className = 'lb-built' + (ok ? '' : ' bad');
+    setTimeout(function(){ builtEl.className = 'lb-built'; }, 300);
+  }
+
+  function win(){
+    over = true;
+    if (level > (NQ.best(BEST) || 0)) NQ.save(BEST, level);
+    if (level >= 20){
+      NQ.show('All twenty', 'Every letter set cleared.', 'Play again', function(){ startLevel(1); });
+    } else {
+      NQ.show('Level ' + level + ' cleared', found.length + ' words. Level ' + (level + 1) + ' asks for ' + (6 + Math.floor((level + 1) * 1.4)) + '.', 'Next level', function(){ startLevel(level + 1); });
+    }
+  }
+
+  function loop(t){
+    raf = requestAnimationFrame(loop);
+    if (!last) last = t;
+    var dt = Math.min(0.1, (t - last) / 1000);
+    last = t;
+    if (over || NQ.isPaused()) return;
+    timeLeft -= dt;
+    timeEl.textContent = String(Math.max(0, Math.ceil(timeLeft)));
+    if (timeLeft <= 0){
+      over = true;
+      NQ.show('Time up', 'You found ' + found.length + ' of ' + target + '.', 'Try again', function(){ startLevel(level); });
+    }
+  }
+
+  document.getElementById('clear').addEventListener('click', clear);
+  document.getElementById('submit').addEventListener('click', submit);
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'r' || e.key === 'R'){ startLevel(level); return; }
+    if (e.key === 'Enter'){ submit(); return; }
+    if (e.key === 'Backspace'){
+      if (built.length){ var b = built.pop(); used[b.i] = false; render(); }
+      e.preventDefault();
+      return;
+    }
+    if (e.key.length === 1 && /[a-zA-Z]/.test(e.key)){
+      var ch = e.key.toUpperCase();
+      for (var i = 0; i < letters.length; i++){
+        if (!used[i] && letters[i] === ch){ tap(i); return; }
+      }
+    }
+  });
+
+  NQ.onRestart(function(){ startLevel(level); });
+  level = NQ.best(BEST) || 1;
+  if (level < 1 || level > 20) level = 1;
+  startLevel(level);
+})();
+</script>
+</body>
+</html>

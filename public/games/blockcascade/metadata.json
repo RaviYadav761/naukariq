@@ -1,0 +1,52 @@
+{
+  "name": "Block Cascade",
+  "category": "Puzzle",
+  "title": "Block Cascade - Free Match 3 Game with Colour Targets",
+  "h1": "Block Cascade - Clear the Colour, Not the Score",
+  "tagline": "Every level asks for one colour. Clear enough of it before the moves run out.",
+  "metaDescription": "Play Block Cascade free online, a match 3 game with colour objectives. Each level asks you to clear a set number of one colour, and the board does not always give you what you want. ब्लॉक कैस्केड मुफ़्त खेलें।",
+  "keywords": [
+    "match 3 game",
+    "block game",
+    "colour match",
+    "puzzle game",
+    "objective match 3",
+    "free match 3",
+    "मैच 3 गेम",
+    "ब्लॉक गेम"
+  ],
+  "related": [
+    "gemcascade",
+    "jewelrush",
+    "match3"
+  ],
+  "controls": {
+    "mobile": "Tap a block, then tap the one next to it.",
+    "desktop": "Click two neighbouring blocks.",
+    "keyboard": "R restarts the level."
+  },
+  "howToPlay": [
+    "The board is full of coloured blocks.",
+    "Each level names one colour and a number.",
+    "Swap neighbours to clear that colour.",
+    "Only the named colour counts towards the target.",
+    "Clear the number before the moves run out."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "blockcascade.best"
+  },
+  "features": [
+    "twenty levels with colour objectives",
+    "a target colour that changes every level",
+    "move limits that tighten",
+    "level progress saved",
+    "tap to swap on a phone"
+  ],
+  "slug": "blockcascade",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}
