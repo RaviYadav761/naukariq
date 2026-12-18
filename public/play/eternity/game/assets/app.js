@@ -1,4 +1,4 @@
-/* Project Eternity v0.52.0 build batch-51-52 */
+/* Project Eternity v0.52.1 build gender-fix */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -111,6 +111,12 @@ window.PE = window.PE || {};
     now: function () { return Date.now(); },
 
     idgen: (function () { var n = 0; return function (p) { n++; return (p || 'x') + '-' + n; }; })(),
+
+    // Din 52.1: gender ka sahi shabd - aurat ke liye 'rahi', aadmi ke liye 'raha'
+    g: function (agent, masc, fem) {
+      var g = agent && ((agent.def && agent.def.gender) || agent.gender);
+      return (g === 'f') ? fem : masc;
+    },
 
     esc: function (s) {
       return String(s).replace(/[&<>"']/g, function (c) {
@@ -2949,7 +2955,7 @@ window.PE = window.PE || {};
     if ((agent.mood || 50) < 38) {
       return {
         kind: 'man',
-        truth: 'Man nahi lag raha aajkal. Ghar ki baat hai, kisi ko batata nahi - tumse keh raha hoon.',
+        truth: 'Man nahi lag raha aajkal. Ghar ki baat hai, kisi ko batata nahi - tumse keh ' + U.g(agent, 'raha', 'rahi') + ' hoon.',
         truth3: nm + ' ka man nahi lag raha aajkal. Ghar ki baat hai, kisi ko batata nahi.',
         rumor: nm + ' to hamesha khush rehta hai, kisi baat ki fikar hi nahi usko.',
         rumorSelf: 'Log samajhte hain main hamesha khush rehta hoon, kisi baat ki fikar hi nahi mujhe.'
@@ -3436,10 +3442,10 @@ window.PE = window.PE || {};
 
       // context flavour
       if (asleep) {
-        parts.unshift('Zzz... arre, ' + (ctx.player.name || 'tum') + '? Main so raha hoon. ' + U.fmtClock(clock.minuteOfDay) + ' baje hain.');
+        parts.unshift('Zzz... arre, ' + (ctx.player.name || 'tum') + '? Main so ' + U.g(agent, 'raha', 'rahi') + ' hoon. ' + U.fmtClock(clock.minuteOfDay) + ' baje hain.');
         effects.mood -= 1;
       } else if (walking && U.chance(rnd, 0.55)) {
-        parts.push('Chalte chalte sun raha hoon, kaam par ja raha hoon.');
+        parts.push('Chalte chalte sun ' + U.g(agent, 'raha', 'rahi') + ' hoon, kaam par ja ' + U.g(agent, 'raha', 'rahi') + ' hoon.');
       } else if (busy) {
         parts.push('Ek minute, haath me kaam hai. Par tum bolo.');
       }
@@ -9854,10 +9860,40 @@ window.PE = window.PE || {};
       sim = sim || PE.Sim;
       var a = this.agentOf(d.a, sim), b = this.agentOf(d.b, sim);
       var out = [];
-      var ra = a && a.def && a.def.gender === 'f' ? 'rahi' : 'raha';
-      var rb = b && b.def && b.def.gender === 'f' ? 'rahi' : 'raha';
-      if (a) out.push({ who: a.short, text: d.aName + ': "' + (a.mood < 35 ? 'Main is baat par bahut naraz hoon. Yeh sahi nahi hua.' : 'Panchayat sab sun le - maine kuch galat nahi kiya.') + '"' });
-      if (b) out.push({ who: b.short, text: d.bName + ': "' + (b.mood < 35 ? 'Mera nuksan hua hai, hisaab chahiye.' : 'Main sirf apna haq maang ' + rb + ' hoon.') + '"' });
+      var g = function (ag, m, f) { return U.g(ag, m, f); };
+      var pick = function (ag, arr) {
+        var r = (PE.Sim && PE.Sim.rnd) ? PE.Sim.rnd() : 0.5;
+        return arr[Math.floor(r * arr.length) % arr.length];
+      };
+      if (a) {
+        var aMood = (a.mood === undefined) ? 50 : a.mood;
+        var aLine = aMood < 35
+          ? pick(a, ['Main is baat par bahut naraz hoon. Yeh sahi nahi hua.',
+                     'Mera nuksan hua hai aur koi sunne wala nahi.',
+                     'Main roz mehnat karta/karti hoon, phir bhi yahi milta hai.'])
+          : pick(a, ['Panchayat sab sun le - maine kuch galat nahi kiya.',
+                     'Main sach bol raha/rahi hoon, jhooth nahi.',
+                     'Jo maine kiya, sahi kiya. Gawah bhi hain.']);
+        aLine = aLine.split('karta/karti').join(g(a, 'karta', 'karti'))
+                       .split('raha/rahi').join(g(a, 'raha', 'rahi'));
+        out.push({ who: a.short, text: d.aName + ': "' + aLine + '"' });
+      }
+      if (b) {
+        var bMood = (b.mood === undefined) ? 50 : b.mood;
+        var bLine = bMood < 35
+          ? pick(b, ['Mera nuksan hua hai, hisaab chahiye.',
+                     'Yeh insaaf nahi hai, main chup nahi rahunga/rahungi.',
+                     'Uska/uski baat sahi nahi hai, maine khud dekha.'])
+          : pick(b, ['Main sirf apna haq maang raha/rahi hoon.',
+                     'Main jhooth nahi bolta/bolti, sab jaante hain.',
+                     'Panchayat jo kahe, main maan lunga/lungaa. Par sach mera hai.']);
+        bLine = bLine.split('raha/rahi').join(g(b, 'raha', 'rahi'))
+                     .split('rahunga/rahungi').join(g(b, 'rahunga', 'rahungi'))
+                     .split('bolta/bolti').join(g(b, 'bolta', 'bolti'))
+                     .split('lunga/lungaa').join(g(b, 'lunga', 'lungi'))
+                     .split('Uska/uski').join(g(b, 'Uska', 'Uski'));
+        out.push({ who: b.short, text: d.bName + ': "' + bLine + '"' });
+      }
       return out;
     },
 
@@ -9982,7 +10018,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.52.0';
+  var VERSION = '0.52.1';
 
   var Save = {
     KEY: 'slot1',
