@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v540";</script>
+<script>window.NC_VERSION="v541";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -23850,6 +23850,19 @@ Director.prototype.record = function (shot, onDone) {
   const chunks = [];
   this.recChunks = chunks;
   rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  /* the capture canvas is a full-frame buffer per encoder frame. Leaving it alive
+     after a shot is what pushed the next shot over the edge on a small box, so a
+     finished (or failed) shot drops it and empties the canvas. */
+  const disposeCap = () => {
+    try {
+      if (this.capCanvas) {
+        this.capCanvas.width = 1; this.capCanvas.height = 1;
+        this.capCanvas.remove();
+      }
+    } catch (e) {}
+    this.capCanvas = null; this.capCtx = null; this.capOut = null;
+  };
+  this.disposeCap = disposeCap;
   rec.onstop = () => {
     const blob = new Blob(chunks, { type: rec.mimeType || 'video/webm' });
     /* an empty file must never be presented as a finished shot: some renderers
@@ -23859,6 +23872,7 @@ Director.prototype.record = function (shot, onDone) {
       this.recTrack = null;
       this.failed = true;
       this.restoreHidden();
+      disposeCap();
       if (onDone) onDone(blob, { failed: true, reason: 'the browser captured no frames (' + blob.size + ' bytes)' });
       return;
     }
@@ -23872,6 +23886,7 @@ Director.prototype.record = function (shot, onDone) {
     this.recording = false;
     this.recTrack = null;
     this.restoreHidden();
+    disposeCap();
     if (onDone) onDone(blob);
   };
   this.grab();      /* first frame goes in before the encoder starts counting */
