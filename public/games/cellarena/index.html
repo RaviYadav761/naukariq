@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Cell Arena - Free Agar io Style Cell Eating Game Online</title>
+<meta name="description" content="Play Cell Arena free online, an agar io style cell game. Drag to steer your cell, eat the dots and smaller cells to grow, and stay away from the big ones. Size score and best saved, works on a phone with one finger. सेल गेम मुफ़्त खेलें।" />
+<meta name="keywords" content="agar io, cell game, agar, eat cells, io game, grow cell, free arcade game, सेल गेम, एगर आईओ" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/cellarena/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Cell Arena - Free Agar io Style Cell Eating Game Online" />
+<meta property="og:description" content="Play Cell Arena free online, an agar io style cell game. Drag to steer your cell, eat the dots and smaller cells to grow, and stay away from the big ones. Size score and best saved, works on a phone with one finger. सेल गेम मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/cellarena/" />
+<meta property="og:image" content="https://naukriq.me/games/cellarena/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/cellarena/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .ca-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+  .ca-msg{margin:0;min-height:20px;text-align:center;font-size:13px;color:#93a1bd}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Cell Arena",
+  "description": "Play Cell Arena free online, an agar io style cell game. Drag to steer your cell, eat the dots and smaller cells to grow, and stay away from the big ones. Size score and best saved, works on a phone with one finger. सेल गेम मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/cellarena/",
+  "image": "https://naukriq.me/games/cellarena/logo.svg",
+  "genre": [
+    "Arcade",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Cell Arena",
+      "item": "https://naukriq.me/games/cellarena/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/cellarena/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Cell Arena - Eat Smaller Cells, Avoid Bigger Ones</h1>
+      <p class="tagline">Steer your cell, swallow anything smaller, run from anything bigger.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Size</div><div class="v" id="size">14</div></div>
+        <div class="stat"><div class="k">Eaten</div><div class="v" id="eaten">0</div></div>
+        <div class="stat"><div class="k">Best</div><div class="v" id="best">14</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="ca-wrap">
+            <canvas id="cv" width="380" height="380" aria-label="Cell Arena"></canvas>
+            <p class="ca-msg" id="msg">Drag anywhere to steer. Eat what is smaller.</p>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">New game</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Drag anywhere to steer. Eat what is smaller than you, run from what is bigger.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Cell Arena</h2>
+        <p>You are a cell in a closed arena with six computer cells and a lot of food. Your cell follows your finger or your pointer and never stops moving. Small glowing dots and smaller cells can be eaten by running over them, and each one makes you bigger. Bigger cells can eat you, and they spend most of their time trying.</p>
+        <p>Size is the whole game. A cell can only eat another cell that is clearly smaller than it, so the question is never "can I catch this" but "am I big enough to risk it". Growing also slows you down, which is the trap: the biggest cell in the arena is the easiest one to corner.</p>
+        <ol>
+          <li>Drag anywhere to steer your cell.</li>
+          <li>Run over the small dots to grow.</li>
+          <li>Chase cells smaller than you, but only when you are clearly bigger.</li>
+          <li>Run from anything bigger. They are slower than you, so you can escape.</li>
+          <li>When a bigger cell catches you, the run ends and your size is your score.</li>
+        </ol>
+
+        <h3>How to grow fast</h3>
+        <ul>
+          <li><strong>Eat the field first.</strong> Dots are safe and they add up. Chasing a cell in the first thirty seconds is how runs end early.</li>
+          <li><strong>Only chase a clear advantage.</strong> If the other cell is nearly your size, it is a coin flip and you lose nothing by waiting.</li>
+          <li><strong>Stay near the edges.</strong> Big cells in the middle have room to chase you. Near the wall you can turn and slip past them.</li>
+          <li><strong>Watch your speed.</strong> The bigger you get, the slower you move. When you stop being able to outrun the big cell, it is time to stop chasing and start circling.</li>
+          <li><strong>Let them fight.</strong> When two big cells meet, one of them dies and leaves a lot of food behind. Be nearby when it happens.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> touch and drag anywhere on the arena.</li>
+          <li><strong>Desktop:</strong> move the mouse.</li>
+          <li><strong>Keys:</strong> arrows or W A S D, R starts a new game.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>Your size is your score, and your best size is kept in this browser. The game pauses itself when you switch tabs, so nothing eats you while you are away.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/slither/"><img src="/games/slither/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Worm Arena</strong><span>Slither style: six worms, one arena, and only one of you comes out longer.</span></span></a>
+          <a class="card-link" href="/games/snake/"><img src="/games/snake/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Snake</strong><span>Eat, grow, survive</span></span></a>
+          <a class="card-link" href="/games/bubblepop/"><img src="/games/bubblepop/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>BubblePop</strong><span>Pop the bubbles before they escape</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var sizeEl = document.getElementById('size');
+  var eatenEl = document.getElementById('eaten');
+  var bestEl = document.getElementById('best');
+  var msgEl = document.getElementById('msg');
+  var BEST = 'cellarena.best';
+  var COLORS = ['#f6c453', '#e2566a', '#a78bfa', '#7dfba8', '#fb923c', '#93c5fd'];
+
+  var me, cells, orbs, eaten, over, last, raf, pointer, keys;
+
+  function rnd(n){ return Math.random() * n; }
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+
+  function makeCell(){
+    var r = 7 + rnd(6);
+    return { x: rnd(W), y: rnd(H), r: r, color: COLORS[Math.floor(rnd(COLORS.length))], vx: 0, vy: 0 };
+  }
+
+  function reset(){
+    me = { x: W / 2, y: H / 2, r: 14, shield: 2.5 };
+    cells = [];
+    for (var i = 0; i < 6; i++){
+      var c = makeCell();
+      if (Math.hypot(c.x - W / 2, c.y - H / 2) < 90){ c.x = 40 + rnd(W - 80); c.y = 40 + rnd(H - 80); }
+      cells.push(c);
+    }
+    orbs = [];
+    for (var j = 0; j < 90; j++) orbs.push({ x: rnd(W), y: rnd(H), r: 3 + rnd(2) });
+    eaten = 0; over = false;
+    pointer = { x: W / 2, y: H / 2, active: false };
+    keys = {};
+    sizeEl.textContent = '14';
+    eatenEl.textContent = '0';
+    bestEl.textContent = String(Math.floor(NQ.best(BEST)));
+    msgEl.textContent = 'Drag anywhere to steer. Eat what is smaller.';
+    NQ.hide();
+  }
+
+  function moveToward(o, tx, ty, speed, dt){
+    var dx = tx - o.x, dy = ty - o.y;
+    if (dx > W / 2) dx -= W;
+    if (dx < -W / 2) dx += W;
+    if (dy > H / 2) dy -= H;
+    if (dy < -H / 2) dy += H;
+    var d = Math.hypot(dx, dy) || 1;
+    o.x += dx / d * speed * dt;
+    o.y += dy / d * speed * dt;
+    if (o.x < 0) o.x += W; if (o.x > W) o.x -= W;
+    if (o.y < 0) o.y += H; if (o.y > H) o.y -= H;
+  }
+
+  function playerSpeed(r){ return 150 - Math.min(80, r * 1.6); }
+
+  function update(dt){
+    if (me.shield > 0) me.shield -= dt;
+    var tx = me.x, ty = me.y;
+    if (pointer.active){ tx = pointer.x; ty = pointer.y; }
+    else {
+      if (keys.left) tx = me.x - 40;
+      if (keys.right) tx = me.x + 40;
+      if (keys.up) ty = me.y - 40;
+      if (keys.down) ty = me.y + 40;
+    }
+    moveToward(me, tx, ty, playerSpeed(me.r), dt);
+
+    for (var i = 0; i < cells.length; i++){
+      var c = cells[i];
+      var prey = null, bestD = 1e9;
+      if (me.r > c.r * 1.15){
+        var d0 = Math.hypot(me.x - c.x, me.y - c.y);
+        if (d0 < 220){ prey = me; bestD = d0; }
+      }
+      for (var j = 0; j < cells.length; j++){
+        var o = cells[j];
+        if (o === c) continue;
+        if (c.r > o.r * 1.15){
+          var d1 = Math.hypot(o.x - c.x, o.y - c.y);
+          if (d1 < bestD){ bestD = d1; prey = o; }
+        }
+      }
+      var flee = null, fleeD = 1e9;
+      for (var k = 0; k < cells.length; k++){
+        var b = cells[k];
+        if (b === c) continue;
+        if (b.r > c.r * 1.15){
+          var d2 = Math.hypot(b.x - c.x, b.y - c.y);
+          if (d2 < 150 && d2 < fleeD){ fleeD = d2; flee = b; }
+        }
+      }
+      if (me.r > c.r * 1.15){
+        var d3 = Math.hypot(me.x - c.x, me.y - c.y);
+        if (d3 < fleeD){ flee = me; fleeD = d3; }
+      }
+      if (flee){
+        moveToward(c, c.x + (c.x - flee.x), c.y + (c.y - flee.y), 120 - Math.min(50, c.r), dt);
+      } else if (prey){
+        moveToward(c, prey.x, prey.y, 120 - Math.min(50, c.r), dt);
+      } else {
+        moveToward(c, c.x + Math.cos(i * 1.7 + performance.now() / 3000) * 30, c.y + Math.sin(i * 2.1 + performance.now() / 2600) * 30, 60, dt);
+      }
+      if (c.r < 6){ cells.splice(i, 1); i--; }
+    }
+
+    for (var m = orbs.length - 1; m >= 0; m--){
+      var orb = orbs[m];
+      if (Math.hypot(orb.x - me.x, orb.y - me.y) < me.r){ orbs.splice(m, 1); grow(1.1); eaten++; }
+    }
+    while (orbs.length < 90) orbs.push({ x: rnd(W), y: rnd(H), r: 3 + rnd(2) });
+
+    for (var n = cells.length - 1; n >= 0; n--){
+      var cell = cells[n];
+      var dist = Math.hypot(cell.x - me.x, cell.y - me.y);
+      if (me.r > cell.r * 1.15 && dist < me.r - cell.r * 0.5){
+        grow(cell.r * 1.6);
+        cells.splice(n, 1);
+        eaten++;
+        continue;
+      }
+      if (me.shield <= 0 && cell.r > me.r * 1.15 && dist < cell.r - me.r * 0.5){ die(); return; }
+    }
+
+    while (cells.length < 6){
+      var nc = makeCell();
+      cells.push(nc);
+    }
+
+    sizeEl.textContent = String(Math.floor(me.r));
+    eatenEl.textContent = String(eaten);
+  }
+
+  function grow(amount){
+    me.r = Math.min(60, Math.sqrt(me.r * me.r + amount * 6));
+  }
+
+  function die(){
+    over = true;
+    var s = Math.floor(me.r);
+    var best = Math.floor(NQ.best(BEST));
+    var record = s > best;
+    if (record) NQ.save(BEST, s);
+    bestEl.textContent = String(Math.floor(NQ.best(BEST)));
+    NQ.say('Eaten at size ' + s);
+    NQ.show('Eaten at size ' + s, record ? 'That is a new best size.' : 'Best so far: ' + Math.floor(NQ.best(BEST)) + '.', 'New game', reset);
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0b0f1a';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(147,161,189,.07)';
+    ctx.lineWidth = 1;
+    for (var g = 0; g < 10; g++){
+      ctx.beginPath(); ctx.moveTo(g * W / 10, 0); ctx.lineTo(g * W / 10, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, g * H / 10); ctx.lineTo(W, g * H / 10); ctx.stroke();
+    }
+    for (var i = 0; i < orbs.length; i++){
+      ctx.fillStyle = '#7dfba8';
+      ctx.beginPath(); ctx.arc(orbs[i].x, orbs[i].y, orbs[i].r, 0, 7); ctx.fill();
+    }
+    for (var c = 0; c < cells.length; c++){
+      drawWrapped(cells[c].x, cells[c].y, cells[c].r, cells[c].color, 'rgba(0,0,0,.35)', 0.9);
+    }
+    drawWrapped(me.x, me.y, me.r, '#6ee7ff', me.shield > 0 ? '#f6c453' : '#ffffff', me.shield > 0 ? 0.6 : 1);
+  }
+
+  function drawWrapped(x, y, r, fill, stroke, alpha){
+    var xs = [x], ys = [y];
+    if (x < r) xs.push(x + W);
+    if (x > W - r) xs.push(x - W);
+    if (y < r) ys.push(y + H);
+    if (y > H - r) ys.push(y - H);
+    for (var i = 0; i < xs.length; i++){
+      for (var j = 0; j < ys.length; j++){
+        ctx.globalAlpha = alpha;
+        ctx.beginPath(); ctx.arc(xs[i], ys[j], r, 0, 7); ctx.fillStyle = fill; ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+  }
+
+  function loop(t){
+    raf = requestAnimationFrame(loop);
+    if (!last) last = t;
+    var dt = Math.min(0.033, (t - last) / 1000);
+    last = t;
+    if (!NQ.isPaused() && !over) update(dt);
+    draw();
+  }
+
+  function setPointer(e){
+    var r = cv.getBoundingClientRect();
+    pointer.x = (e.clientX - r.left) * W / r.width;
+    pointer.y = (e.clientY - r.top) * H / r.height;
+    pointer.active = true;
+  }
+
+  cv.addEventListener('pointerdown', function(e){ e.preventDefault(); setPointer(e); });
+  cv.addEventListener('pointermove', function(e){ if (e.buttons || e.pointerType === 'mouse') setPointer(e); });
+  cv.addEventListener('pointerup', function(){ pointer.active = false; });
+
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') keys.left = true;
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') keys.right = true;
+    else if (k === 'ArrowUp' || k === 'w' || k === 'W') keys.up = true;
+    else if (k === 'ArrowDown' || k === 's' || k === 'S') keys.down = true;
+    else if (k === 'r' || k === 'R') reset();
+  });
+  document.addEventListener('keyup', function(e){
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') keys.left = false;
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') keys.right = false;
+    else if (k === 'ArrowUp' || k === 'w' || k === 'W') keys.up = false;
+    else if (k === 'ArrowDown' || k === 's' || k === 'S') keys.down = false;
+  });
+
+  NQ.onRestart(reset);
+  reset();
+  raf = requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

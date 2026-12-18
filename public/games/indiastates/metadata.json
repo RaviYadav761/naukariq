@@ -1,0 +1,52 @@
+{
+  "name": "India States Quiz",
+  "category": "Knowledge",
+  "title": "India States Quiz - Capitals, Cities and States, Free Quiz",
+  "h1": "India States Quiz - Capitals and Cities",
+  "tagline": "Twelve questions on Indian states, their capitals and their cities.",
+  "metaDescription": "Take a free India states quiz online. Twelve questions on state capitals and on which state a city belongs to, with four choices each and a score at the end. Good for exams and general knowledge, works on a phone. भारत के राज्यों की क्विज़ मुफ़्त खेलें।",
+  "keywords": [
+    "india states quiz",
+    "indian states and capitals",
+    "states of india quiz",
+    "india gk quiz",
+    "capital of india states",
+    "भारत के राज्य",
+    "राज्य और राजधानी",
+    "इंडिया क्विज़"
+  ],
+  "related": [
+    "capitalquiz",
+    "flagquiz",
+    "quizrush"
+  ],
+  "controls": {
+    "mobile": "Tap one of the four answers.",
+    "desktop": "Click an answer, or press 1 to 4.",
+    "keyboard": "1 to 4 pick an answer, R starts a new quiz."
+  },
+  "howToPlay": [
+    "Each question asks about an Indian state or union territory.",
+    "Some ask for the capital, some ask which state a city belongs to.",
+    "Four choices, one of them right.",
+    "The right answer is shown straight away, so you learn even when you miss.",
+    "Twelve questions, then your score out of twelve."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "indiastates.best"
+  },
+  "features": [
+    "all 28 states and 8 union territories",
+    "capital and city questions",
+    "instant right or wrong feedback",
+    "twelve questions per quiz",
+    "best score saved on the device"
+  ],
+  "slug": "indiastates",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Futoshiki",
+  "category": "Logic",
+  "title": "Futoshiki - Free Online Inequality Logic Puzzle, 5x5 Grid",
+  "h1": "Futoshiki - Fill the Grid, Obey the Signs",
+  "tagline": "Every row and column holds 1 to 5 once, and the signs must hold too.",
+  "metaDescription": "Play Futoshiki free online, the Japanese inequality puzzle. Fill a 5x5 grid so every row and column holds 1 to 5 once and every less-than sign is true. Fresh puzzle every round, timer and best time. फुतोशिकी पहेली मुफ़्त खेलें।",
+  "keywords": [
+    "futoshiki",
+    "inequality puzzle",
+    "logic puzzle",
+    "number puzzle",
+    "japanese puzzle",
+    "free puzzle game",
+    "फुतोशिकी",
+    "नंबर पहेली"
+  ],
+  "related": [
+    "kenken",
+    "sudoku",
+    "kakuro"
+  ],
+  "controls": {
+    "mobile": "Tap a square, then tap a digit on the pad. Erase clears it.",
+    "desktop": "Click a square and type 1 to 5, or use the pad.",
+    "keyboard": "1-5 fill, Backspace erases, arrow keys move, R starts a new puzzle."
+  },
+  "howToPlay": [
+    "The grid is 5 by 5 and uses the digits 1 to 5.",
+    "Every row and every column must contain each digit exactly once.",
+    "Some pairs of neighbouring squares have a less-than sign between them.",
+    "The sign means the digit on the open side is smaller than the digit on the closed side.",
+    "Fill every square without breaking a row, a column or a sign."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "futoshiki.best"
+  },
+  "features": [
+    "fresh 5x5 puzzle every round",
+    "inequality signs that must hold",
+    "conflicts marked in red",
+    "timer and best time",
+    "auto-pause when the tab is hidden"
+  ],
+  "slug": "futoshiki",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

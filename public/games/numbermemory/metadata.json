@@ -1,0 +1,52 @@
+{
+  "name": "Number Memory",
+  "category": "Memory",
+  "title": "Number Memory Test - Free Digit Span Memory Test Online",
+  "h1": "Number Memory - How Many Digits Can You Hold?",
+  "tagline": "A number flashes up. Type it back. The next one is longer.",
+  "metaDescription": "Take a free number memory test online. A number appears for a few seconds, then you type it back, and every correct answer adds a digit. Your digit span and best level are saved, works on a phone. मेमोरी टेस्ट मुफ़्त खेलें।",
+  "keywords": [
+    "number memory",
+    "memory test",
+    "digit span test",
+    "human benchmark memory",
+    "memory game",
+    "brain test",
+    "मेमोरी टेस्ट",
+    "याददाश्त टेस्ट"
+  ],
+  "related": [
+    "mindmatch",
+    "simonsays",
+    "reactiontap"
+  ],
+  "controls": {
+    "mobile": "Tap the digits on the keypad, then Check.",
+    "desktop": "Type the number on your keyboard and press Enter.",
+    "keyboard": "Type digits, Enter checks, Backspace deletes, R restarts."
+  },
+  "howToPlay": [
+    "A number appears in the middle of the screen for a few seconds.",
+    "It disappears and you type it back.",
+    "Get it right and the next number is one digit longer.",
+    "One wrong digit ends the run.",
+    "Your level is the number of digits you reached."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "numbermemory.best"
+  },
+  "features": [
+    "classic digit span memory test",
+    "numbers grow by one digit each level",
+    "time on screen grows with the number",
+    "best level saved on the device",
+    "keypad and keyboard input"
+  ],
+  "slug": "numbermemory",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

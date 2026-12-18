@@ -1,0 +1,53 @@
+{
+  "name": "Number Link",
+  "category": "Puzzle",
+  "title": "Number Link - Free Flow Style Connect the Pairs Puzzle",
+  "h1": "Number Link - Join Every Pair, Fill Every Square",
+  "tagline": "Draw a path between each pair of dots and fill the whole grid.",
+  "metaDescription": "Play Number Link free online, the flow style connect the pairs puzzle. Join every pair of dots with a path, never cross a path, and fill every square. Fresh 6x6 puzzle every round, tap to draw, works on a phone. नंबर लिंक पहेली मुफ़्त खेलें।",
+  "keywords": [
+    "number link",
+    "numberlink",
+    "flow free",
+    "connect the dots puzzle",
+    "line puzzle",
+    "logic puzzle",
+    "free puzzle game",
+    "नंबर लिंक",
+    "लाइन पहेली"
+  ],
+  "related": [
+    "pipeflow",
+    "watersort",
+    "floodit"
+  ],
+  "controls": {
+    "mobile": "Tap a dot to start, then tap the squares next to it. Tap your own path to undo back to that point.",
+    "desktop": "Click the same way.",
+    "keyboard": "R starts a new puzzle."
+  },
+  "howToPlay": [
+    "The grid has pairs of numbered dots.",
+    "Join each pair with a path of squares.",
+    "Paths cannot cross and cannot share a square.",
+    "Every square on the grid has to be used by some path.",
+    "When every pair is joined and the grid is full, the puzzle is solved."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "numberlink.best"
+  },
+  "features": [
+    "fresh 6x6 puzzle every round",
+    "tap to draw paths",
+    "pairs and fill counters",
+    "best time saved",
+    "no crossing, no shared squares"
+  ],
+  "slug": "numberlink",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

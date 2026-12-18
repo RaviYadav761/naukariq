@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Gin Rummy - Play Free Online Gin Rummy Against the Computer</title>
+<meta name="description" content="Play Gin Rummy free online against the computer. Draw, discard, build sets and runs, and knock when your deadwood is ten or less. Full meld scoring, first to a hundred points, works on a phone. जिन रम्मी मुफ़्त खेलें।" />
+<meta name="keywords" content="gin rummy, gin rummy online, rummy, card game, meld game, free card game, जिन रम्मी, रम्मी" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/ginrummy/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Gin Rummy - Play Free Online Gin Rummy Against the Computer" />
+<meta property="og:description" content="Play Gin Rummy free online against the computer. Draw, discard, build sets and runs, and knock when your deadwood is ten or less. Full meld scoring, first to a hundred points, works on a phone. जिन रम्मी मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/ginrummy/" />
+<meta property="og:image" content="https://naukriq.me/games/ginrummy/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/ginrummy/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .gr-wrap{display:flex;flex-direction:column;gap:8px;width:100%;align-items:center}
+  .gr-piles{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:340px}
+  .gr-pile{appearance:none;font:inherit;min-height:64px;border-radius:12px;background:#1b2437;border:1px solid rgba(255,255,255,.1);
+    color:#e9eefb;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+  .gr-pile:disabled{opacity:.5;cursor:default}
+  .gr-lbl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#93a1bd}
+  .gr-pile b{font-size:18px;font-weight:800}
+  .gr-top{display:flex}
+  .card{display:inline-flex;align-items:center;justify-content:center;width:34px;height:48px;border-radius:6px;background:#f4f7ff;
+    color:#101a2c;font-weight:800;font-size:12px;box-shadow:0 2px 0 rgba(0,0,0,.35);user-select:none}
+  .card.red{color:#c3283d}
+  .card.meld{outline:2px solid rgba(125,251,168,.75);outline-offset:-2px}
+  .gr-hand{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;width:100%;max-width:340px;min-height:100px}
+  .gr-hand .card{cursor:pointer;width:40px;height:56px;font-size:13px}
+  .gr-msg{margin:0;min-height:36px;text-align:center;font-size:13px;color:#93a1bd;max-width:340px}
+  .gr-msg b{color:#e9eefb}
+  .gr-actions{width:100%;max-width:340px}
+  .gr-btn{appearance:none;font:inherit;font-size:15px;font-weight:800;min-height:50px;width:100%;border-radius:12px;
+    background:#1d3a34;border:1px solid rgba(45,212,191,.5);color:#9ff3e4;cursor:pointer}
+  .gr-btn:disabled{opacity:.4;cursor:default}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Gin Rummy",
+  "description": "Play Gin Rummy free online against the computer. Draw, discard, build sets and runs, and knock when your deadwood is ten or less. Full meld scoring, first to a hundred points, works on a phone. जिन रम्मी मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/ginrummy/",
+  "image": "https://naukriq.me/games/ginrummy/logo.svg",
+  "genre": [
+    "Cards",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Gin Rummy",
+      "item": "https://naukriq.me/games/ginrummy/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/ginrummy/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Gin Rummy - Meld Your Hand, Knock Early</h1>
+      <p class="tagline">Ten cards, sets and runs, and a knock when your deadwood is low.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">You</div><div class="v" id="you">0</div></div>
+        <div class="stat"><div class="k">Computer</div><div class="v" id="cpu">0</div></div>
+        <div class="stat"><div class="k">Deadwood</div><div class="v" id="dead">0</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="gr-wrap">
+            <div class="gr-piles">
+              <button class="gr-pile" type="button" id="stock"><span class="gr-lbl">Stock</span><b id="stockCount">31</b></button>
+              <button class="gr-pile discard" type="button" id="discard"><span class="gr-lbl">Discard</span><span class="gr-top" id="discardTop"></span></button>
+            </div>
+            <p class="gr-msg" id="msg">Tap the stock or the discard to draw.</p>
+            <div class="gr-hand" id="hand"></div>
+            <div class="gr-actions">
+              <button class="gr-btn" type="button" id="knock">Knock</button>
+            </div>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">New game</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Draw a card, then discard one. Knock when your deadwood is ten or less.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Gin Rummy</h2>
+        <p>Gin Rummy is the card game of turning a messy hand into a tidy one. Both players get ten cards. The rest of the deck is the stock, with one card turned up beside it to start the discard pile. On your turn you draw one card, from the stock or from the top of the discard pile, and then throw one away.</p>
+        <p>What makes a hand tidy is melds. Three or four cards of the same rank is a set. Three or more cards of the same suit in order is a run. Cards in melds do not count against you. Everything else is deadwood, and its value is the card's number: aces are one, picture cards are ten. Knock when your deadwood is ten or less and the hand is compared: lowest deadwood wins.</p>
+        <ol>
+          <li>Tap the stock or the discard pile to draw.</li>
+          <li>Tap a card in your hand to discard it.</li>
+          <li>Build sets and runs: melded cards are outlined in green.</li>
+          <li>Tap Knock when your deadwood is ten or less.</li>
+          <li>Lowest deadwood takes the hand, and the difference is the score.</li>
+        </ol>
+
+        <h3>How to win at gin</h3>
+        <ul>
+          <li><strong>Watch the discard pile.</strong> The card somebody throws away tells you what they do not need. Two of a suit in a row is a strong hint.</li>
+          <li><strong>Do not feed the pile.</strong> Throwing a card that obviously completes a run is how hands get lost. Throw isolated high cards early.</li>
+          <li><strong>Knock early when you are ahead.</strong> A knock at ten wins the hand. Waiting for gin is how you end up losing to a knock at four.</li>
+          <li><strong>Keep high cards moving.</strong> A king is ten points of deadwood. Two kings and you cannot knock at all, whatever else you hold.</li>
+          <li><strong>Count the deadwood, not the melds.</strong> The score is the sum of the cards that are not melded, so the card to throw is the highest one that is not part of anything.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> tap the piles and your cards.</li>
+          <li><strong>Desktop:</strong> click the same things.</li>
+          <li><strong>Keys:</strong> K knocks, R starts a new game.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>The header keeps both scores and your current deadwood. The match runs to a hundred points and your best score is kept in this browser. The game pauses itself when you switch tabs.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/rummy/"><img src="/games/rummy/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Rummy</strong><span>Build sets and runs until your whole hand fits together.</span></span></a>
+          <a class="card-link" href="/games/crazyeights/"><img src="/games/crazyeights/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Crazy Eights</strong><span>Match the suit or the number. Eights change everything.</span></span></a>
+          <a class="card-link" href="/games/hearts/"><img src="/games/hearts/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Hearts</strong><span>Thirteen tricks, four players, and the queen of spades waiting to ruin somebody&#x27;s hand.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var SUITS = ['\u2663', '\u2666', '\u2665', '\u2660'];
+  var handEl = document.getElementById('hand');
+  var stockBtn = document.getElementById('stock');
+  var discardBtn = document.getElementById('discard');
+  var stockCountEl = document.getElementById('stockCount');
+  var discardTopEl = document.getElementById('discardTop');
+  var msgEl = document.getElementById('msg');
+  var knockBtn = document.getElementById('knock');
+  var youEl = document.getElementById('you');
+  var cpuEl = document.getElementById('cpu');
+  var deadEl = document.getElementById('dead');
+  var BEST = 'ginrummy.best';
+
+  var deck, myHand, aiHand, discardPile, phase, myScore, aiScore, busy, matchOver;
+
+  function rnd(n){ return Math.floor(Math.random() * n); }
+  function val(c){ return c.r >= 10 ? 10 : c.r; }
+  function rankName(r){ return r === 1 ? 'A' : r === 11 ? 'J' : r === 12 ? 'Q' : r === 13 ? 'K' : String(r); }
+
+  function newDeck(){
+    var d = [];
+    for (var s = 0; s < 4; s++) for (var r = 1; r <= 13; r++) d.push({ r: r, s: s });
+    for (var i = d.length - 1; i > 0; i--){ var j = rnd(i + 1), t = d[i]; d[i] = d[j]; d[j] = t; }
+    return d;
+  }
+
+  function findMelds(cards){
+    var melds = [], byRank = {};
+    cards.forEach(function(c, i){ (byRank[c.r] = byRank[c.r] || []).push(i); });
+    Object.keys(byRank).forEach(function(r){
+      var idx = byRank[r];
+      if (idx.length >= 3) melds.push(idx.slice(0, 3));
+      if (idx.length === 4) melds.push(idx.slice());
+    });
+    for (var s = 0; s < 4; s++){
+      var suited = [];
+      cards.forEach(function(c, i){ if (c.s === s) suited.push(i); });
+      suited.sort(function(a, b){ return cards[a].r - cards[b].r; });
+      for (var start = 0; start < suited.length; start++){
+        var run = [suited[start]];
+        for (var k = start + 1; k < suited.length; k++){
+          if (cards[suited[k]].r === cards[suited[k - 1]].r + 1) run.push(suited[k]);
+          else break;
+        }
+        if (run.length >= 3) melds.push(run.slice());
+      }
+    }
+    return melds;
+  }
+
+  function analyse(cards){
+    var melds = findMelds(cards);
+    var best = { value: -1, covered: [] };
+    function rec(used, covered, value){
+      if (value > best.value) best = { value: value, covered: covered.slice() };
+      for (var i = 0; i < melds.length; i++){
+        var m = melds[i], clash = false;
+        for (var j = 0; j < m.length; j++) if (used[m[j]]) clash = true;
+        if (clash) continue;
+        for (var k = 0; k < m.length; k++) used[m[k]] = true;
+        rec(used, covered.concat(m), value + m.reduce(function(a, idx){ return a + val(cards[idx]); }, 0));
+        for (var l = 0; l < m.length; l++) delete used[m[l]];
+      }
+    }
+    rec({}, [], 0);
+    var dead = 0;
+    for (var i = 0; i < cards.length; i++) if (best.covered.indexOf(i) < 0) dead += val(cards[i]);
+    return { deadwood: dead, covered: best.covered };
+  }
+
+  function sortHand(h){ h.sort(function(a, b){ return a.s - b.s || a.r - b.r; }); }
+
+  function cardEl(card, opts){
+    opts = opts || {};
+    var d = document.createElement('div');
+    d.className = 'card' + (card.s === 1 || card.s === 2 ? ' red' : '') + (opts.meld ? ' meld' : '');
+    d.textContent = rankName(card.r) + SUITS[card.s];
+    return d;
+  }
+
+  function render(){
+    youEl.textContent = String(myScore);
+    cpuEl.textContent = String(aiScore);
+    var info = analyse(myHand);
+    deadEl.textContent = String(info.deadwood);
+    stockCountEl.textContent = String(deck.length);
+    discardTopEl.innerHTML = '';
+    if (discardPile.length) discardTopEl.appendChild(cardEl(discardPile[discardPile.length - 1], {}));
+    handEl.innerHTML = '';
+    myHand.forEach(function(c, i){
+      var el = cardEl(c, { meld: info.covered.indexOf(i) >= 0 });
+      if (phase === 'discard' && !busy){
+        el.addEventListener('click', function(){ discardCard(i); });
+      }
+      handEl.appendChild(el);
+    });
+    stockBtn.disabled = !(phase === 'draw' && !busy);
+    discardBtn.disabled = !(phase === 'draw' && !busy) || !discardPile.length;
+    knockBtn.disabled = !(phase === 'discard' && !busy && info.deadwood <= 10);
+  }
+
+  function newDeal(){
+    deck = newDeck();
+    myHand = [];
+    aiHand = [];
+    for (var i = 0; i < 10; i++){ myHand.push(deck.pop()); aiHand.push(deck.pop()); }
+    discardPile = [deck.pop()];
+    sortHand(myHand); sortHand(aiHand);
+    phase = 'draw';
+    busy = false;
+    matchOver = false;
+    render();
+    msgEl.textContent = 'Tap the stock or the discard to draw.';
+  }
+
+  function start(){
+    NQ.hide();
+    myScore = 0; aiScore = 0;
+    newDeal();
+  }
+
+  function drawStock(){
+    if (phase !== 'draw' || busy) return;
+    if (!deck.length){
+      if (discardPile.length > 1){
+        var top = discardPile.pop();
+        deck = discardPile.splice(0).reverse();
+        discardPile = [top];
+      } else { msgEl.textContent = 'No cards left in the stock.'; return; }
+    }
+    myHand.push(deck.pop());
+    sortHand(myHand);
+    phase = 'discard';
+    render();
+    msgEl.textContent = 'Now discard a card.';
+  }
+
+  function drawDiscard(){
+    if (phase !== 'draw' || busy || !discardPile.length) return;
+    myHand.push(discardPile.pop());
+    sortHand(myHand);
+    phase = 'discard';
+    render();
+    msgEl.textContent = 'Took the discard. Now discard a card.';
+  }
+
+  function discardCard(i){
+    if (phase !== 'discard' || busy) return;
+    var card = myHand.splice(i, 1)[0];
+    discardPile.push(card);
+    sortHand(myHand);
+    phase = 'draw';
+    busy = true;
+    render();
+    setTimeout(aiTurn, 700);
+  }
+
+  function aiTurn(){
+    if (matchOver) return;
+    var take = discardPile[discardPile.length - 1];
+    var trial = aiHand.concat([take]);
+    var withTake = analyse(trial).deadwood;
+    var without = analyse(aiHand).deadwood;
+    if (take && withTake < without - 4) aiHand.push(discardPile.pop());
+    else {
+      if (!deck.length && discardPile.length > 1){
+        var top = discardPile.pop();
+        deck = discardPile.splice(0).reverse();
+        discardPile = [top];
+      }
+      aiHand.push(deck.pop());
+    }
+    sortHand(aiHand);
+    var info = analyse(aiHand);
+    var worst = -1, worstVal = -1;
+    for (var i = 0; i < aiHand.length; i++){
+      if (info.covered.indexOf(i) >= 0) continue;
+      if (val(aiHand[i]) > worstVal){ worstVal = val(aiHand[i]); worst = i; }
+    }
+    if (worst < 0) worst = 0;
+    var thrown = aiHand.splice(worst, 1)[0];
+    discardPile.push(thrown);
+    sortHand(aiHand);
+    var after = analyse(aiHand);
+    busy = false;
+    phase = 'draw';
+    render();
+    msgEl.textContent = 'The computer discarded ' + rankName(thrown.r) + SUITS[thrown.s] + '. Your turn.';
+    if (after.deadwood <= 10) setTimeout(function(){ knock(false); }, 500);
+  }
+
+  function knock(mine){
+    if (matchOver) return;
+    var myInfo = analyse(myHand);
+    var aiInfo = analyse(aiHand);
+    var myDead = mine ? myInfo.deadwood : myInfo.deadwood;
+    var aiDead = aiInfo.deadwood;
+    var text = 'Your deadwood ' + myDead + ', computer ' + aiDead + '. ';
+    if (myDead < aiDead){
+      myScore += aiDead - myDead;
+      text += 'You win the hand.';
+    } else if (myDead > aiDead){
+      aiScore += myDead - aiDead;
+      text += 'The computer wins the hand.';
+    } else {
+      text += 'A tie, nobody scores.';
+    }
+    render();
+    NQ.say(text);
+    if (myScore >= 100 || aiScore >= 100){
+      matchOver = true;
+      var won = myScore >= 100;
+      if (won && myScore > NQ.best(BEST)) NQ.save(BEST, myScore);
+      NQ.show(won ? 'You win the match' : 'Computer wins the match', 'Final score ' + myScore + ' - ' + aiScore + '. ' + text, 'New game', start);
+      return;
+    }
+    NQ.show('Hand over', text + ' Score ' + myScore + ' - ' + aiScore + '.', 'Next hand', newDeal);
+  }
+
+  stockBtn.addEventListener('click', drawStock);
+  discardBtn.addEventListener('click', drawDiscard);
+  knockBtn.addEventListener('click', function(){ knock(true); });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'k' || e.key === 'K'){ if (!knockBtn.disabled) knock(true); }
+    if (e.key === 'r' || e.key === 'R') start();
+  });
+
+  NQ.onRestart(start);
+  start();
+})();
+</script>
+</body>
+</html>

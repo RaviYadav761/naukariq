@@ -1,0 +1,52 @@
+{
+  "name": "Gin Rummy",
+  "category": "Cards",
+  "title": "Gin Rummy - Play Free Online Gin Rummy Against the Computer",
+  "h1": "Gin Rummy - Meld Your Hand, Knock Early",
+  "tagline": "Ten cards, sets and runs, and a knock when your deadwood is low.",
+  "metaDescription": "Play Gin Rummy free online against the computer. Draw, discard, build sets and runs, and knock when your deadwood is ten or less. Full meld scoring, first to a hundred points, works on a phone. जिन रम्मी मुफ़्त खेलें।",
+  "keywords": [
+    "gin rummy",
+    "gin rummy online",
+    "rummy",
+    "card game",
+    "meld game",
+    "free card game",
+    "जिन रम्मी",
+    "रम्मी"
+  ],
+  "related": [
+    "rummy",
+    "crazyeights",
+    "hearts"
+  ],
+  "controls": {
+    "mobile": "Tap the stock or the discard to draw, then tap a card to discard it. Tap Knock when you can.",
+    "desktop": "Click the piles and the cards.",
+    "keyboard": "K knocks, R starts a new game."
+  },
+  "howToPlay": [
+    "Both players get ten cards. The rest is the stock, with one card turned up to start the discard pile.",
+    "On your turn, draw one card from the stock or take the top of the discard pile.",
+    "Then discard one card, so you are back to ten.",
+    "Sets of three or four of a rank, and runs of three or more in one suit, are melds and do not count against you.",
+    "Knock when the cards that are not in melds add up to ten or less. Lowest deadwood wins the hand."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "ginrummy.best"
+  },
+  "features": [
+    "sets and runs with real meld scoring",
+    "draw from stock or discard",
+    "knock when deadwood is ten or less",
+    "computer that melds and knocks",
+    "match to a hundred points"
+  ],
+  "slug": "ginrummy",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

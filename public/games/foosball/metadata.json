@@ -1,0 +1,52 @@
+{
+  "name": "Foosball",
+  "category": "Sports",
+  "title": "Foosball - Free Table Football Game Online, Play the Computer",
+  "h1": "Foosball - Table Football, Four Rods, One Ball",
+  "tagline": "Drag your rods, kick the ball, beat the computer to five.",
+  "metaDescription": "Play foosball free online, table football on a phone. Drag to slide your rods, kick the ball with the players, and beat the computer to five goals. No download, one finger, works on a phone. फ़ुटबॉल टेबल गेम मुफ़्त खेलें।",
+  "keywords": [
+    "foosball",
+    "table football",
+    "foosball game",
+    "table soccer",
+    "free sports game",
+    "two player game",
+    "फ़ुसबॉल",
+    "टेबल फुटबॉल"
+  ],
+  "related": [
+    "airhockey",
+    "pingpong",
+    "penaltykick"
+  ],
+  "controls": {
+    "mobile": "Drag anywhere on the pitch to slide your two rods left and right.",
+    "desktop": "Drag with the mouse, or use the left and right arrow keys.",
+    "keyboard": "Left and right arrows move your rods, R starts a new match."
+  },
+  "howToPlay": [
+    "You have two rods, one in defence and one in attack. The computer has two as well.",
+    "Slide your rods left and right to get a player in front of the ball.",
+    "The ball kicks itself when it touches one of your players.",
+    "Score in the goal at the top, and keep it out of the goal at the bottom.",
+    "First to five goals wins the match."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "foosball.best"
+  },
+  "features": [
+    "four rods and twelve players",
+    "ball physics with wall bounces",
+    "computer that tracks the ball",
+    "first to five",
+    "best winning margin saved"
+  ],
+  "slug": "foosball",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

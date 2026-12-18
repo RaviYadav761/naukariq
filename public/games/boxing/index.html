@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Boxing - Free Boxing Game Online, Punch, Block, Counter</title>
+<meta name="description" content="Play Boxing free online. Read the wind up, block in time, and counter punch to knock the computer down. Health bars, streaks and a best streak saved, three buttons and a phone. बॉक्सिंग गेम मुफ़्त खेलें।" />
+<meta name="keywords" content="boxing game, boxing, punch game, fight game, free sports game, reaction game, बॉक्सिंग गेम, फाइट गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/boxing/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Boxing - Free Boxing Game Online, Punch, Block, Counter" />
+<meta property="og:description" content="Play Boxing free online. Read the wind up, block in time, and counter punch to knock the computer down. Health bars, streaks and a best streak saved, three buttons and a phone. बॉक्सिंग गेम मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/boxing/" />
+<meta property="og:image" content="https://naukriq.me/games/boxing/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/boxing/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .bx-wrap{display:flex;flex-direction:column;gap:8px;width:100%;align-items:center}
+  .bx-bars{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:360px}
+  .bx-bar span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#93a1bd}
+  .bx-bar i{display:block;height:12px;border-radius:999px;background:#1b2437;border:1px solid rgba(255,255,255,.09);overflow:hidden;margin-top:3px}
+  .bx-bar b{display:block;height:100%;width:100%;transition:width .18s ease}
+  .bx-bar.you b{background:linear-gradient(90deg,#2dd4bf,#6ee7ff)}
+  .bx-bar.cpu b{background:linear-gradient(90deg,#e2566a,#fb923c)}
+  .bx-ring{position:relative;width:100%;max-width:360px;height:150px;border-radius:16px;
+    background:radial-gradient(120% 90% at 50% 0%, #1b2740 0%, #141c2e 70%);border:1px solid rgba(255,255,255,.09);overflow:hidden}
+  .bx-fighter{position:absolute;bottom:18px;width:56px;height:76px;border-radius:14px 14px 10px 10px;transition:transform .12s ease}
+  .bx-fighter.you{left:34px;background:#1f3a4a;border:2px solid #6ee7ff}
+  .bx-fighter.cpu{right:34px;background:#3a1f2a;border:2px solid #e2566a}
+  .bx-fighter .bx-glove{position:absolute;top:18px;width:20px;height:20px;border-radius:50%;background:#e9eefb;opacity:.85}
+  .bx-fighter.you .bx-glove{right:-8px}
+  .bx-fighter.cpu .bx-glove{left:-8px}
+  .bx-fighter.windup{transform:translateX(-6px)}
+  .bx-fighter.cpu.windup{transform:translateX(6px)}
+  .bx-fighter.cpu.windup .bx-glove{background:#f6c453;box-shadow:0 0 14px rgba(246,196,83,.9)}
+  .bx-fighter.hit{animation:bxHit .3s linear}
+  .bx-fighter.blocking{transform:translateX(0) scale(1.04)}
+  @keyframes bxHit{0%,100%{opacity:1}50%{opacity:.35}}
+  .bx-msg{margin:0;min-height:36px;text-align:center;font-size:13px;color:#93a1bd;max-width:340px}
+  .bx-msg b{color:#e9eefb}
+  .bx-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:360px}
+  .bx-btn{appearance:none;font:inherit;font-size:16px;font-weight:800;min-height:60px;border-radius:14px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.14);color:#e9eefb;background:#212c45;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  .bx-btn.punch{background:#3a1f2a;border-color:rgba(226,86,106,.5);color:#ffb3bd}
+  .bx-btn.block{background:#1d3a34;border-color:rgba(45,212,191,.5);color:#9ff3e4}
+  .bx-btn:active{transform:translateY(1px)}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Boxing",
+  "description": "Play Boxing free online. Read the wind up, block in time, and counter punch to knock the computer down. Health bars, streaks and a best streak saved, three buttons and a phone. बॉक्सिंग गेम मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/boxing/",
+  "image": "https://naukriq.me/games/boxing/logo.svg",
+  "genre": [
+    "Sports",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Boxing",
+      "item": "https://naukriq.me/games/boxing/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/boxing/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Boxing - Punch, Block, Counter</h1>
+      <p class="tagline">Read the wind up, block the punch, counter with your own.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Wins</div><div class="v" id="wins">0</div></div>
+        <div class="stat"><div class="k">Streak</div><div class="v" id="streak">0</div></div>
+        <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="bx-wrap">
+            <div class="bx-bars">
+              <div class="bx-bar you"><span>You</span><i><b id="youBar"></b></i></div>
+              <div class="bx-bar cpu"><span>Computer</span><i><b id="cpuBar"></b></i></div>
+            </div>
+            <div class="bx-ring" id="ring">
+              <div class="bx-fighter you" id="you"><div class="bx-glove"></div></div>
+              <div class="bx-fighter cpu" id="cpu"><div class="bx-glove"></div></div>
+            </div>
+            <p class="bx-msg" id="msg">The bell has gone. Watch for the wind up.</p>
+            <div class="bx-actions">
+              <button class="bx-btn punch" type="button" id="punch">Punch</button>
+              <button class="bx-btn block" type="button" id="block">Block</button>
+            </div>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">New fight</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Block the punch, then counter while it winds up. First to zero health loses.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Boxing</h2>
+        <p>This is a reading game dressed as a fight. The computer throws a punch every couple of seconds, and before every punch it winds up: the glove pulls back and glows yellow. That glow is your only warning, and how you react to it decides the fight.</p>
+        <p>Three things can happen. If you are blocking when the punch lands, you take almost nothing. If you are doing nothing, you take a big hit. And if you punch during the wind up, you counter: the computer's punch is cancelled and it takes heavy damage instead. The counter is the whole game, because it is the only way to win quickly.</p>
+        <ol>
+          <li>Watch the computer's glove.</li>
+          <li>When it glows and pulls back, tap Punch to counter.</li>
+          <li>If you are too late, hold Block to cover up.</li>
+          <li>Keep both health bars in view: yours is on the left.</li>
+          <li>Knock the computer to zero to win the fight and build your streak.</li>
+        </ol>
+
+        <h3>How to win more fights</h3>
+        <ul>
+          <li><strong>Counter, do not just block.</strong> Blocking keeps you alive but does no damage. A fight won on blocks alone takes three times as long and gives the computer three times as many chances.</li>
+          <li><strong>Punch early in the wind up.</strong> The counter window is the whole wind up, so hitting as soon as the glove moves is safest.</li>
+          <li><strong>Do not spam punch.</strong> Every punch has a cooldown, and a punch thrown during the cooldown is a punch you cannot throw when the wind up starts.</li>
+          <li><strong>Block when you are unsure.</strong> A blocked punch costs almost nothing. A missed counter costs ten health.</li>
+          <li><strong>Watch the streak.</strong> The header keeps your wins and your best streak, so the number to beat is the streak, not a single fight.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> tap Punch, hold Block.</li>
+          <li><strong>Desktop:</strong> click the buttons, or press A to punch and S to block.</li>
+          <li><strong>Keys:</strong> A punches, S blocks, R starts a new fight.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>Your win streak is the score and your best streak is kept in this browser. The game pauses itself when you switch tabs, so the fight waits for you rather than knocking you out while you are away.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/knifethrow/"><img src="/games/knifethrow/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Knife Throw</strong><span>Tap at the right moment and keep the blades apart.</span></span></a>
+          <a class="card-link" href="/games/reactiontap/"><img src="/games/reactiontap/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>ReactionTap</strong><span>Measure your reaction time</span></span></a>
+          <a class="card-link" href="/games/cpstest/"><img src="/games/cpstest/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>CPS Test</strong><span>Tap as fast as you can and see your clicks per second.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var youBar = document.getElementById('youBar');
+  var cpuBar = document.getElementById('cpuBar');
+  var youEl = document.getElementById('you');
+  var cpuEl = document.getElementById('cpu');
+  var msgEl = document.getElementById('msg');
+  var punchBtn = document.getElementById('punch');
+  var blockBtn = document.getElementById('block');
+  var winsEl = document.getElementById('wins');
+  var streakEl = document.getElementById('streak');
+  var bestEl = document.getElementById('best');
+  var BEST = 'boxing.best';
+
+  var you, cpu, state, timer, windup, blocking, blockT, punchCd, over, last, raf;
+  var wins = 0, streak = 0;
+
+  function reset(){
+    you = 100; cpu = 100;
+    state = 'idle'; timer = 1.2; windup = 0; blocking = false; blockT = 0; punchCd = 0;
+    over = false;
+    paint();
+    msgEl.textContent = 'The bell has gone. Watch for the wind up.';
+    bestEl.textContent = String(NQ.best(BEST));
+    NQ.hide();
+  }
+
+  function paint(){
+    youBar.style.width = Math.max(0, you) + '%';
+    cpuBar.style.width = Math.max(0, cpu) + '%';
+    winsEl.textContent = String(wins);
+    streakEl.textContent = String(streak);
+    cpuEl.classList.toggle('windup', state === 'windup');
+    youEl.classList.toggle('blocking', blocking);
+  }
+
+  function update(dt){
+    if (over) return;
+    punchCd = Math.max(0, punchCd - dt);
+    if (blocking){
+      blockT -= dt;
+      if (blockT <= 0) blocking = false;
+    }
+    if (state === 'idle'){
+      timer -= dt;
+      if (timer <= 0){
+        state = 'windup';
+        windup = 0.55;
+        msgEl.textContent = 'Wind up. Counter now, or block.';
+        paint();
+      }
+    } else if (state === 'windup'){
+      windup -= dt;
+      if (windup <= 0) landPunch();
+    }
+  }
+
+  function landPunch(){
+    if (blocking){
+      you -= 3;
+      msgEl.textContent = 'Blocked. Three health gone, that is all.';
+      youEl.classList.add('hit');
+      setTimeout(function(){ youEl.classList.remove('hit'); }, 300);
+    } else {
+      you -= 11;
+      msgEl.textContent = 'Clean punch. Eleven health gone.';
+      youEl.classList.add('hit');
+      setTimeout(function(){ youEl.classList.remove('hit'); }, 300);
+    }
+    state = 'idle'; timer = 0.9 + Math.random() * 0.7;
+    paint();
+    if (you <= 0) ko(false);
+  }
+
+  function doPunch(){
+    if (over || punchCd > 0) return;
+    punchCd = 0.42;
+    if (state === 'windup'){
+      cpu -= 14;
+      state = 'idle'; timer = 1.0 + Math.random() * 0.8;
+      msgEl.textContent = 'Counter. Fourteen health off the computer.';
+      cpuEl.classList.add('hit');
+      setTimeout(function(){ cpuEl.classList.remove('hit'); }, 300);
+    } else {
+      cpu -= 4;
+      msgEl.textContent = 'Jab. Four health.';
+      cpuEl.classList.add('hit');
+      setTimeout(function(){ cpuEl.classList.remove('hit'); }, 300);
+    }
+    paint();
+    if (cpu <= 0) ko(true);
+  }
+
+  function ko(won){
+    over = true;
+    if (won){
+      wins++;
+      streak++;
+      if (streak > NQ.best(BEST)) NQ.save(BEST, streak);
+    } else {
+      streak = 0;
+    }
+    paint();
+    NQ.say(won ? 'Knockout. You win.' : 'You are down.');
+    NQ.show(won ? 'Knockout' : 'You are down', won ? 'Streak ' + streak + '. Best ' + NQ.best(BEST) + '.' : 'The streak resets. Best is ' + NQ.best(BEST) + '.', 'Next fight', reset);
+  }
+
+  function blockOn(){
+    if (over) return;
+    blocking = true;
+    blockT = 1.1;
+    paint();
+  }
+
+  function loop(t){
+    raf = requestAnimationFrame(loop);
+    if (!last) last = t;
+    var dt = Math.min(0.05, (t - last) / 1000);
+    last = t;
+    if (!NQ.isPaused()) update(dt);
+  }
+
+  punchBtn.addEventListener('click', doPunch);
+  blockBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); blockOn(); });
+  blockBtn.addEventListener('click', function(e){ e.preventDefault(); blockOn(); });
+
+  document.addEventListener('keydown', function(e){
+    var k = e.key.toLowerCase();
+    if (k === 'a') doPunch();
+    else if (k === 's') blockOn();
+    else if (k === 'r') reset();
+  });
+
+  NQ.onRestart(reset);
+  reset();
+  raf = requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{
+  "name": "Cave Flyer",
+  "category": "Arcade",
+  "title": "Cave Flyer - Free Helicopter Cave Game, Hold to Fly",
+  "h1": "Cave Flyer - Hold to Rise, Let Go to Fall",
+  "tagline": "One button, a helicopter, and a cave that never stops coming.",
+  "metaDescription": "Play Cave Flyer free online, the classic helicopter cave game. Hold to rise, let go to fall, and thread the helicopter through a cave that keeps narrowing. Distance score and best saved, one finger on a phone. हेलीकॉप्टर गेम मुफ़्त खेलें।",
+  "keywords": [
+    "helicopter game",
+    "cave flyer",
+    "helicopter",
+    "cave game",
+    "one button game",
+    "flappy style",
+    "free arcade game",
+    "हेलीकॉप्टर गेम",
+    "केव गेम"
+  ],
+  "related": [
+    "flappyflyer",
+    "skyhop",
+    "cubedash"
+  ],
+  "controls": {
+    "mobile": "Hold anywhere on the board to climb, release to drop.",
+    "desktop": "Hold the mouse button, or hold space.",
+    "keyboard": "Hold space or the up arrow to climb, R starts a new run."
+  },
+  "howToPlay": [
+    "The helicopter flies to the right on its own.",
+    "Hold to rise. Let go and gravity pulls you down.",
+    "The cave walls move up and down, and the gap keeps moving with them.",
+    "Touch the ceiling or the floor and the run ends.",
+    "Distance in metres is your score, and the speed rises as you go."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "helicopter.best"
+  },
+  "features": [
+    "one button control",
+    "endless generated cave",
+    "speed rises with distance",
+    "distance score and best",
+    "works with touch, mouse and keyboard"
+  ],
+  "slug": "helicopter",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

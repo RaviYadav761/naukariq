@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Foosball - Free Table Football Game Online, Play the Computer</title>
+<meta name="description" content="Play foosball free online, table football on a phone. Drag to slide your rods, kick the ball with the players, and beat the computer to five goals. No download, one finger, works on a phone. फ़ुटबॉल टेबल गेम मुफ़्त खेलें।" />
+<meta name="keywords" content="foosball, table football, foosball game, table soccer, free sports game, two player game, फ़ुसबॉल, टेबल फुटबॉल" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/foosball/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Foosball - Free Table Football Game Online, Play the Computer" />
+<meta property="og:description" content="Play foosball free online, table football on a phone. Drag to slide your rods, kick the ball with the players, and beat the computer to five goals. No download, one finger, works on a phone. फ़ुटबॉल टेबल गेम मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/foosball/" />
+<meta property="og:image" content="https://naukriq.me/games/foosball/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/foosball/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .fb-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+  .fb-msg{margin:0;min-height:20px;text-align:center;font-size:13px;color:#93a1bd}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Foosball",
+  "description": "Play foosball free online, table football on a phone. Drag to slide your rods, kick the ball with the players, and beat the computer to five goals. No download, one finger, works on a phone. फ़ुटबॉल टेबल गेम मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/foosball/",
+  "image": "https://naukriq.me/games/foosball/logo.svg",
+  "genre": [
+    "Sports",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Foosball",
+      "item": "https://naukriq.me/games/foosball/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/foosball/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Foosball - Table Football, Four Rods, One Ball</h1>
+      <p class="tagline">Drag your rods, kick the ball, beat the computer to five.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">You</div><div class="v" id="you">0</div></div>
+        <div class="stat"><div class="k">Computer</div><div class="v" id="cpu">0</div></div>
+        <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="fb-wrap">
+            <canvas id="cv" width="320" height="420" aria-label="Foosball pitch"></canvas>
+            <p class="fb-msg" id="msg">Drag left or right to move your rods.</p>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">New match</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Drag left or right to slide your rods. The ball kicks itself when it hits a player.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play foosball</h2>
+        <p>Foosball is table football: four rods across a pitch, three little players on each rod, and one ball. You control the two rods nearest your goal, the computer controls the two at the other end. Slide a rod left or right and the players move with it. When the ball touches one of your players it is kicked away, so the whole game is about getting a player in front of the ball at the right moment.</p>
+        <p>Your defence sits just in front of your goal and your attack sits further up the pitch. The defence is for stopping shots, the attack is for scoring. Both rods move together when you drag, which means you cannot cover everything at once, and that is exactly the tension of the real game.</p>
+        <ol>
+          <li>Drag anywhere on the pitch to slide your rods.</li>
+          <li>Get a player in the path of the ball to kick it.</li>
+          <li>Score in the goal at the top of the pitch.</li>
+          <li>Keep the ball out of the goal at the bottom.</li>
+          <li>First to five goals wins the match.</li>
+        </ol>
+
+        <h3>How to win</h3>
+        <ul>
+          <li><strong>Defend first.</strong> A shot that gets past your defence is a goal. Your defence rod should almost always be between the ball and your goal.</li>
+          <li><strong>Hit with the edge of a player.</strong> A kick from the side of a player sends the ball at an angle, which is how you beat a computer that is tracking the ball's line.</li>
+          <li><strong>Do not chase.</strong> The computer moves its rods toward the ball, so it will always be a little late. Move to where the ball is going, not where it is.</li>
+          <li><strong>Use the walls.</strong> The ball bounces off the sides, so a shot into the wall can come back at an angle the computer is not expecting.</li>
+          <li><strong>Keep the ball up.</strong> A ball sitting in your own half is a ball the computer can shoot. Kick it away, even if the kick is not a shot.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> drag on the pitch.</li>
+          <li><strong>Desktop:</strong> drag with the mouse, or use the arrow keys.</li>
+          <li><strong>Keys:</strong> left and right arrows, R starts a new match.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>The header keeps the score and your best winning margin. The game pauses itself when you switch tabs, so the ball stops where it is instead of rolling into your goal while you are away.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/airhockey/"><img src="/games/airhockey/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Air Hockey</strong><span>Drag your paddle. Beat the computer to seven goals.</span></span></a>
+          <a class="card-link" href="/games/pingpong/"><img src="/games/pingpong/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Ping Pong</strong><span>First to eleven. Drag your bat, keep the ball alive.</span></span></a>
+          <a class="card-link" href="/games/penaltykick/"><img src="/games/penaltykick/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Penalty Kick</strong><span>Pick your corner. Beat the keeper.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var youEl = document.getElementById('you');
+  var cpuEl = document.getElementById('cpu');
+  var bestEl = document.getElementById('best');
+  var msgEl = document.getElementById('msg');
+  var BEST = 'foosball.best';
+
+  var GOAL_W = 110;
+  var ROD_Y = [92, 168, 252, 328];
+  var PLAYER_X = [-72, 0, 72];
+  var PR = 9;
+  var BR = 8;
+  var ROD_MIN = 72 + PR + 10;
+
+  var ball, rods, you, cpu, over, last, raf, keys, dragging, target;
+
+  function resetBall(dir){
+    ball = { x: W / 2, y: H / 2, vx: 0, vy: dir * 120 };
+  }
+
+  function reset(){
+    you = 0; cpu = 0; over = false;
+    rods = { mine: W / 2, theirs: W / 2 };
+    target = W / 2;
+    keys = {}; dragging = false;
+    resetBall(Math.random() < 0.5 ? 1 : -1);
+    youEl.textContent = '0';
+    cpuEl.textContent = '0';
+    bestEl.textContent = NQ.best(BEST) ? '+' + NQ.best(BEST) : '-';
+    msgEl.textContent = 'Drag left or right to move your rods.';
+    NQ.hide();
+  }
+
+  function rodPlayers(y, cx){
+    return PLAYER_X.map(function(dx){ return { x: cx + dx, y: y }; });
+  }
+
+  function update(dt){
+    if (keys.left) target -= 260 * dt;
+    if (keys.right) target += 260 * dt;
+    target = Math.max(ROD_MIN, Math.min(W - ROD_MIN, target));
+    rods.mine += (target - rods.mine) * Math.min(1, dt * 14);
+
+    var want = ball.x;
+    rods.theirs += (want - rods.theirs) * Math.min(1, dt * 2.4);
+    rods.theirs = Math.max(ROD_MIN, Math.min(W - ROD_MIN, rods.theirs));
+
+    ball.x += ball.vx * dt;
+    ball.y += ball.vy * dt;
+
+    if (ball.x < BR){ ball.x = BR; ball.vx = Math.abs(ball.vx) * 0.9; }
+    if (ball.x > W - BR){ ball.x = W - BR; ball.vx = -Math.abs(ball.vx) * 0.9; }
+
+    if (ball.y < BR){
+      if (Math.abs(ball.x - W / 2) < GOAL_W / 2){ score(true); return; }
+      ball.y = BR; ball.vy = Math.abs(ball.vy) * 0.9;
+    }
+    if (ball.y > H - BR){
+      if (Math.abs(ball.x - W / 2) < GOAL_W / 2){ score(false); return; }
+      ball.y = H - BR; ball.vy = -Math.abs(ball.vy) * 0.9;
+    }
+
+    var all = [];
+    rodPlayers(ROD_Y[2], rods.mine).forEach(function(p){ p.side = 1; all.push(p); });
+    rodPlayers(ROD_Y[3], rods.mine).forEach(function(p){ p.side = 1; all.push(p); });
+    rodPlayers(ROD_Y[0], rods.theirs).forEach(function(p){ p.side = -1; all.push(p); });
+    rodPlayers(ROD_Y[1], rods.theirs).forEach(function(p){ p.side = -1; all.push(p); });
+
+    for (var i = 0; i < all.length; i++){
+      var p = all[i];
+      var dx = ball.x - p.x, dy = ball.y - p.y;
+      var d = Math.hypot(dx, dy);
+      if (d < PR + BR){
+        var nx = dx / (d || 1), ny = dy / (d || 1);
+        var power = 300;
+        ball.vx = nx * power * 0.8 + (p.side === 1 ? 20 : -20);
+        ball.vy = (p.side === 1 ? -1 : 1) * Math.abs(ny) * power;
+        if (Math.abs(ball.vy) < 140) ball.vy = (p.side === 1 ? -1 : 1) * 140;
+        ball.x = p.x + nx * (PR + BR + 1);
+        ball.y = p.y + ny * (PR + BR + 1);
+      }
+    }
+
+    var sp = Math.hypot(ball.vx, ball.vy);
+    if (sp < 90){ ball.vy += (ball.vy >= 0 ? 1 : -1) * 60 * dt; }
+    if (sp > 460){ ball.vx = ball.vx / sp * 460; ball.vy = ball.vy / sp * 460; }
+    ball.vx *= (1 - 0.25 * dt);
+    ball.vy *= (1 - 0.12 * dt);
+  }
+
+  function score(mine){
+    if (mine){ you++; } else { cpu++; }
+    youEl.textContent = String(you);
+    cpuEl.textContent = String(cpu);
+    NQ.say(mine ? 'You score' : 'Computer scores');
+    msgEl.textContent = mine ? 'Goal. You ' + you + ', computer ' + cpu + '.' : 'The computer scores. You ' + you + ', computer ' + cpu + '.';
+    if (you >= 5 || cpu >= 5){
+      over = true;
+      var margin = you - cpu;
+      if (margin > NQ.best(BEST)) NQ.save(BEST, margin);
+      bestEl.textContent = NQ.best(BEST) ? '+' + NQ.best(BEST) : '-';
+      NQ.show(you >= 5 ? 'You win' : 'Computer wins', 'Final score ' + you + ' - ' + cpu + '.', 'New match', reset);
+      return;
+    }
+    resetBall(mine ? -1 : 1);
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0b0f1a';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#16351f';
+    ctx.fillRect(8, 8, W - 16, H - 16);
+    ctx.strokeStyle = 'rgba(147,161,189,.35)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(8, 8, W - 16, H - 16);
+    ctx.beginPath();
+    ctx.moveTo(8, H / 2); ctx.lineTo(W - 8, H / 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, 46, 0, 7); ctx.stroke();
+
+    ctx.fillStyle = '#0b0f1a';
+    ctx.fillRect(W / 2 - GOAL_W / 2, 4, GOAL_W, 8);
+    ctx.fillRect(W / 2 - GOAL_W / 2, H - 12, GOAL_W, 8);
+
+    ROD_Y.forEach(function(y, i){
+      var cx = i < 2 ? rods.theirs : rods.mine;
+      var color = i < 2 ? '#f6c453' : '#6ee7ff';
+      ctx.strokeStyle = 'rgba(147,161,189,.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(10, y); ctx.lineTo(W - 10, y); ctx.stroke();
+      PLAYER_X.forEach(function(dx){
+        ctx.beginPath();
+        ctx.arc(cx + dx, y, PR, 0, 7);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,.35)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+    });
+
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, BR, 0, 7);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.4)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  function loop(t){
+    raf = requestAnimationFrame(loop);
+    if (!last) last = t;
+    var dt = Math.min(0.033, (t - last) / 1000);
+    last = t;
+    if (!NQ.isPaused() && !over) update(dt);
+    draw();
+  }
+
+  function pointerX(e){
+    var r = cv.getBoundingClientRect();
+    return (e.clientX - r.left) * W / r.width;
+  }
+
+  cv.addEventListener('pointerdown', function(e){ e.preventDefault(); dragging = true; target = pointerX(e); });
+  cv.addEventListener('pointermove', function(e){ if (dragging) target = pointerX(e); });
+  cv.addEventListener('pointerup', function(){ dragging = false; });
+  cv.addEventListener('pointerleave', function(){ dragging = false; });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+    if (e.key === 'r' || e.key === 'R') reset();
+  });
+  document.addEventListener('keyup', function(e){
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+  });
+
+  NQ.onRestart(reset);
+  reset();
+  raf = requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

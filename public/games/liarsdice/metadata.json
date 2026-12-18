@@ -1,0 +1,52 @@
+{
+  "name": "Liar's Dice",
+  "category": "Dice",
+  "title": "Liar's Dice - Free Bluffing Dice Game Against the Computer",
+  "h1": "Liar's Dice - Bid, Bluff, Call",
+  "tagline": "Five dice you can see, five you cannot, and a bid you have to believe.",
+  "metaDescription": "Play Liar's Dice free online against the computer. Bid how many of a face are on the table, bluff, and call the computer a liar. Lose a die when you are wrong, last die standing wins. मक्कार डाइस गेम मुफ़्त खेलें।",
+  "keywords": [
+    "liars dice",
+    "liar's dice",
+    "bluffing dice game",
+    "dice game",
+    "bidding game",
+    "free dice game",
+    "झूठा पासा",
+    "डाइस गेम"
+  ],
+  "related": [
+    "pig",
+    "farkle",
+    "yahtzee"
+  ],
+  "controls": {
+    "mobile": "Use the plus and minus buttons to set the bid, then tap Bid. Tap Liar to challenge.",
+    "desktop": "Click the same buttons.",
+    "keyboard": "Up and down change the quantity, left and right change the face, B bids, L calls liar."
+  },
+  "howToPlay": [
+    "You and the computer each roll five dice and keep them hidden.",
+    "You can see your dice, and only your dice.",
+    "A bid says how many dice of one face are on the table, counting both hands.",
+    "The next bid must be higher: more dice, or the same number of a higher face.",
+    "Call liar if you think the bid is false. Whoever is wrong loses one die."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "liarsdice.best"
+  },
+  "features": [
+    "bluffing against a computer that reads your bids",
+    "both hands counted in every bid",
+    "one die lost per wrong call",
+    "last player with dice wins",
+    "best dice count saved"
+  ],
+  "slug": "liarsdice",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

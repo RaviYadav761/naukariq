@@ -17,6 +17,16 @@ Newest game is first in the hub, in `games.json` and in the table below.
 
 | Game | Slug | Category | Hook |
 |---|---|---|---|
+| Cell Arena | `cellarena` | Arcade | Steer your cell, swallow anything smaller, run from anything bigger. |
+| Cave Flyer | `helicopter` | Arcade | One button, a helicopter, and a cave that never stops coming. |
+| Boxing | `boxing` | Sports | Read the wind up, block the punch, counter with your own. |
+| Foosball | `foosball` | Sports | Drag your rods, kick the ball, beat the computer to five. |
+| Number Memory | `numbermemory` | Memory | A number flashes up. Type it back. The next one is longer. |
+| Number Link | `numberlink` | Puzzle | Draw a path between each pair of dots and fill the whole grid. |
+| Futoshiki | `futoshiki` | Logic | Every row and column holds 1 to 5 once, and the signs must hold too. |
+| Liar's Dice | `liarsdice` | Dice | Five dice you can see, five you cannot, and a bid you have to believe. |
+| Gin Rummy | `ginrummy` | Cards | Ten cards, sets and runs, and a knock when your deadwood is low. |
+| India States Quiz | `indiastates` | Knowledge | Twelve questions on Indian states, their capitals and their cities. |
 | Worm Arena | `slither` | Arcade | Six worms, one arena, and only one of you comes out longer. |
 | Hill Climb | `hillclimb` | Racing | Two pedals, one car, and a hill that never ends. |
 | Go | `go` | Strategy | Surround empty space, capture stones, and hold more of the board. |

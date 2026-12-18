@@ -2,8 +2,198 @@
  "section": "games",
  "basePath": "/games/",
  "updated": "2026-12-18",
- "count": 144,
+ "count": 154,
  "games": [
+  {
+   "slug": "cellarena",
+   "name": "Cell Arena",
+   "category": "Arcade",
+   "path": "/games/cellarena/",
+   "entry": "index.html",
+   "logo": "/games/cellarena/logo.svg",
+   "screenshot": "/games/cellarena/screenshot-1.webp",
+   "metaFile": "cellarena/metadata.json",
+   "tagline": "Steer your cell, swallow anything smaller, run from anything bigger.",
+   "searchTerms": [
+    "agar io",
+    "cell game",
+    "agar",
+    "eat cells",
+    "io game",
+    "grow cell"
+   ]
+  },
+  {
+   "slug": "helicopter",
+   "name": "Cave Flyer",
+   "category": "Arcade",
+   "path": "/games/helicopter/",
+   "entry": "index.html",
+   "logo": "/games/helicopter/logo.svg",
+   "screenshot": "/games/helicopter/screenshot-1.webp",
+   "metaFile": "helicopter/metadata.json",
+   "tagline": "One button, a helicopter, and a cave that never stops coming.",
+   "searchTerms": [
+    "helicopter game",
+    "cave flyer",
+    "helicopter",
+    "cave game",
+    "one button game",
+    "flappy style"
+   ]
+  },
+  {
+   "slug": "boxing",
+   "name": "Boxing",
+   "category": "Sports",
+   "path": "/games/boxing/",
+   "entry": "index.html",
+   "logo": "/games/boxing/logo.svg",
+   "screenshot": "/games/boxing/screenshot-1.webp",
+   "metaFile": "boxing/metadata.json",
+   "tagline": "Read the wind up, block the punch, counter with your own.",
+   "searchTerms": [
+    "boxing game",
+    "boxing",
+    "punch game",
+    "fight game",
+    "free sports game",
+    "reaction game"
+   ]
+  },
+  {
+   "slug": "foosball",
+   "name": "Foosball",
+   "category": "Sports",
+   "path": "/games/foosball/",
+   "entry": "index.html",
+   "logo": "/games/foosball/logo.svg",
+   "screenshot": "/games/foosball/screenshot-1.webp",
+   "metaFile": "foosball/metadata.json",
+   "tagline": "Drag your rods, kick the ball, beat the computer to five.",
+   "searchTerms": [
+    "foosball",
+    "table football",
+    "foosball game",
+    "table soccer",
+    "free sports game",
+    "two player game"
+   ]
+  },
+  {
+   "slug": "numbermemory",
+   "name": "Number Memory",
+   "category": "Memory",
+   "path": "/games/numbermemory/",
+   "entry": "index.html",
+   "logo": "/games/numbermemory/logo.svg",
+   "screenshot": "/games/numbermemory/screenshot-1.webp",
+   "metaFile": "numbermemory/metadata.json",
+   "tagline": "A number flashes up. Type it back. The next one is longer.",
+   "searchTerms": [
+    "number memory",
+    "memory test",
+    "digit span test",
+    "human benchmark memory",
+    "memory game",
+    "brain test"
+   ]
+  },
+  {
+   "slug": "numberlink",
+   "name": "Number Link",
+   "category": "Puzzle",
+   "path": "/games/numberlink/",
+   "entry": "index.html",
+   "logo": "/games/numberlink/logo.svg",
+   "screenshot": "/games/numberlink/screenshot-1.webp",
+   "metaFile": "numberlink/metadata.json",
+   "tagline": "Draw a path between each pair of dots and fill the whole grid.",
+   "searchTerms": [
+    "number link",
+    "numberlink",
+    "flow free",
+    "connect the dots puzzle",
+    "line puzzle",
+    "logic puzzle"
+   ]
+  },
+  {
+   "slug": "futoshiki",
+   "name": "Futoshiki",
+   "category": "Logic",
+   "path": "/games/futoshiki/",
+   "entry": "index.html",
+   "logo": "/games/futoshiki/logo.svg",
+   "screenshot": "/games/futoshiki/screenshot-1.webp",
+   "metaFile": "futoshiki/metadata.json",
+   "tagline": "Every row and column holds 1 to 5 once, and the signs must hold too.",
+   "searchTerms": [
+    "futoshiki",
+    "inequality puzzle",
+    "logic puzzle",
+    "number puzzle",
+    "japanese puzzle",
+    "free puzzle game"
+   ]
+  },
+  {
+   "slug": "liarsdice",
+   "name": "Liar's Dice",
+   "category": "Dice",
+   "path": "/games/liarsdice/",
+   "entry": "index.html",
+   "logo": "/games/liarsdice/logo.svg",
+   "screenshot": "/games/liarsdice/screenshot-1.webp",
+   "metaFile": "liarsdice/metadata.json",
+   "tagline": "Five dice you can see, five you cannot, and a bid you have to believe.",
+   "searchTerms": [
+    "liars dice",
+    "liar's dice",
+    "bluffing dice game",
+    "dice game",
+    "bidding game",
+    "free dice game"
+   ]
+  },
+  {
+   "slug": "ginrummy",
+   "name": "Gin Rummy",
+   "category": "Cards",
+   "path": "/games/ginrummy/",
+   "entry": "index.html",
+   "logo": "/games/ginrummy/logo.svg",
+   "screenshot": "/games/ginrummy/screenshot-1.webp",
+   "metaFile": "ginrummy/metadata.json",
+   "tagline": "Ten cards, sets and runs, and a knock when your deadwood is low.",
+   "searchTerms": [
+    "gin rummy",
+    "gin rummy online",
+    "rummy",
+    "card game",
+    "meld game",
+    "free card game"
+   ]
+  },
+  {
+   "slug": "indiastates",
+   "name": "India States Quiz",
+   "category": "Knowledge",
+   "path": "/games/indiastates/",
+   "entry": "index.html",
+   "logo": "/games/indiastates/logo.svg",
+   "screenshot": "/games/indiastates/screenshot-1.webp",
+   "metaFile": "indiastates/metadata.json",
+   "tagline": "Twelve questions on Indian states, their capitals and their cities.",
+   "searchTerms": [
+    "india states quiz",
+    "indian states and capitals",
+    "states of india quiz",
+    "india gk quiz",
+    "capital of india states",
+    "भारत के राज्य"
+   ]
+  },
   {
    "slug": "slither",
    "name": "Worm Arena",
@@ -13,7 +203,17 @@
    "logo": "/games/slither/logo.svg",
    "screenshot": "/games/slither/screenshot-1.webp",
    "metaFile": "slither/metadata.json",
-   "tagline": "Slither style: six worms, one arena, and only one of you comes out longer."
+   "tagline": "Slither style: six worms, one arena, and only one of you comes out longer.",
+   "searchTerms": [
+    "worm arena",
+    "arcade",
+    "free game",
+    "online game",
+    "no download",
+    "slither io",
+    "slither",
+    "worm game"
+   ]
   },
   {
    "slug": "hillclimb",
@@ -24,7 +224,17 @@
    "logo": "/games/hillclimb/logo.svg",
    "screenshot": "/games/hillclimb/screenshot-1.webp",
    "metaFile": "hillclimb/metadata.json",
-   "tagline": "Two pedals, one car, and a hill that never ends."
+   "tagline": "Two pedals, one car, and a hill that never ends.",
+   "searchTerms": [
+    "hill climb",
+    "racing",
+    "free game",
+    "online game",
+    "no download",
+    "hill climb racing",
+    "off road game",
+    "racing game"
+   ]
   },
   {
    "slug": "go",
@@ -35,7 +245,17 @@
    "logo": "/games/go/logo.svg",
    "screenshot": "/games/go/screenshot-1.webp",
    "metaFile": "go/metadata.json",
-   "tagline": "Surround empty space, capture stones, and hold more of the board."
+   "tagline": "Surround empty space, capture stones, and hold more of the board.",
+   "searchTerms": [
+    "go",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "go game",
+    "weiqi",
+    "baduk"
+   ]
   },
   {
    "slug": "chinesecheckers",
@@ -46,7 +266,17 @@
    "logo": "/games/chinesecheckers/logo.svg",
    "screenshot": "/games/chinesecheckers/screenshot-1.webp",
    "metaFile": "chinesecheckers/metadata.json",
-   "tagline": "Ten marbles, one star shaped board, and a lot of hopping."
+   "tagline": "Ten marbles, one star shaped board, and a lot of hopping.",
+   "searchTerms": [
+    "chinese checkers",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "star board",
+    "marble board game",
+    "strategy game"
+   ]
   },
   {
    "slug": "cribbage",
@@ -57,7 +287,17 @@
    "logo": "/games/cribbage/logo.svg",
    "screenshot": "/games/cribbage/screenshot-1.webp",
    "metaFile": "cribbage/metadata.json",
-   "tagline": "Six cards, a crib, and a race to sixty one points."
+   "tagline": "Six cards, a crib, and a race to sixty one points.",
+   "searchTerms": [
+    "cribbage",
+    "cards",
+    "free game",
+    "online game",
+    "no download",
+    "fifteen two",
+    "crib card game",
+    "card game"
+   ]
   },
   {
    "slug": "baccarat",
@@ -68,7 +308,17 @@
    "logo": "/games/baccarat/logo.svg",
    "screenshot": "/games/baccarat/screenshot-1.webp",
    "metaFile": "baccarat/metadata.json",
-   "tagline": "Two hands, closest to nine wins. Pick a side and deal."
+   "tagline": "Two hands, closest to nine wins. Pick a side and deal.",
+   "searchTerms": [
+    "baccarat",
+    "cards",
+    "free game",
+    "online game",
+    "no download",
+    "punto banco",
+    "casino card game",
+    "card game"
+   ]
   },
   {
    "slug": "craps",
@@ -79,7 +329,17 @@
    "logo": "/games/craps/logo.svg",
    "screenshot": "/games/craps/screenshot-1.webp",
    "metaFile": "craps/metadata.json",
-   "tagline": "Seven or eleven on the come out, then make your point before a seven."
+   "tagline": "Seven or eleven on the come out, then make your point before a seven.",
+   "searchTerms": [
+    "craps",
+    "dice",
+    "free game",
+    "online game",
+    "no download",
+    "dice game",
+    "pass line",
+    "roll dice"
+   ]
   },
   {
    "slug": "marblechain",
@@ -90,7 +350,17 @@
    "logo": "/games/marblechain/logo.svg",
    "screenshot": "/games/marblechain/screenshot-1.webp",
    "metaFile": "marblechain/metadata.json",
-   "tagline": "Zuma style: fire marbles into the chain and clear three of a colour."
+   "tagline": "Zuma style: fire marbles into the chain and clear three of a colour.",
+   "searchTerms": [
+    "marble chain",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "zuma",
+    "marble shooter",
+    "marble blast"
+   ]
   },
   {
    "slug": "cubedash",
@@ -101,7 +371,17 @@
    "logo": "/games/cubedash/logo.svg",
    "screenshot": "/games/cubedash/screenshot-1.webp",
    "metaFile": "cubedash/metadata.json",
-   "tagline": "Tap to jump. The spikes do not move. You do."
+   "tagline": "Tap to jump. The spikes do not move. You do.",
+   "searchTerms": [
+    "cube dash",
+    "arcade",
+    "free game",
+    "online game",
+    "no download",
+    "geometry dash",
+    "one button game",
+    "cube runner"
+   ]
   },
   {
    "slug": "stroop",
@@ -112,7 +392,17 @@
    "logo": "/games/stroop/logo.svg",
    "screenshot": "/games/stroop/screenshot-1.webp",
    "metaFile": "stroop/metadata.json",
-   "tagline": "The word says blue. The ink is red. Say red, fast."
+   "tagline": "The word says blue. The ink is red. Say red, fast.",
+   "searchTerms": [
+    "stroop test",
+    "reflex",
+    "free game",
+    "online game",
+    "no download",
+    "color word test",
+    "stroop effect",
+    "reflex game"
+   ]
   },
   {
    "slug": "kakuro",
@@ -123,7 +413,17 @@
    "logo": "/games/kakuro/logo.svg",
    "screenshot": "/games/kakuro/screenshot-1.webp",
    "metaFile": "kakuro/metadata.json",
-   "tagline": "Cross sums: every row and column of digits has to add up to its clue."
+   "tagline": "Cross sums: every row and column of digits has to add up to its clue.",
+   "searchTerms": [
+    "kakuro",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "cross sums",
+    "number crossword",
+    "puzzle game"
+   ]
   },
   {
    "slug": "kenken",
@@ -134,7 +434,17 @@
    "logo": "/games/kenken/logo.svg",
    "screenshot": "/games/kenken/screenshot-1.webp",
    "metaFile": "kenken/metadata.json",
-   "tagline": "Every row and column holds 1 to 6 once, and every cage hits its target."
+   "tagline": "Every row and column holds 1 to 6 once, and every cage hits its target.",
+   "searchTerms": [
+    "kenken",
+    "logic",
+    "free game",
+    "online game",
+    "no download",
+    "calcudoku",
+    "math sudoku",
+    "logic puzzle"
+   ]
   },
   {
    "slug": "roadhopper",
@@ -145,7 +455,17 @@
    "logo": "/games/roadhopper/logo.svg",
    "screenshot": "/games/roadhopper/screenshot-1.webp",
    "metaFile": "roadhopper/metadata.json",
-   "tagline": "Seven lanes of traffic, one small frog, and no brakes."
+   "tagline": "Seven lanes of traffic, one small frog, and no brakes.",
+   "searchTerms": [
+    "road hopper",
+    "arcade",
+    "free game",
+    "online game",
+    "no download",
+    "frogger",
+    "crossy road",
+    "road crossing"
+   ]
   },
   {
    "slug": "asteroids",
@@ -156,7 +476,17 @@
    "logo": "/games/asteroids/logo.svg",
    "screenshot": "/games/asteroids/screenshot-1.webp",
    "metaFile": "asteroids/metadata.json",
-   "tagline": "One ship, three lives, and a screen full of rocks that keep splitting."
+   "tagline": "One ship, three lives, and a screen full of rocks that keep splitting.",
+   "searchTerms": [
+    "asteroid field",
+    "arcade",
+    "free game",
+    "online game",
+    "no download",
+    "asteroids",
+    "space rocks",
+    "classic arcade"
+   ]
   },
   {
    "slug": "lightcycles",
@@ -167,7 +497,17 @@
    "logo": "/games/lightcycles/logo.svg",
    "screenshot": "/games/lightcycles/screenshot-1.webp",
    "metaFile": "lightcycles/metadata.json",
-   "tagline": "Leave a wall behind you and make the other bike hit it first."
+   "tagline": "Leave a wall behind you and make the other bike hit it first.",
+   "searchTerms": [
+    "light cycles",
+    "action",
+    "free game",
+    "online game",
+    "no download",
+    "tron",
+    "light cycle",
+    "light bikes"
+   ]
   },
   {
    "slug": "poker",
@@ -178,7 +518,17 @@
    "logo": "/games/poker/logo.svg",
    "screenshot": "/games/poker/screenshot-1.webp",
    "metaFile": "poker/metadata.json",
-   "tagline": "Two cards, five on the board, and one opponent with five hundred chips."
+   "tagline": "Two cards, five on the board, and one opponent with five hundred chips.",
+   "searchTerms": [
+    "texas hold'em",
+    "cards",
+    "free game",
+    "online game",
+    "no download",
+    "texas holdem",
+    "holdem",
+    "poker game"
+   ]
   },
   {
    "slug": "spades",
@@ -189,7 +539,16 @@
    "logo": "/games/spades/logo.svg",
    "screenshot": "/games/spades/screenshot-1.webp",
    "metaFile": "spades/metadata.json",
-   "tagline": "Thirteen tricks, one partner, and spades that beat everything."
+   "tagline": "Thirteen tricks, one partner, and spades that beat everything.",
+   "searchTerms": [
+    "spades",
+    "cards",
+    "free game",
+    "online game",
+    "no download",
+    "card game",
+    "cards online"
+   ]
   },
   {
    "slug": "periodictable",
@@ -200,7 +559,17 @@
    "logo": "/games/periodictable/logo.svg",
    "screenshot": "/games/periodictable/screenshot-1.webp",
    "metaFile": "periodictable/metadata.json",
-   "tagline": "Twelve questions on element symbols, names and atomic numbers."
+   "tagline": "Twelve questions on element symbols, names and atomic numbers.",
+   "searchTerms": [
+    "periodic table quiz",
+    "knowledge",
+    "free game",
+    "online game",
+    "no download",
+    "periodic table",
+    "chemistry quiz",
+    "elements"
+   ]
   },
   {
    "slug": "cpstest",
@@ -211,7 +580,17 @@
    "logo": "/games/cpstest/logo.svg",
    "screenshot": "/games/cpstest/screenshot-1.webp",
    "metaFile": "cpstest/metadata.json",
-   "tagline": "Tap as fast as you can and see your clicks per second."
+   "tagline": "Tap as fast as you can and see your clicks per second.",
+   "searchTerms": [
+    "cps test",
+    "reflex",
+    "free game",
+    "online game",
+    "no download",
+    "click speed test",
+    "clicks per second",
+    "click test"
+   ]
   },
   {
    "slug": "rockpaperscissors",
@@ -222,7 +601,16 @@
    "logo": "/games/rockpaperscissors/logo.svg",
    "screenshot": "/games/rockpaperscissors/screenshot-1.webp",
    "metaFile": "rockpaperscissors/metadata.json",
-   "tagline": "Rock beats scissors, scissors beats paper, paper beats rock."
+   "tagline": "Rock beats scissors, scissors beats paper, paper beats rock.",
+   "searchTerms": [
+    "rock paper scissors",
+    "casual",
+    "free game",
+    "online game",
+    "no download",
+    "casual game",
+    "time pass game"
+   ]
   },
   {
    "slug": "backgammon",
@@ -231,9 +619,19 @@
    "path": "/games/backgammon/",
    "entry": "index.html",
    "logo": "/games/backgammon/logo.svg",
-   "screenshot": "/games/backgammon/screenshot-1.png",
+   "screenshot": "/games/backgammon/screenshot-1.webp",
    "metaFile": "backgammon/metadata.json",
-   "tagline": "Twenty four points, two dice, one race home."
+   "tagline": "Twenty four points, two dice, one race home.",
+   "searchTerms": [
+    "backgammon",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "dice board game",
+    "strategy game",
+    "board game"
+   ]
   },
   {
    "slug": "bubbleshooter",
@@ -242,9 +640,19 @@
    "path": "/games/bubbleshooter/",
    "entry": "index.html",
    "logo": "/games/bubbleshooter/logo.svg",
-   "screenshot": "/games/bubbleshooter/screenshot-1.png",
+   "screenshot": "/games/bubbleshooter/screenshot-1.webp",
    "metaFile": "bubbleshooter/metadata.json",
-   "tagline": "Aim at the wall of bubbles and match three."
+   "tagline": "Aim at the wall of bubbles and match three.",
+   "searchTerms": [
+    "bubble shooter",
+    "arcade",
+    "free game",
+    "online game",
+    "no download",
+    "bubble pop",
+    "shoot bubbles",
+    "arcade game"
+   ]
   },
   {
    "slug": "jigsaw",
@@ -253,9 +661,19 @@
    "path": "/games/jigsaw/",
    "entry": "index.html",
    "logo": "/games/jigsaw/logo.svg",
-   "screenshot": "/games/jigsaw/screenshot-1.png",
+   "screenshot": "/games/jigsaw/screenshot-1.webp",
    "metaFile": "jigsaw/metadata.json",
-   "tagline": "Sixteen tiles, two taps at a time."
+   "tagline": "Sixteen tiles, two taps at a time.",
+   "searchTerms": [
+    "jigsaw swap",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "jigsaw puzzle",
+    "slide puzzle",
+    "puzzle game"
+   ]
   },
   {
    "slug": "wordladder",
@@ -264,9 +682,19 @@
    "path": "/games/wordladder/",
    "entry": "index.html",
    "logo": "/games/wordladder/logo.svg",
-   "screenshot": "/games/wordladder/screenshot-1.png",
+   "screenshot": "/games/wordladder/screenshot-1.webp",
    "metaFile": "wordladder/metadata.json",
-   "tagline": "Turn one word into another, a letter per step."
+   "tagline": "Turn one word into another, a letter per step.",
+   "searchTerms": [
+    "word ladder",
+    "word",
+    "free game",
+    "online game",
+    "no download",
+    "word steps",
+    "change a letter",
+    "word game"
+   ]
   },
   {
    "slug": "countdown",
@@ -275,9 +703,19 @@
    "path": "/games/countdown/",
    "entry": "index.html",
    "logo": "/games/countdown/logo.svg",
-   "screenshot": "/games/countdown/screenshot-1.png",
+   "screenshot": "/games/countdown/screenshot-1.webp",
    "metaFile": "countdown/metadata.json",
-   "tagline": "Six numbers, one target, any sum you like."
+   "tagline": "Six numbers, one target, any sum you like.",
+   "searchTerms": [
+    "countdown numbers",
+    "logic",
+    "free game",
+    "online game",
+    "no download",
+    "numbers game",
+    "make the target",
+    "logic puzzle"
+   ]
   },
   {
    "slug": "mathsprint",
@@ -286,9 +724,19 @@
    "path": "/games/mathsprint/",
    "entry": "index.html",
    "logo": "/games/mathsprint/logo.svg",
-   "screenshot": "/games/mathsprint/screenshot-1.png",
+   "screenshot": "/games/mathsprint/screenshot-1.webp",
    "metaFile": "mathsprint/metadata.json",
-   "tagline": "As many sums as you can in 45 seconds."
+   "tagline": "As many sums as you can in 45 seconds.",
+   "searchTerms": [
+    "math sprint",
+    "reflex",
+    "free game",
+    "online game",
+    "no download",
+    "math game",
+    "mental maths",
+    "arithmetic"
+   ]
   },
   {
    "slug": "dotsboxes",
@@ -297,9 +745,19 @@
    "path": "/games/dotsboxes/",
    "entry": "index.html",
    "logo": "/games/dotsboxes/logo.svg",
-   "screenshot": "/games/dotsboxes/screenshot-1.png",
+   "screenshot": "/games/dotsboxes/screenshot-1.webp",
    "metaFile": "dotsboxes/metadata.json",
-   "tagline": "Draw a line, close a box, keep your turn."
+   "tagline": "Draw a line, close a box, keep your turn.",
+   "searchTerms": [
+    "dots and boxes",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "dot game",
+    "box game",
+    "strategy game"
+   ]
   },
   {
    "slug": "solitaire",
@@ -308,9 +766,19 @@
    "path": "/games/solitaire/",
    "entry": "index.html",
    "logo": "/games/solitaire/logo.svg",
-   "screenshot": "/games/solitaire/screenshot-1.png",
+   "screenshot": "/games/solitaire/screenshot-1.webp",
    "metaFile": "solitaire/metadata.json",
-   "tagline": "The classic seven pile patience game."
+   "tagline": "The classic seven pile patience game.",
+   "searchTerms": [
+    "solitaire",
+    "cards",
+    "free game",
+    "online game",
+    "no download",
+    "klondike",
+    "patience",
+    "card game"
+   ]
   },
   {
    "slug": "oddoneout",
@@ -319,9 +787,19 @@
    "path": "/games/oddoneout/",
    "entry": "index.html",
    "logo": "/games/oddoneout/logo.svg",
-   "screenshot": "/games/oddoneout/screenshot-1.png",
+   "screenshot": "/games/oddoneout/screenshot-1.webp",
    "metaFile": "oddoneout/metadata.json",
-   "tagline": "Four things, one does not belong."
+   "tagline": "Four things, one does not belong.",
+   "searchTerms": [
+    "odd one out",
+    "deduction",
+    "free game",
+    "online game",
+    "no download",
+    "spot the odd",
+    "deduction game",
+    "logic game"
+   ]
   },
   {
    "slug": "flagquiz",
@@ -330,9 +808,19 @@
    "path": "/games/flagquiz/",
    "entry": "index.html",
    "logo": "/games/flagquiz/logo.svg",
-   "screenshot": "/games/flagquiz/screenshot-1.png",
+   "screenshot": "/games/flagquiz/screenshot-1.webp",
    "metaFile": "flagquiz/metadata.json",
-   "tagline": "Ten flags, four choices, no second guesses."
+   "tagline": "Ten flags, four choices, no second guesses.",
+   "searchTerms": [
+    "flag quiz",
+    "knowledge",
+    "free game",
+    "online game",
+    "no download",
+    "flags",
+    "country flags",
+    "quiz"
+   ]
   },
   {
    "slug": "pianotiles",
@@ -341,9 +829,18 @@
    "path": "/games/pianotiles/",
    "entry": "index.html",
    "logo": "/games/pianotiles/logo.svg",
-   "screenshot": "/games/pianotiles/screenshot-1.png",
+   "screenshot": "/games/pianotiles/screenshot-1.webp",
    "metaFile": "pianotiles/metadata.json",
-   "tagline": "Four lanes, falling tiles, three lives."
+   "tagline": "Four lanes, falling tiles, three lives.",
+   "searchTerms": [
+    "piano tiles",
+    "timing",
+    "free game",
+    "online game",
+    "no download",
+    "timing game",
+    "skill game"
+   ]
   },
   {
    "slug": "aimtrainer",
@@ -352,9 +849,19 @@
    "path": "/games/aimtrainer/",
    "entry": "index.html",
    "logo": "/games/aimtrainer/logo.svg",
-   "screenshot": "/games/aimtrainer/screenshot-1.png",
+   "screenshot": "/games/aimtrainer/screenshot-1.webp",
    "metaFile": "aimtrainer/metadata.json",
-   "tagline": "Thirty seconds, moving targets, no second chances."
+   "tagline": "Thirty seconds, moving targets, no second chances.",
+   "searchTerms": [
+    "aim trainer",
+    "aim",
+    "free game",
+    "online game",
+    "no download",
+    "aim practice",
+    "flick test",
+    "aim game"
+   ]
   },
   {
    "slug": "battleship",
@@ -363,9 +870,18 @@
    "path": "/games/battleship/",
    "entry": "index.html",
    "logo": "/games/battleship/logo.svg",
-   "screenshot": "/games/battleship/screenshot-1.png",
+   "screenshot": "/games/battleship/screenshot-1.webp",
    "metaFile": "battleship/metadata.json",
-   "tagline": "Five ships hidden, one grid to hunt them down."
+   "tagline": "Five ships hidden, one grid to hunt them down.",
+   "searchTerms": [
+    "battleship",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "strategy game",
+    "board game"
+   ]
   },
   {
    "slug": "wordsearch",
@@ -374,9 +890,19 @@
    "path": "/games/wordsearch/",
    "entry": "index.html",
    "logo": "/games/wordsearch/logo.svg",
-   "screenshot": "/games/wordsearch/screenshot-1.png",
+   "screenshot": "/games/wordsearch/screenshot-1.webp",
    "metaFile": "wordsearch/metadata.json",
-   "tagline": "Hidden words, eight directions, one grid."
+   "tagline": "Hidden words, eight directions, one grid.",
+   "searchTerms": [
+    "word search",
+    "word",
+    "free game",
+    "online game",
+    "no download",
+    "find words",
+    "word find",
+    "word game"
+   ]
   },
   {
    "slug": "reversi",
@@ -385,9 +911,19 @@
    "path": "/games/reversi/",
    "entry": "index.html",
    "logo": "/games/reversi/logo.svg",
-   "screenshot": "/games/reversi/screenshot-1.png",
+   "screenshot": "/games/reversi/screenshot-1.webp",
    "metaFile": "reversi/metadata.json",
-   "tagline": "Trap the computer between your discs and flip them."
+   "tagline": "Trap the computer between your discs and flip them.",
+   "searchTerms": [
+    "reversi",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "othello",
+    "flip discs",
+    "strategy game"
+   ]
   },
   {
    "slug": "yahtzee",
@@ -396,9 +932,19 @@
    "path": "/games/yahtzee/",
    "entry": "index.html",
    "logo": "/games/yahtzee/logo.svg",
-   "screenshot": "/games/yahtzee/screenshot-1.png",
+   "screenshot": "/games/yahtzee/screenshot-1.webp",
    "metaFile": "yahtzee/metadata.json",
-   "tagline": "Five dice, three rolls, thirteen boxes."
+   "tagline": "Five dice, three rolls, thirteen boxes.",
+   "searchTerms": [
+    "dice poker",
+    "dice",
+    "free game",
+    "online game",
+    "no download",
+    "yahtzee",
+    "five dice",
+    "dice game"
+   ]
   },
   {
    "slug": "videopoker",
@@ -407,9 +953,19 @@
    "path": "/games/videopoker/",
    "entry": "index.html",
    "logo": "/games/videopoker/logo.svg",
-   "screenshot": "/games/videopoker/screenshot-1.png",
+   "screenshot": "/games/videopoker/screenshot-1.webp",
    "metaFile": "videopoker/metadata.json",
-   "tagline": "Hold the cards you want. Draw once. Get paid."
+   "tagline": "Hold the cards you want. Draw once. Get paid.",
+   "searchTerms": [
+    "video poker",
+    "cards",
+    "free game",
+    "online game",
+    "no download",
+    "poker machine",
+    "jacks or better",
+    "card game"
+   ]
   },
   {
    "slug": "blackjack",
@@ -418,9 +974,19 @@
    "path": "/games/blackjack/",
    "entry": "index.html",
    "logo": "/games/blackjack/logo.svg",
-   "screenshot": "/games/blackjack/screenshot-1.png",
+   "screenshot": "/games/blackjack/screenshot-1.webp",
    "metaFile": "blackjack/metadata.json",
-   "tagline": "Hit or stand. Get closer to 21 than the dealer."
+   "tagline": "Hit or stand. Get closer to 21 than the dealer.",
+   "searchTerms": [
+    "blackjack",
+    "cards",
+    "free game",
+    "online game",
+    "no download",
+    "21",
+    "twenty one",
+    "black jack"
+   ]
   },
   {
    "slug": "fruitmerge",
@@ -429,9 +995,19 @@
    "path": "/games/fruitmerge/",
    "entry": "index.html",
    "logo": "/games/fruitmerge/logo.svg",
-   "screenshot": "/games/fruitmerge/screenshot-1.png",
+   "screenshot": "/games/fruitmerge/screenshot-1.webp",
    "metaFile": "fruitmerge/metadata.json",
-   "tagline": "Drop fruit. Same fruit merges into a bigger one."
+   "tagline": "Drop fruit. Same fruit merges into a bigger one.",
+   "searchTerms": [
+    "fruit merge",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "merge fruit",
+    "watermelon game",
+    "suika"
+   ]
   },
   {
    "slug": "mazemuncher",
@@ -440,9 +1016,19 @@
    "path": "/games/mazemuncher/",
    "entry": "index.html",
    "logo": "/games/mazemuncher/logo.svg",
-   "screenshot": "/games/mazemuncher/screenshot-1.png",
+   "screenshot": "/games/mazemuncher/screenshot-1.webp",
    "metaFile": "mazemuncher/metadata.json",
-   "tagline": "Clear the maze. Dodge the ghosts."
+   "tagline": "Clear the maze. Dodge the ghosts.",
+   "searchTerms": [
+    "maze muncher",
+    "arcade",
+    "free game",
+    "online game",
+    "no download",
+    "pacman",
+    "pac man",
+    "maze chase"
+   ]
   },
   {
    "slug": "airhockey",
@@ -451,9 +1037,19 @@
    "path": "/games/airhockey/",
    "entry": "index.html",
    "logo": "/games/airhockey/logo.svg",
-   "screenshot": "/games/airhockey/screenshot-1.png",
+   "screenshot": "/games/airhockey/screenshot-1.webp",
    "metaFile": "airhockey/metadata.json",
-   "tagline": "Drag your paddle. Beat the computer to seven goals."
+   "tagline": "Drag your paddle. Beat the computer to seven goals.",
+   "searchTerms": [
+    "air hockey",
+    "arcade",
+    "free game",
+    "online game",
+    "no download",
+    "hockey table",
+    "puck game",
+    "arcade game"
+   ]
   },
   {
    "slug": "plinko",
@@ -462,9 +1058,19 @@
    "path": "/games/plinko/",
    "entry": "index.html",
    "logo": "/games/plinko/logo.svg",
-   "screenshot": "/games/plinko/screenshot-1.png",
+   "screenshot": "/games/plinko/screenshot-1.webp",
    "metaFile": "plinko/metadata.json",
-   "tagline": "Ten drops. Pick your spot and let the pegs decide."
+   "tagline": "Ten drops. Pick your spot and let the pegs decide.",
+   "searchTerms": [
+    "plinko",
+    "luck",
+    "free game",
+    "online game",
+    "no download",
+    "drop ball",
+    "peg board",
+    "luck game"
+   ]
   },
   {
    "slug": "starshooter",
@@ -473,9 +1079,19 @@
    "path": "/games/starshooter/",
    "entry": "index.html",
    "logo": "/games/starshooter/logo.svg",
-   "screenshot": "/games/starshooter/screenshot-1.png",
+   "screenshot": "/games/starshooter/screenshot-1.webp",
    "metaFile": "starshooter/metadata.json",
-   "tagline": "Aliens descend. Shoot them all before they land."
+   "tagline": "Aliens descend. Shoot them all before they land.",
+   "searchTerms": [
+    "star shooter",
+    "arcade",
+    "free game",
+    "online game",
+    "no download",
+    "space invaders",
+    "invaders",
+    "alien shooter"
+   ]
   },
   {
    "slug": "towerdefense",
@@ -484,9 +1100,19 @@
    "path": "/games/towerdefense/",
    "entry": "index.html",
    "logo": "/games/towerdefense/logo.svg",
-   "screenshot": "/games/towerdefense/screenshot-1.png",
+   "screenshot": "/games/towerdefense/screenshot-1.webp",
    "metaFile": "towerdefense/metadata.json",
-   "tagline": "Build towers, stop the waves, keep your lives."
+   "tagline": "Build towers, stop the waves, keep your lives.",
+   "searchTerms": [
+    "tower defense",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "td game",
+    "defend the base",
+    "strategy game"
+   ]
   },
   {
    "slug": "minigolf",
@@ -495,9 +1121,19 @@
    "path": "/games/minigolf/",
    "entry": "index.html",
    "logo": "/games/minigolf/logo.svg",
-   "screenshot": "/games/minigolf/screenshot-1.png",
+   "screenshot": "/games/minigolf/screenshot-1.webp",
    "metaFile": "minigolf/metadata.json",
-   "tagline": "Drag back, let go, sink the putt."
+   "tagline": "Drag back, let go, sink the putt.",
+   "searchTerms": [
+    "mini golf",
+    "sports",
+    "free game",
+    "online game",
+    "no download",
+    "putt",
+    "golf game",
+    "sports game"
+   ]
   },
   {
    "slug": "penaltykick",
@@ -506,9 +1142,19 @@
    "path": "/games/penaltykick/",
    "entry": "index.html",
    "logo": "/games/penaltykick/logo.svg",
-   "screenshot": "/games/penaltykick/screenshot-1.png",
+   "screenshot": "/games/penaltykick/screenshot-1.webp",
    "metaFile": "penaltykick/metadata.json",
-   "tagline": "Pick your corner. Beat the keeper."
+   "tagline": "Pick your corner. Beat the keeper.",
+   "searchTerms": [
+    "penalty kick",
+    "sports",
+    "free game",
+    "online game",
+    "no download",
+    "penalty",
+    "football",
+    "soccer"
+   ]
   },
   {
    "slug": "flappyflyer",
@@ -517,9 +1163,19 @@
    "path": "/games/flappyflyer/",
    "entry": "index.html",
    "logo": "/games/flappyflyer/logo.svg",
-   "screenshot": "/games/flappyflyer/screenshot-1.png",
+   "screenshot": "/games/flappyflyer/screenshot-1.webp",
    "metaFile": "flappyflyer/metadata.json",
-   "tagline": "Tap to flap. Slip through the gaps."
+   "tagline": "Tap to flap. Slip through the gaps.",
+   "searchTerms": [
+    "flappy flyer",
+    "arcade",
+    "free game",
+    "online game",
+    "no download",
+    "flappy bird",
+    "flappy",
+    "tap to fly"
+   ]
   },
   {
    "slug": "bowling",
@@ -528,9 +1184,18 @@
    "path": "/games/bowling/",
    "entry": "index.html",
    "logo": "/games/bowling/logo.svg",
-   "screenshot": "/games/bowling/screenshot-1.png",
+   "screenshot": "/games/bowling/screenshot-1.webp",
    "metaFile": "bowling/metadata.json",
-   "tagline": "Aim the line, set the power, chase the strike."
+   "tagline": "Aim the line, set the power, chase the strike.",
+   "searchTerms": [
+    "bowling",
+    "sports",
+    "free game",
+    "online game",
+    "no download",
+    "sports game",
+    "sport game"
+   ]
   },
   {
    "slug": "darts",
@@ -539,9 +1204,18 @@
    "path": "/games/darts/",
    "entry": "index.html",
    "logo": "/games/darts/logo.svg",
-   "screenshot": "/games/darts/screenshot-1.png",
+   "screenshot": "/games/darts/screenshot-1.webp",
    "metaFile": "darts/metadata.json",
-   "tagline": "Fifteen darts. Find the treble twenty."
+   "tagline": "Fifteen darts. Find the treble twenty.",
+   "searchTerms": [
+    "darts",
+    "aim",
+    "free game",
+    "online game",
+    "no download",
+    "aim game",
+    "target game"
+   ]
   },
   {
    "slug": "checkers",
@@ -550,9 +1224,19 @@
    "path": "/games/checkers/",
    "entry": "index.html",
    "logo": "/games/checkers/logo.svg",
-   "screenshot": "/games/checkers/screenshot-1.png",
+   "screenshot": "/games/checkers/screenshot-1.webp",
    "metaFile": "checkers/metadata.json",
-   "tagline": "Jump, capture, crown a king."
+   "tagline": "Jump, capture, crown a king.",
+   "searchTerms": [
+    "checkers",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "draughts",
+    "dama",
+    "strategy game"
+   ]
   },
   {
    "slug": "dominoes",
@@ -561,9 +1245,19 @@
    "path": "/games/dominoes/",
    "entry": "index.html",
    "logo": "/games/dominoes/logo.svg",
-   "screenshot": "/games/dominoes/screenshot-1.png",
+   "screenshot": "/games/dominoes/screenshot-1.webp",
    "metaFile": "dominoes/metadata.json",
-   "tagline": "Match the ends, empty your hand."
+   "tagline": "Match the ends, empty your hand.",
+   "searchTerms": [
+    "dominoes",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "domino game",
+    "match ends",
+    "strategy game"
+   ]
   },
   {
    "slug": "capitalquiz",
@@ -572,9 +1266,19 @@
    "path": "/games/capitalquiz/",
    "entry": "index.html",
    "logo": "/games/capitalquiz/logo.svg",
-   "screenshot": "/games/capitalquiz/screenshot-1.png",
+   "screenshot": "/games/capitalquiz/screenshot-1.webp",
    "metaFile": "capitalquiz/metadata.json",
-   "tagline": "Twenty countries. Four choices each. How many capitals do you know?"
+   "tagline": "Twenty countries. Four choices each. How many capitals do you know?",
+   "searchTerms": [
+    "capital quiz",
+    "knowledge",
+    "free game",
+    "online game",
+    "no download",
+    "capitals",
+    "country capitals",
+    "capital cities"
+   ]
   },
   {
    "slug": "wordchain",
@@ -583,9 +1287,19 @@
    "path": "/games/wordchain/",
    "entry": "index.html",
    "logo": "/games/wordchain/logo.svg",
-   "screenshot": "/games/wordchain/screenshot-1.png",
+   "screenshot": "/games/wordchain/screenshot-1.webp",
    "metaFile": "wordchain/metadata.json",
-   "tagline": "Every word starts with the last letter of the one before."
+   "tagline": "Every word starts with the last letter of the one before.",
+   "searchTerms": [
+    "word chain",
+    "word",
+    "free game",
+    "online game",
+    "no download",
+    "word link",
+    "last letter",
+    "word game"
+   ]
   },
   {
    "slug": "pyramidsolitaire",
@@ -594,9 +1308,19 @@
    "path": "/games/pyramidsolitaire/",
    "entry": "index.html",
    "logo": "/games/pyramidsolitaire/logo.svg",
-   "screenshot": "/games/pyramidsolitaire/screenshot-1.png",
+   "screenshot": "/games/pyramidsolitaire/screenshot-1.webp",
    "metaFile": "pyramidsolitaire/metadata.json",
-   "tagline": "Pair cards that add up to thirteen and clear the pyramid."
+   "tagline": "Pair cards that add up to thirteen and clear the pyramid.",
+   "searchTerms": [
+    "pyramid solitaire",
+    "cards",
+    "free game",
+    "online game",
+    "no download",
+    "pyramid cards",
+    "card game",
+    "cards online"
+   ]
   },
   {
    "slug": "hanoi",
@@ -605,9 +1329,19 @@
    "path": "/games/hanoi/",
    "entry": "index.html",
    "logo": "/games/hanoi/logo.svg",
-   "screenshot": "/games/hanoi/screenshot-1.png",
+   "screenshot": "/games/hanoi/screenshot-1.webp",
    "metaFile": "hanoi/metadata.json",
-   "tagline": "One disk at a time. Never on a smaller disk."
+   "tagline": "One disk at a time. Never on a smaller disk.",
+   "searchTerms": [
+    "tower of hanoi",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "hanoi",
+    "disk puzzle",
+    "puzzle game"
+   ]
   },
   {
    "slug": "pipeflow",
@@ -616,9 +1350,19 @@
    "path": "/games/pipeflow/",
    "entry": "index.html",
    "logo": "/games/pipeflow/logo.svg",
-   "screenshot": "/games/pipeflow/screenshot-1.png",
+   "screenshot": "/games/pipeflow/screenshot-1.webp",
    "metaFile": "pipeflow/metadata.json",
-   "tagline": "Rotate the pipes and join the source to the tap."
+   "tagline": "Rotate the pipes and join the source to the tap.",
+   "searchTerms": [
+    "pipe flow",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "pipe puzzle",
+    "plumber",
+    "pipe connect"
+   ]
   },
   {
    "slug": "blockescape",
@@ -627,9 +1371,19 @@
    "path": "/games/blockescape/",
    "entry": "index.html",
    "logo": "/games/blockescape/logo.svg",
-   "screenshot": "/games/blockescape/screenshot-1.png",
+   "screenshot": "/games/blockescape/screenshot-1.webp",
    "metaFile": "blockescape/metadata.json",
-   "tagline": "Slide the blocks, clear the path, get the red block to the exit."
+   "tagline": "Slide the blocks, clear the path, get the red block to the exit.",
+   "searchTerms": [
+    "block escape",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "unblock me",
+    "rush hour",
+    "block slide"
+   ]
   },
   {
    "slug": "watersort",
@@ -638,9 +1392,19 @@
    "path": "/games/watersort/",
    "entry": "index.html",
    "logo": "/games/watersort/logo.svg",
-   "screenshot": "/games/watersort/screenshot-1.png",
+   "screenshot": "/games/watersort/screenshot-1.webp",
    "metaFile": "watersort/metadata.json",
-   "tagline": "Pour the colours until every tube is one colour."
+   "tagline": "Pour the colours until every tube is one colour.",
+   "searchTerms": [
+    "water sort",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "color sort",
+    "tube sort",
+    "liquid sort"
+   ]
   },
   {
    "slug": "nonogram",
@@ -649,9 +1413,19 @@
    "path": "/games/nonogram/",
    "entry": "index.html",
    "logo": "/games/nonogram/logo.svg",
-   "screenshot": "/games/nonogram/screenshot-1.png",
+   "screenshot": "/games/nonogram/screenshot-1.webp",
    "metaFile": "nonogram/metadata.json",
-   "tagline": "Numbers tell you which squares to fill. Find the picture."
+   "tagline": "Numbers tell you which squares to fill. Find the picture.",
+   "searchTerms": [
+    "picross mini",
+    "logic",
+    "free game",
+    "online game",
+    "no download",
+    "nonogram",
+    "picross",
+    "hanjie"
+   ]
   },
   {
    "slug": "chessmate",
@@ -660,9 +1434,18 @@
    "path": "/games/chessmate/",
    "entry": "index.html",
    "logo": "/games/chessmate/logo.svg",
-   "screenshot": "/games/chessmate/screenshot-1.png",
+   "screenshot": "/games/chessmate/screenshot-1.webp",
    "metaFile": "chessmate/metadata.json",
-   "tagline": "One move wins. Find it."
+   "tagline": "One move wins. Find it.",
+   "searchTerms": [
+    "chess mate",
+    "logic",
+    "free game",
+    "online game",
+    "no download",
+    "logic puzzle",
+    "brain teaser"
+   ]
   },
   {
    "slug": "trafficdash",
@@ -671,9 +1454,18 @@
    "path": "/games/trafficdash/",
    "entry": "index.html",
    "logo": "/games/trafficdash/logo.svg",
-   "screenshot": "/games/trafficdash/screenshot-1.png",
+   "screenshot": "/games/trafficdash/screenshot-1.webp",
    "metaFile": "trafficdash/metadata.json",
-   "tagline": "Three lanes, rising speed, no brakes."
+   "tagline": "Three lanes, rising speed, no brakes.",
+   "searchTerms": [
+    "traffic dash",
+    "reflex",
+    "free game",
+    "online game",
+    "no download",
+    "reflex game",
+    "reaction game"
+   ]
   },
   {
    "slug": "sokoban",
@@ -682,9 +1474,19 @@
    "path": "/games/sokoban/",
    "entry": "index.html",
    "logo": "/games/sokoban/logo.svg",
-   "screenshot": "/games/sokoban/screenshot-1.png",
+   "screenshot": "/games/sokoban/screenshot-1.webp",
    "metaFile": "sokoban/metadata.json",
-   "tagline": "Push the boxes onto the targets. Think before you shove."
+   "tagline": "Push the boxes onto the targets. Think before you shove.",
+   "searchTerms": [
+    "box pusher",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "sokoban",
+    "box push",
+    "crate push"
+   ]
   },
   {
    "slug": "hoopshot",
@@ -693,9 +1495,19 @@
    "path": "/games/hoopshot/",
    "entry": "index.html",
    "logo": "/games/hoopshot/logo.svg",
-   "screenshot": "/games/hoopshot/screenshot-1.png",
+   "screenshot": "/games/hoopshot/screenshot-1.webp",
    "metaFile": "hoopshot/metadata.json",
-   "tagline": "Stop the power bar in the green zone and sink the shot."
+   "tagline": "Stop the power bar in the green zone and sink the shot.",
+   "searchTerms": [
+    "hoop shot",
+    "timing",
+    "free game",
+    "online game",
+    "no download",
+    "basketball",
+    "hoop",
+    "free throw"
+   ]
   },
   {
    "slug": "simonsays",
@@ -704,9 +1516,19 @@
    "path": "/games/simonsays/",
    "entry": "index.html",
    "logo": "/games/simonsays/logo.svg",
-   "screenshot": "/games/simonsays/screenshot-1.png",
+   "screenshot": "/games/simonsays/screenshot-1.webp",
    "metaFile": "simonsays/metadata.json",
-   "tagline": "Four pads. A growing pattern. How long can you follow it?"
+   "tagline": "Four pads. A growing pattern. How long can you follow it?",
+   "searchTerms": [
+    "simon says",
+    "memory",
+    "free game",
+    "online game",
+    "no download",
+    "memory pattern",
+    "sequence game",
+    "memory game"
+   ]
   },
   {
    "slug": "wordscramble",
@@ -715,9 +1537,19 @@
    "path": "/games/wordscramble/",
    "entry": "index.html",
    "logo": "/games/wordscramble/logo.svg",
-   "screenshot": "/games/wordscramble/screenshot-1.png",
+   "screenshot": "/games/wordscramble/screenshot-1.webp",
    "metaFile": "wordscramble/metadata.json",
-   "tagline": "Mixed letters, one word, sixty seconds."
+   "tagline": "Mixed letters, one word, sixty seconds.",
+   "searchTerms": [
+    "word scramble",
+    "word",
+    "free game",
+    "online game",
+    "no download",
+    "anagram",
+    "unscramble",
+    "jumbled words"
+   ]
   },
   {
    "slug": "hangman",
@@ -726,9 +1558,19 @@
    "path": "/games/hangman/",
    "entry": "index.html",
    "logo": "/games/hangman/logo.svg",
-   "screenshot": "/games/hangman/screenshot-1.png",
+   "screenshot": "/games/hangman/screenshot-1.webp",
    "metaFile": "hangman/metadata.json",
-   "tagline": "Six wrong letters and the word wins."
+   "tagline": "Six wrong letters and the word wins.",
+   "searchTerms": [
+    "hangman",
+    "word",
+    "free game",
+    "online game",
+    "no download",
+    "guess the word",
+    "word guess",
+    "word game"
+   ]
   },
   {
    "slug": "mastermind",
@@ -737,9 +1579,19 @@
    "path": "/games/mastermind/",
    "entry": "index.html",
    "logo": "/games/mastermind/logo.svg",
-   "screenshot": "/games/mastermind/screenshot-1.png",
+   "screenshot": "/games/mastermind/screenshot-1.webp",
    "metaFile": "mastermind/metadata.json",
-   "tagline": "Four digits. Eight guesses. Read the clues."
+   "tagline": "Four digits. Eight guesses. Read the clues.",
+   "searchTerms": [
+    "code breaker",
+    "deduction",
+    "free game",
+    "online game",
+    "no download",
+    "mastermind",
+    "bulls and cows",
+    "deduction game"
+   ]
   },
   {
    "slug": "lightsout",
@@ -748,9 +1600,19 @@
    "path": "/games/lightsout/",
    "entry": "index.html",
    "logo": "/games/lightsout/logo.svg",
-   "screenshot": "/games/lightsout/screenshot-1.png",
+   "screenshot": "/games/lightsout/screenshot-1.webp",
    "metaFile": "lightsout/metadata.json",
-   "tagline": "Every tap flips a cross. Clear the board."
+   "tagline": "Every tap flips a cross. Clear the board.",
+   "searchTerms": [
+    "lights out",
+    "logic",
+    "free game",
+    "online game",
+    "no download",
+    "flip puzzle",
+    "toggle grid",
+    "logic puzzle"
+   ]
   },
   {
    "slug": "connectfour",
@@ -759,9 +1621,19 @@
    "path": "/games/connectfour/",
    "entry": "index.html",
    "logo": "/games/connectfour/logo.svg",
-   "screenshot": "/games/connectfour/screenshot-1.png",
+   "screenshot": "/games/connectfour/screenshot-1.webp",
    "metaFile": "connectfour/metadata.json",
-   "tagline": "Drop a disc. Line up four before the bot does."
+   "tagline": "Drop a disc. Line up four before the bot does.",
+   "searchTerms": [
+    "connect four",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "connect 4",
+    "four in a row",
+    "strategy game"
+   ]
   },
   {
    "slug": "tictactoe",
@@ -770,9 +1642,19 @@
    "path": "/games/tictactoe/",
    "entry": "index.html",
    "logo": "/games/tictactoe/logo.svg",
-   "screenshot": "/games/tictactoe/screenshot-1.png",
+   "screenshot": "/games/tictactoe/screenshot-1.webp",
    "metaFile": "tictactoe/metadata.json",
-   "tagline": "Three in a row. The bot blocks, you plan."
+   "tagline": "Three in a row. The bot blocks, you plan.",
+   "searchTerms": [
+    "tic tac toe",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "xo",
+    "noughts and crosses",
+    "strategy game"
+   ]
   },
   {
    "slug": "quizrush",
@@ -781,9 +1663,19 @@
    "path": "/games/quizrush/",
    "entry": "index.html",
    "logo": "/games/quizrush/logo.svg",
-   "screenshot": "/games/quizrush/screenshot-1.png",
+   "screenshot": "/games/quizrush/screenshot-1.webp",
    "metaFile": "quizrush/metadata.json",
-   "tagline": "Twelve quick questions. Answer fast, score more."
+   "tagline": "Twelve quick questions. Answer fast, score more.",
+   "searchTerms": [
+    "quiz rush",
+    "knowledge",
+    "free game",
+    "online game",
+    "no download",
+    "quiz",
+    "trivia",
+    "gk"
+   ]
   },
   {
    "slug": "chainreaction",
@@ -792,9 +1684,19 @@
    "path": "/games/chainreaction/",
    "entry": "index.html",
    "logo": "/games/chainreaction/logo.svg",
-   "screenshot": "/games/chainreaction/screenshot-1.png",
+   "screenshot": "/games/chainreaction/screenshot-1.webp",
    "metaFile": "chainreaction/metadata.json",
-   "tagline": "Add orbs, overload a cell, and watch the chain take the board."
+   "tagline": "Add orbs, overload a cell, and watch the chain take the board.",
+   "searchTerms": [
+    "chain reaction",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "orbs",
+    "combo game",
+    "strategy game"
+   ]
   },
   {
    "slug": "wordguess",
@@ -803,9 +1705,19 @@
    "path": "/games/wordguess/",
    "entry": "index.html",
    "logo": "/games/wordguess/logo.svg",
-   "screenshot": "/games/wordguess/screenshot-1.png",
+   "screenshot": "/games/wordguess/screenshot-1.webp",
    "metaFile": "wordguess/metadata.json",
-   "tagline": "Guess the hidden five-letter word in six tries."
+   "tagline": "Guess the hidden five-letter word in six tries.",
+   "searchTerms": [
+    "wordguess",
+    "word",
+    "free game",
+    "online game",
+    "no download",
+    "wordle",
+    "word game",
+    "five letter word"
+   ]
   },
   {
    "slug": "carrom-club",
@@ -814,9 +1726,19 @@
    "path": "/games/carrom-club/",
    "entry": "index.html",
    "logo": "/games/carrom-club/logo.svg",
-   "screenshot": "/games/carrom-club/screenshot-1.png",
+   "screenshot": "/games/carrom-club/screenshot-1.webp",
    "metaFile": "carrom-club/metadata.json",
-   "tagline": "Six shots. Pull back the striker, aim, and pot the coins."
+   "tagline": "Six shots. Pull back the striker, aim, and pot the coins.",
+   "searchTerms": [
+    "carrom club",
+    "aim",
+    "free game",
+    "online game",
+    "no download",
+    "carrom",
+    "carrom board",
+    "striker game"
+   ]
   },
   {
    "slug": "ludo-dash",
@@ -825,9 +1747,19 @@
    "path": "/games/ludo-dash/",
    "entry": "index.html",
    "logo": "/games/ludo-dash/logo.svg",
-   "screenshot": "/games/ludo-dash/screenshot-1.png",
+   "screenshot": "/games/ludo-dash/screenshot-1.webp",
    "metaFile": "ludo-dash/metadata.json",
-   "tagline": "Roll the dice, climb the ladders, dodge the snakes. First home wins."
+   "tagline": "Roll the dice, climb the ladders, dodge the snakes. First home wins.",
+   "searchTerms": [
+    "ludo dash",
+    "luck",
+    "free game",
+    "online game",
+    "no download",
+    "ludo",
+    "snakes and ladders",
+    "saap seedhi"
+   ]
   },
   {
    "slug": "reactiontap",
@@ -836,9 +1768,19 @@
    "path": "/games/reactiontap/",
    "entry": "index.html",
    "logo": "/games/reactiontap/logo.svg",
-   "screenshot": "/games/reactiontap/screenshot-1.png",
+   "screenshot": "/games/reactiontap/screenshot-1.webp",
    "metaFile": "reactiontap/metadata.json",
-   "tagline": "Measure your reaction time"
+   "tagline": "Measure your reaction time",
+   "searchTerms": [
+    "reactiontap",
+    "reflex",
+    "free game",
+    "online game",
+    "no download",
+    "reaction time",
+    "reaction test",
+    "reflex test"
+   ]
   },
   {
    "slug": "huerush",
@@ -847,9 +1789,19 @@
    "path": "/games/huerush/",
    "entry": "index.html",
    "logo": "/games/huerush/logo.svg",
-   "screenshot": "/games/huerush/screenshot-1.png",
+   "screenshot": "/games/huerush/screenshot-1.webp",
    "metaFile": "huerush/metadata.json",
-   "tagline": "Spot the odd colour fast"
+   "tagline": "Spot the odd colour fast",
+   "searchTerms": [
+    "huerush",
+    "reflex",
+    "free game",
+    "online game",
+    "no download",
+    "color test",
+    "odd color",
+    "hue test"
+   ]
   },
   {
    "slug": "towerstack",
@@ -858,9 +1810,19 @@
    "path": "/games/towerstack/",
    "entry": "index.html",
    "logo": "/games/towerstack/logo.svg",
-   "screenshot": "/games/towerstack/screenshot-1.png",
+   "screenshot": "/games/towerstack/screenshot-1.webp",
    "metaFile": "towerstack/metadata.json",
-   "tagline": "Drop blocks, stack them high"
+   "tagline": "Drop blocks, stack them high",
+   "searchTerms": [
+    "towerstack",
+    "skill",
+    "free game",
+    "online game",
+    "no download",
+    "stack game",
+    "tower stack",
+    "block stack"
+   ]
   },
   {
    "slug": "sudoku",
@@ -869,9 +1831,19 @@
    "path": "/games/sudoku/",
    "entry": "index.html",
    "logo": "/games/sudoku/logo.svg",
-   "screenshot": "/games/sudoku/screenshot-1.png",
+   "screenshot": "/games/sudoku/screenshot-1.webp",
    "metaFile": "sudoku/metadata.json",
-   "tagline": "Fill the grid, one number at a time"
+   "tagline": "Fill the grid, one number at a time",
+   "searchTerms": [
+    "sudoku",
+    "logic",
+    "free game",
+    "online game",
+    "no download",
+    "number puzzle",
+    "9x9 puzzle",
+    "logic puzzle"
+   ]
   },
   {
    "slug": "dodgerun",
@@ -880,9 +1852,18 @@
    "path": "/games/dodgerun/",
    "entry": "index.html",
    "logo": "/games/dodgerun/logo.svg",
-   "screenshot": "/games/dodgerun/screenshot-1.png",
+   "screenshot": "/games/dodgerun/screenshot-1.webp",
    "metaFile": "dodgerun/metadata.json",
-   "tagline": "Dodge the falling blocks, keep running"
+   "tagline": "Dodge the falling blocks, keep running",
+   "searchTerms": [
+    "dodgerun",
+    "action",
+    "free game",
+    "online game",
+    "no download",
+    "action game",
+    "fast game"
+   ]
   },
   {
    "slug": "bubblepop",
@@ -891,9 +1872,19 @@
    "path": "/games/bubblepop/",
    "entry": "index.html",
    "logo": "/games/bubblepop/logo.svg",
-   "screenshot": "/games/bubblepop/screenshot-1.png",
+   "screenshot": "/games/bubblepop/screenshot-1.webp",
    "metaFile": "bubblepop/metadata.json",
-   "tagline": "Pop the bubbles before they escape"
+   "tagline": "Pop the bubbles before they escape",
+   "searchTerms": [
+    "bubblepop",
+    "reflex",
+    "free game",
+    "online game",
+    "no download",
+    "bubble pop",
+    "pop bubbles",
+    "bubble game"
+   ]
   },
   {
    "slug": "wordhunt",
@@ -902,9 +1893,19 @@
    "path": "/games/wordhunt/",
    "entry": "index.html",
    "logo": "/games/wordhunt/logo.svg",
-   "screenshot": "/games/wordhunt/screenshot-1.png",
+   "screenshot": "/games/wordhunt/screenshot-1.webp",
    "metaFile": "wordhunt/metadata.json",
-   "tagline": "Find six words hidden in the grid"
+   "tagline": "Find six words hidden in the grid",
+   "searchTerms": [
+    "wordhunt",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "word hunt",
+    "word search",
+    "hidden word"
+   ]
   },
   {
    "slug": "skyhop",
@@ -913,9 +1914,19 @@
    "path": "/games/skyhop/",
    "entry": "index.html",
    "logo": "/games/skyhop/logo.svg",
-   "screenshot": "/games/skyhop/screenshot-1.png",
+   "screenshot": "/games/skyhop/screenshot-1.webp",
    "metaFile": "skyhop/metadata.json",
-   "tagline": "Tap to fly, thread the gaps"
+   "tagline": "Tap to fly, thread the gaps",
+   "searchTerms": [
+    "skyhop",
+    "arcade",
+    "free game",
+    "online game",
+    "no download",
+    "flappy bird",
+    "tap to fly",
+    "flappy"
+   ]
   },
   {
    "slug": "fifteen",
@@ -924,9 +1935,19 @@
    "path": "/games/fifteen/",
    "entry": "index.html",
    "logo": "/games/fifteen/logo.svg",
-   "screenshot": "/games/fifteen/screenshot-1.png",
+   "screenshot": "/games/fifteen/screenshot-1.webp",
    "metaFile": "fifteen/metadata.json",
-   "tagline": "Slide the tiles back into order"
+   "tagline": "Slide the tiles back into order",
+   "searchTerms": [
+    "fifteen",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "15 puzzle",
+    "sliding puzzle",
+    "puzzle game"
+   ]
   },
   {
    "slug": "speedmath",
@@ -935,9 +1956,19 @@
    "path": "/games/speedmath/",
    "entry": "index.html",
    "logo": "/games/speedmath/logo.svg",
-   "screenshot": "/games/speedmath/screenshot-1.png",
+   "screenshot": "/games/speedmath/screenshot-1.webp",
    "metaFile": "speedmath/metadata.json",
-   "tagline": "45 seconds of mental arithmetic"
+   "tagline": "45 seconds of mental arithmetic",
+   "searchTerms": [
+    "speedmath",
+    "logic",
+    "free game",
+    "online game",
+    "no download",
+    "math game",
+    "mental maths",
+    "quick maths"
+   ]
   },
   {
    "slug": "typerush",
@@ -946,9 +1977,19 @@
    "path": "/games/typerush/",
    "entry": "index.html",
    "logo": "/games/typerush/logo.svg",
-   "screenshot": "/games/typerush/screenshot-1.png",
+   "screenshot": "/games/typerush/screenshot-1.webp",
    "metaFile": "typerush/metadata.json",
-   "tagline": "30 seconds, how fast can you type"
+   "tagline": "30 seconds, how fast can you type",
+   "searchTerms": [
+    "typerush",
+    "skill",
+    "free game",
+    "online game",
+    "no download",
+    "typing test",
+    "wpm",
+    "typing speed"
+   ]
   },
   {
    "slug": "pathfinder",
@@ -957,9 +1998,18 @@
    "path": "/games/pathfinder/",
    "entry": "index.html",
    "logo": "/games/pathfinder/logo.svg",
-   "screenshot": "/games/pathfinder/screenshot-1.png",
+   "screenshot": "/games/pathfinder/screenshot-1.webp",
    "metaFile": "pathfinder/metadata.json",
-   "tagline": "Find the exit of a fresh maze"
+   "tagline": "Find the exit of a fresh maze",
+   "searchTerms": [
+    "pathfinder",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "puzzle game",
+    "brain puzzle"
+   ]
   },
   {
    "slug": "moletap",
@@ -968,9 +2018,19 @@
    "path": "/games/moletap/",
    "entry": "index.html",
    "logo": "/games/moletap/logo.svg",
-   "screenshot": "/games/moletap/screenshot-1.png",
+   "screenshot": "/games/moletap/screenshot-1.webp",
    "metaFile": "moletap/metadata.json",
-   "tagline": "Tap the gold moles, skip the red ones"
+   "tagline": "Tap the gold moles, skip the red ones",
+   "searchTerms": [
+    "moletap",
+    "reflex",
+    "free game",
+    "online game",
+    "no download",
+    "whack a mole",
+    "mole game",
+    "tap game"
+   ]
   },
   {
    "slug": "pong",
@@ -979,9 +2039,18 @@
    "path": "/games/pong/",
    "entry": "index.html",
    "logo": "/games/pong/logo.svg",
-   "screenshot": "/games/pong/screenshot-1.png",
+   "screenshot": "/games/pong/screenshot-1.webp",
    "metaFile": "pong/metadata.json",
-   "tagline": "Paddle duel, first to seven"
+   "tagline": "Paddle duel, first to seven",
+   "searchTerms": [
+    "pong",
+    "arcade",
+    "free game",
+    "online game",
+    "no download",
+    "arcade game",
+    "classic arcade"
+   ]
   },
   {
    "slug": "trigrid",
@@ -990,9 +2059,19 @@
    "path": "/games/trigrid/",
    "entry": "index.html",
    "logo": "/games/trigrid/logo.svg",
-   "screenshot": "/games/trigrid/screenshot-1.png",
+   "screenshot": "/games/trigrid/screenshot-1.webp",
    "metaFile": "trigrid/metadata.json",
-   "tagline": "Tic tac toe against a hard AI"
+   "tagline": "Tic tac toe against a hard AI",
+   "searchTerms": [
+    "trigrid",
+    "logic",
+    "free game",
+    "online game",
+    "no download",
+    "tic tac toe",
+    "xo",
+    "hard tic tac toe"
+   ]
   },
   {
    "slug": "mindmatch",
@@ -1001,9 +2080,19 @@
    "path": "/games/mindmatch/",
    "entry": "index.html",
    "logo": "/games/mindmatch/logo.svg",
-   "screenshot": "/games/mindmatch/screenshot-1.png",
+   "screenshot": "/games/mindmatch/screenshot-1.webp",
    "metaFile": "mindmatch/metadata.json",
-   "tagline": "Flip cards, remember the pairs"
+   "tagline": "Flip cards, remember the pairs",
+   "searchTerms": [
+    "mindmatch",
+    "memory",
+    "free game",
+    "online game",
+    "no download",
+    "memory match",
+    "concentration",
+    "card pairs"
+   ]
   },
   {
    "slug": "minefield",
@@ -1012,9 +2101,19 @@
    "path": "/games/minefield/",
    "entry": "index.html",
    "logo": "/games/minefield/logo.svg",
-   "screenshot": "/games/minefield/screenshot-1.png",
+   "screenshot": "/games/minefield/screenshot-1.webp",
    "metaFile": "minefield/metadata.json",
-   "tagline": "Clear the grid, dodge mines"
+   "tagline": "Clear the grid, dodge mines",
+   "searchTerms": [
+    "minefield",
+    "logic",
+    "free game",
+    "online game",
+    "no download",
+    "minesweeper",
+    "mine sweeper",
+    "mines"
+   ]
   },
   {
    "slug": "brickblast",
@@ -1023,9 +2122,19 @@
    "path": "/games/brickblast/",
    "entry": "index.html",
    "logo": "/games/brickblast/logo.svg",
-   "screenshot": "/games/brickblast/screenshot-1.png",
+   "screenshot": "/games/brickblast/screenshot-1.webp",
    "metaFile": "brickblast/metadata.json",
-   "tagline": "Break every brick"
+   "tagline": "Break every brick",
+   "searchTerms": [
+    "brickblast",
+    "action",
+    "free game",
+    "online game",
+    "no download",
+    "breakout",
+    "arkanoid",
+    "brick breaker"
+   ]
   },
   {
    "slug": "blockfall",
@@ -1034,9 +2143,19 @@
    "path": "/games/blockfall/",
    "entry": "index.html",
    "logo": "/games/blockfall/logo.svg",
-   "screenshot": "/games/blockfall/screenshot-1.png",
+   "screenshot": "/games/blockfall/screenshot-1.webp",
    "metaFile": "blockfall/metadata.json",
-   "tagline": "Falling blocks, clear lines"
+   "tagline": "Falling blocks, clear lines",
+   "searchTerms": [
+    "blockfall",
+    "arcade",
+    "free game",
+    "online game",
+    "no download",
+    "tetris",
+    "falling blocks",
+    "line clear"
+   ]
   },
   {
    "slug": "cricket",
@@ -1045,9 +2164,19 @@
    "path": "/games/cricket/",
    "entry": "index.html",
    "logo": "/games/cricket/logo.svg",
-   "screenshot": "/games/cricket/screenshot-1.png",
+   "screenshot": "/games/cricket/screenshot-1.webp",
    "metaFile": "cricket/metadata.json",
-   "tagline": "Time your shot, hit sixes"
+   "tagline": "Time your shot, hit sixes",
+   "searchTerms": [
+    "cricket blitz",
+    "sports",
+    "free game",
+    "online game",
+    "no download",
+    "cricket",
+    "gully cricket",
+    "batting game"
+   ]
   },
   {
    "slug": "snake",
@@ -1056,9 +2185,19 @@
    "path": "/games/snake/",
    "entry": "index.html",
    "logo": "/games/snake/logo.svg",
-   "screenshot": "/games/snake/screenshot-1.png",
+   "screenshot": "/games/snake/screenshot-1.webp",
    "metaFile": "snake/metadata.json",
-   "tagline": "Eat, grow, survive"
+   "tagline": "Eat, grow, survive",
+   "searchTerms": [
+    "snake",
+    "arcade",
+    "free game",
+    "online game",
+    "no download",
+    "snake game",
+    "nokia snake",
+    "classic snake"
+   ]
   },
   {
    "slug": "2048",
@@ -1067,9 +2206,19 @@
    "path": "/games/2048/",
    "entry": "index.html",
    "logo": "/games/2048/logo.svg",
-   "screenshot": "/games/2048/screenshot-1.png",
+   "screenshot": "/games/2048/screenshot-1.webp",
    "metaFile": "2048/metadata.json",
-   "tagline": "Slide tiles, merge numbers"
+   "tagline": "Slide tiles, merge numbers",
+   "searchTerms": [
+    "2048",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "2048 game",
+    "merge tiles",
+    "number merge"
+   ]
   },
   {
    "slug": "blockburst",
@@ -1078,9 +2227,18 @@
    "path": "/games/blockburst/",
    "entry": "index.html",
    "logo": "/games/blockburst/logo.svg",
-   "screenshot": "/games/blockburst/screenshot-1.png",
+   "screenshot": "/games/blockburst/screenshot-1.webp",
    "metaFile": "blockburst/metadata.json",
-   "tagline": "8x8 block puzzle with combos"
+   "tagline": "8x8 block puzzle with combos",
+   "searchTerms": [
+    "blockburst",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "puzzle game",
+    "brain puzzle"
+   ]
   },
   {
    "slug": "spider-solitaire",
@@ -1089,9 +2247,19 @@
    "path": "/games/spider-solitaire/",
    "entry": "index.html",
    "logo": "/games/spider-solitaire/logo.svg",
-   "screenshot": "/games/spider-solitaire/screenshot-1.png",
+   "screenshot": "/games/spider-solitaire/screenshot-1.webp",
    "metaFile": "spider-solitaire/metadata.json",
-   "tagline": "Ten columns, two suits, eight runs to clear."
+   "tagline": "Ten columns, two suits, eight runs to clear.",
+   "searchTerms": [
+    "spider solitaire",
+    "cards",
+    "free game",
+    "online game",
+    "no download",
+    "spider cards",
+    "card game",
+    "cards online"
+   ]
   },
   {
    "slug": "freecell",
@@ -1100,9 +2268,19 @@
    "path": "/games/freecell/",
    "entry": "index.html",
    "logo": "/games/freecell/logo.svg",
-   "screenshot": "/games/freecell/screenshot-1.png",
+   "screenshot": "/games/freecell/screenshot-1.webp",
    "metaFile": "freecell/metadata.json",
-   "tagline": "Every card is face up, so every deal can be won."
+   "tagline": "Every card is face up, so every deal can be won.",
+   "searchTerms": [
+    "freecell",
+    "cards",
+    "free game",
+    "online game",
+    "no download",
+    "free cell solitaire",
+    "card game",
+    "cards online"
+   ]
   },
   {
    "slug": "mahjong",
@@ -1111,9 +2289,19 @@
    "path": "/games/mahjong/",
    "entry": "index.html",
    "logo": "/games/mahjong/logo.svg",
-   "screenshot": "/games/mahjong/screenshot-1.png",
+   "screenshot": "/games/mahjong/screenshot-1.webp",
    "metaFile": "mahjong/metadata.json",
-   "tagline": "Match free tiles in pairs and clear the whole board."
+   "tagline": "Match free tiles in pairs and clear the whole board.",
+   "searchTerms": [
+    "mahjong solitaire",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "mahjong tiles",
+    "tile match",
+    "puzzle game"
+   ]
   },
   {
    "slug": "match3",
@@ -1122,9 +2310,19 @@
    "path": "/games/match3/",
    "entry": "index.html",
    "logo": "/games/match3/logo.svg",
-   "screenshot": "/games/match3/screenshot-1.png",
+   "screenshot": "/games/match3/screenshot-1.webp",
    "metaFile": "match3/metadata.json",
-   "tagline": "Swap two jewels, line up three, watch the cascade."
+   "tagline": "Swap two jewels, line up three, watch the cascade.",
+   "searchTerms": [
+    "jewel match 3",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "candy crush",
+    "bejeweled",
+    "match three"
+   ]
   },
   {
    "slug": "spotdifference",
@@ -1133,9 +2331,18 @@
    "path": "/games/spotdifference/",
    "entry": "index.html",
    "logo": "/games/spotdifference/logo.svg",
-   "screenshot": "/games/spotdifference/screenshot-1.png",
+   "screenshot": "/games/spotdifference/screenshot-1.webp",
    "metaFile": "spotdifference/metadata.json",
-   "tagline": "Two pictures, five changes. Find them all."
+   "tagline": "Two pictures, five changes. Find them all.",
+   "searchTerms": [
+    "spot the difference",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "puzzle game",
+    "brain puzzle"
+   ]
   },
   {
    "slug": "pingpong",
@@ -1144,9 +2351,19 @@
    "path": "/games/pingpong/",
    "entry": "index.html",
    "logo": "/games/pingpong/logo.svg",
-   "screenshot": "/games/pingpong/screenshot-1.png",
+   "screenshot": "/games/pingpong/screenshot-1.webp",
    "metaFile": "pingpong/metadata.json",
-   "tagline": "First to eleven. Drag your bat, keep the ball alive."
+   "tagline": "First to eleven. Drag your bat, keep the ball alive.",
+   "searchTerms": [
+    "ping pong",
+    "sports",
+    "free game",
+    "online game",
+    "no download",
+    "table tennis",
+    "tt game",
+    "sports game"
+   ]
   },
   {
    "slug": "bingo",
@@ -1155,9 +2372,19 @@
    "path": "/games/bingo/",
    "entry": "index.html",
    "logo": "/games/bingo/logo.svg",
-   "screenshot": "/games/bingo/screenshot-1.png",
+   "screenshot": "/games/bingo/screenshot-1.webp",
    "metaFile": "bingo/metadata.json",
-   "tagline": "Numbers are called every few seconds. Mark your card."
+   "tagline": "Numbers are called every few seconds. Mark your card.",
+   "searchTerms": [
+    "bingo",
+    "luck",
+    "free game",
+    "online game",
+    "no download",
+    "tambola",
+    "housie",
+    "number board"
+   ]
   },
   {
    "slug": "fruitslice",
@@ -1166,9 +2393,19 @@
    "path": "/games/fruitslice/",
    "entry": "index.html",
    "logo": "/games/fruitslice/logo.svg",
-   "screenshot": "/games/fruitslice/screenshot-1.png",
+   "screenshot": "/games/fruitslice/screenshot-1.webp",
    "metaFile": "fruitslice/metadata.json",
-   "tagline": "Swipe through the fruit, dodge the bombs, keep three lives."
+   "tagline": "Swipe through the fruit, dodge the bombs, keep three lives.",
+   "searchTerms": [
+    "fruit slice",
+    "arcade",
+    "free game",
+    "online game",
+    "no download",
+    "fruit ninja",
+    "slice fruit",
+    "fruit slicer"
+   ]
   },
   {
    "slug": "wordconnect",
@@ -1177,9 +2414,19 @@
    "path": "/games/wordconnect/",
    "entry": "index.html",
    "logo": "/games/wordconnect/logo.svg",
-   "screenshot": "/games/wordconnect/screenshot-1.png",
+   "screenshot": "/games/wordconnect/screenshot-1.webp",
    "metaFile": "wordconnect/metadata.json",
-   "tagline": "Tap the letters, find every word hiding in them."
+   "tagline": "Tap the letters, find every word hiding in them.",
+   "searchTerms": [
+    "word connect",
+    "word",
+    "free game",
+    "online game",
+    "no download",
+    "word cookies",
+    "wordscapes",
+    "connect letters"
+   ]
   },
   {
    "slug": "8ballpool",
@@ -1188,9 +2435,19 @@
    "path": "/games/8ballpool/",
    "entry": "index.html",
    "logo": "/games/8ballpool/logo.svg",
-   "screenshot": "/games/8ballpool/screenshot-1.png",
+   "screenshot": "/games/8ballpool/screenshot-1.webp",
    "metaFile": "8ballpool/metadata.json",
-   "tagline": "Drag back, aim, release. Clear the table in as few shots as you can."
+   "tagline": "Drag back, aim, release. Clear the table in as few shots as you can.",
+   "searchTerms": [
+    "8 ball pool",
+    "sports",
+    "free game",
+    "online game",
+    "no download",
+    "pool",
+    "billiards",
+    "8 ball"
+   ]
   },
   {
    "slug": "tripeaks",
@@ -1199,9 +2456,19 @@
    "path": "/games/tripeaks/",
    "entry": "index.html",
    "logo": "/games/tripeaks/logo.svg",
-   "screenshot": "/games/tripeaks/screenshot-1.png",
+   "screenshot": "/games/tripeaks/screenshot-1.webp",
    "metaFile": "tripeaks/metadata.json",
-   "tagline": "Clear three peaks by playing a card one rank either way."
+   "tagline": "Clear three peaks by playing a card one rank either way.",
+   "searchTerms": [
+    "tripeaks solitaire",
+    "cards",
+    "free game",
+    "online game",
+    "no download",
+    "tri peaks",
+    "card game",
+    "cards online"
+   ]
   },
   {
    "slug": "golfsolitaire",
@@ -1210,9 +2477,19 @@
    "path": "/games/golfsolitaire/",
    "entry": "index.html",
    "logo": "/games/golfsolitaire/logo.svg",
-   "screenshot": "/games/golfsolitaire/screenshot-1.png",
+   "screenshot": "/games/golfsolitaire/screenshot-1.webp",
    "metaFile": "golfsolitaire/metadata.json",
-   "tagline": "Clear seven columns one card above or below the waste."
+   "tagline": "Clear seven columns one card above or below the waste.",
+   "searchTerms": [
+    "golf solitaire",
+    "cards",
+    "free game",
+    "online game",
+    "no download",
+    "golf cards",
+    "card game",
+    "cards online"
+   ]
   },
   {
    "slug": "gomoku",
@@ -1221,9 +2498,19 @@
    "path": "/games/gomoku/",
    "entry": "index.html",
    "logo": "/games/gomoku/logo.svg",
-   "screenshot": "/games/gomoku/screenshot-1.png",
+   "screenshot": "/games/gomoku/screenshot-1.webp",
    "metaFile": "gomoku/metadata.json",
-   "tagline": "Place a stone, get five in a row before the computer does."
+   "tagline": "Place a stone, get five in a row before the computer does.",
+   "searchTerms": [
+    "gomoku",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "five in a row",
+    "renju",
+    "strategy game"
+   ]
   },
   {
    "slug": "archery",
@@ -1232,9 +2519,18 @@
    "path": "/games/archery/",
    "entry": "index.html",
    "logo": "/games/archery/logo.svg",
-   "screenshot": "/games/archery/screenshot-1.png",
+   "screenshot": "/games/archery/screenshot-1.webp",
    "metaFile": "archery/metadata.json",
-   "tagline": "Pull back, aim into the wind, hit the gold."
+   "tagline": "Pull back, aim into the wind, hit the gold.",
+   "searchTerms": [
+    "archery",
+    "aim",
+    "free game",
+    "online game",
+    "no download",
+    "aim game",
+    "target game"
+   ]
   },
   {
    "slug": "pinball",
@@ -1243,9 +2539,19 @@
    "path": "/games/pinball/",
    "entry": "index.html",
    "logo": "/games/pinball/logo.svg",
-   "screenshot": "/games/pinball/screenshot-1.png",
+   "screenshot": "/games/pinball/screenshot-1.webp",
    "metaFile": "pinball/metadata.json",
-   "tagline": "Keep the ball alive and light up the bumpers."
+   "tagline": "Keep the ball alive and light up the bumpers.",
+   "searchTerms": [
+    "pinball",
+    "arcade",
+    "free game",
+    "online game",
+    "no download",
+    "flipper",
+    "bumpers",
+    "arcade game"
+   ]
   },
   {
    "slug": "fishing",
@@ -1254,9 +2560,19 @@
    "path": "/games/fishing/",
    "entry": "index.html",
    "logo": "/games/fishing/logo.svg",
-   "screenshot": "/games/fishing/screenshot-1.png",
+   "screenshot": "/games/fishing/screenshot-1.webp",
    "metaFile": "fishing/metadata.json",
-   "tagline": "Cast into the lake, strike when a fish bites, reel it in."
+   "tagline": "Cast into the lake, strike when a fish bites, reel it in.",
+   "searchTerms": [
+    "fishing",
+    "casual",
+    "free game",
+    "online game",
+    "no download",
+    "fishing game",
+    "cast and reel",
+    "casual game"
+   ]
   },
   {
    "slug": "racing",
@@ -1265,9 +2581,19 @@
    "path": "/games/racing/",
    "entry": "index.html",
    "logo": "/games/racing/logo.svg",
-   "screenshot": "/games/racing/screenshot-1.png",
+   "screenshot": "/games/racing/screenshot-1.webp",
    "metaFile": "racing/metadata.json",
-   "tagline": "Steer the circuit, hold the line, chase your best lap."
+   "tagline": "Steer the circuit, hold the line, chase your best lap.",
+   "searchTerms": [
+    "racing",
+    "sports",
+    "free game",
+    "online game",
+    "no download",
+    "car race",
+    "driving game",
+    "circuit"
+   ]
   },
   {
    "slug": "tennis",
@@ -1276,9 +2602,18 @@
    "path": "/games/tennis/",
    "entry": "index.html",
    "logo": "/games/tennis/logo.svg",
-   "screenshot": "/games/tennis/screenshot-1.png",
+   "screenshot": "/games/tennis/screenshot-1.webp",
    "metaFile": "tennis/metadata.json",
-   "tagline": "Move your player, time the shot, win the game."
+   "tagline": "Move your player, time the shot, win the game.",
+   "searchTerms": [
+    "tennis",
+    "sports",
+    "free game",
+    "online game",
+    "no download",
+    "sports game",
+    "sport game"
+   ]
   },
   {
    "slug": "wordgroups",
@@ -1287,9 +2622,19 @@
    "path": "/games/wordgroups/",
    "entry": "index.html",
    "logo": "/games/wordgroups/logo.svg",
-   "screenshot": "/games/wordgroups/screenshot-1.png",
+   "screenshot": "/games/wordgroups/screenshot-1.webp",
    "metaFile": "wordgroups/metadata.json",
-   "tagline": "Sort sixteen words into four groups of four."
+   "tagline": "Sort sixteen words into four groups of four.",
+   "searchTerms": [
+    "word groups",
+    "word",
+    "free game",
+    "online game",
+    "no download",
+    "connections",
+    "group words",
+    "category game"
+   ]
   },
   {
    "slug": "bomberman",
@@ -1298,9 +2643,19 @@
    "path": "/games/bomberman/",
    "entry": "index.html",
    "logo": "/games/bomberman/logo.svg",
-   "screenshot": "/games/bomberman/screenshot-1.png",
+   "screenshot": "/games/bomberman/screenshot-1.webp",
    "metaFile": "bomberman/metadata.json",
-   "tagline": "Blast the blocks, dodge your own bombs, find the way out."
+   "tagline": "Blast the blocks, dodge your own bombs, find the way out.",
+   "searchTerms": [
+    "bomberman",
+    "arcade",
+    "free game",
+    "online game",
+    "no download",
+    "bomb game",
+    "blast blocks",
+    "arcade game"
+   ]
   },
   {
    "slug": "crossword",
@@ -1309,9 +2664,19 @@
    "path": "/games/crossword/",
    "entry": "index.html",
    "logo": "/games/crossword/logo.svg",
-   "screenshot": "/games/crossword/screenshot-1.png",
+   "screenshot": "/games/crossword/screenshot-1.webp",
    "metaFile": "crossword/metadata.json",
-   "tagline": "A small crossword you can finish in a coffee break."
+   "tagline": "A small crossword you can finish in a coffee break.",
+   "searchTerms": [
+    "mini crossword",
+    "word",
+    "free game",
+    "online game",
+    "no download",
+    "crossword",
+    "cross word",
+    "word game"
+   ]
   },
   {
    "slug": "boggle",
@@ -1320,9 +2685,19 @@
    "path": "/games/boggle/",
    "entry": "index.html",
    "logo": "/games/boggle/logo.svg",
-   "screenshot": "/games/boggle/screenshot-1.png",
+   "screenshot": "/games/boggle/screenshot-1.webp",
    "metaFile": "boggle/metadata.json",
-   "tagline": "Join neighbouring letters into words before the clock runs out."
+   "tagline": "Join neighbouring letters into words before the clock runs out.",
+   "searchTerms": [
+    "word grid",
+    "word",
+    "free game",
+    "online game",
+    "no download",
+    "boggle",
+    "letter grid",
+    "word game"
+   ]
   },
   {
    "slug": "platformer",
@@ -1331,9 +2706,19 @@
    "path": "/games/platformer/",
    "entry": "index.html",
    "logo": "/games/platformer/logo.svg",
-   "screenshot": "/games/platformer/screenshot-1.png",
+   "screenshot": "/games/platformer/screenshot-1.webp",
    "metaFile": "platformer/metadata.json",
-   "tagline": "Three little levels of running and jumping."
+   "tagline": "Three little levels of running and jumping.",
+   "searchTerms": [
+    "jump quest",
+    "arcade",
+    "free game",
+    "online game",
+    "no download",
+    "platform game",
+    "side scroller",
+    "arcade game"
+   ]
   },
   {
    "slug": "badminton",
@@ -1342,9 +2727,18 @@
    "path": "/games/badminton/",
    "entry": "index.html",
    "logo": "/games/badminton/logo.svg",
-   "screenshot": "/games/badminton/screenshot-1.png",
+   "screenshot": "/games/badminton/screenshot-1.webp",
    "metaFile": "badminton/metadata.json",
-   "tagline": "Move under the shuttle and send it back over the net."
+   "tagline": "Move under the shuttle and send it back over the net.",
+   "searchTerms": [
+    "badminton",
+    "sports",
+    "free game",
+    "online game",
+    "no download",
+    "sports game",
+    "sport game"
+   ]
   },
   {
    "slug": "volleyball",
@@ -1353,9 +2747,18 @@
    "path": "/games/volleyball/",
    "entry": "index.html",
    "logo": "/games/volleyball/logo.svg",
-   "screenshot": "/games/volleyball/screenshot-1.png",
+   "screenshot": "/games/volleyball/screenshot-1.webp",
    "metaFile": "volleyball/metadata.json",
-   "tagline": "Tap when the ball drops into reach and send it back."
+   "tagline": "Tap when the ball drops into reach and send it back.",
+   "searchTerms": [
+    "volleyball",
+    "sports",
+    "free game",
+    "online game",
+    "no download",
+    "sports game",
+    "sport game"
+   ]
   },
   {
    "slug": "killersudoku",
@@ -1364,9 +2767,19 @@
    "path": "/games/killersudoku/",
    "entry": "index.html",
    "logo": "/games/killersudoku/logo.svg",
-   "screenshot": "/games/killersudoku/screenshot-1.png",
+   "screenshot": "/games/killersudoku/screenshot-1.webp",
    "metaFile": "killersudoku/metadata.json",
-   "tagline": "Fill the grid, and make every dashed cage add up."
+   "tagline": "Fill the grid, and make every dashed cage add up.",
+   "searchTerms": [
+    "killer sudoku",
+    "logic",
+    "free game",
+    "online game",
+    "no download",
+    "cages sudoku",
+    "hard sudoku",
+    "logic puzzle"
+   ]
   },
   {
    "slug": "farkle",
@@ -1375,9 +2788,19 @@
    "path": "/games/farkle/",
    "entry": "index.html",
    "logo": "/games/farkle/logo.svg",
-   "screenshot": "/games/farkle/screenshot-1.png",
+   "screenshot": "/games/farkle/screenshot-1.webp",
    "metaFile": "farkle/metadata.json",
-   "tagline": "Keep the scoring dice, bank before the roll goes bust."
+   "tagline": "Keep the scoring dice, bank before the roll goes bust.",
+   "searchTerms": [
+    "farkle",
+    "dice",
+    "free game",
+    "online game",
+    "no download",
+    "dice game",
+    "bank dice",
+    "roll dice"
+   ]
   },
   {
    "slug": "crazyeights",
@@ -1386,9 +2809,19 @@
    "path": "/games/crazyeights/",
    "entry": "index.html",
    "logo": "/games/crazyeights/logo.svg",
-   "screenshot": "/games/crazyeights/screenshot-1.png",
+   "screenshot": "/games/crazyeights/screenshot-1.webp",
    "metaFile": "crazyeights/metadata.json",
-   "tagline": "Match the suit or the number. Eights change everything."
+   "tagline": "Match the suit or the number. Eights change everything.",
+   "searchTerms": [
+    "crazy eights",
+    "cards",
+    "free game",
+    "online game",
+    "no download",
+    "uno",
+    "eights",
+    "card game"
+   ]
   },
   {
    "slug": "rummy",
@@ -1397,9 +2830,19 @@
    "path": "/games/rummy/",
    "entry": "index.html",
    "logo": "/games/rummy/logo.svg",
-   "screenshot": "/games/rummy/screenshot-1.png",
+   "screenshot": "/games/rummy/screenshot-1.webp",
    "metaFile": "rummy/metadata.json",
-   "tagline": "Build sets and runs until your whole hand fits together."
+   "tagline": "Build sets and runs until your whole hand fits together.",
+   "searchTerms": [
+    "rummy",
+    "cards",
+    "free game",
+    "online game",
+    "no download",
+    "indian rummy",
+    "13 cards rummy",
+    "card game"
+   ]
   },
   {
    "slug": "chess",
@@ -1408,9 +2851,19 @@
    "path": "/games/chess/",
    "entry": "index.html",
    "logo": "/games/chess/logo.svg",
-   "screenshot": "/games/chess/screenshot-1.png",
+   "screenshot": "/games/chess/screenshot-1.webp",
    "metaFile": "chess/metadata.json",
-   "tagline": "Castling, en passant, promotion and a computer that thinks ahead."
+   "tagline": "Castling, en passant, promotion and a computer that thinks ahead.",
+   "searchTerms": [
+    "chess",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "chess game",
+    "play chess",
+    "strategy game"
+   ]
   },
   {
    "slug": "shutthebox",
@@ -1419,9 +2872,19 @@
    "path": "/games/shutthebox/",
    "entry": "index.html",
    "logo": "/games/shutthebox/logo.svg",
-   "screenshot": "/games/shutthebox/screenshot-1.png",
+   "screenshot": "/games/shutthebox/screenshot-1.webp",
    "metaFile": "shutthebox/metadata.json",
-   "tagline": "Two dice, nine tiles, and a lower score to beat."
+   "tagline": "Two dice, nine tiles, and a lower score to beat.",
+   "searchTerms": [
+    "shut the box",
+    "dice",
+    "free game",
+    "online game",
+    "no download",
+    "box dice",
+    "tile dice",
+    "dice game"
+   ]
   },
   {
    "slug": "knifethrow",
@@ -1430,9 +2893,19 @@
    "path": "/games/knifethrow/",
    "entry": "index.html",
    "logo": "/games/knifethrow/logo.svg",
-   "screenshot": "/games/knifethrow/screenshot-1.png",
+   "screenshot": "/games/knifethrow/screenshot-1.webp",
    "metaFile": "knifethrow/metadata.json",
-   "tagline": "Tap at the right moment and keep the blades apart."
+   "tagline": "Tap at the right moment and keep the blades apart.",
+   "searchTerms": [
+    "knife throw",
+    "timing",
+    "free game",
+    "online game",
+    "no download",
+    "knife game",
+    "throw knife",
+    "timing game"
+   ]
   },
   {
    "slug": "mancala",
@@ -1441,9 +2914,19 @@
    "path": "/games/mancala/",
    "entry": "index.html",
    "logo": "/games/mancala/logo.svg",
-   "screenshot": "/games/mancala/screenshot-1.png",
+   "screenshot": "/games/mancala/screenshot-1.webp",
    "metaFile": "mancala/metadata.json",
-   "tagline": "Drop a stone in every pit and keep the last one for yourself."
+   "tagline": "Drop a stone in every pit and keep the last one for yourself.",
+   "searchTerms": [
+    "mancala",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "oware",
+    "pit and stones",
+    "strategy game"
+   ]
   },
   {
    "slug": "ninemensmorris",
@@ -1452,9 +2935,18 @@
    "path": "/games/ninemensmorris/",
    "entry": "index.html",
    "logo": "/games/ninemensmorris/logo.svg",
-   "screenshot": "/games/ninemensmorris/screenshot-1.png",
+   "screenshot": "/games/ninemensmorris/screenshot-1.webp",
    "metaFile": "ninemensmorris/metadata.json",
-   "tagline": "Place, slide and mill your way to three in a row."
+   "tagline": "Place, slide and mill your way to three in a row.",
+   "searchTerms": [
+    "nine men's morris",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "strategy game",
+    "board game"
+   ]
   },
   {
    "slug": "cryptogram",
@@ -1463,9 +2955,19 @@
    "path": "/games/cryptogram/",
    "entry": "index.html",
    "logo": "/games/cryptogram/logo.svg",
-   "screenshot": "/games/cryptogram/screenshot-1.png",
+   "screenshot": "/games/cryptogram/screenshot-1.webp",
    "metaFile": "cryptogram/metadata.json",
-   "tagline": "Every letter stands for another. Work out which."
+   "tagline": "Every letter stands for another. Work out which.",
+   "searchTerms": [
+    "cryptogram",
+    "word",
+    "free game",
+    "online game",
+    "no download",
+    "cipher puzzle",
+    "letter substitution",
+    "word game"
+   ]
   },
   {
    "slug": "burgerrush",
@@ -1474,9 +2976,18 @@
    "path": "/games/burgerrush/",
    "entry": "index.html",
    "logo": "/games/burgerrush/logo.svg",
-   "screenshot": "/games/burgerrush/screenshot-1.png",
+   "screenshot": "/games/burgerrush/screenshot-1.webp",
    "metaFile": "burgerrush/metadata.json",
-   "tagline": "Read the ticket, stack the layers, serve it hot."
+   "tagline": "Read the ticket, stack the layers, serve it hot.",
+   "searchTerms": [
+    "burger rush",
+    "casual",
+    "free game",
+    "online game",
+    "no download",
+    "casual game",
+    "time pass game"
+   ]
   },
   {
    "slug": "lasermaze",
@@ -1485,9 +2996,18 @@
    "path": "/games/lasermaze/",
    "entry": "index.html",
    "logo": "/games/lasermaze/logo.svg",
-   "screenshot": "/games/lasermaze/screenshot-1.png",
+   "screenshot": "/games/lasermaze/screenshot-1.webp",
    "metaFile": "lasermaze/metadata.json",
-   "tagline": "Rotate mirrors until the beam reaches every target."
+   "tagline": "Rotate mirrors until the beam reaches every target.",
+   "searchTerms": [
+    "laser maze",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "puzzle game",
+    "brain puzzle"
+   ]
   },
   {
    "slug": "akari",
@@ -1496,9 +3016,19 @@
    "path": "/games/akari/",
    "entry": "index.html",
    "logo": "/games/akari/logo.svg",
-   "screenshot": "/games/akari/screenshot-1.png",
+   "screenshot": "/games/akari/screenshot-1.webp",
    "metaFile": "akari/metadata.json",
-   "tagline": "Place bulbs until every square is lit, with none facing another."
+   "tagline": "Place bulbs until every square is lit, with none facing another.",
+   "searchTerms": [
+    "light up",
+    "logic",
+    "free game",
+    "online game",
+    "no download",
+    "akari",
+    "bulb puzzle",
+    "logic puzzle"
+   ]
   },
   {
    "slug": "artillery",
@@ -1507,9 +3037,19 @@
    "path": "/games/artillery/",
    "entry": "index.html",
    "logo": "/games/artillery/logo.svg",
-   "screenshot": "/games/artillery/screenshot-1.png",
+   "screenshot": "/games/artillery/screenshot-1.webp",
    "metaFile": "artillery/metadata.json",
-   "tagline": "Set the angle and the power, then watch the shell fall."
+   "tagline": "Set the angle and the power, then watch the shell fall.",
+   "searchTerms": [
+    "artillery duel",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "artillery",
+    "tank game",
+    "angle shot"
+   ]
   },
   {
    "slug": "skislalom",
@@ -1518,9 +3058,19 @@
    "path": "/games/skislalom/",
    "entry": "index.html",
    "logo": "/games/skislalom/logo.svg",
-   "screenshot": "/games/skislalom/screenshot-1.png",
+   "screenshot": "/games/skislalom/screenshot-1.webp",
    "metaFile": "skislalom/metadata.json",
-   "tagline": "Steer between the flags and the hill keeps getting faster."
+   "tagline": "Steer between the flags and the hill keeps getting faster.",
+   "searchTerms": [
+    "ski slalom",
+    "sports",
+    "free game",
+    "online game",
+    "no download",
+    "ski",
+    "slalom",
+    "skiing game"
+   ]
   },
   {
    "slug": "pegsolitaire",
@@ -1529,9 +3079,19 @@
    "path": "/games/pegsolitaire/",
    "entry": "index.html",
    "logo": "/games/pegsolitaire/logo.svg",
-   "screenshot": "/games/pegsolitaire/screenshot-1.png",
+   "screenshot": "/games/pegsolitaire/screenshot-1.webp",
    "metaFile": "pegsolitaire/metadata.json",
-   "tagline": "Jump a peg over its neighbour, take it off the board, and try to finish with a single peg."
+   "tagline": "Jump a peg over its neighbour, take it off the board, and try to finish with a single peg.",
+   "searchTerms": [
+    "peg solitaire",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "solitaire pegs",
+    "marble solitaire",
+    "puzzle game"
+   ]
   },
   {
    "slug": "pig",
@@ -1540,9 +3100,19 @@
    "path": "/games/pig/",
    "entry": "index.html",
    "logo": "/games/pig/logo.svg",
-   "screenshot": "/games/pig/screenshot-1.png",
+   "screenshot": "/games/pig/screenshot-1.webp",
    "metaFile": "pig/metadata.json",
-   "tagline": "Two dice, one rule that bites: roll a single one and the whole turn total is gone."
+   "tagline": "Two dice, one rule that bites: roll a single one and the whole turn total is gone.",
+   "searchTerms": [
+    "pig",
+    "dice",
+    "free game",
+    "online game",
+    "no download",
+    "pig dice",
+    "dice gamble",
+    "dice game"
+   ]
   },
   {
    "slug": "floodit",
@@ -1551,9 +3121,19 @@
    "path": "/games/floodit/",
    "entry": "index.html",
    "logo": "/games/floodit/logo.svg",
-   "screenshot": "/games/floodit/screenshot-1.png",
+   "screenshot": "/games/floodit/screenshot-1.webp",
    "metaFile": "floodit/metadata.json",
-   "tagline": "Your corner spreads with every colour you pick. Cover the whole board before the moves run out."
+   "tagline": "Your corner spreads with every colour you pick. Cover the whole board before the moves run out.",
+   "searchTerms": [
+    "flood fill",
+    "puzzle",
+    "free game",
+    "online game",
+    "no download",
+    "flood it",
+    "puzzle game",
+    "brain puzzle"
+   ]
   },
   {
    "slug": "numbrix",
@@ -1562,9 +3142,19 @@
    "path": "/games/numbrix/",
    "entry": "index.html",
    "logo": "/games/numbrix/logo.svg",
-   "screenshot": "/games/numbrix/screenshot-1.png",
+   "screenshot": "/games/numbrix/screenshot-1.webp",
    "metaFile": "numbrix/metadata.json",
-   "tagline": "Fill the grid from 1 to 49 so every number sits next to the one after it."
+   "tagline": "Fill the grid from 1 to 49 so every number sits next to the one after it.",
+   "searchTerms": [
+    "numbrix",
+    "logic",
+    "free game",
+    "online game",
+    "no download",
+    "number path",
+    "logic puzzle",
+    "brain teaser"
+   ]
   },
   {
    "slug": "quoridor",
@@ -1573,9 +3163,18 @@
    "path": "/games/quoridor/",
    "entry": "index.html",
    "logo": "/games/quoridor/logo.svg",
-   "screenshot": "/games/quoridor/screenshot-1.png",
+   "screenshot": "/games/quoridor/screenshot-1.webp",
    "metaFile": "quoridor/metadata.json",
-   "tagline": "Get your pawn to the far row. Ten walls each, and a wall can never shut a player out completely."
+   "tagline": "Get your pawn to the far row. Ten walls each, and a wall can never shut a player out completely.",
+   "searchTerms": [
+    "quoridor",
+    "strategy",
+    "free game",
+    "online game",
+    "no download",
+    "strategy game",
+    "board game"
+   ]
   },
   {
    "slug": "hearts",
@@ -1584,9 +3183,18 @@
    "path": "/games/hearts/",
    "entry": "index.html",
    "logo": "/games/hearts/logo.svg",
-   "screenshot": "/games/hearts/screenshot-1.png",
+   "screenshot": "/games/hearts/screenshot-1.webp",
    "metaFile": "hearts/metadata.json",
-   "tagline": "Thirteen tricks, four players, and the queen of spades waiting to ruin somebody's hand."
+   "tagline": "Thirteen tricks, four players, and the queen of spades waiting to ruin somebody's hand.",
+   "searchTerms": [
+    "hearts",
+    "cards",
+    "free game",
+    "online game",
+    "no download",
+    "card game",
+    "cards online"
+   ]
   }
  ]
 }

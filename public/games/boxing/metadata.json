@@ -1,0 +1,52 @@
+{
+  "name": "Boxing",
+  "category": "Sports",
+  "title": "Boxing - Free Boxing Game Online, Punch, Block, Counter",
+  "h1": "Boxing - Punch, Block, Counter",
+  "tagline": "Read the wind up, block the punch, counter with your own.",
+  "metaDescription": "Play Boxing free online. Read the wind up, block in time, and counter punch to knock the computer down. Health bars, streaks and a best streak saved, three buttons and a phone. बॉक्सिंग गेम मुफ़्त खेलें।",
+  "keywords": [
+    "boxing game",
+    "boxing",
+    "punch game",
+    "fight game",
+    "free sports game",
+    "reaction game",
+    "बॉक्सिंग गेम",
+    "फाइट गेम"
+  ],
+  "related": [
+    "knifethrow",
+    "reactiontap",
+    "cpstest"
+  ],
+  "controls": {
+    "mobile": "Tap Punch to throw, hold Block to cover up.",
+    "desktop": "Click Punch or Block, or press A to punch and S to block.",
+    "keyboard": "A punches, S blocks, R starts a new fight."
+  },
+  "howToPlay": [
+    "You and the computer both start with a full health bar.",
+    "The computer winds up before every punch: its glove glows and pulls back.",
+    "Block while the punch lands and you take almost no damage.",
+    "Punch during the wind up and you counter for heavy damage.",
+    "First fighter to zero health loses the fight. Win fights in a row to build a streak."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "boxing.best"
+  },
+  "features": [
+    "wind up, block and counter timing",
+    "health bars for both fighters",
+    "win streak saved as a best",
+    "three big buttons",
+    "keyboard and touch"
+  ],
+  "slug": "boxing",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

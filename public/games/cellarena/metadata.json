@@ -1,0 +1,53 @@
+{
+  "name": "Cell Arena",
+  "category": "Arcade",
+  "title": "Cell Arena - Free Agar io Style Cell Eating Game Online",
+  "h1": "Cell Arena - Eat Smaller Cells, Avoid Bigger Ones",
+  "tagline": "Steer your cell, swallow anything smaller, run from anything bigger.",
+  "metaDescription": "Play Cell Arena free online, an agar io style cell game. Drag to steer your cell, eat the dots and smaller cells to grow, and stay away from the big ones. Size score and best saved, works on a phone with one finger. सेल गेम मुफ़्त खेलें।",
+  "keywords": [
+    "agar io",
+    "cell game",
+    "agar",
+    "eat cells",
+    "io game",
+    "grow cell",
+    "free arcade game",
+    "सेल गेम",
+    "एगर आईओ"
+  ],
+  "related": [
+    "slither",
+    "snake",
+    "bubblepop"
+  ],
+  "controls": {
+    "mobile": "Touch and drag anywhere: your cell moves toward your finger.",
+    "desktop": "Move the mouse; the cell follows the pointer.",
+    "keyboard": "Arrow keys or W A S D steer, R starts a new game."
+  },
+  "howToPlay": [
+    "Your cell follows your finger or pointer and never stops moving.",
+    "Small dots and smaller cells can be eaten: just run over them.",
+    "You can only eat a cell that is clearly smaller than you.",
+    "Bigger cells can eat you, and they will chase you.",
+    "Your size is your score, and it is saved when the run ends."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "cellarena.best"
+  },
+  "features": [
+    "six computer cells with their own hunting",
+    "eat dots and smaller cells to grow",
+    "bigger cells chase you",
+    "size score and best",
+    "one finger control"
+  ],
+  "slug": "cellarena",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

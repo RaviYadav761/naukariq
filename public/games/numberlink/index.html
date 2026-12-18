@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Number Link - Free Flow Style Connect the Pairs Puzzle</title>
+<meta name="description" content="Play Number Link free online, the flow style connect the pairs puzzle. Join every pair of dots with a path, never cross a path, and fill every square. Fresh 6x6 puzzle every round, tap to draw, works on a phone. नंबर लिंक पहेली मुफ़्त खेलें।" />
+<meta name="keywords" content="number link, numberlink, flow free, connect the dots puzzle, line puzzle, logic puzzle, free puzzle game, नंबर लिंक, लाइन पहेली" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/numberlink/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Number Link - Free Flow Style Connect the Pairs Puzzle" />
+<meta property="og:description" content="Play Number Link free online, the flow style connect the pairs puzzle. Join every pair of dots with a path, never cross a path, and fill every square. Fresh 6x6 puzzle every round, tap to draw, works on a phone. नंबर लिंक पहेली मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/numberlink/" />
+<meta property="og:image" content="https://naukriq.me/games/numberlink/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/numberlink/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .nl-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+  .nl-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%;max-width:360px}
+  .nl-cell{position:relative;aspect-ratio:1/1;border:0;border-radius:8px;background:#1a2338;color:#e9eefb;
+    font:inherit;font-size:15px;font-weight:800;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .nl-cell .dot{position:absolute;width:58%;height:58%;border-radius:50%;background:#93a1bd}
+  .nl-cell span{position:relative;z-index:2;color:#0b0f1a;font-size:13px}
+  .nl-cell.sel{box-shadow:inset 0 0 0 2px #ffffff}
+  .nl-msg{margin:0;min-height:20px;text-align:center;font-size:13px;color:#93a1bd}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Number Link",
+  "description": "Play Number Link free online, the flow style connect the pairs puzzle. Join every pair of dots with a path, never cross a path, and fill every square. Fresh 6x6 puzzle every round, tap to draw, works on a phone. नंबर लिंक पहेली मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/numberlink/",
+  "image": "https://naukriq.me/games/numberlink/logo.svg",
+  "genre": [
+    "Puzzle",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Number Link",
+      "item": "https://naukriq.me/games/numberlink/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/numberlink/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Number Link - Join Every Pair, Fill Every Square</h1>
+      <p class="tagline">Draw a path between each pair of dots and fill the whole grid.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Pairs</div><div class="v" id="pairs">0/0</div></div>
+        <div class="stat"><div class="k">Filled</div><div class="v" id="filled">0/0</div></div>
+        <div class="stat"><div class="k">Best</div><div class="v" id="best">-</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="nl-wrap">
+            <div class="nl-grid" id="grid" role="grid" aria-label="Number Link grid"></div>
+            <p class="nl-msg" id="msg">Tap a dot to start a path.</p>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">New puzzle</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Tap a dot, then tap the squares next to it to draw the path to its partner.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Number Link</h2>
+        <p>Number Link is the puzzle behind every flow game you have seen on a phone. The grid has pairs of dots, each pair numbered and coloured. Your job is to join each pair with a path of squares, and there is one extra rule that makes it a puzzle rather than a drawing exercise: every square on the grid has to be used.</p>
+        <p>Paths cannot cross and cannot share a square, so the grid is a fixed amount of space that has to be divided exactly. That is what makes the last few pairs hard: the obvious route for one pair closes off a corner that another pair needs.</p>
+        <ol>
+          <li>Tap a dot to start that pair.</li>
+          <li>Tap a square next to the end of the path to extend it.</li>
+          <li>Keep going until the path reaches the matching dot.</li>
+          <li>Tap a square that is already part of your path to undo back to that point.</li>
+          <li>Join every pair and fill every square to finish.</li>
+        </ol>
+
+        <h3>How to solve it</h3>
+        <ul>
+          <li><strong>Start with the corners.</strong> A corner square has only two neighbours, so a pair sitting near a corner has very few ways to leave it.</li>
+          <li><strong>Do the short pairs first.</strong> Two dots next to each other have one or two possible routes. Draw those and the rest of the grid gets clearer.</li>
+          <li><strong>Watch the gaps.</strong> If a square ends up surrounded by three paths, the last pair has to use it. Plan backwards from those squares.</li>
+          <li><strong>Do not be afraid to undo.</strong> A path drawn into a corner is a corner you cannot use again. Tapping your own path back is faster than starting the whole puzzle again.</li>
+          <li><strong>Every square counts.</strong> If the grid is not full at the end, the paths are right but the layout is wrong: some pair needs to take the long way round.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> tap a dot, then tap squares.</li>
+          <li><strong>Desktop:</strong> click the same way.</li>
+          <li><strong>Keys:</strong> R starts a new puzzle.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>The header shows how many pairs are joined and how much of the grid is filled. Your best time for a 6x6 puzzle is kept in this browser, and the game pauses itself when you switch tabs.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/pipeflow/"><img src="/games/pipeflow/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Pipe Flow</strong><span>Rotate the pipes and join the source to the tap.</span></span></a>
+          <a class="card-link" href="/games/watersort/"><img src="/games/watersort/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Water Sort</strong><span>Pour the colours until every tube is one colour.</span></span></a>
+          <a class="card-link" href="/games/floodit/"><img src="/games/floodit/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Flood Fill</strong><span>Your corner spreads with every colour you pick. Cover the whole board before the moves run out.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var N = 6;
+  var gridEl = document.getElementById('grid');
+  var msgEl = document.getElementById('msg');
+  var pairsEl = document.getElementById('pairs');
+  var filledEl = document.getElementById('filled');
+  var bestEl = document.getElementById('best');
+  var BEST = 'numberlink.best';
+  var COLORS = ['#6ee7ff', '#f6c453', '#e2566a', '#a78bfa', '#7dfba8', '#fb923c', '#93c5fd', '#f472b6'];
+
+  var pairs = [], paint = [], path = [], active = -1, done = false, started = 0, cells = [];
+
+  function rnd(n){ return Math.floor(Math.random() * n); }
+  function key(r, c){ return r + ',' + c; }
+
+  function nbrs(r, c){
+    var out = [];
+    if (r > 0) out.push([r - 1, c]);
+    if (r < N - 1) out.push([r + 1, c]);
+    if (c > 0) out.push([r, c - 1]);
+    if (c < N - 1) out.push([r, c + 1]);
+    return out;
+  }
+
+  function generate(){
+    for (var attempt = 0; attempt < 60; attempt++){
+      var paths = [];
+      for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) paths.push([[r, c]]);
+      var target = 7 + rnd(3);
+      var guard = 0;
+      while ((paths.length > target || paths.some(function(p){ return p.length < 2; })) && guard < 400){
+        guard++;
+        var cands = [];
+        for (var i = 0; i < paths.length; i++){
+          for (var j = i + 1; j < paths.length; j++){
+            var p1 = paths[i], p2 = paths[j];
+            var e1s = [p1[0], p1[p1.length - 1]];
+            var e2s = [p2[0], p2[p2.length - 1]];
+            for (var a = 0; a < 2; a++){
+              for (var b = 0; b < 2; b++){
+                var e1 = e1s[a], e2 = e2s[b];
+                if (Math.abs(e1[0] - e2[0]) + Math.abs(e1[1] - e2[1]) !== 1) continue;
+                cands.push({ i: i, j: j, a: a, b: b, size: p1.length + p2.length });
+              }
+            }
+          }
+        }
+        if (!cands.length) break;
+        cands.sort(function(x, y){ return x.size - y.size || Math.random() - 0.5; });
+        var pick = cands[0];
+        var pa = paths[pick.i], pb = paths[pick.j];
+        var left = pick.a === 0 ? pa.slice().reverse() : pa.slice();
+        var right = pick.b === 1 ? pb.slice().reverse() : pb.slice();
+        paths[pick.i] = left.concat(right);
+        paths.splice(pick.j, 1);
+      }
+      if (paths.some(function(p){ return p.length < 2; })) continue;
+      if (paths.length < 5 || paths.length > 10) continue;
+      return paths;
+    }
+    return null;
+  }
+
+  function newPuzzle(){
+    var paths = generate();
+    if (!paths) return false;
+    pairs = paths.map(function(p, i){
+      return { a: p[0], b: p[p.length - 1], color: COLORS[i % COLORS.length], solved: false };
+    });
+    paint = [];
+    for (var r = 0; r < N; r++){ paint.push([]); for (var c = 0; c < N; c++) paint[r].push(-1); }
+    path = pairs.map(function(){ return []; });
+    active = -1; done = false; started = 0;
+    paintAll();
+    updateHud();
+    return true;
+  }
+
+  function paintAll(){
+    gridEl.innerHTML = '';
+    cells = [];
+    for (var r = 0; r < N; r++){
+      for (var c = 0; c < N; c++){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'nl-cell';
+        b.dataset.r = String(r); b.dataset.c = String(c);
+        b.setAttribute('role', 'gridcell');
+        b.addEventListener('click', function(e){
+          var rr = parseInt(e.currentTarget.dataset.r, 10), cc = parseInt(e.currentTarget.dataset.c, 10);
+          tap(rr, cc);
+        });
+        gridEl.appendChild(b);
+        cells.push(b);
+      }
+    }
+    draw();
+  }
+
+  function pairAt(r, c){
+    for (var i = 0; i < pairs.length; i++){
+      var p = pairs[i];
+      if ((p.a[0] === r && p.a[1] === c) || (p.b[0] === r && p.b[1] === c)) return i;
+    }
+    return -1;
+  }
+
+  function draw(){
+    var filled = 0, solvedCount = 0;
+    for (var i = 0; i < cells.length; i++){
+      var el = cells[i];
+      var r = parseInt(el.dataset.r, 10), c = parseInt(el.dataset.c, 10);
+      var pi = pairAt(r, c);
+      var owner = paint[r][c];
+      el.innerHTML = '';
+      el.style.background = owner >= 0 ? pairs[owner].color : '#1a2338';
+      if (owner >= 0) filled++;
+      if (pi >= 0){
+        var dot = document.createElement('span');
+        dot.className = 'dot';
+        dot.style.background = pairs[pi].color;
+        el.appendChild(dot);
+        var lbl = document.createElement('span');
+        lbl.textContent = String(pi + 1);
+        el.appendChild(lbl);
+      }
+      el.classList.toggle('sel', active >= 0 && path[active].some(function(p){ return p[0] === r && p[1] === c; }));
+    }
+    pairs.forEach(function(p){ if (p.solved) solvedCount++; });
+    pairsEl.textContent = solvedCount + '/' + pairs.length;
+    filledEl.textContent = filled + '/' + (N * N);
+    return { filled: filled, solved: solvedCount };
+  }
+
+  function updateHud(){
+    var best = NQ.best(BEST);
+    bestEl.textContent = best ? NQ.fmt(best * 1000) : '-';
+  }
+
+  function tap(r, c){
+    if (done) return;
+    if (!started){ started = Date.now(); }
+    var pi = pairAt(r, c);
+    var owner = paint[r][c];
+
+    if (pi >= 0){
+      var p = pairs[pi];
+      var isA = p.a[0] === r && p.a[1] === c;
+      var other = isA ? p.b : p.a;
+      if (active === pi && path[pi].length > 1){
+        var last = path[pi][path[pi].length - 1];
+        if (last[0] === other[0] && last[1] === other[1]){ return; }
+      }
+      clearPair(pi);
+      active = pi;
+      path[pi] = [[r, c]];
+      paint[r][c] = pi;
+      p.solved = false;
+      draw();
+      msgEl.textContent = 'Pair ' + (pi + 1) + ' started. Tap a square next to it.';
+      return;
+    }
+
+    if (active < 0){ msgEl.textContent = 'Tap a numbered dot first.'; return; }
+
+    var cur = path[active];
+    var lastCell = cur[cur.length - 1];
+    var adjacent = Math.abs(lastCell[0] - r) + Math.abs(lastCell[1] - c) === 1;
+
+    var at = -1;
+    for (var i = 0; i < cur.length; i++) if (cur[i][0] === r && cur[i][1] === c) at = i;
+    if (at >= 0){
+      for (var k = cur.length - 1; k >= at; k--){ paint[cur[k][0]][cur[k][1]] = -1; }
+      path[active] = cur.slice(0, at + 1);
+      draw();
+      return;
+    }
+
+    if (!adjacent){ msgEl.textContent = 'That square is not next to the end of the path.'; return; }
+
+    if (owner >= 0 && owner !== active){
+      clearPair(owner);
+      pairs[owner].solved = false;
+    }
+
+    cur.push([r, c]);
+    paint[r][c] = active;
+
+    var p2 = pairs[active];
+    var endA = p2.a, endB = p2.b;
+    if ((r === endB[0] && c === endB[1]) || (r === endA[0] && c === endA[1])) p2.solved = true;
+    else p2.solved = false;
+
+    draw();
+    checkWin();
+  }
+
+  function clearPair(i){
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) if (paint[r][c] === i) paint[r][c] = -1;
+    path[i] = [];
+  }
+
+  function checkWin(){
+    var res = draw();
+    if (res.filled !== N * N) return;
+    if (res.solved !== pairs.length) return;
+    done = true;
+    var secs = started ? Math.floor((Date.now() - started) / 1000) : 0;
+    var best = NQ.best(BEST);
+    var record = !best || secs < best;
+    if (record) NQ.save(BEST, secs);
+    updateHud();
+    NQ.say('Solved in ' + NQ.fmt(secs * 1000));
+    NQ.show('Solved!', 'Every pair joined, every square used. ' + NQ.fmt(secs * 1000) + (record ? ' - a new best.' : '.'), 'New puzzle', start);
+  }
+
+  function start(){
+    NQ.hide();
+    if (!newPuzzle()){
+      NQ.show('One moment', 'Building a fresh grid.', 'Try again', start);
+      return;
+    }
+    msgEl.textContent = 'Tap a dot to start a path.';
+    updateHud();
+  }
+
+  document.addEventListener('keydown', function(e){ if (e.key === 'r' || e.key === 'R') start(); });
+  NQ.onRestart(start);
+  start();
+})();
+</script>
+</body>
+</html>
