@@ -47,6 +47,7 @@ const SOURCE_WHAT: Record<string, string> = {
 };
 
 export default function Home() {
+  const todayRows = ROWS.filter((r) => String(r.date) === String(TODAY));
   const top = ORDER.slice(0, 6);
   const board = ORDER.slice(0, 7);
   const week = ORDER.filter((r) => r.date >= WEEK_START).slice(0, 6);
@@ -108,6 +109,38 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <Nav active="/" />
       <main className={`${WRAP} pb-24 md:pb-16`}>
+        {/* ---------------- today ---------------- */}
+        <section className="mt-6 rounded-2xl border border-line bg-surf p-4 sm:p-5">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <p className="eyebrow">Today</p>
+            <p className="text-[13px] text-mut">
+              {todayRows.length
+                ? `${todayRows.length} new launch${todayRows.length === 1 ? '' : 'es'} today`
+                : 'No new launches yet today'}
+            </p>
+            <Link href="/latest/" className="link-u ml-auto text-[12px] text-mut hover:text-txt">
+              See the latest list
+            </Link>
+          </div>
+          {todayRows.length ? (
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {todayRows.map((r) => (
+                <li key={r.slug} className="min-w-0">
+                  <Link
+                    href={`/site/${r.slug}/`}
+                    className="inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-surf2 px-3 py-2 text-[12.5px] text-txt hover:border-line2"
+                  >
+                    <span className="rounded-full bg-accent px-1.5 py-[1px] text-[9.5px] font-semibold uppercase tracking-wide text-onink">
+                      New
+                    </span>
+                    <span className="truncate">{r.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+
         {/* ---------------- hero ---------------- */}
         <section className="relative grid grid-cols-1 items-start gap-10 overflow-x-clip pb-4 pt-8 lg:grid-cols-12 lg:gap-12 lg:pt-14">
           <div className="lg:col-span-7 lg:pt-2">
@@ -224,7 +257,7 @@ export default function Home() {
 
         {/* ---------------- ranking preview ---------------- */}
         <SectionTitle
-          note={`The first ten rows of the ranking, and the number behind each one. Change is the move in the platform's own count since the snapshot this page was built from on ${prettyDate(TODAY)} (IST), so most rows show a dash until the next refresh.`}
+          note={`The first ten rows, each with the score on the 0-100 scale and the platform's own raw count under it. Change is the move in that raw count since the snapshot this page was built from on ${prettyDate(TODAY)} (IST), so most rows show a dash until the next refresh. No traffic estimates anywhere on this site.`}
         >
           The top ten, and the number behind each
         </SectionTitle>
@@ -359,7 +392,10 @@ export default function Home() {
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.4fr_1fr]">
           <div className="border-t border-line pt-5">
             <div className="space-y-2.5">
-              {ORDER.filter((r) => r.category === 'ai').slice(0, 5).map((r) => (
+              {ORDER.filter((r) => r.category === 'ai')
+                .sort((a, b) => (a.date === b.date ? a.trank - b.trank : a.date < b.date ? 1 : -1))
+                .slice(0, 5)
+                .map((r) => (
                 <div key={r.slug} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-line pb-2.5 last:border-b-0 last:pb-0">
                   <Link href={`/site/${r.slug}/`} className="text-[13px] font-semibold text-txt hover:text-accent">{r.name}</Link>
                   <span className="text-[11px] text-dim">{prettyDate(r.date)} · {metricLabel(r)}</span>

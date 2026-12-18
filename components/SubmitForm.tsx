@@ -22,6 +22,7 @@ export default function SubmitForm({ recipient }: { recipient: string }) {
   const [ready, setReady] = useState(false);
   const [draft, setDraft] = useState<{ body: string; href: string } | null>(null);
   const [copyStatus, setCopyStatus] = useState('');
+  const [taglineLength, setTaglineLength] = useState(0);
   const draftText = useRef<HTMLTextAreaElement>(null);
   const mailto = `mailto:${recipient}?subject=${encodeURIComponent(subject)}`;
 
@@ -68,16 +69,16 @@ export default function SubmitForm({ recipient }: { recipient: string }) {
         <fieldset disabled={!ready} className="min-w-0 space-y-3">
           <div>
             <label htmlFor="name" className="text-[12.5px] font-semibold text-txt">Launch name *</label>
-            <input id="name" name="name" required pattern={'.*\\S.*'} maxLength={90} className={field} placeholder="Haraka" />
+            <input id="name" name="name" required pattern={'.*\\S.*'} maxLength={90} className={field} placeholder="e.g. Haraka" />
           </div>
           <div>
             <label htmlFor="url" className="text-[12.5px] font-semibold text-txt">Website URL *</label>
-            <input id="url" name="url" required type="url" maxLength={300} className={field} placeholder="https://example.com" />
+            <input id="url" name="url" required type="url" maxLength={300} className={field} placeholder="e.g. https://example.com" />
           </div>
           <div>
             <label htmlFor="tagline" className="text-[12.5px] font-semibold text-txt">One line about it *</label>
-            <input id="tagline" name="tagline" required pattern={'.*\\S.*'} maxLength={80} className={field} placeholder="e.g. A mail server in TypeScript" />
-            <p className="mt-1 text-[11px] text-dim">80 characters. What it is, not what it will change the world into.</p>
+            <input id="tagline" name="tagline" required pattern={'.*\\S.*'} maxLength={80} className={field} placeholder="e.g. A mail server in TypeScript" onChange={(e) => setTaglineLength(e.target.value.length)} />
+            <p className="mt-1 text-[11px] text-dim">Up to 80 characters. Say what it is, not what it will change the world into. <span className="num">{taglineLength}/80</span></p>
           </div>
           <div>
             <label htmlFor="category" className="text-[12.5px] font-semibold text-txt">Category *</label>
@@ -95,7 +96,7 @@ export default function SubmitForm({ recipient }: { recipient: string }) {
           </div>
           <div>
             <label htmlFor="thread" className="text-[12.5px] font-semibold text-txt">Where it launched</label>
-            <input id="thread" name="thread" type="url" maxLength={300} className={field} placeholder="https://news.ycombinator.com/item?id=..." />
+            <input id="thread" name="thread" type="url" maxLength={300} className={field} placeholder="e.g. https://news.ycombinator.com/item?id=..." />
             <p className="mt-1 text-[11px] text-dim">Optional. A Show HN, Launch HN, Lobsters or Product Hunt link helps us place it.</p>
           </div>
 

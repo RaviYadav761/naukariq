@@ -27,7 +27,7 @@ export default function SourceFilter({ children, counts }: { children: React.Rea
 
   return (
     <div>
-      <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Filter by the platform that announced the launch">
+      <div className="-mx-1 mt-4 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible" role="group" aria-label="Filter by the platform that announced the launch">
         <button type="button" onClick={() => pick('all')} aria-pressed={active === 'all'} className={chipClass(active === 'all')}>
           All sources
         </button>

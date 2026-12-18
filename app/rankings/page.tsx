@@ -134,8 +134,8 @@ export default function RankingsPage() {
       <SectionTitle
         note={
           hasChange
-            ? `Every launch in traction order. Change is the move in the platform's own count since the ${SNAPSHOT_TAKEN_AT ? prettyDate(SNAPSHOT_TAKEN_AT) : 'first'} snapshot; a dash means no change recorded yet.`
-            : `Every launch in traction order. No launch's platform count has moved since the ${SNAPSHOT_TAKEN_AT ? prettyDate(SNAPSHOT_TAKEN_AT) : 'first'} snapshot, so there is no change column to show.`
+            ? `Every launch in traction order. Change is the move in the platform's own count since the previous snapshot; a dash means no change recorded yet.`
+            : `Every launch in traction order. No launch's platform count has moved since the previous snapshot, so there is no change column to show.`
         }
       >
         The full ranking
@@ -241,8 +241,8 @@ export default function RankingsPage() {
         not to the launch, and a launch hosted on someone else&apos;s platform has no rank of its own.{' '}
         {hasChange ? (
           <>
-            <b className="font-semibold text-txt">Change</b> compares today&apos;s platform count with the snapshot taken on{' '}
-            {SNAPSHOT_TAKEN_AT ? prettyDate(SNAPSHOT_TAKEN_AT) : 'the first build'}.
+            <b className="font-semibold text-txt">Change</b> compares today&apos;s platform count with the previous snapshot
+            {SNAPSHOT_TAKEN_AT ? `, taken on ${prettyDate(SNAPSHOT_TAKEN_AT)}` : ''}.
           </>
         ) : null}
       </Note>

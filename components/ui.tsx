@@ -629,10 +629,10 @@ export function ApiCatNav({ active = '' }: { active?: string }) {
 
 export function Crumbs({ items }: { items: [string, string][] }) {
   return (
-    <p className="mb-5 text-[11.5px] text-dim">
+    <p className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-dim">
       {items.map(([href, label], i) => (
-        <span key={`${href}-${label}`}>
-          {i > 0 && ' / '}
+        <span key={`${href}-${label}`} className="inline-flex items-center gap-2">
+          {i > 0 && <span aria-hidden className="text-line2">/</span>}
           {i === items.length - 1 || href === '' ? label : (
             <Link href={href} className="text-mut hover:text-txt">{label}</Link>
           )}

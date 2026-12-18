@@ -44,7 +44,7 @@ export default function SearchClient({ rows, cats }: { rows: SearchRow[]; cats: 
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search launches, for example: video, ai, 2026-12"
+        placeholder="Search launches"
         aria-label="Search launches"
         autoComplete="off"
         className="field mt-5 h-11 w-full"

@@ -27,6 +27,7 @@ export default function ThemeToggle({ className = '' }: { className?: string }) 
       type="button"
       onClick={toggle}
       aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-pressed={dark}
       title={dark ? 'Light mode' : 'Dark mode'}
       className={`relative grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surf text-txt transition-colors after:absolute after:-inset-1 after:content-[""] hover:bg-chip ${className}`}
     >
