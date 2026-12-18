@@ -1,4 +1,4 @@
-/* Project Eternity v0.34.0 build hafta */
+/* Project Eternity v0.35.0 build apne-faisle */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -3761,6 +3761,8 @@ window.PE = window.PE || {};
       if (PE.Bahar) PE.Bahar.onNewDay(this.clock.day, this);
       // Din 34: hafte ka hisaab aur naya hafta
       if (PE.Hafta) PE.Hafta.onNewDay(this.clock.day, this);
+      // Din 35: log khud kuch karne ki soch rakhte hain
+      if (PE.Man) PE.Man.onNewDay(this.clock.day, this);
       // Din 31: pichhle 24 ghante ka akhbaar banao (mazduri ke digest ke baad, taaki number taaze hon)
       if (PE.Akhbar) {
         var iss31 = PE.Akhbar.build(this.clock.totalMinutes - 1440, this.clock.totalMinutes, this);
@@ -8397,6 +8399,156 @@ window.PE = window.PE || {};
   PE.Hafta = Hafta;
 })(window.PE);
 
+/* ===== man.js ===== */
+/* Project Eternity - man.js
+ * Din 35: LOG APNE FAISLE LEIN. Har din 1-2 log khud kuch karne ki soch rakhte hain -
+ * dukaan band karna, kisi se jhagda, ya bazaar se khareedari. Subah khabar aati hai,
+ * din ke aakhir me wo karte hain. Player beech me baat karke mana sakta hai (rishta 35+).
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+  var U = PE.util;
+
+  var KINDS = {
+    band: { id: 'band', label: 'dukaan band karne ki soch rakhte hain' },
+    jhagda: { id: 'jhagda', label: 'kisi se jhagda karne ki soch rakhte hain' },
+    khareed: { id: 'khareed', label: 'bazaar se kuch khareedne ki soch rakhte hain' }
+  };
+
+  var Man = {
+    PER_DAY: 2,
+    TALK_MIN_REL: 35,
+
+    state: { pending: [], history: [], applied: [] },
+
+    reset: function () { this.state = { pending: [], history: [], applied: [] }; return this; },
+
+    serialize: function () { return { pending: this.state.pending, history: this.state.history.slice(-8), applied: this.state.applied.slice(-8) }; },
+
+    apply: function (data) {
+      this.reset();
+      if (!data) return;
+      if (data.pending && data.pending.length) this.state.pending = data.pending;
+      if (data.history && data.history.length) this.state.history = data.history.slice(-8);
+      if (data.applied && data.applied.length) this.state.applied = data.applied.slice(-8);
+    },
+
+    hash: function (s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; },
+
+    // is aadmi ka man: kya chahta hai (seed se tay)
+    want: function (agent) {
+      var h = this.hash('man' + agent.id + (PE.Sim ? PE.Sim.seed : 1)) % 3;
+      return h === 0 ? 'aaram' : (h === 1 ? 'saaman' : 'rishta');
+    },
+
+    shopOf: function (agentId) {
+      if (!PE.Econ || !PE.Econ.shops) return null;
+      for (var i = 0; i < PE.Econ.shops.length; i++) if (PE.Econ.shops[i].owner === agentId) return PE.Econ.shops[i];
+      return null;
+    },
+
+    // roz subah: 1-2 log faisla karte hain (seed + din se tay)
+    onNewDay: function (day, sim) {
+      sim = sim || PE.Sim;
+      var self = this;
+      // kal ke pending faisle lagao
+      var applied = this.applyPending(day, sim);
+      this.state.pending = [];
+      var agents = (sim.agents || []).filter(function (a) { return !(PE.Events && PE.Events.isSick && PE.Events.isSick(a)); });
+      if (!agents.length) return applied;
+      var n = 1 + (this.hash('n' + day + (sim.seed || 1)) % this.PER_DAY);
+      var used = {};
+      for (var i = 0; i < n; i++) {
+        var idx = this.hash('p' + day + i + (sim.seed || 1)) % agents.length;
+        var a = agents[idx];
+        if (!a || used[a.id]) continue;
+        used[a.id] = true;
+        var shop = this.shopOf(a.id);
+        var kind;
+        if (shop && !(shop.closedUntil && shop.closedUntil > day)) kind = 'band';
+        else kind = (this.hash('k' + a.id + day) % 3 === 0) ? 'jhagda' : 'khareed';   // jhagda kam, khareedari zyada
+        var other = null;
+        if (kind === 'jhagda') {
+          var oIdx = this.hash('o' + day + a.id) % agents.length;
+          other = agents[oIdx] && agents[oIdx].id !== a.id ? agents[oIdx] : null;
+        }
+        var p = { day: day, agentId: a.id, short: a.short, kind: kind, otherId: other ? other.id : null,
+          otherShort: other ? other.short : null, cancelled: false, why: null };
+        this.state.pending.push(p);
+        // announcement ka toast neeche ek hi baar jata hai - khabar me sirf laga hua faisla jata hai
+      }
+      if (PE.UI && PE.UI.toast && this.state.pending.length) {
+        PE.UI.toast(this.state.pending[0].short + ' ' + KINDS[this.state.pending[0].kind].label + ' - baat karke mana sakte ho', 4600);
+      }
+      return applied;
+    },
+
+    // pending faisle lagao (din ke aakhir me / agle din subah)
+    applyPending: function (day, sim) {
+      var self = this;
+      sim = sim || PE.Sim;
+      var done = [];
+      this.state.pending.forEach(function (p) {
+        if (p.cancelled) { self.state.history.push({ day: p.day, agentId: p.agentId, kind: p.kind, cancelled: true, why: p.why }); return; }
+        var a = null;
+        (sim.agents || []).forEach(function (x) { if (x.id === p.agentId) a = x; });
+        if (!a) return;
+        if (p.kind === 'band') {
+          var shop = self.shopOf(a.id);
+          if (shop) {
+            shop.closedUntil = day + 2;
+            if (sim.pushEvent) sim.pushEvent({ kind: 'khabar', text: a.short + ' ne apni dukaan band kar di - ' + shop.label + ' (Din ' + (day + 2) + ' tak)', icon: 'khabar' });
+          }
+        } else if (p.kind === 'jhagda') {
+          var o = null;
+          (sim.agents || []).forEach(function (x) { if (x.id === p.otherId) o = x; });
+          if (o) {
+            if (a.relShift) a.relShift(o.id, -12);
+            if (o.relShift) o.relShift(a.id, -12);
+            if (a.moodShift) a.moodShift(-6, 'Jhagda hua');
+            if (o.moodShift) o.moodShift(-6, 'Jhagda hua');
+            if (a.remember) a.remember(o.short + ' se jhagda hua', 'event', -3, 3, sim.clock);
+            if (sim.pushEvent) sim.pushEvent({ kind: 'khabar', text: a.short + ' aur ' + o.short + ' me jhagda hua', icon: 'khabar' });
+          }
+        } else if (p.kind === 'khareed') {
+          var amt = 15 + (self.hash(a.id + day) % 20);
+          if (PE.Econ && PE.Econ.agentSpend) {
+            var okSpend = PE.Econ.agentSpend(a, amt, 'Bazaar se khareedari');
+            if (sim.pushEvent) sim.pushEvent({ kind: 'khabar', text: a.short + ' ne bazaar me ₹' + amt + (okSpend ? ' kharch kiye' : ' kharch nahi kar paye - paise kam the'), icon: 'khabar' });
+          }
+        }
+        self.state.applied.push({ day: day, agentId: p.agentId, short: p.short, kind: p.kind });
+        if (self.state.applied.length > 8) self.state.applied.shift();
+        done.push(p);
+      });
+      return done;
+    },
+
+    pendingFor: function (agentId) {
+      for (var i = 0; i < this.state.pending.length; i++) if (this.state.pending[i].agentId === agentId && !this.state.pending[i].cancelled) return this.state.pending[i];
+      return null;
+    },
+
+    // player ne baat karke mana liya
+    cancel: function (agentId, why, sim) {
+      var p = this.pendingFor(agentId);
+      if (!p) return null;
+      p.cancelled = true;
+      p.why = why || 'baat se mana liya';
+      if ((sim || PE.Sim).pushEvent) (sim || PE.Sim).pushEvent({ kind: 'khabar', text: p.short + ' ne apna faisla badal diya - ' + p.why, icon: 'khabar' });
+      return p;
+    },
+
+    line: function () {
+      if (!this.state.pending.length) return 'Aaj koi khaas faisla nahi le raha.';
+      return this.state.pending.map(function (p) { return p.short + ': ' + KINDS[p.kind].label; }).join(' · ');
+    }
+  };
+
+  PE.Man = Man;
+})(window.PE);
+
 /* ===== save.js ===== */
 /* Project Eternity - save.js
  * Serialise / restore the whole world, autosave, JSON export & import.
@@ -8407,7 +8559,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.34.0';
+  var VERSION = '0.35.0';
 
   var Save = {
     KEY: 'slot1',
@@ -8458,6 +8610,7 @@ window.PE = window.PE || {};
         yaad: (PE.Yaad ? PE.Yaad.serialize() : null),
         bahar: (PE.Bahar ? PE.Bahar.serialize() : null),
         hafta: (PE.Hafta ? PE.Hafta.serialize() : null),
+        man: (PE.Man ? PE.Man.serialize() : null),
         gone: (PE.Sim.gone || {}),
         events: (PE.Events ? JSON.parse(JSON.stringify(PE.Events.state)) : null),
         agents: sim.agents.map(function (a) {
@@ -8649,6 +8802,8 @@ window.PE = window.PE || {};
       if (PE.Bahar) PE.Bahar.apply(data.bahar || null);
       // Din 34: hafta aur zaroorat - purane save me nahi hota to khaali (pehle din naya hafta banega)
       if (PE.Hafta) PE.Hafta.apply(data.hafta || null);
+      // Din 35: logon ke apne faisle - purane save me nahi hota to khaali
+      if (PE.Man) PE.Man.apply(data.man || null);
       PE.Sim.gone = (data.gone && typeof data.gone === 'object') ? data.gone : {};
       // jo chala gaya wo boot par bane agents me se hat jaye
       Object.keys(PE.Sim.gone).forEach(function (gid) {
@@ -9243,6 +9398,14 @@ window.PE = window.PE || {};
 
       // greeting / recognition line
       var ctx = g.dialogueCtx(agent);
+      // Din 35: agar ye aadmi aaj kuch karne ki soch raha hai aur rishta theek hai to mana lo
+      if (PE.Man) {
+        var pend = PE.Man.pendingFor(agent.id);
+        if (pend && (agent.rel.player || 0) >= PE.Man.TALK_MIN_REL) {
+          PE.Man.cancel(agent.id, 'baat se mana liya', PE.Sim);
+          if (this.toast) this.toast(agent.short + ' ne apna faisla badal diya - tumne samjhaya', 4200);
+        }
+      }
       var greet = PE.Dialogue.respond(agent, 'namaste', ctx);
       // Din 32: purani yaad pehle - "pichhle hafte tune meri madad ki thi..."
       var yaadLine = PE.Yaad ? PE.Yaad.greetLine(agent, PE.Sim.clock.day) : null;
@@ -9511,6 +9674,7 @@ window.PE = window.PE || {};
           ['Kasba ka akhbaar (kal kya hua)', function () { self.openPanel('akhbar'); }],
           ['Bahari aadmi (bahar se aaya)', function () { self.openPanel('bahar'); }],
           ['Is hafte ki zaroorat', function () { self.openPanel('hafta'); }],
+          ['Logon ke apne faisle', function () { self.openPanel('man'); }],
           ['Paisa aur saaman', function () { self.openPanel('money'); }],
           ['Save / Export / Import', function () { self.openPanel('save'); }],
           ['Settings', function () { self.openPanel('settings'); }],
@@ -10066,6 +10230,31 @@ window.PE = window.PE || {};
         body.appendChild(el('p', 'muted', 'Din aage badhao (upar 1x / 3x / 10x) - fasal din se hi badhti hai. ' +
           'Tez waqt muft nahi: har din dukaan ka kiraya ₹15 chalta hai, kasbe ke daam aur logon ki baat badalti hai, ' +
           'aur bimar ho to din yun hi nikal jate hain.'));
+      }
+
+      if (which === 'man') {
+        // Din 35: aaj kaun kya karne ki soch raha hai
+        title.textContent = 'Logon ke apne faisle';
+        var M35 = PE.Man;
+        var pc = el('div', 'card');
+        var pend = (M35 && M35.state.pending) || [];
+        pc.innerHTML = '<div class="brand" style="font-size:10px">AAJ KE FAISLE</div>' +
+          (pend.length ? pend.map(function (p) {
+            return '<div class="logrow"><span class="grow">' + U.esc(p.short) + ' - ' + U.esc(p.kind === 'band' ? 'dukaan band karna' : (p.kind === 'jhagda' ? ('jhagda (' + (p.otherShort || '?') + ' se)') : 'bazaar se khareedari')) +
+              (p.cancelled ? ' <b style="color:#58c8a0">· mana liya</b>' : '') + '</span></div>';
+          }).join('') : '<div class="muted">Aaj koi khaas faisla nahi.</div>') +
+          '<div class="muted" style="font-size:11px;margin-top:6px">Baat karke (rishta ' + (M35 ? M35.TALK_MIN_REL : 35) + '+) unhe mana sakte ho.</div>';
+        body.appendChild(pc);
+        var hist = (M35 && M35.state.applied) || [];
+        if (hist.length) {
+          var hc2 = el('div', 'card');
+          hc2.style.marginTop = '8px';
+          hc2.innerHTML = '<div class="muted" style="font-size:10px">PICHHLE FAISLE</div>' +
+            hist.slice(-5).reverse().map(function (h) {
+              return '<div class="logrow"><span class="t">D' + h.day + '</span><span class="grow">' + U.esc(h.short) + ' - ' + U.esc(h.kind) + '</span></div>';
+            }).join('');
+          body.appendChild(hc2);
+        }
       }
 
       if (which === 'hafta') {
@@ -10893,6 +11082,8 @@ window.PE = window.PE || {};
       PE.Sim.pushEvent({ kind: 'player', text: this.player.name + ' kasbe me aaya', icon: 'walk' });
       this.sessionActive = true;
       if (PE.Akhbar) PE.Akhbar.markSeen(PE.Sim);   // Din 31: naya khel = akhbaar ka naya hisaab
+      if (PE.Hafta && !PE.Hafta.state.goal) PE.Hafta.startWeek(PE.Sim.clock.day, PE.Sim);   // Din 34: pehle din hi hafta
+      if (PE.UI && PE.UI.updateWeek) PE.UI.updateWeek();
       PE.Save.saveNow(this, true);
     },
 
@@ -10925,6 +11116,8 @@ window.PE = window.PE || {};
         }, 400);
       }
       if (PE.Akhbar && elapsed <= 45000) PE.Akhbar.markSeen(PE.Sim);   // thodi der pehle hi dekha tha
+      if (PE.Hafta && !PE.Hafta.state.goal) PE.Hafta.startWeek(PE.Sim.clock.day, PE.Sim);   // Din 34: hafta turant
+      if (PE.UI && PE.UI.updateWeek) PE.UI.updateWeek();
       PE.UI.toast('Wapas aa gaye, ' + this.player.name + '.', 3000);
       PE.Save.saveNow(this, true);
     },
@@ -12865,6 +13058,46 @@ window.PE = window.PE || {};
       if (standSnap34) PE.Standing.state = standSnap34;
       PE.Sim.agents.forEach(function (a, i) { if (typeof relSnap34[i] === 'number') a.rel.player = relSnap34[i]; if (typeof moodSnap34[i] === 'number') a.mood = moodSnap34[i]; });
       this.player.money = moneySnap34;
+
+      // Din 35: LOG APNE FAISLE LEIN
+      var M35 = PE.Man;
+      var mSnap = M35 ? JSON.parse(JSON.stringify(M35.state)) : null;
+      var moneySnap35 = this.player.money;
+      var relSnap35 = PE.Sim.agents.map(function (a) { return { player: a.rel.player || 0, mood: a.mood }; });
+      var closedSnap35 = PE.Econ.shops.map(function (sh) { return sh.closedUntil || 0; });
+      check('man module hai', !!M35);
+      M35.reset();
+      var d35 = PE.Sim.clock.day;
+      M35.onNewDay(d35, PE.Sim);
+      check('roz 1-2 log faisla karte hain', M35.state.pending.length >= 1 && M35.state.pending.length <= 2, M35.state.pending.length);
+      var first35 = M35.state.pending[0];
+      M35.reset(); M35.onNewDay(d35, PE.Sim);
+      check('faisla seed se tay hota hai (reload par same)', M35.state.pending[0].agentId === first35.agentId && M35.state.pending[0].kind === first35.kind,
+        M35.state.pending[0].kind + ' / ' + first35.kind);
+      // lagao: kind ke hisaab se asar
+      var p35 = M35.state.pending[0];
+      var before35 = { closed: PE.Econ.shops.map(function (sh) { return sh.closedUntil || 0; }), rel: PE.Sim.agents.map(function (a) { return a.rel.player || 0; }) };
+      M35.applyPending(d35 + 1, PE.Sim);
+      var applied35 = M35.state.applied.length > 0;
+      check('faisla sach me lagta hai', applied35, p35.kind);
+      if (p35.kind === 'band') {
+        var shop35 = M35.shopOf(p35.agentId);
+        check('dukaan band karne par sach me band hoti hai', !!shop35 && shop35.closedUntil > d35, shop35 && shop35.closedUntil);
+      } else check('dukaan band wala case chhoot gaya (aaj koi owner nahi)', true, p35.kind);
+      // mana lo
+      M35.reset(); M35.onNewDay(d35, PE.Sim);
+      var p35b = M35.state.pending[0];
+      M35.cancel(p35b.agentId, 'test', PE.Sim);
+      M35.applyPending(d35 + 1, PE.Sim);
+      check('mana karne par faisla nahi lagta', M35.state.applied.length === 0 && M35.state.history.some(function (h) { return h.cancelled; }));
+      var ser35 = PE.Save.serialize(this);
+      check('save me logon ke faisle jate hain', !!ser35.man && typeof ser35.man.pending === 'object');
+      M35.apply(null);
+      check('purane save par faisle khaali', M35.state.pending.length === 0 && M35.state.history.length === 0);
+      if (mSnap) M35.state = mSnap;
+      PE.Econ.shops.forEach(function (sh, i) { sh.closedUntil = closedSnap35[i]; });
+      PE.Sim.agents.forEach(function (a, i) { if (relSnap35[i]) { a.rel.player = relSnap35[i].player; a.mood = relSnap35[i].mood; } });
+      this.player.money = moneySnap35;
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));
