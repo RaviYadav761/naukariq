@@ -1,4 +1,4 @@
-/* Project Eternity v0.31.0 build akhbaar */
+/* Project Eternity v0.32.0 build yaad */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -3755,6 +3755,8 @@ window.PE = window.PE || {};
       if (PE.Bima) PE.Bima.tick(this.clock.day);
       // Din 29: mazduri baanto aur kal ka hisaab banao
       if (PE.Wage) PE.Wage.onNewDay(this.clock.day, this);
+      // Din 32: purani madad ka badla lena baaki hai?
+      if (PE.Yaad) PE.Yaad.onNewDay(this.clock.day, this);
       // Din 31: pichhle 24 ghante ka akhbaar banao (mazduri ke digest ke baad, taaki number taaze hon)
       if (PE.Akhbar) {
         var iss31 = PE.Akhbar.build(this.clock.totalMinutes - 1440, this.clock.totalMinutes, this);
@@ -4175,7 +4177,13 @@ window.PE = window.PE || {};
       else if (!bhav.honest && known) bhavMul = 0.92;          // sach pata hai - bhav gir gaya
       // Din 18: jo dukandaar ne tumhare baare me suna, wo bhav me dikhta hai
       var hb = this.heardMul(shop.owner);
-      var price = Math.round(item.price * mul * bhavMul * hb.mul);
+      // Din 32: dukandaar ka purana yaad - jhagda mehnga, badla diya hua sasta
+      var yaadMul = 1;
+      if (PE.Yaad) {
+        var ownerA = this.ownerOf(shop.owner);
+        yaadMul = PE.Yaad.priceMul(ownerA || { id: shop.owner }, PE.Sim.clock.day);
+      }
+      var price = Math.round(item.price * mul * bhavMul * hb.mul * yaadMul);
       var debt = 0;
       var curDebt = Math.round(g.player.debt || 0);
       var talk = PE.Standing ? PE.Standing.shopLine(shop, { debt: curDebt }) : null;
@@ -5605,6 +5613,10 @@ window.PE = window.PE || {};
 
     cure: function () {
       if (PE.Standing) PE.Standing.note('helps');
+      if (PE.Yaad && this.state && this.state.active && this.state.active.data && this.state.active.data.sickId) {
+        var sickA = this.agent(this.state.active.data.sickId);
+        if (sickA) PE.Yaad.note(sickA, 'help', 'bimari me dawa di', PE.Sim.clock.day);
+      }
       var g = this.game;
       if (!this.isBimari()) return { ok: false, msg: 'Koi bimar nahi hai' };
       var sid = this.state.active.data.sickId;
@@ -7895,6 +7907,159 @@ window.PE = window.PE || {};
   PE.Akhbar = Akhbar;
 })(window.PE);
 
+/* ===== yaad.js ===== */
+/* Project Eternity - yaad.js
+ * Din 32: LOGON KA YAAD. Har log apni yaad rakhta hai - kisne madad ki, kisne jhagda kiya.
+ * Madad ka badla 2-4 din baad milta hai ("pichhle hafte tune meri madad ki thi"),
+ * jhagde ka asar 7 din tak rehta hai (mehnga bechta hai, kaam nahi deta).
+ */
+window.PE = window.PE || {};
+(function (PE) {
+  'use strict';
+  var U = PE.util;
+
+  var RETURN_MIN = 2, RETURN_MAX = 4;   // madad ke kitne din baad badla
+  var GRUDGE_DAYS = 7;                  // jhagda kitne din yaad rehta hai
+
+  var Yaad = {
+    state: { by: {} },
+
+    reset: function () { this.state = { by: {} }; return this; },
+
+    serialize: function () { return { by: this.state.by }; },
+
+    apply: function (data) {
+      this.reset();
+      if (data && data.by && typeof data.by === 'object') {
+        Object.keys(data.by).forEach(function (k) {
+          var r = data.by[k];
+          if (!r || typeof r !== 'object') return;
+          Yaad.state.by[k] = {
+            helps: (r.helps || []).slice(-6),
+            grudges: (r.grudges || []).slice(-6),
+            due: (typeof r.due === 'number') ? r.due : null,
+            returnedDay: r.returnedDay || 0,
+            given: r.given || 0
+          };
+        });
+      }
+    },
+
+    rec: function (agentId) {
+      if (!this.state.by[agentId]) this.state.by[agentId] = { helps: [], grudges: [], due: null, returnedDay: 0, given: 0 };
+      return this.state.by[agentId];
+    },
+
+    hash: function (s) {
+      var h = 0;
+      for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return h;
+    },
+
+    // kuch hua jo yaad rahega
+    note: function (agent, kind, what, day) {
+      if (!agent || !agent.id) return null;
+      var r = this.rec(agent.id);
+      var d = (typeof day === 'number') ? day : (PE.Sim && PE.Sim.clock ? PE.Sim.clock.day : 1);
+      if (kind === 'help') {
+        r.helps.push({ day: d, what: what || 'madad' });
+        if (r.helps.length > 6) r.helps.shift();
+        if (!r.due) r.due = d + RETURN_MIN + (this.hash(agent.id) % (RETURN_MAX - RETURN_MIN + 1));
+        r.returnedDay = 0;
+      } else if (kind === 'jhagda') {
+        r.grudges.push({ day: d, what: what || 'jhagda' });
+        if (r.grudges.length > 6) r.grudges.shift();
+      }
+      return r;
+    },
+
+    // kitna purana jhagda abhi bhi yaad hai
+    grudgeLeft: function (agent, day) {
+      if (!agent || !agent.id) return 0;
+      var r = this.state.by[agent.id];
+      if (!r || !r.grudges.length) return 0;
+      var last = r.grudges[r.grudges.length - 1];
+      var left = GRUDGE_DAYS - (day - last.day);
+      return left > 0 ? left : 0;
+    },
+
+    // madad ka badla lena baaki hai?
+    dueNow: function (agent, day) {
+      if (!agent || !agent.id) return false;
+      var r = this.state.by[agent.id];
+      return !!(r && r.due && !r.returnedDay && day >= r.due);
+    },
+
+    // roz subah: jinka badla lena hai wo dete hain
+    onNewDay: function (day, sim) {
+      var self = this;
+      sim = sim || PE.Sim;
+      var g = PE.Game;
+      var given = 0, count = 0;
+      (sim.agents || []).forEach(function (a) {
+        if (!self.dueNow(a, day)) return;
+        var r = self.rec(a.id);
+        var rel = Math.round(a.rel && a.rel.player ? a.rel.player : 0);
+        var amount = U.clamp(15 + Math.round(rel * 0.6) + (self.hash(a.id) % 20), 15, 70);
+        if (g && g.player) g.player.money += amount;
+        r.returnedDay = day;
+        r.given += amount;
+        r.due = null;
+        if (a.relShift) a.relShift('player', 6);
+        if (a.moodShift) a.moodShift(4, 'Madad ka badla diya');
+        if (a.remember) a.remember('Maine ' + (g && g.player ? g.player.name : 'tum') + ' ko pichhli madad ka badla diya (₹' + amount + ')', 'player', 3, 4, sim.clock);
+        sim.pushEvent({ kind: 'khabar', text: a.short + ' ne pichhli madad ka badla diya - ₹' + amount + ' diye', icon: 'khabar' });
+        given += amount; count++;
+      });
+      if (count && PE.UI && PE.UI.toast) {
+        PE.UI.toast('💰 ' + count + ' logon ne purani madad yaad rakhi - ₹' + given + ' mile', 4200);
+      }
+      return { count: count, given: given };
+    },
+
+    // baat karte waqt purani yaad ki line
+    greetLine: function (agent, day) {
+      if (!agent || !agent.id) return null;
+      var d = (typeof day === 'number') ? day : (PE.Sim && PE.Sim.clock ? PE.Sim.clock.day : 1);
+      var g = PE.Game;
+      var who = (g && g.player && g.player.name) ? g.player.name : 'tum';
+      var r = this.state.by[agent.id];
+      var left = this.grudgeLeft(agent, d);
+      if (left > 0) {
+        var gr = r.grudges[r.grudges.length - 1];
+        return 'Tumse abhi baat nahi. Din ' + gr.day + ' ki baat abhi yaad hai (' + left + ' din aur).';
+      }
+      if (r && r.returnedDay && d - r.returnedDay <= 3) {
+        return 'Pichhli baar tune meri madad ki thi - aaj main tera kaam karta hoon, ' + who + '.';
+      }
+      if (r && r.due && d >= r.due - 1) {
+        return 'Sun, main tujhe kuch dena tha - pichhli madad ka hisaab.';
+      }
+      return null;
+    },
+
+    // dukaan ka daam: jhagda = mehnga, badla diya hua = sasta
+    priceMul: function (agent, day) {
+      if (!agent || !agent.id) return 1;
+      var d = (typeof day === 'number') ? day : (PE.Sim && PE.Sim.clock ? PE.Sim.clock.day : 1);
+      if (this.grudgeLeft(agent, d) > 0) return 1.12;
+      var r = this.state.by[agent.id];
+      if (r && r.returnedDay && d - r.returnedDay <= 3) return 0.92;
+      return 1;
+    },
+
+    // kitne log abhi tumse naraz hain (HUD/khabar ke liye)
+    grudgesNow: function (day) {
+      var self = this, n = 0;
+      var d = (typeof day === 'number') ? day : (PE.Sim && PE.Sim.clock ? PE.Sim.clock.day : 1);
+      Object.keys(this.state.by).forEach(function (id) { if (self.grudgeLeft({ id: id }, d) > 0) n++; });
+      return n;
+    }
+  };
+
+  PE.Yaad = Yaad;
+})(window.PE);
+
 /* ===== save.js ===== */
 /* Project Eternity - save.js
  * Serialise / restore the whole world, autosave, JSON export & import.
@@ -7905,7 +8070,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.31.0';
+  var VERSION = '0.32.0';
 
   var Save = {
     KEY: 'slot1',
@@ -7953,6 +8118,7 @@ window.PE = window.PE || {};
         board: (PE.Board ? PE.Board.serialize() : null),
         wage: (PE.Wage ? PE.Wage.serialize() : null),
         akhbar: (PE.Akhbar ? PE.Akhbar.serialize() : null),
+        yaad: (PE.Yaad ? PE.Yaad.serialize() : null),
         gone: (PE.Sim.gone || {}),
         events: (PE.Events ? JSON.parse(JSON.stringify(PE.Events.state)) : null),
         agents: sim.agents.map(function (a) {
@@ -8138,6 +8304,8 @@ window.PE = window.PE || {};
       if (PE.Wage) PE.Wage.apply(data.wage || null);
       // Din 31: akhbaar - purane save me nahi hota to khaali
       if (PE.Akhbar) PE.Akhbar.apply(data.akhbar || null);
+      // Din 32: logon ka yaad - purane save me nahi hota to khaali
+      if (PE.Yaad) PE.Yaad.apply(data.yaad || null);
       PE.Sim.gone = (data.gone && typeof data.gone === 'object') ? data.gone : {};
       // jo chala gaya wo boot par bane agents me se hat jaye
       Object.keys(PE.Sim.gone).forEach(function (gid) {
@@ -8719,6 +8887,9 @@ window.PE = window.PE || {};
       // greeting / recognition line
       var ctx = g.dialogueCtx(agent);
       var greet = PE.Dialogue.respond(agent, 'namaste', ctx);
+      // Din 32: purani yaad pehle - "pichhle hafte tune meri madad ki thi..."
+      var yaadLine = PE.Yaad ? PE.Yaad.greetLine(agent, PE.Sim.clock.day) : null;
+      if (yaadLine) this.addMsg('them', yaadLine);
       this.addMsg('them', greet.text);
       this.applyEffects(agent, greet, true);
       if (!agent.talkedToday) {
@@ -8789,6 +8960,9 @@ window.PE = window.PE || {};
       var e = res.effects || {};
       if (e.money) { g.player.money += e.money; this.refreshMoney(); this.toast('+' + e.money + ' rupaye'); }
       var relDelta = e.rel ? agent.relShift('player', e.rel) : 0;
+      // Din 32: badi madad ya badi baat yaad rehti hai
+      if (PE.Yaad && relDelta >= 4) PE.Yaad.note(agent, 'help', 'baat se madad', PE.Sim.clock.day);
+      else if (PE.Yaad && relDelta <= -4) PE.Yaad.note(agent, 'jhagda', 'rishta kharab hua', PE.Sim.clock.day);
       if (e.mood) agent.moodShift(e.mood);
       if (e.memory) {
         var m = e.memory;
@@ -12120,6 +12294,33 @@ window.PE = window.PE || {};
       A31.apply(null);
       check('purane save par akhbaar khaali', A31.state.lastSeenTs === 0 && A31.state.issue === null);
       if (aSnap) A31.state = aSnap;
+
+      // Din 32: LOGON KA YAAD
+      var Y32 = PE.Yaad;
+      var ySnap = Y32 ? JSON.parse(JSON.stringify(Y32.state)) : null;
+      var moneySnap32 = this.player.money;
+      check('yaad module hai', !!Y32);
+      Y32.reset();
+      var a32 = PE.Sim.agents[0];
+      var day32 = PE.Sim.clock.day;
+      Y32.note(a32, 'help', 'test madad', day32);
+      var r32 = Y32.rec(a32.id);
+      check('madad ka badla 2-4 din baad due hota hai', r32.due >= day32 + 2 && r32.due <= day32 + 4, r32.due - day32);
+      var pay32 = Y32.onNewDay(r32.due, PE.Sim);
+      check('due par badla milta hai', pay32.count >= 1 && this.player.money > moneySnap32, pay32.count + ' / +Rs' + pay32.given);
+      check('badla do baar nahi milta', Y32.onNewDay(r32.due + 1, PE.Sim).count === 0);
+      var gline32 = Y32.greetLine(a32, r32.returnedDay + 1);
+      check('badla dene ke baad baat badalti hai', /madad/i.test(gline32 || ''), gline32);
+      Y32.note(a32, 'jhagda', 'test jhagda', day32);
+      check('jhagde ka asar daam par dikhta hai', Math.abs(Y32.priceMul(a32, day32 + 1) - 1.12) < 0.001, Y32.priceMul(a32, day32 + 1));
+      check('jhagda 7 din me bhool jate hain', Y32.priceMul(a32, day32 + 9) === 1, Y32.priceMul(a32, day32 + 9));
+      check('naraz logon ki ginti aati hai', Y32.grudgesNow(day32 + 1) >= 1, Y32.grudgesNow(day32 + 1));
+      var ser32 = PE.Save.serialize(this);
+      check('save me yaad jati hai', !!ser32.yaad && !!ser32.yaad.by, Object.keys(ser32.yaad && ser32.yaad.by || {}).length);
+      Y32.apply(null);
+      check('purane save par yaad khaali', Object.keys(Y32.state.by).length === 0);
+      if (ySnap) Y32.state = ySnap;
+      this.player.money = moneySnap32;
 
       // UI
       check('hud present', !!document.getElementById('clockChip'));
