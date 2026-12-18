@@ -335,7 +335,7 @@ export default function Home() {
                 title={r.name}
                 className="grid place-items-center rounded-[12px] border border-line bg-surf2 p-1.5 transition-transform hover:-translate-y-0.5 hover:border-line2"
               >
-                <Mark40 domain={r.domain} name={r.name} size={30} eager />
+                <Mark40 domain={r.domain} name={r.name} size={30} />
               </Link>
             ))}
           </div>
