@@ -5,9 +5,18 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import ThemeToggle from './ThemeToggle';
 
-export default function MobileNav({ links, active = '' }: { links: [string, string][]; active?: string }) {
+export default function MobileNav({
+  links,
+  more = [],
+  active = '',
+}: {
+  links: [string, string][];
+  more?: [string, string][];
+  active?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => setMounted(true), []);
 
@@ -70,6 +79,31 @@ export default function MobileNav({ links, active = '' }: { links: [string, stri
                   </Link>
                 );
               })}
+              {more.length ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setMoreOpen((v) => !v)}
+                    aria-expanded={moreOpen}
+                    className="mt-1 flex min-h-[44px] items-center justify-between rounded-[8px] px-3 text-[14px] text-mut hover:bg-chip hover:text-txt"
+                  >
+                    More
+                    <span aria-hidden className={`transition-transform ${moreOpen ? 'rotate-180' : ''}`}>⌄</span>
+                  </button>
+                  {moreOpen
+                    ? more.map(([href, label]) => (
+                        <Link
+                          key={href}
+                          href={href}
+                          onClick={() => setOpen(false)}
+                          className="flex min-h-[44px] items-center rounded-[8px] pl-6 pr-3 text-[13.5px] text-mut hover:bg-chip hover:text-txt"
+                        >
+                          {label}
+                        </Link>
+                      ))
+                    : null}
+                </>
+              ) : null}
             </nav>
 
             <form action="/search/" method="get" role="search" className="mt-4">

@@ -1,0 +1,53 @@
+{
+  "name": "Hill Climb",
+  "category": "Racing",
+  "title": "Hill Climb - Free Off Road Hill Climb Racing Game Online",
+  "h1": "Hill Climb - Gas, Brake, and a Very Bad Road",
+  "tagline": "Two pedals, one car, and a hill that never ends.",
+  "metaDescription": "Play Hill Climb free online: drive an off road car over endless hills, balance the gas and the brake, and get as far as you can before you flip. Distance score and best saved, touch pedals and keyboard, works on a phone. हिल क्लाइंब गेम मुफ़्त खेलें।",
+  "keywords": [
+    "hill climb",
+    "hill climb racing",
+    "off road game",
+    "car game",
+    "driving game",
+    "physics game",
+    "free racing game",
+    "हिल क्लाइंब",
+    "कार गेम"
+  ],
+  "related": [
+    "racing",
+    "skislalom",
+    "minigolf"
+  ],
+  "controls": {
+    "mobile": "Hold the gas pedal to drive, hold the brake to slow down.",
+    "desktop": "Hold the right arrow or D for gas, left arrow or A for brake.",
+    "keyboard": "Right arrow or D gas, left arrow or A brake, R restarts."
+  },
+  "howToPlay": [
+    "The car drives over endless hills. You only control the gas and the brake.",
+    "Gas makes it climb. Too much gas over a crest sends it into the air.",
+    "The brake pulls the nose down, which is how you land safely.",
+    "Land nose first from a big jump and the car is wrecked.",
+    "Your distance in metres is your score."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "hillclimb.best"
+  },
+  "features": [
+    "endless generated hills",
+    "two pedal physics",
+    "air time and hard landings",
+    "distance score and best",
+    "touch pedals and keyboard"
+  ],
+  "slug": "hillclimb",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

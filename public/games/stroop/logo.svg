@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#141c2e"/>
+  <text x="10" y="27" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="800" fill="#e2566a">RED</text>
+  <text x="10" y="47" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="800" fill="#6ee7ff">BLUE</text>
+  <circle cx="52" cy="44" r="6" fill="#7dfba8"/>
+</svg>

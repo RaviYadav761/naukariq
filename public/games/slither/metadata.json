@@ -1,0 +1,53 @@
+{
+  "name": "Worm Arena",
+  "category": "Arcade",
+  "title": "Worm Arena - Free Slither Style Snake Arena Game Online",
+  "h1": "Worm Arena - Eat, Grow, Do Not Crash",
+  "tagline": "Six worms, one arena, and only one of you comes out longer.",
+  "metaDescription": "Play Worm Arena free online, a slither style arena game. Steer your worm with your finger, eat the glowing orbs, grow longer, and make the computer worms crash into you. Length score and best saved, works on a phone. स्लिदर स्टाइल गेम मुफ़्त खेलें।",
+  "keywords": [
+    "slither",
+    "slither io",
+    "worm game",
+    "snake arena",
+    "io game",
+    "grow snake game",
+    "free arcade game",
+    "वर्म गेम",
+    "स्नेक एरिना"
+  ],
+  "related": [
+    "snake",
+    "lightcycles",
+    "bubblepop"
+  ],
+  "controls": {
+    "mobile": "Touch and drag anywhere on the arena: the worm turns toward your finger.",
+    "desktop": "Move the mouse; the worm follows the pointer. Or use the arrow keys.",
+    "keyboard": "Arrow keys or W A S D steer, R starts a new game."
+  },
+  "howToPlay": [
+    "Your worm moves forward all the time and turns toward your finger or pointer.",
+    "Eat the glowing orbs to grow longer and score.",
+    "Every worm leaves a body behind it. Touch any body, including your own, and you die.",
+    "Computer worms die the same way, and their bodies turn into orbs you can eat.",
+    "There is no finish line: the score is how long you got."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "slither.best"
+  },
+  "features": [
+    "five computer worms with their own hunting",
+    "steering by touch or mouse",
+    "dead worms drop orbs",
+    "length score and best",
+    "arena walls wrap around"
+  ],
+  "slug": "slither",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Stroop Test",
+  "category": "Reflex",
+  "title": "Stroop Test - Free Colour Word Reaction Test Online",
+  "h1": "Stroop Test - Name the Ink, Not the Word",
+  "tagline": "The word says blue. The ink is red. Say red, fast.",
+  "metaDescription": "Take the free Stroop test online: a colour word printed in a different ink colour, and you have to pick the ink, not the word. Thirty seconds, six colours, score and best saved. Works on a phone with one tap. स्ट्रूप टेस्ट मुफ़्त खेलें।",
+  "keywords": [
+    "stroop test",
+    "stroop effect",
+    "colour test",
+    "reaction test",
+    "brain test",
+    "focus test",
+    "स्ट्रूप टेस्ट",
+    "रंग परीक्षण"
+  ],
+  "related": [
+    "reactiontap",
+    "huerush",
+    "cpstest"
+  ],
+  "controls": {
+    "mobile": "Tap the colour button that matches the ink.",
+    "desktop": "Click a colour button, or press 1 to 6.",
+    "keyboard": "1 to 6 pick a colour, R restarts."
+  },
+  "howToPlay": [
+    "A colour word appears, printed in a colour that is usually different.",
+    "Your job is to pick the colour of the ink, not the word.",
+    "Six colour buttons sit under the word.",
+    "A correct answer scores one point. A wrong answer costs you a second.",
+    "You have thirty seconds. Your best score is saved on this device."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "stroop.best"
+  },
+  "features": [
+    "classic Stroop interference test",
+    "six colours",
+    "thirty second round",
+    "wrong answers cost a second",
+    "best score saved on the device"
+  ],
+  "slug": "stroop",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

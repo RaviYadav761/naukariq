@@ -1,0 +1,52 @@
+{
+  "name": "Baccarat",
+  "category": "Cards",
+  "title": "Baccarat - Play Free Online Baccarat Against the House",
+  "h1": "Baccarat - Player, Banker or Tie",
+  "tagline": "Two hands, closest to nine wins. Pick a side and deal.",
+  "metaDescription": "Play baccarat free online with real casino draw rules. Bet on Player, Banker or Tie, deal the cards, and the hand closest to nine wins. Chips only, no sign up, no download, works on a phone. बैकारेट कार्ड गेम मुफ़्त खेलें।",
+  "keywords": [
+    "baccarat",
+    "baccarat online",
+    "play baccarat free",
+    "punto banco",
+    "casino card game",
+    "free card game",
+    "बैकारेट",
+    "कार्ड गेम"
+  ],
+  "related": [
+    "blackjack",
+    "videopoker",
+    "poker"
+  ],
+  "controls": {
+    "mobile": "Tap a chip size, then tap Player, Banker or Tie to deal.",
+    "desktop": "Click the chip and the side you want.",
+    "keyboard": "P player, B banker, T tie, R resets the bank."
+  },
+  "howToPlay": [
+    "Player and Banker are just the two hands. You are not either of them.",
+    "Each hand starts with two cards. Tens and picture cards are worth zero, an ace is one.",
+    "Only the last digit of the total counts, so nine is the best hand and ten is zero.",
+    "A third card is drawn automatically by the standard rules.",
+    "Closest to nine wins. Banker wins pay slightly less than even money."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "baccarat.best"
+  },
+  "features": [
+    "standard third card rules",
+    "Player, Banker and Tie bets",
+    "chip bank that carries between hands",
+    "no real money, chips only",
+    "best bank saved on the device"
+  ],
+  "slug": "baccarat",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

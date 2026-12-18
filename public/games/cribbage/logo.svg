@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#141c2e"/>
+  <rect x="10" y="14" width="20" height="28" rx="4" fill="#f4f7ff" transform="rotate(-8 20 28)"/>
+  <rect x="26" y="18" width="20" height="28" rx="4" fill="#f4f7ff" transform="rotate(7 36 32)"/>
+  <text x="14" y="32" font-family="Helvetica,Arial,sans-serif" font-size="12" font-weight="800" fill="#c3283d">5</text>
+  <text x="31" y="36" font-family="Helvetica,Arial,sans-serif" font-size="12" font-weight="800" fill="#101a2c">J</text>
+  <circle cx="48" cy="48" r="8" fill="#6ee7ff" opacity=".25"/>
+  <text x="44" y="52" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="800" fill="#6ee7ff">15</text>
+</svg>

@@ -725,5 +725,9 @@
   "projecthub.arduino.cc": "hardware",
   "norirobotics.com": "hardware",
   "wilsonharper.net": "hardware"
+ },
+ "names": {
+  "open.bot": "OpenBot by CopilotKit",
+  "openbot.run": "OpenBot Desktop"
  }
 }

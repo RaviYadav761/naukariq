@@ -1,0 +1,52 @@
+{
+  "name": "Cribbage",
+  "category": "Cards",
+  "title": "Cribbage - Play Free Online Cribbage Against the Computer",
+  "h1": "Cribbage - Fifteens, Pairs and Runs",
+  "tagline": "Six cards, a crib, and a race to sixty one points.",
+  "metaDescription": "Play cribbage free online against the computer. Discard two cards to the crib, cut the starter, peg for fifteens and pairs, then count your hand. Full scoring with runs, flushes and nobs, works on a phone. क्रिबेज कार्ड गेम मुफ़्त खेलें।",
+  "keywords": [
+    "cribbage",
+    "cribbage online",
+    "play cribbage free",
+    "card game",
+    "fifteen two",
+    "pegging game",
+    "क्रिबेज",
+    "कार्ड गेम"
+  ],
+  "related": [
+    "hearts",
+    "rummy",
+    "crazyeights"
+  ],
+  "controls": {
+    "mobile": "Tap two cards to choose your discards, then tap Send. During pegging tap a card to play it.",
+    "desktop": "Click the cards and the buttons.",
+    "keyboard": "1 to 6 select a card, Enter sends the discards, R starts a new game."
+  },
+  "howToPlay": [
+    "You and the computer get six cards each and both discard two into a shared crib.",
+    "One card is cut as the starter and counts for both hands.",
+    "Pegging comes first: take turns playing cards, counting up to thirty one, scoring fifteens, pairs and runs as you go.",
+    "Then both hands are counted, with the computer's hand first, then yours, then the crib.",
+    "First to sixty one points wins the game."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "cribbage.best"
+  },
+  "features": [
+    "full cribbage scoring: fifteens, pairs, runs, flush, nobs",
+    "pegging to thirty one",
+    "shared crib that goes to the dealer",
+    "computer opponent that pegs and discards sensibly",
+    "match score saved on the device"
+  ],
+  "slug": "cribbage",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

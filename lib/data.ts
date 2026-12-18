@@ -263,6 +263,24 @@ function loadCategoryOverrides(): Record<string, string> {
 }
 const CATEGORY_OVERRIDES = loadCategoryOverrides();
 
+// Hand-written name overrides, keyed by domain. Two different launches can carry the
+// same product name; a clearer name beats merging two different products into one.
+function loadNameOverrides(): Record<string, string> {
+  for (const dir of ['data', 'site', '.']) {
+    const file = path.join(process.cwd(), dir, 'overrides.json');
+    if (!fs.existsSync(file)) continue;
+    try {
+      const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const n = raw && raw.names;
+      if (n && typeof n === 'object') return n as Record<string, string>;
+    } catch {
+      // fall through to the next location
+    }
+  }
+  return {};
+}
+const NAME_OVERRIDES = loadNameOverrides();
+
 // Longer, hand-written bodies for launch pages, keyed by slug. Applied at build
 // time so a re-scrape of the source data cannot wipe them.
 type BodyEntry = { content: string; related?: { name: string; slug: string }[] };
@@ -337,10 +355,11 @@ export const ROWS: Row[] = [...(DATA.rows as Row[]), ...MANUAL_ROWS].map((r) => 
   const curated = DESC_OVERRIDES[s];
   const body = BODY_OVERRIDES[s];
   const catOverride = CATEGORY_OVERRIDES[String(r.domain)];
+  const nameOverride = NAME_OVERRIDES[String(r.domain)];
   return {
     ...r,
     category: catOverride && CATNAME[catOverride] ? catOverride : r.category,
-    name: plainText(r.name),
+    name: nameOverride ? nameOverride : plainText(r.name),
     slug: s,
     trank: 0,
     desc: curated ? curated : plainText(r.desc),

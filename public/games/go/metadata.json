@@ -1,0 +1,53 @@
+{
+  "name": "Go",
+  "category": "Strategy",
+  "title": "Go - Play Free 9x9 Go Board Game Against the Computer",
+  "h1": "Go - Nine by Nine, Territory and Capture",
+  "tagline": "Surround empty space, capture stones, and hold more of the board.",
+  "metaDescription": "Play Go free online on a 9x9 board against the computer. Place stones, surround groups to capture them, and count territory at the end. Simple area scoring, pass and resign, works on a phone with a tap. गो बोर्ड गेम मुफ़्त खेलें।",
+  "keywords": [
+    "go game",
+    "play go online",
+    "go board game",
+    "9x9 go",
+    "weiqi",
+    "baduk",
+    "strategy board game",
+    "गो गेम",
+    "बोर्ड गेम"
+  ],
+  "related": [
+    "gomoku",
+    "reversi",
+    "chess"
+  ],
+  "controls": {
+    "mobile": "Tap an empty point to place a stone. Use Pass when you have nothing to play.",
+    "desktop": "Click a point to place a stone.",
+    "keyboard": "P passes, R starts a new game."
+  },
+  "howToPlay": [
+    "Black plays first. You are black, the computer is white.",
+    "A stone or group with no empty neighbour is captured and removed.",
+    "You may not play a move that leaves your own group with no liberties, unless it captures something.",
+    "Two passes in a row end the game.",
+    "Score is area: your stones plus the empty points only you surround. Most area wins."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "go.best"
+  },
+  "features": [
+    "9x9 board with real capture rules",
+    "ko protection against instant recapture",
+    "area scoring at the end",
+    "pass and resign",
+    "best winning margin saved"
+  ],
+  "slug": "go",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -1,0 +1,53 @@
+{
+  "name": "Marble Chain",
+  "category": "Puzzle",
+  "title": "Marble Chain - Free Zuma Style Marble Shooter Game Online",
+  "h1": "Marble Chain - Match Three Before They Reach the Hole",
+  "tagline": "Fire marbles into the chain and clear three of a colour.",
+  "metaDescription": "Play Marble Chain free online, a Zuma style marble shooter. Aim, fire, and match three or more of the same colour to clear the chain before it reaches the hole. Score and best saved, one tap to shoot, works on a phone. मार्बल गेम मुफ़्त खेलें।",
+  "keywords": [
+    "zuma",
+    "zuma game",
+    "marble shooter",
+    "marble blast",
+    "match three game",
+    "free puzzle game",
+    "ball shooter",
+    "मार्बल गेम",
+    "ज़ूमा"
+  ],
+  "related": [
+    "bubbleshooter",
+    "match3",
+    "bubblepop"
+  ],
+  "controls": {
+    "mobile": "Tap anywhere on the board to shoot a marble at that point.",
+    "desktop": "Move the mouse to aim, click to shoot.",
+    "keyboard": "R starts a new game."
+  },
+  "howToPlay": [
+    "A chain of coloured marbles crawls along the track toward the hole.",
+    "Tap where you want to shoot and a marble flies from the bottom of the board.",
+    "It slots into the chain where it lands.",
+    "Three or more of the same colour in a row disappear and score points.",
+    "If the chain reaches the hole the game is over. Clear the whole chain to start a longer one."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "marblechain.best"
+  },
+  "features": [
+    "aim and fire marble shooting",
+    "match three to clear",
+    "chain gets faster and longer",
+    "score and best saved",
+    "one tap control"
+  ],
+  "slug": "marblechain",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

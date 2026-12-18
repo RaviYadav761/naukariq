@@ -38,6 +38,19 @@ export const NAV_LINKS: [string, string][] = [
   ['/submit/', 'Submit a launch'],
 ];
 
+// Side projects: the phone drawer tucks these under one "More" group so the menu
+// reads as one product. The desktop bar keeps them top-level, where there is room.
+const MOBILE_MORE: [string, string][] = [
+  ['/games/', 'Games'],
+  ['/play/', 'Play'],
+  ['/cricket/', 'Cricket'],
+  ['/news/', 'News'],
+  ['/demo/', 'Demo'],
+  ['/apis/', 'Free APIs'],
+];
+const MOBILE_MORE_HREFS = new Set(MOBILE_MORE.map(([href]) => href));
+const MOBILE_TOP: [string, string][] = NAV_LINKS.filter(([href]) => !MOBILE_MORE_HREFS.has(href));
+
 // The header keeps six; the drawer above carries all of them.
 // [href, label, wide-only]. Wide-only items appear from xl up so the bar never
 // runs under the search box between 1024 and 1280px.
@@ -137,7 +150,7 @@ export function Nav({ active = '' }: { active?: string }) {
           >
             Submit a launch
           </Link>
-          <MobileNav links={NAV_LINKS} active={active} />
+          <MobileNav links={MOBILE_TOP} more={MOBILE_MORE} active={active} />
         </div>
       </div>
     </header>

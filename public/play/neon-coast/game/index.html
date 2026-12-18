@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v495";</script>
+<script>window.NC_VERSION="v497";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -13765,6 +13765,11 @@ function makeRoom(scene, spec, game, cfg, buildProps) {
     /* the view plane is oversized to hide the reveal, so the texture is
        re-fitted to the opening: without this the window only ever showed the
        middle of the texture and the skyline at the bottom was cut off */
+    /* a street-facing window opens onto the shop itself, not onto a painted
+       skyline: the view plane is only for windows in the side and back walls,
+       which look out of the room. This is what made a shopfront read as a grey
+       smear from the pavement. */
+    if (win.side === 'front') { continue; }
     const dTex = ipDaylightTexture().clone();
     dTex.needsUpdate = true;
     /* repeat above 1 zooms out: the opening covers the whole texture even
@@ -17243,10 +17248,10 @@ const INTERIOR_BLOCKS = (() => {
 })();
 
 function pickEnterableKind(bx, bz, edge, i, info) {
-  /* v492 (two rooms per block) still crashed on Play: the first batch in the
-     constructor builds every spec up front, so doubling just moved the crash.
-     One room per block until the first batch is distance-limited too. */
-  if (i !== 0) return null;
+  /* two rooms per block, and a kind may appear twice in the city. Safe now that
+     rooms build on approach and unload when left: the scene holds only what is
+     around the player, never all 30 rooms (that was the v483 crash). */
+  if (i !== 0 && i !== 1) return null;
   const key = bx + ',' + bz;
   if (!INTERIOR_BLOCKS[key]) return null;
   const used = _planState.blocks[key] || 0;
@@ -17261,7 +17266,7 @@ function pickEnterableKind(bx, bz, edge, i, info) {
        into the block interior by the placement code, never out into the street */
     if (def.w + 0.6 > info.lw || def.d > info.depth + 2.2) return null;
     _planState.counts = _planState.counts || {};
-    const dupCap = (kind === 'cafe') ? 2 : 1;
+    const dupCap = 2;
     if ((_planState.counts[kind] || 0) >= dupCap) return null;
     _planState.counts[kind] = (_planState.counts[kind] || 0) + 1;
     _planState.placed.push(kind);

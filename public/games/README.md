@@ -17,6 +17,16 @@ Newest game is first in the hub, in `games.json` and in the table below.
 
 | Game | Slug | Category | Hook |
 |---|---|---|---|
+| Worm Arena | `slither` | Arcade | Six worms, one arena, and only one of you comes out longer. |
+| Hill Climb | `hillclimb` | Racing | Two pedals, one car, and a hill that never ends. |
+| Go | `go` | Strategy | Surround empty space, capture stones, and hold more of the board. |
+| Chinese Checkers | `chinesecheckers` | Strategy | Ten marbles, one star shaped board, and a lot of hopping. |
+| Cribbage | `cribbage` | Cards | Six cards, a crib, and a race to sixty one points. |
+| Baccarat | `baccarat` | Cards | Two hands, closest to nine wins. Pick a side and deal. |
+| Craps | `craps` | Dice | Seven or eleven on the come out, then make your point before a seven. |
+| Marble Chain | `marblechain` | Puzzle | Fire marbles into the chain and clear three of a colour. |
+| Cube Dash | `cubedash` | Arcade | Tap to jump. The spikes do not move. You do. |
+| Stroop Test | `stroop` | Reflex | The word says blue. The ink is red. Say red, fast. |
 | Kakuro | `kakuro` | Puzzle | Cross sums: every row and column of digits has to add up to its clue. |
 | KenKen | `kenken` | Logic | Every row and column holds 1 to 6 once, and every cage hits its target. |
 | Road Hopper | `roadhopper` | Arcade | Seven lanes of traffic, one small frog, and no brakes. |

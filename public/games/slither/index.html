@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Worm Arena - Free Slither Style Snake Arena Game Online</title>
+<meta name="description" content="Play Worm Arena free online, a slither style arena game. Steer your worm with your finger, eat the glowing orbs, grow longer, and make the computer worms crash into you. Length score and best saved, works on a phone. स्लिदर स्टाइल गेम मुफ़्त खेलें।" />
+<meta name="keywords" content="slither, slither io, worm game, snake arena, io game, grow snake game, free arcade game, वर्म गेम, स्नेक एरिना" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/slither/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Worm Arena - Free Slither Style Snake Arena Game Online" />
+<meta property="og:description" content="Play Worm Arena free online, a slither style arena game. Steer your worm with your finger, eat the glowing orbs, grow longer, and make the computer worms crash into you. Length score and best saved, works on a phone. स्लिदर स्टाइल गेम मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/slither/" />
+<meta property="og:image" content="https://naukriq.me/games/slither/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/slither/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .sl-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+  .sl-msg{margin:0;min-height:20px;text-align:center;font-size:13px;color:#93a1bd}
+  .sl-msg b{color:#e9eefb}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Worm Arena",
+  "description": "Play Worm Arena free online, a slither style arena game. Steer your worm with your finger, eat the glowing orbs, grow longer, and make the computer worms crash into you. Length score and best saved, works on a phone. स्लिदर स्टाइल गेम मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/slither/",
+  "image": "https://naukriq.me/games/slither/logo.svg",
+  "genre": [
+    "Arcade",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Worm Arena",
+      "item": "https://naukriq.me/games/slither/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/slither/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Worm Arena - Eat, Grow, Do Not Crash</h1>
+      <p class="tagline">Six worms, one arena, and only one of you comes out longer.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Length</div><div class="v" id="len">10</div></div>
+        <div class="stat"><div class="k">Eaten</div><div class="v" id="eaten">0</div></div>
+        <div class="stat"><div class="k">Best</div><div class="v" id="best">10</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="sl-wrap">
+            <canvas id="cv" width="380" height="380" aria-label="Worm Arena"></canvas>
+            <p class="sl-msg" id="msg">Drag anywhere to steer. Eat the orbs.</p>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">New game</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Drag anywhere to steer. Eat the orbs, and let the other worms hit you.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Worm Arena</h2>
+        <p>You are a worm in a closed arena with five computer worms. Your worm never stops moving: it turns toward your finger, your mouse, or the arrow keys, and it keeps going in whatever direction you last pointed it. The only way to score is to eat the glowing orbs scattered around the arena, and every orb makes you longer.</p>
+        <p>Length is also danger. Every worm, yours included, leaves its body behind it as a wall of segments, and touching any of those segments ends the game. The computer worms die the same way, and when one does, its body turns into a line of orbs worth eating. Most of the big scores in this game come from letting a worm crash into you rather than from hunting orbs.</p>
+        <ol>
+          <li>Touch and drag to steer your worm.</li>
+          <li>Run over the small glowing orbs to eat them and grow.</li>
+          <li>Cut in front of a computer worm and let it hit your body.</li>
+          <li>Eat what it leaves behind.</li>
+          <li>When you crash, your length is your score.</li>
+        </ol>
+
+        <h3>How to get long</h3>
+        <ul>
+          <li><strong>Circle, do not straight line.</strong> Long straight runs leave you nowhere to turn. Loose circles keep your own body away from your head.</li>
+          <li><strong>Cut close, not across.</strong> To kill a worm, turn in front of its head and let it run into your side. Turning across its path means you hit it first.</li>
+          <li><strong>Stay off the wall.</strong> The arena wraps around, but the moment you wrap you lose track of where your own body is.</li>
+          <li><strong>Feed on the dead.</strong> A crashed worm drops its whole length as orbs. That is worth more than a hundred small ones.</li>
+          <li><strong>Do not chase.</strong> The computer worms turn faster than you expect. Let them come to you.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> touch and drag anywhere on the arena.</li>
+          <li><strong>Desktop:</strong> move the mouse, or use the arrow keys.</li>
+          <li><strong>Keys:</strong> arrows or W A S D, R for a new game.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>Your length is your score and it starts at ten segments. Your best length is kept in this browser. The game pauses itself when you switch tabs, which stops every worm in the arena rather than letting them crash while you are away.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/snake/"><img src="/games/snake/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Snake</strong><span>Eat, grow, survive</span></span></a>
+          <a class="card-link" href="/games/lightcycles/"><img src="/games/lightcycles/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Light Cycles</strong><span>Leave a wall behind you and make the other bike hit it first.</span></span></a>
+          <a class="card-link" href="/games/bubblepop/"><img src="/games/bubblepop/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>BubblePop</strong><span>Pop the bubbles before they escape</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var lenEl = document.getElementById('len');
+  var eatenEl = document.getElementById('eaten');
+  var bestEl = document.getElementById('best');
+  var msgEl = document.getElementById('msg');
+  var BEST = 'slither.best';
+
+  var SEG = 6, RAD = 7, SPEED = 78;
+  var worms = [], orbs = [], me = null, over = false, last = 0, raf = null, eaten = 0, shield = 0;
+  var pointer = { x: W / 2, y: 40, active: false };
+  var keys = {};
+
+  function rnd(n){ return Math.random() * n; }
+
+  function makeWorm(x, y, angle, isMe){
+    var w = { segs: [], angle: angle, speed: isMe ? SPEED : SPEED * 0.86, alive: true, me: isMe, color: isMe ? '#6ee7ff' : '#fb923c', target: null };
+    for (var i = 0; i < 10; i++) w.segs.push({ x: x - Math.cos(angle) * i * SEG, y: y - Math.sin(angle) * i * SEG });
+    return w;
+  }
+
+  function scatterOrbs(n){
+    for (var i = 0; i < n; i++){
+      orbs.push({ x: rnd(W), y: rnd(H), r: 3 + rnd(2), v: 1 });
+    }
+  }
+
+  function reset(){
+    worms = [];
+    orbs = [];
+    me = makeWorm(W / 2, H / 2, 0, true);
+    worms.push(me);
+    for (var i = 0; i < 4; i++){
+      var x = 40 + rnd(W - 80), y = 40 + rnd(H - 80);
+      if (Math.hypot(x - W / 2, y - H / 2) < 150){ x = 50; y = 50 + i * 70; }
+      worms.push(makeWorm(x, y, rnd(Math.PI * 2), false));
+    }
+    scatterOrbs(60);
+    eaten = 0; over = false; shield = 2.5;
+    pointer.active = false;
+    msgEl.textContent = 'Drag anywhere to steer. Eat the orbs.';
+    lenEl.textContent = '10';
+    eatenEl.textContent = '0';
+    bestEl.textContent = String(Math.floor(NQ.best(BEST)));
+    NQ.hide();
+  }
+
+  function head(w){ return w.segs[0]; }
+
+  function moveWorm(w, dt){
+    var h = head(w);
+    var tx, ty;
+    if (w.me){
+      if (pointer.active){ tx = pointer.x; ty = pointer.y; }
+      else if (keys.left) { tx = h.x - 40; ty = h.y; }
+      else if (keys.right) { tx = h.x + 40; ty = h.y; }
+      else if (keys.up) { tx = h.x; ty = h.y - 40; }
+      else if (keys.down) { tx = h.x; ty = h.y + 40; }
+      else { tx = h.x + Math.cos(w.angle) * 40; ty = h.y + Math.sin(w.angle) * 40; }
+    } else {
+      var best = null, bestD = 1e9;
+      for (var i = 0; i < orbs.length; i++){
+        var d = Math.hypot(orbs[i].x - h.x, orbs[i].y - h.y);
+        if (d < bestD){ bestD = d; best = orbs[i]; }
+      }
+      if (best){ tx = best.x; ty = best.y; }
+      else { tx = h.x + Math.cos(w.angle) * 40; ty = h.y + Math.sin(w.angle) * 40; }
+    }
+    if (Math.hypot(tx - h.x, ty - h.y) < 34){
+      tx = h.x + Math.cos(w.angle) * 60;
+      ty = h.y + Math.sin(w.angle) * 60;
+    }
+    var want = Math.atan2(ty - h.y, tx - h.x);
+    var diff = ((want - w.angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    var turn = Math.min(Math.abs(diff), 3.2 * dt) * (diff < 0 ? -1 : 1);
+    w.angle += turn;
+
+    var nx = h.x + Math.cos(w.angle) * w.speed * dt;
+    var ny = h.y + Math.sin(w.angle) * w.speed * dt;
+    if (nx < 0) nx += W; if (nx > W) nx -= W;
+    if (ny < 0) ny += H; if (ny > H) ny -= H;
+
+    for (var s = w.segs.length - 1; s > 0; s--){
+      w.segs[s].x = w.segs[s - 1].x;
+      w.segs[s].y = w.segs[s - 1].y;
+    }
+    w.segs[0].x = nx;
+    w.segs[0].y = ny;
+  }
+
+  function wormLength(w){ return w.segs.length; }
+
+  function grow(w, n){
+    for (var i = 0; i < n; i++){
+      var tail = w.segs[w.segs.length - 1];
+      w.segs.push({ x: tail.x, y: tail.y });
+    }
+  }
+
+  function dieWorm(w){
+    w.alive = false;
+    for (var i = 0; i < w.segs.length; i += 2){
+      orbs.push({ x: w.segs[i].x, y: w.segs[i].y, r: 4, v: 3 });
+    }
+  }
+
+  function hitBody(w, x, y, skip){
+    for (var i = skip; i < w.segs.length; i++){
+      if (Math.hypot(w.segs[i].x - x, w.segs[i].y - y) < RAD * 1.7) return true;
+    }
+    return false;
+  }
+
+  function update(dt){
+    if (shield > 0) shield -= dt;
+    for (var i = 0; i < worms.length; i++){
+      if (worms[i].alive) moveWorm(worms[i], dt);
+    }
+
+    for (var w = 0; w < worms.length; w++){
+      var worm = worms[w];
+      if (!worm.alive) continue;
+      if (worm === me && shield > 0) continue;
+      var h = head(worm);
+      var dead = false;
+      for (var o = 0; o < worms.length; o++){
+        var other = worms[o];
+        if (!other.alive) continue;
+        var skip = other === worm ? Math.max(10, Math.floor(worm.segs.length * 0.55)) : 1;
+        if (hitBody(other, h.x, h.y, skip)){ dead = true; break; }
+      }
+      if (dead){
+        dieWorm(worm);
+        if (worm === me){ endGame(); return; }
+      }
+    }
+
+    for (var k = 0; k < worms.length; k++){
+      var wm = worms[k];
+      if (!wm.alive) continue;
+      var hd = head(wm);
+      for (var j = orbs.length - 1; j >= 0; j--){
+        var orb = orbs[j];
+        if (Math.hypot(orb.x - hd.x, orb.y - hd.y) < RAD + orb.r + 3){
+          orbs.splice(j, 1);
+          grow(wm, orb.v);
+          if (wm === me){
+            eaten++;
+            eatenEl.textContent = String(eaten);
+            lenEl.textContent = String(wormLength(wm));
+          }
+        }
+      }
+    }
+
+    while (orbs.length < 60) scatterOrbs(1);
+    worms = worms.filter(function(x){ return x.alive || x === me; });
+    var alive = worms.filter(function(x){ return !x.me && x.alive; }).length;
+    if (alive < 4 && Math.random() < dt * 0.8){
+      var sx2 = 40 + rnd(W - 80), sy2 = 40 + rnd(H - 80);
+      var w2 = makeWorm(sx2, sy2, rnd(Math.PI * 2), false);
+      w2.color = ['#fb923c', '#a78bfa', '#f6c453', '#7dfba8'][Math.floor(rnd(4))];
+      worms.push(w2);
+    }
+  }
+
+  function endGame(){
+    over = true;
+    var len = wormLength(me);
+    var best = Math.floor(NQ.best(BEST));
+    var record = len > best;
+    if (record) NQ.save(BEST, len);
+    bestEl.textContent = String(Math.floor(NQ.best(BEST)));
+    NQ.say('Crashed at length ' + len);
+    NQ.show('Crashed at ' + len, record ? 'That is a new best length.' : 'Best so far: ' + Math.floor(NQ.best(BEST)) + '.', 'New game', reset);
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0b0f1a';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(147,161,189,.08)';
+    ctx.lineWidth = 1;
+    for (var g = 0; g < 10; g++){
+      ctx.beginPath(); ctx.moveTo(g * W / 10, 0); ctx.lineTo(g * W / 10, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, g * H / 10); ctx.lineTo(W, g * H / 10); ctx.stroke();
+    }
+    for (var i = 0; i < orbs.length; i++){
+      ctx.fillStyle = orbs[i].v > 1 ? '#f6c453' : '#7dfba8';
+      ctx.beginPath(); ctx.arc(orbs[i].x, orbs[i].y, orbs[i].r, 0, 7); ctx.fill();
+    }
+    for (var w = 0; w < worms.length; w++){
+      var worm = worms[w];
+      if (!worm.alive) continue;
+      for (var s = worm.segs.length - 1; s >= 0; s--){
+        var seg = worm.segs[s];
+        ctx.fillStyle = s === 0 ? '#ffffff' : worm.color;
+        ctx.beginPath(); ctx.arc(seg.x, seg.y, RAD - (s === 0 ? 0 : 1), 0, 7); ctx.fill();
+      }
+    }
+  }
+
+  function loop(t){
+    raf = requestAnimationFrame(loop);
+    if (!last) last = t;
+    var dt = Math.min(0.033, (t - last) / 1000);
+    last = t;
+    if (!NQ.isPaused() && !over) update(dt);
+    draw();
+  }
+
+  function setPointer(e){
+    var r = cv.getBoundingClientRect();
+    pointer.x = (e.clientX - r.left) * W / r.width;
+    pointer.y = (e.clientY - r.top) * H / r.height;
+    pointer.active = true;
+  }
+
+  cv.addEventListener('pointerdown', function(e){ e.preventDefault(); setPointer(e); });
+  cv.addEventListener('pointermove', function(e){ if (e.buttons || e.pointerType === 'mouse') setPointer(e); });
+  cv.addEventListener('pointerup', function(){ pointer.active = false; });
+
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') keys.left = true;
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') keys.right = true;
+    else if (k === 'ArrowUp' || k === 'w' || k === 'W') keys.up = true;
+    else if (k === 'ArrowDown' || k === 's' || k === 'S') keys.down = true;
+    else if (k === 'r' || k === 'R') reset();
+  });
+  document.addEventListener('keyup', function(e){
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') keys.left = false;
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') keys.right = false;
+    else if (k === 'ArrowUp' || k === 'w' || k === 'W') keys.up = false;
+    else if (k === 'ArrowDown' || k === 's' || k === 'S') keys.down = false;
+  });
+
+  NQ.onRestart(reset);
+  reset();
+  raf = requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{
+  "name": "Cube Dash",
+  "category": "Arcade",
+  "title": "Cube Dash - Free One Button Runner Game Online",
+  "h1": "Cube Dash - One Button, One Cube, Too Many Spikes",
+  "tagline": "Tap to jump. The spikes do not move. You do.",
+  "metaDescription": "Play Cube Dash free online, a one button runner in the style of Geometry Dash. Tap or press space to jump the cube over spikes and blocks while the speed keeps climbing. Distance score and best saved, works on a phone. क्यूब डैश गेम मुफ़्त खेलें।",
+  "keywords": [
+    "cube dash",
+    "one button game",
+    "geometry dash style",
+    "jump game",
+    "runner game",
+    "free arcade game",
+    "timing game",
+    "क्यूब डैश",
+    "जंप गेम"
+  ],
+  "related": [
+    "flappyflyer",
+    "skyhop",
+    "dodgerun"
+  ],
+  "controls": {
+    "mobile": "Tap anywhere on the board to jump.",
+    "desktop": "Click the board, or press space.",
+    "keyboard": "Space or up arrow jumps, R starts a new run."
+  },
+  "howToPlay": [
+    "The cube runs to the right on its own and you cannot slow it down.",
+    "Tap or press space to jump. You can only jump from the ground.",
+    "Spikes kill on contact. Blocks kill if you hit the side; land on top of one and you keep running.",
+    "The further you get, the faster it goes.",
+    "Your distance in metres is your score, and your best is saved."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "cubedash.best"
+  },
+  "features": [
+    "one button control",
+    "spikes and blocks",
+    "speed rises with distance",
+    "distance score and best",
+    "works with touch, mouse and keyboard"
+  ],
+  "slug": "cubedash",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

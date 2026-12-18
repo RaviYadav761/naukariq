@@ -1,0 +1,52 @@
+{
+  "name": "Chinese Checkers",
+  "category": "Strategy",
+  "title": "Chinese Checkers - Free Online Board Game Against the Computer",
+  "h1": "Chinese Checkers - Race Your Marbles Across",
+  "tagline": "Ten marbles, one star shaped board, and a lot of hopping.",
+  "metaDescription": "Play Chinese Checkers free online against the computer. Move your ten marbles across the star board one step or a chain of jumps at a time, and be first to fill the far point. Tap to move, no download, works on a phone. चाइनीज़ चेकर्स मुफ़्त खेलें।",
+  "keywords": [
+    "chinese checkers",
+    "chinese checkers online",
+    "star board game",
+    "marble game",
+    "board game against computer",
+    "free board game",
+    "चाइनीज़ चेकर्स",
+    "मार्बल गेम"
+  ],
+  "related": [
+    "checkers",
+    "mancala",
+    "gomoku"
+  ],
+  "controls": {
+    "mobile": "Tap one of your marbles, then tap a highlighted hole to move there.",
+    "desktop": "Click a marble, then click a hole.",
+    "keyboard": "R starts a new game."
+  },
+  "howToPlay": [
+    "You start in the bottom point of the star with ten marbles. The computer has the top point.",
+    "A marble can move one hole to any empty neighbouring hole.",
+    "Or it can jump over one adjacent marble into the empty hole beyond.",
+    "Jumps can be chained in a single turn, which is how you cross the board fast.",
+    "Fill all ten holes of the far point to win."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "chinesecheckers.best"
+  },
+  "features": [
+    "full 121 hole star board",
+    "chain jumps in one turn",
+    "computer opponent that hunts for jumps",
+    "move counter and home count",
+    "best move count saved"
+  ],
+  "slug": "chinesecheckers",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

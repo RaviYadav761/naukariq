@@ -1,0 +1,52 @@
+{
+  "name": "Craps",
+  "category": "Dice",
+  "title": "Craps - Play Free Online Craps Dice Game, Pass Line",
+  "h1": "Craps - Roll the Dice, Make Your Point",
+  "tagline": "Seven or eleven on the come out, then make your point before a seven.",
+  "metaDescription": "Play craps free online with the classic pass line bet. Roll the come out, set a point, and try to hit it again before a seven. Real dice rules, chip bank, no download, works on a phone. क्रैप्स डाइस गेम मुफ़्त खेलें।",
+  "keywords": [
+    "craps",
+    "craps game",
+    "play craps online free",
+    "dice game",
+    "pass line bet",
+    "casino dice game",
+    "क्रैप्स",
+    "डाइस गेम"
+  ],
+  "related": [
+    "yahtzee",
+    "farkle",
+    "pig"
+  ],
+  "controls": {
+    "mobile": "Tap a chip size, then tap Roll.",
+    "desktop": "Click the chip and Roll, or press space.",
+    "keyboard": "Space rolls, R resets the bank."
+  },
+  "howToPlay": [
+    "You are betting the pass line, which is the simplest bet on a craps table.",
+    "The first roll is the come out. Seven or eleven wins, two, three or twelve loses.",
+    "Any other total becomes your point, and the dice stay with you.",
+    "Roll again: hit your point to win, or roll a seven and lose.",
+    "Your chip bank carries between rounds."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "craps.best"
+  },
+  "features": [
+    "pass line rules with a real point phase",
+    "two dice with pip faces",
+    "chip bank that carries between rounds",
+    "roll history in the message line",
+    "best bank saved on the device"
+  ],
+  "slug": "craps",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}
