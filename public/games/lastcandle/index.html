@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Last Candle - Free Horror Survival Game, Keep the Light Alive</title>
+<meta name="description" content="Play Last Candle free online, a horror survival game. Your candle is the only light in the room and it burns down as you watch. Grab matches to keep it alive and hold the dark back for sixty seconds. लास्ट कैंडल मुफ़्त खेलें।" />
+<meta name="keywords" content="horror game, survival game, scary game, candle game, dark game, free horror game, डरावना गेम, कैंडल गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/lastcandle/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Last Candle - Free Horror Survival Game, Keep the Light Alive" />
+<meta property="og:description" content="Play Last Candle free online, a horror survival game. Your candle is the only light in the room and it burns down as you watch. Grab matches to keep it alive and hold the dark back for sixty seconds. लास्ट कैंडल मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/lastcandle/" />
+<meta property="og:image" content="https://naukriq.me/games/lastcandle/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/lastcandle/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .lc-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+  .lc-msg{margin:0;min-height:20px;text-align:center;font-size:13px;color:#93a1bd}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Last Candle",
+  "description": "Play Last Candle free online, a horror survival game. Your candle is the only light in the room and it burns down as you watch. Grab matches to keep it alive and hold the dark back for sixty seconds. लास्ट कैंडल मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/lastcandle/",
+  "image": "https://naukriq.me/games/lastcandle/logo.svg",
+  "genre": [
+    "Horror",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Last Candle",
+      "item": "https://naukriq.me/games/lastcandle/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/lastcandle/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Last Candle - The Light Is All You Have</h1>
+      <p class="tagline">The candle is burning down and the dark is coming closer.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Time</div><div class="v" id="time">60</div></div>
+        <div class="stat"><div class="k">Wax</div><div class="v" id="wax">100%</div></div>
+        <div class="stat"><div class="k">Best</div><div class="v" id="best">-</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="lc-wrap">
+            <canvas id="cv" width="340" height="340" aria-label="Dark room with a candle"></canvas>
+            <p class="lc-msg" id="msg">Tap the glowing matches.</p>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">Try again</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Tap the glowing matches to add wax. The light keeps the shadows back.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Last Candle</h2>
+        <p>One candle, one dark room, and sixty seconds. The candle is the only thing keeping the dark out, and it is burning down: the light radius shrinks a little every second, and as it shrinks the shadows at the edges of the room get closer.</p>
+        <p>Matches glow on the floor. Tap one and the candle gets a burst of wax, which pushes the light back out and the shadows back with it. The whole game is deciding which match to go for and when, because the ones furthest away are the ones you have to reach for while the light is smallest.</p>
+        <ol>
+          <li>Tap a glowing match to add wax.</li>
+          <li>Watch the wax meter: when it is low the light is small.</li>
+          <li>Shadows stop at the edge of the light. Let them in and it is over.</li>
+          <li>Collect matches early, when the room is still bright.</li>
+          <li>Survive sixty seconds.</li>
+        </ol>
+
+        <h3>How to last the minute</h3>
+        <ul>
+          <li><strong>Do not hoard wax.</strong> Wax does nothing in the meter. Pick matches up as they appear.</li>
+          <li><strong>Watch the corners.</strong> Shadows come from the edges, and the corners are where the light is weakest.</li>
+          <li><strong>Move fast when the light is low.</strong> The darker it gets, the less time you have to find the next match.</li>
+          <li><strong>Take the near match first.</strong> A match two taps away is worth more than a bright one on the far side of the room.</li>
+          <li><strong>Count the seconds.</strong> Sixty is not long. The last fifteen are the ones that kill you.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> tap the matches.</li>
+          <li><strong>Desktop:</strong> click them.</li>
+          <li><strong>Keys:</strong> R restarts.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>Surviving the minute is the win, and your best time is kept in this browser.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/darkcorridor/"><img src="/games/darkcorridor/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Dark Corridor</strong><span>You can only see a few steps ahead, and something else is in here.</span></span></a>
+          <a class="card-link" href="/games/nightwatch/"><img src="/games/nightwatch/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Night Watch</strong><span>Watch the rooms, close the door, and do not run out of power.</span></span></a>
+          <a class="card-link" href="/games/gravedigger/"><img src="/games/gravedigger/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Grave Digger</strong><span>Every grave has something in it. Every dig wakes something up.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var msgEl = document.getElementById('msg');
+  var timeEl = document.getElementById('time');
+  var waxEl = document.getElementById('wax');
+  var bestEl = document.getElementById('best');
+  var BEST = 'lastcandle.best';
+
+  var CX = W / 2, CY = H / 2;
+  var wax, shadows, matches, timeLeft, over, spawnT, last, raf, t0;
+
+  function rnd(n){ return Math.random() * n; }
+
+  function reset(){
+    wax = 100; timeLeft = 60; over = false; spawnT = 1.2; t0 = 0;
+    shadows = [];
+    matches = [];
+    for (var i = 0; i < 3; i++) addMatch();
+    bestEl.textContent = NQ.best(BEST) ? NQ.best(BEST) + 's' : '-';
+    msgEl.textContent = 'Tap the glowing matches.';
+    NQ.hide();
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  function addMatch(){
+    var a = rnd(Math.PI * 2), d = 90 + rnd(80);
+    matches.push({ x: CX + Math.cos(a) * d, y: CY + Math.sin(a) * d, life: 7 });
+  }
+
+  function radius(){ return 46 + wax * 0.72; }
+
+  function update(dt){
+    if (over) return;
+    timeLeft -= dt;
+    t0 += dt;
+    wax -= dt * 2.1;
+    if (wax <= 0){ wax = 0; caught('The candle went out'); return; }
+    timeEl.textContent = String(Math.max(0, Math.ceil(timeLeft)));
+    waxEl.textContent = Math.round(wax) + '%';
+
+    spawnT -= dt;
+    if (spawnT <= 0){ addMatch(); spawnT = 2.4 + rnd(1.8); }
+    for (var i = matches.length - 1; i >= 0; i--){
+      matches[i].life -= dt;
+      if (matches[i].life <= 0) matches.splice(i, 1);
+    }
+
+    var want = 1 + Math.floor(t0 / 12);
+    while (shadows.length < want){
+      var a = rnd(Math.PI * 2), d = 230;
+      shadows.push({ x: CX + Math.cos(a) * d, y: CY + Math.sin(a) * d, speed: 12 + rnd(10) });
+    }
+
+    var R = radius();
+    shadows.forEach(function(s){
+      var dx = CX - s.x, dy = CY - s.y;
+      var d = Math.hypot(dx, dy) || 1;
+      if (d > R + 6){
+        s.x += dx / d * s.speed * dt;
+        s.y += dy / d * s.speed * dt;
+      }
+      if (d < 24){ caught('A shadow reached the candle'); }
+    });
+    if (timeLeft <= 0) win();
+  }
+
+  function caught(reason){
+    over = true;
+    NQ.say(reason);
+    NQ.show('The dark got in', reason + '. You lasted ' + Math.round(60 - timeLeft) + ' seconds.', 'Try again', reset);
+  }
+
+  function win(){
+    over = true;
+    if (60 > (NQ.best(BEST) || 0)) NQ.save(BEST, 60);
+    bestEl.textContent = '60s';
+    NQ.show('You made it', 'Sixty seconds and the candle is still lit.', 'Again', reset);
+  }
+
+  function draw(){
+    ctx.fillStyle = '#05070c';
+    ctx.fillRect(0, 0, W, H);
+    var R = radius();
+    var grad = ctx.createRadialGradient(CX, CY, R * 0.15, CX, CY, R);
+    grad.addColorStop(0, 'rgba(246,196,83,.34)');
+    grad.addColorStop(0.6, 'rgba(246,196,83,.12)');
+    grad.addColorStop(1, 'rgba(246,196,83,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(CX, CY, R, 0, 7);
+    ctx.fill();
+
+    shadows.forEach(function(s){
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 15, 0, 7);
+      ctx.fillStyle = 'rgba(8,10,18,.92)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(226,86,106,.35)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+
+    matches.forEach(function(m){
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, 6 + Math.sin(t0 * 6) * 1.2, 0, 7);
+      ctx.fillStyle = '#f6c453';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.7)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+
+    ctx.fillStyle = '#e9eefb';
+    ctx.fillRect(CX - 4, CY - 6, 8, 20);
+    ctx.beginPath();
+    ctx.ellipse(CX, CY - 12, 5, 9 + Math.sin(t0 * 9) * 1.4, 0, 0, 7);
+    ctx.fillStyle = '#f6c453';
+    ctx.fill();
+  }
+
+  function loop(t){
+    raf = requestAnimationFrame(loop);
+    if (!last) last = t;
+    var dt = Math.min(0.033, (t - last) / 1000);
+    last = t;
+    if (!NQ.isPaused()) update(dt);
+    draw();
+  }
+
+  cv.addEventListener('pointerdown', function(e){
+    if (over) return;
+    var r = cv.getBoundingClientRect();
+    var x = (e.clientX - r.left) * W / r.width;
+    var y = (e.clientY - r.top) * H / r.height;
+    for (var i = matches.length - 1; i >= 0; i--){
+      if (Math.hypot(matches[i].x - x, matches[i].y - y) < 22){
+        matches.splice(i, 1);
+        wax = Math.min(100, wax + 22);
+        msgEl.textContent = 'Wax ' + Math.round(wax) + '%.';
+        NQ.say('Wax up');
+        return;
+      }
+    }
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'r' || e.key === 'R') reset(); });
+
+  NQ.onRestart(reset);
+  reset();
+})();
+</script>
+</body>
+</html>

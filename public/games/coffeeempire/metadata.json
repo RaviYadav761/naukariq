@@ -1,0 +1,52 @@
+{
+  "name": "Coffee Empire",
+  "category": "Idle",
+  "title": "Coffee Empire - Free Idle Coffee Shop Clicker Game",
+  "h1": "Coffee Empire - Brew, Serve, Expand",
+  "tagline": "Tap to brew, take the rush orders, and let the machines work.",
+  "metaDescription": "Play Coffee Empire free online, an idle clicker game. Tap to brew coffee, buy machines that brew on their own, and fill rush orders for big bonuses. Progress saves on your device. कॉफ़ी एम्पायर मुफ़्त खेलें।",
+  "keywords": [
+    "idle game",
+    "clicker game",
+    "coffee game",
+    "cafe game",
+    "incremental game",
+    "free idle game",
+    "कॉफ़ी गेम",
+    "क्लिकर गेम"
+  ],
+  "related": [
+    "pizzaempire",
+    "citybuilder",
+    "fishtank"
+  ],
+  "controls": {
+    "mobile": "Tap the cup to brew, tap a machine to buy it.",
+    "desktop": "Click the cup and the machines.",
+    "keyboard": "Space brews, 1 to 8 buy, R resets."
+  },
+  "howToPlay": [
+    "Tap the cup to brew coffee.",
+    "Spend cups on machines. Machines brew without tapping.",
+    "Every twenty seconds a rush order appears: fill it in time for a big bonus.",
+    "Grinders and roasters multiply everything you already own.",
+    "Your shop saves itself between visits."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "coffeeempire.best"
+  },
+  "features": [
+    "tap brewing and idle machines",
+    "timed rush orders with real bonuses",
+    "eight upgrades that stack",
+    "progress saves between visits",
+    "offline earnings while away"
+  ],
+  "slug": "coffeeempire",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

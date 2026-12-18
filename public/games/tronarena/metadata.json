@@ -1,0 +1,52 @@
+{
+  "name": "Tron Arena",
+  "category": "Arcade",
+  "title": "Tron Arena - Free Light Cycle Game, Four Bikes One Grid",
+  "h1": "Tron Arena - Leave a Wall Behind You",
+  "tagline": "Four bikes, four trails, one grid. Do not hit anything.",
+  "metaDescription": "Play Tron Arena free online, a light cycle game. You and three computer bikes leave walls behind you, and the last one moving wins. Turn, trap them, and stay off every trail. ट्रॉन एरिना मुफ़्त खेलें।",
+  "keywords": [
+    "tron game",
+    "light cycles",
+    "io game",
+    "arena game",
+    "snake arena",
+    "free arcade game",
+    "ट्रॉन गेम",
+    "लाइट साइकिल"
+  ],
+  "related": [
+    "snake",
+    "slither",
+    "tankarena"
+  ],
+  "controls": {
+    "mobile": "Tap the four direction buttons, or drag on the grid.",
+    "desktop": "Arrow keys or WASD.",
+    "keyboard": "Arrows or WASD to turn, R for a new round."
+  },
+  "howToPlay": [
+    "You and three computer bikes move across a grid.",
+    "Every square you leave behind becomes a wall.",
+    "Touching any wall, including your own, ends your round.",
+    "The last bike still moving wins the round.",
+    "Win rounds in a row to build your streak."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "tronarena.best"
+  },
+  "features": [
+    "four bikes on one grid",
+    "trails become walls",
+    "three computer riders",
+    "round wins and streaks",
+    "best streak saved"
+  ],
+  "slug": "tronarena",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

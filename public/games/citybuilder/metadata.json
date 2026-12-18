@@ -1,0 +1,52 @@
+{
+  "name": "City Builder",
+  "category": "Idle",
+  "title": "City Builder - Free Idle City Clicker Game Online",
+  "h1": "City Builder - Build It, Staff It, Grow It",
+  "tagline": "Every building needs people, and people need houses.",
+  "metaDescription": "Play City Builder free online, an idle clicker game. Build houses and shops, but remember that a building with no workers earns nothing. Balance homes and jobs as the city grows. Progress saves on your device. सिटी बिल्डर मुफ़्त खेलें।",
+  "keywords": [
+    "idle game",
+    "clicker game",
+    "city builder",
+    "idle city",
+    "incremental game",
+    "free idle game",
+    "सिटी गेम",
+    "क्लिकर गेम"
+  ],
+  "related": [
+    "coffeeempire",
+    "pizzaempire",
+    "goldmine"
+  ],
+  "controls": {
+    "mobile": "Tap the town hall to collect, tap a building to buy it.",
+    "desktop": "Click the town hall and the buildings.",
+    "keyboard": "Space collects, 1 to 8 buy, R resets."
+  },
+  "howToPlay": [
+    "Tap the town hall to collect coins by hand.",
+    "Buy buildings. Each one earns coins every second, but only if it has workers.",
+    "Houses add people. People are the workers.",
+    "A building with no worker earns nothing, so keep homes and jobs in balance.",
+    "Your city is saved in this browser."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "citybuilder.best"
+  },
+  "features": [
+    "buildings that need workers",
+    "houses that add population",
+    "a worker balance you have to manage",
+    "eight buildings that stack",
+    "progress saves between visits"
+  ],
+  "slug": "citybuilder",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

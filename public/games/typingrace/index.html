@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Typing Race - Free Typing Speed Game Against the Computer</title>
+<meta name="description" content="Play Typing Race free online, a typing speed game against the computer. Type the passage as fast as you can and beat the computer to the last word. Live words per minute and accuracy at the end. टाइपिंग रेस मुफ़्त खेलें।" />
+<meta name="keywords" content="typing game, typing race, typing speed test, type against computer, wpm test, free typing game, टाइपिंग रेस, टाइपिंग टेस्ट" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/typingrace/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Typing Race - Free Typing Speed Game Against the Computer" />
+<meta property="og:description" content="Play Typing Race free online, a typing speed game against the computer. Type the passage as fast as you can and beat the computer to the last word. Live words per minute and accuracy at the end. टाइपिंग रेस मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/typingrace/" />
+<meta property="og:image" content="https://naukriq.me/games/typingrace/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/typingrace/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .tr-wrap{display:flex;flex-direction:column;gap:8px;width:100%}
+  .tr-bars{display:flex;flex-direction:column;gap:5px}
+  .tr-bar{display:flex;align-items:center;gap:7px;font-size:11px;color:#93a1bd}
+  .tr-bar span{min-width:30px}
+  .tr-bar i{flex:1;height:9px;border-radius:999px;background:#1b2437;border:1px solid rgba(255,255,255,.08);overflow:hidden}
+  .tr-bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#2dd4bf,#6ee7ff);transition:width .1s linear}
+  .tr-bar.cpu b{background:linear-gradient(90deg,#e2566a,#f6a1ac)}
+  .tr-bar em{min-width:34px;text-align:right;font-style:normal}
+  .tr-text{white-space:pre-wrap;font-size:15px;line-height:1.55;color:rgba(147,161,189,.75);max-height:190px;overflow:hidden;
+    background:#141c2e;border-radius:10px;padding:10px 12px;letter-spacing:.01em}
+  .tr-text .done{color:#7dfba8}
+  .tr-text .bad{color:#e2566a;text-decoration:underline}
+  .tr-text .cur{background:#6ee7ff;color:#04222a;border-radius:2px}
+  .tr-kb{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .tr-key{appearance:none;font:inherit;font-size:12.5px;font-weight:800;min-height:34px;border-radius:7px;background:#1b2437;
+    border:1px solid rgba(255,255,255,.1);color:#e9eefb;cursor:pointer;padding:0}
+  .tr-key:disabled{opacity:.4}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Typing Race",
+  "description": "Play Typing Race free online, a typing speed game against the computer. Type the passage as fast as you can and beat the computer to the last word. Live words per minute and accuracy at the end. टाइपिंग रेस मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/typingrace/",
+  "image": "https://naukriq.me/games/typingrace/logo.svg",
+  "genre": [
+    "Typing",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Typing Race",
+      "item": "https://naukriq.me/games/typingrace/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/typingrace/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Typing Race - Beat the Computer to the End</h1>
+      <p class="tagline">Type the passage. The computer is typing it too.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">You</div><div class="v" id="you">0%</div></div>
+        <div class="stat"><div class="k">Computer</div><div class="v" id="cpu">0%</div></div>
+        <div class="stat"><div class="k">WPM</div><div class="v" id="wpm">0</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="tr-wrap">
+            <div class="tr-bars">
+              <div class="tr-bar"><span>You</span><i><b id="youBar"></b></i><em id="youPct">0%</em></div>
+              <div class="tr-bar cpu"><span>CPU</span><i><b id="cpuBar"></b></i><em id="cpuPct">0%</em></div>
+            </div>
+            <div class="tr-text" id="text"></div>
+            <div class="tr-kb" id="kb"></div>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">New race</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Type the passage exactly. The computer is typing it too, and it does not make mistakes.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Typing Race</h2>
+        <p>A passage appears on screen with the next letter highlighted. You type it, letter by letter. The computer types the same passage at a steady speed, and the two progress bars show who is ahead. Reach the last letter first and you win the race.</p>
+        <p>The computer does not make mistakes, but it also does not speed up. It types at a fixed pace, which means the race is entirely about your own accuracy: every wrong key is a keystroke you have to make again, and the bar does not move.</p>
+        <ol>
+          <li>Read the highlighted letter and type it.</li>
+          <li>Keep going. The highlighted letter moves as you type correctly.</li>
+          <li>Wrong letters do not advance you, so accuracy matters more than speed.</li>
+          <li>Watch the computer's bar: if it is ahead of yours, you need to speed up.</li>
+          <li>Finish the passage first to win.</li>
+        </ol>
+
+        <h3>How to type faster</h3>
+        <ul>
+          <li><strong>Look at the passage, not the keyboard.</strong> Looking down costs more time than any single slow finger.</li>
+          <li><strong>Read ahead.</strong> Your eyes should be two or three words in front of your fingers, not on the letter you are typing.</li>
+          <li><strong>Do not correct by deleting.</strong> The game only moves you forward on a correct letter, so a wrong key just means trying again immediately.</li>
+          <li><strong>Keep a rhythm.</strong> A steady pace beats bursts of speed followed by pauses, and it is much less tiring.</li>
+          <li><strong>Practise the hard keys.</strong> Most people lose their race on the same handful of letters. Notice which ones slow you down.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> the on-screen keyboard.</li>
+          <li><strong>Desktop:</strong> type on your keyboard.</li>
+          <li><strong>Keys:</strong> any letter, R restarts.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>Your words per minute and accuracy are shown at the end of every race, and your best words per minute is kept in this browser.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/fallingwords/"><img src="/games/fallingwords/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Falling Words</strong><span>Words drop from the top. Type them before they reach the floor.</span></span></a>
+          <a class="card-link" href="/games/wordguess/"><img src="/games/wordguess/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>WordGuess</strong><span>Guess the hidden five-letter word in six tries.</span></span></a>
+          <a class="card-link" href="/games/typerush/"><img src="/games/typerush/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>TypeRush</strong><span>30 seconds, how fast can you type</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var textEl = document.getElementById('text');
+  var kbEl = document.getElementById('kb');
+  var youBar = document.getElementById('youBar');
+  var cpuBar = document.getElementById('cpuBar');
+  var youPct = document.getElementById('youPct');
+  var cpuPct = document.getElementById('cpuPct');
+  var youEl = document.getElementById('you');
+  var cpuEl = document.getElementById('cpu');
+  var wpmEl = document.getElementById('wpm');
+  var BEST = 'typingrace.best';
+
+  var PASSAGES = [
+    'The quick brown fox jumps over the lazy dog while the morning fog lifts from the field. A farmer walks the fence line with a cup of tea in one hand and a rope in the other, counting sheep that have already counted him.',
+    'Rain came late that year. The river ran thin and the stones showed through it like bones, and the old men who watched the water said the same thing they always said, which was nothing at all.',
+    'A good game is a small machine made of rules. You learn the rules in a minute, you spend an hour learning what they mean, and the best ones keep teaching you long after you have stopped trying.',
+    'She kept the letters in a tin box under the stairs. There were forty of them, all from the same year, all in the same hand, and not one of them had ever been answered.'
+  ];
+
+  var passage, idx, errors, started, aiIdx, over, last, raf, chars, correct, typing;
+
+  function rnd(n){ return Math.floor(Math.random() * n); }
+
+  function reset(){
+    passage = PASSAGES[rnd(PASSAGES.length)];
+    idx = 0; errors = 0; started = 0; aiIdx = 0; over = false; chars = 0; correct = 0; typing = false;
+    youEl.textContent = '0%';
+    cpuEl.textContent = '0%';
+    wpmEl.textContent = String(NQ.best(BEST) || 0);
+    render();
+    NQ.hide();
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  function render(){
+    var html = '';
+    for (var i = 0; i < passage.length; i++){
+      var ch = passage[i];
+      if (i < idx) html += '<span class="done">' + ch + '</span>';
+      else if (i === idx) html += '<span class="cur">' + ch + '</span>';
+      else html += '<span>' + ch + '</span>';
+    }
+    textEl.innerHTML = html;
+    var pct = Math.round(idx / passage.length * 100);
+    youBar.style.width = pct + '%';
+    youPct.textContent = pct + '%';
+    youEl.textContent = pct + '%';
+  }
+
+  function paintCpu(){
+    var pct = Math.round(aiIdx / passage.length * 100);
+    cpuBar.style.width = pct + '%';
+    cpuPct.textContent = pct + '%';
+    cpuEl.textContent = pct + '%';
+  }
+
+  function update(dt){
+    if (over) return;
+    if (typing) started += dt;
+    aiIdx += 4.4 * dt;
+    paintCpu();
+    if (started > 1){
+      var wpm = Math.round((correct / 5) / (started / 60));
+      wpmEl.textContent = String(wpm);
+    }
+    if (aiIdx >= passage.length){ finish(false); }
+  }
+
+  function finish(won){
+    over = true;
+    var wpm = started > 1 ? Math.round((correct / 5) / (started / 60)) : 0;
+    var acc = chars ? Math.round(correct / chars * 100) : 100;
+    if (won && wpm > NQ.best(BEST)) NQ.save(BEST, wpm);
+    wpmEl.textContent = String(NQ.best(BEST) || wpm);
+    NQ.show(won ? 'You won' : 'Computer won',
+      (won ? 'You finished first. ' : 'The computer finished first. ') + wpm + ' words per minute, ' + acc + '% accuracy.',
+      'New race', reset);
+  }
+
+  function typeChar(ch){
+    if (over) return;
+    typing = true;
+    chars++;
+    if (ch === passage[idx]){
+      idx++;
+      correct++;
+      render();
+      if (idx >= passage.length) finish(true);
+    } else {
+      errors++;
+    }
+  }
+
+  function loop(t){
+    raf = requestAnimationFrame(loop);
+    if (!last) last = t;
+    var dt = Math.min(0.05, (t - last) / 1000);
+    last = t;
+    if (!NQ.isPaused()) update(dt);
+  }
+
+  function buildKeyboard(){
+    kbEl.innerHTML = '';
+    'abcdefghijklmnopqrstuvwxyz'.split('').forEach(function(c){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tr-key';
+      b.textContent = c.toUpperCase();
+      b.addEventListener('click', function(){ typeChar(c); });
+      kbEl.appendChild(b);
+    });
+    var space = document.createElement('button');
+    space.type = 'button';
+    space.className = 'tr-key';
+    space.textContent = 'space';
+    space.style.gridColumn = 'span 7';
+    space.addEventListener('click', function(){ typeChar(' '); });
+    kbEl.appendChild(space);
+  }
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'r' || e.key === 'R'){ reset(); return; }
+    if (e.key.length === 1) typeChar(e.key);
+  });
+
+  NQ.onRestart(reset);
+  buildKeyboard();
+  reset();
+})();
+</script>
+</body>
+</html>

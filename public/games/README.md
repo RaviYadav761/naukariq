@@ -17,6 +17,16 @@ Newest game is first in the hub, in `games.json` and in the table below.
 
 | Game | Slug | Category | Hook |
 |---|---|---|---|
+| Last Candle | `lastcandle` | Horror | The candle is burning down and the dark is coming closer. |
+| Cursed Dolls | `curseddolls` | Horror | Every time the lights flicker, one doll changes. Find it. |
+| Grave Digger | `gravedigger` | Horror | Every grave has something in it. Every dig wakes something up. |
+| Coffee Empire | `coffeeempire` | Idle | Tap to brew, take the rush orders, and let the machines work. |
+| City Builder | `citybuilder` | Idle | Every building needs people, and people need houses. |
+| Alchemy Lab | `alchemylab` | Idle | Brew potions by hand, then let the cauldrons do the work. |
+| Tron Arena | `tronarena` | Arcade | Four bikes, four trails, one grid. Do not hit anything. |
+| Tank Arena | `tankarena` | Arcade | Your tank fires on its own. You just have to stay alive. |
+| Falling Words | `fallingwords` | Typing | Words drop from the top. Type them before they reach the floor. |
+| Typing Race | `typingrace` | Typing | Type the passage. The computer is typing it too. |
 | Dark Corridor | `darkcorridor` | Horror | You can only see a few steps ahead, and something else is in here. |
 | Stare | `stare` | Horror | They freeze while you watch. The moment you walk, they come. |
 | Night Watch | `nightwatch` | Horror | Watch the rooms, close the door, and do not run out of power. |

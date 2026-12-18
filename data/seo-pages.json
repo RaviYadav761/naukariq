@@ -882,5 +882,93 @@
    ]
   },
   "label": "Five-minute games"
+ },
+ {
+  "slug": "horror-games",
+  "label": "Horror games",
+  "title": "Free horror games in the browser: eight ways to be watched",
+  "description": "Eight free browser horror games: Dark Corridor, Stare, Night Watch, Ghost Hunt, Seance, Last Candle, Cursed Dolls and Grave Digger. No download, sound optional.",
+  "h1": "Free horror games, played in a tab",
+  "lede": "Eight horror games built on the same idea: something is out there, the light is running out, and the game never shows you the whole room at once.",
+  "sections": [
+   {
+    "h": "Watch and be watched",
+    "p": "Stare is the cleanest of the set: the figures freeze while you are looking at them and move the moment you turn away, so the game is about how long you dare hold a stare. Night Watch puts you behind four cameras with one door to close, and the power meter is the real enemy. Dark Corridor gives you a torch that reaches a few steps ahead, which is exactly far enough to see that something has moved."
+   },
+   {
+    "h": "Search and spell",
+    "p": "Ghost Hunt is the hot-and-cold game: the detector tells you when you are close, and nothing tells you what you will find. Seance shows a word on the board and asks you to spell it on the letters before the timer runs out, which turns a jump scare into a test of nerve under time. Last Candle is the countdown version: the candle burns down and the dark comes in with it."
+   },
+   {
+    "h": "Slow horror",
+    "p": "Cursed Dolls is the observation game: every time the lights flicker one doll has changed, and your job is to notice which. Grave Digger is the patient one: every grave has something in it, and every dig wakes something up. Neither of these relies on a sudden noise, which makes them the two to try if you do not want to be startled."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Do these horror games need sound?",
+    "a": "No. Sound is optional in all eight, and the ones built on observation (Stare, Cursed Dolls) work silently."
+   },
+   {
+    "q": "Are they free and playable on a phone?",
+    "a": "Yes, all eight are free, run in the browser, and work with touch on a phone screen."
+   },
+   {
+    "q": "Which is the least scary one to start with?",
+    "a": "Cursed Dolls or Seance: they test attention rather than reflexes."
+   },
+   {
+    "q": "Is there anything to install?",
+    "a": "No. Each game loads in the tab you open."
+   }
+  ],
+  "filter": {
+   "kind": "category",
+   "value": "Horror"
+  }
+ },
+ {
+  "slug": "idle-games",
+  "label": "Idle games",
+  "title": "Free idle games online: clickers that keep earning",
+  "description": "Eight free idle games in the browser: Pizza Empire, Gold Mine, Coffee Empire, Fish Tank, Dragon Farm, Alchemy Lab, Space Station and City Builder. No download.",
+  "h1": "Free idle games that keep earning while you watch",
+  "lede": "Eight idle games with the same loop: tap to start, buy the machine that taps for you, then come back to a bigger number than you left.",
+  "sections": [
+   {
+    "h": "Tap, buy, automate",
+    "p": "Pizza Empire starts with one oven: tap it, sell the pizzas, buy a chef, and the chef does the tapping. Gold Mine works the same way with a pickaxe that becomes a drill. Coffee Empire adds rush orders to the loop, so there is something to do between upgrades. Alchemy Lab brews potions by hand until the cauldrons take over."
+   },
+   {
+    "h": "Manage something",
+    "p": "Space Station is the one with a constraint: power is generated, modules are bought, and life support has to keep running, so an upgrade can cost you the station if you buy it in the wrong order. City Builder works on the same dependency: every building needs people, and people need houses."
+   },
+   {
+    "h": "Collect and grow",
+    "p": "Fish Tank is the calm one: buy fish, feed them, and the tank earns while you watch. Dragon Farm is the same loop with eggs that hatch into dragons and a hoard that grows. Both are designed to be left running in a tab, and both show what changed since you last looked."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Do idle games keep running when the tab is closed?",
+    "a": "These are browser games and they keep their state in the page; the progress you see is the progress the game has when you come back to it."
+   },
+   {
+    "q": "Are they free?",
+    "a": "Yes. No purchase, no account, no timer that asks you to pay to skip."
+   },
+   {
+    "q": "Which idle game is best to start with?",
+    "a": "Pizza Empire or Gold Mine: the loop is one tap and one upgrade, and both explain themselves in a minute."
+   },
+   {
+    "q": "Can I play them on a phone?",
+    "a": "Yes, all eight are built for touch and a phone-sized screen."
+   }
+  ],
+  "filter": {
+   "kind": "category",
+   "value": "Idle"
+  }
  }
 ]

@@ -1,0 +1,52 @@
+{
+  "name": "Falling Words",
+  "category": "Typing",
+  "title": "Falling Words - Free Typing Game, Type Before They Land",
+  "h1": "Falling Words - Type Fast, Stay Alive",
+  "tagline": "Words drop from the top. Type them before they reach the floor.",
+  "metaDescription": "Play Falling Words free online, a typing speed game. Words fall from the top of the screen and you type them before they land. Three lives, rising speed, and a words-per-minute score at the end. टाइपिंग गेम मुफ़्त खेलें।",
+  "keywords": [
+    "typing game",
+    "typing speed",
+    "word typing game",
+    "type fast",
+    "keyboard game",
+    "free typing game",
+    "टाइपिंग गेम",
+    "टाइपिंग स्पीड"
+  ],
+  "related": [
+    "typingrace",
+    "wordguess",
+    "typerush"
+  ],
+  "controls": {
+    "mobile": "Tap the letters on the on-screen keyboard.",
+    "desktop": "Type on your keyboard. No clicking needed.",
+    "keyboard": "Any letter key, Backspace clears, R restarts."
+  },
+  "howToPlay": [
+    "Words fall from the top of the screen.",
+    "Type the letters of a word to destroy it.",
+    "The letters you type are matched against every word on screen.",
+    "If a word reaches the bottom you lose one of three lives.",
+    "The words get faster and longer as your score climbs."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "fallingwords.best"
+  },
+  "features": [
+    "falling words with rising speed",
+    "three lives",
+    "words per minute at the end",
+    "on-screen keyboard for phones",
+    "best score saved"
+  ],
+  "slug": "fallingwords",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

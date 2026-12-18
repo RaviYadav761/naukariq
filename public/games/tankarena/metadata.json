@@ -1,0 +1,52 @@
+{
+  "name": "Tank Arena",
+  "category": "Arcade",
+  "title": "Tank Arena - Free Top Down Tank Shooter Game Online",
+  "h1": "Tank Arena - Shoot, Dodge, Level Up",
+  "tagline": "Your tank fires on its own. You just have to stay alive.",
+  "metaDescription": "Play Tank Arena free online, a top down tank shooter. Your tank aims and fires at the nearest enemy by itself, so all you do is move, dodge and level up. Waves of tanks, rising difficulty, works on a phone. टैंक एरिना मुफ़्त खेलें।",
+  "keywords": [
+    "tank game",
+    "shooter game",
+    "io game",
+    "arena shooter",
+    "top down shooter",
+    "free shooting game",
+    "टैंक गेम",
+    "शूटिंग गेम"
+  ],
+  "related": [
+    "cellarena",
+    "tronarena",
+    "boxing"
+  ],
+  "controls": {
+    "mobile": "Drag anywhere to move your tank.",
+    "desktop": "Drag with the mouse, or use WASD.",
+    "keyboard": "WASD or arrows to move, R for a new run."
+  },
+  "howToPlay": [
+    "You are a tank in a closed arena.",
+    "Your tank aims and fires at the nearest enemy on its own.",
+    "Move to dodge enemy shells and to keep the range you want.",
+    "Every kill gives experience. Three kills and you level up.",
+    "Each level makes your tank tougher and your shells harder."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "tankarena.best"
+  },
+  "features": [
+    "auto aiming and firing",
+    "enemy tanks that chase and shoot",
+    "levels that raise health and damage",
+    "rising wave difficulty",
+    "best kill count saved"
+  ],
+  "slug": "tankarena",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

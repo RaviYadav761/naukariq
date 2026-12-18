@@ -1,0 +1,52 @@
+{
+  "name": "Alchemy Lab",
+  "category": "Idle",
+  "title": "Alchemy Lab - Free Idle Potion Brewing Clicker Game",
+  "h1": "Alchemy Lab - Stir, Brew, Discover",
+  "tagline": "Brew potions by hand, then let the cauldrons do the work.",
+  "metaDescription": "Play Alchemy Lab free online, an idle clicker game. Stir the cauldron to brew potions, buy burners and apprentices that brew on their own, and copy recipes for a big bonus. Progress saves on your device. एल्केमी लैब मुफ़्त खेलें।",
+  "keywords": [
+    "idle game",
+    "clicker game",
+    "alchemy game",
+    "potion game",
+    "incremental game",
+    "free idle game",
+    "एल्केमी गेम",
+    "क्लिकर गेम"
+  ],
+  "related": [
+    "coffeeempire",
+    "citybuilder",
+    "spacestation"
+  ],
+  "controls": {
+    "mobile": "Tap the cauldron to brew, tap an upgrade to buy it, tap the three recipe ingredients.",
+    "desktop": "Click the same things.",
+    "keyboard": "Space brews, 1 to 8 buy, R resets."
+  },
+  "howToPlay": [
+    "Tap the cauldron to brew a potion.",
+    "Spend potions on burners and apprentices, which brew on their own.",
+    "Every so often a recipe appears with three ingredients.",
+    "Tap those three ingredients in order for a big bonus.",
+    "Your lab is saved in this browser."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "alchemylab.best"
+  },
+  "features": [
+    "tap brewing and idle cauldrons",
+    "three ingredient recipes for big bonuses",
+    "eight upgrades that stack",
+    "progress saves between visits",
+    "offline earnings while away"
+  ],
+  "slug": "alchemylab",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

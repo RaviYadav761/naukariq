@@ -2,8 +2,198 @@
  "section": "games",
  "basePath": "/games/",
  "updated": "2026-12-18",
- "count": 164,
+ "count": 174,
  "games": [
+  {
+   "slug": "lastcandle",
+   "name": "Last Candle",
+   "category": "Horror",
+   "path": "/games/lastcandle/",
+   "entry": "index.html",
+   "logo": "/games/lastcandle/logo.svg",
+   "screenshot": "/games/lastcandle/screenshot-1.webp",
+   "metaFile": "lastcandle/metadata.json",
+   "tagline": "The candle is burning down and the dark is coming closer.",
+   "searchTerms": [
+    "horror game",
+    "survival game",
+    "scary game",
+    "candle game",
+    "dark game",
+    "free horror game"
+   ]
+  },
+  {
+   "slug": "curseddolls",
+   "name": "Cursed Dolls",
+   "category": "Horror",
+   "path": "/games/curseddolls/",
+   "entry": "index.html",
+   "logo": "/games/curseddolls/logo.svg",
+   "screenshot": "/games/curseddolls/screenshot-1.webp",
+   "metaFile": "curseddolls/metadata.json",
+   "tagline": "Every time the lights flicker, one doll changes. Find it.",
+   "searchTerms": [
+    "horror game",
+    "spot the difference",
+    "scary game",
+    "memory game",
+    "doll game",
+    "free horror game"
+   ]
+  },
+  {
+   "slug": "gravedigger",
+   "name": "Grave Digger",
+   "category": "Horror",
+   "path": "/games/gravedigger/",
+   "entry": "index.html",
+   "logo": "/games/gravedigger/logo.svg",
+   "screenshot": "/games/gravedigger/screenshot-1.webp",
+   "metaFile": "gravedigger/metadata.json",
+   "tagline": "Every grave has something in it. Every dig wakes something up.",
+   "searchTerms": [
+    "horror game",
+    "risk reward game",
+    "digging game",
+    "scary game",
+    "clicker horror",
+    "free horror game"
+   ]
+  },
+  {
+   "slug": "coffeeempire",
+   "name": "Coffee Empire",
+   "category": "Idle",
+   "path": "/games/coffeeempire/",
+   "entry": "index.html",
+   "logo": "/games/coffeeempire/logo.svg",
+   "screenshot": "/games/coffeeempire/screenshot-1.webp",
+   "metaFile": "coffeeempire/metadata.json",
+   "tagline": "Tap to brew, take the rush orders, and let the machines work.",
+   "searchTerms": [
+    "idle game",
+    "clicker game",
+    "coffee game",
+    "cafe game",
+    "incremental game",
+    "free idle game"
+   ]
+  },
+  {
+   "slug": "citybuilder",
+   "name": "City Builder",
+   "category": "Idle",
+   "path": "/games/citybuilder/",
+   "entry": "index.html",
+   "logo": "/games/citybuilder/logo.svg",
+   "screenshot": "/games/citybuilder/screenshot-1.webp",
+   "metaFile": "citybuilder/metadata.json",
+   "tagline": "Every building needs people, and people need houses.",
+   "searchTerms": [
+    "idle game",
+    "clicker game",
+    "city builder",
+    "idle city",
+    "incremental game",
+    "free idle game"
+   ]
+  },
+  {
+   "slug": "alchemylab",
+   "name": "Alchemy Lab",
+   "category": "Idle",
+   "path": "/games/alchemylab/",
+   "entry": "index.html",
+   "logo": "/games/alchemylab/logo.svg",
+   "screenshot": "/games/alchemylab/screenshot-1.webp",
+   "metaFile": "alchemylab/metadata.json",
+   "tagline": "Brew potions by hand, then let the cauldrons do the work.",
+   "searchTerms": [
+    "idle game",
+    "clicker game",
+    "alchemy game",
+    "potion game",
+    "incremental game",
+    "free idle game"
+   ]
+  },
+  {
+   "slug": "tronarena",
+   "name": "Tron Arena",
+   "category": "Arcade",
+   "path": "/games/tronarena/",
+   "entry": "index.html",
+   "logo": "/games/tronarena/logo.svg",
+   "screenshot": "/games/tronarena/screenshot-1.webp",
+   "metaFile": "tronarena/metadata.json",
+   "tagline": "Four bikes, four trails, one grid. Do not hit anything.",
+   "searchTerms": [
+    "tron game",
+    "light cycles",
+    "io game",
+    "arena game",
+    "snake arena",
+    "free arcade game"
+   ]
+  },
+  {
+   "slug": "tankarena",
+   "name": "Tank Arena",
+   "category": "Arcade",
+   "path": "/games/tankarena/",
+   "entry": "index.html",
+   "logo": "/games/tankarena/logo.svg",
+   "screenshot": "/games/tankarena/screenshot-1.webp",
+   "metaFile": "tankarena/metadata.json",
+   "tagline": "Your tank fires on its own. You just have to stay alive.",
+   "searchTerms": [
+    "tank game",
+    "shooter game",
+    "io game",
+    "arena shooter",
+    "top down shooter",
+    "free shooting game"
+   ]
+  },
+  {
+   "slug": "fallingwords",
+   "name": "Falling Words",
+   "category": "Typing",
+   "path": "/games/fallingwords/",
+   "entry": "index.html",
+   "logo": "/games/fallingwords/logo.svg",
+   "screenshot": "/games/fallingwords/screenshot-1.webp",
+   "metaFile": "fallingwords/metadata.json",
+   "tagline": "Words drop from the top. Type them before they reach the floor.",
+   "searchTerms": [
+    "typing game",
+    "typing speed",
+    "word typing game",
+    "type fast",
+    "keyboard game",
+    "free typing game"
+   ]
+  },
+  {
+   "slug": "typingrace",
+   "name": "Typing Race",
+   "category": "Typing",
+   "path": "/games/typingrace/",
+   "entry": "index.html",
+   "logo": "/games/typingrace/logo.svg",
+   "screenshot": "/games/typingrace/screenshot-1.webp",
+   "metaFile": "typingrace/metadata.json",
+   "tagline": "Type the passage. The computer is typing it too.",
+   "searchTerms": [
+    "typing game",
+    "typing race",
+    "typing speed test",
+    "type against computer",
+    "wpm test",
+    "free typing game"
+   ]
+  },
   {
    "slug": "darkcorridor",
    "name": "Dark Corridor",

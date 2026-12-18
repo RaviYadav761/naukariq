@@ -1,0 +1,52 @@
+{
+  "name": "Cursed Dolls",
+  "category": "Horror",
+  "title": "Cursed Dolls - Free Horror Spot the Change Game",
+  "h1": "Cursed Dolls - One of Them Moved",
+  "tagline": "Every time the lights flicker, one doll changes. Find it.",
+  "metaDescription": "Play Cursed Dolls free online, a horror spot the difference game. Seven dolls on a shelf, and every time the lights flicker one of them changes. Tap the one that changed before you run out of chances. मुफ़्त डरावना गेम।",
+  "keywords": [
+    "horror game",
+    "spot the difference",
+    "scary game",
+    "memory game",
+    "doll game",
+    "free horror game",
+    "डरावना गेम",
+    "स्पॉट द डिफरेंस"
+  ],
+  "related": [
+    "seance",
+    "ghosthunt",
+    "stare"
+  ],
+  "controls": {
+    "mobile": "Tap the doll that changed.",
+    "desktop": "Click the doll that changed.",
+    "keyboard": "1 to 7 pick a doll, R restarts."
+  },
+  "howToPlay": [
+    "Seven dolls stand on a shelf.",
+    "The lights flicker, and while they are out one doll changes.",
+    "When the lights come back, tap the doll that changed.",
+    "A wrong tap raises the wrong counter. Three wrong taps and it is over.",
+    "Ten rounds and you have survived the shelf."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "curseddolls.best"
+  },
+  "features": [
+    "seven dolls with changing eyes",
+    "lights that flicker between rounds",
+    "three wrong taps allowed",
+    "ten rounds per shelf",
+    "best shelf saved"
+  ],
+  "slug": "curseddolls",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

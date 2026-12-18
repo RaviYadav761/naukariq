@@ -1,0 +1,52 @@
+{
+  "name": "Typing Race",
+  "category": "Typing",
+  "title": "Typing Race - Free Typing Speed Game Against the Computer",
+  "h1": "Typing Race - Beat the Computer to the End",
+  "tagline": "Type the passage. The computer is typing it too.",
+  "metaDescription": "Play Typing Race free online, a typing speed game against the computer. Type the passage as fast as you can and beat the computer to the last word. Live words per minute and accuracy at the end. टाइपिंग रेस मुफ़्त खेलें।",
+  "keywords": [
+    "typing game",
+    "typing race",
+    "typing speed test",
+    "type against computer",
+    "wpm test",
+    "free typing game",
+    "टाइपिंग रेस",
+    "टाइपिंग टेस्ट"
+  ],
+  "related": [
+    "fallingwords",
+    "wordguess",
+    "typerush"
+  ],
+  "controls": {
+    "mobile": "Tap the letters on the on-screen keyboard.",
+    "desktop": "Type on your keyboard.",
+    "keyboard": "Any key types, Backspace does nothing, R restarts."
+  },
+  "howToPlay": [
+    "A passage appears with the next letter highlighted.",
+    "Type it. Correct letters move you forward, wrong ones do not.",
+    "The computer types the same passage at a steady speed.",
+    "Reach the last letter before the computer does.",
+    "Your words per minute and accuracy are shown at the end."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "typingrace.best"
+  },
+  "features": [
+    "live race against the computer",
+    "highlighted next letter",
+    "words per minute and accuracy",
+    "three difficulty settings",
+    "best words per minute saved"
+  ],
+  "slug": "typingrace",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

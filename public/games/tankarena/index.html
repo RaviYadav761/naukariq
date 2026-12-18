@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Tank Arena - Free Top Down Tank Shooter Game Online</title>
+<meta name="description" content="Play Tank Arena free online, a top down tank shooter. Your tank aims and fires at the nearest enemy by itself, so all you do is move, dodge and level up. Waves of tanks, rising difficulty, works on a phone. टैंक एरिना मुफ़्त खेलें।" />
+<meta name="keywords" content="tank game, shooter game, io game, arena shooter, top down shooter, free shooting game, टैंक गेम, शूटिंग गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/tankarena/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Tank Arena - Free Top Down Tank Shooter Game Online" />
+<meta property="og:description" content="Play Tank Arena free online, a top down tank shooter. Your tank aims and fires at the nearest enemy by itself, so all you do is move, dodge and level up. Waves of tanks, rising difficulty, works on a phone. टैंक एरिना मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/tankarena/" />
+<meta property="og:image" content="https://naukriq.me/games/tankarena/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/tankarena/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .tk-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+  .tk-hp{display:flex;align-items:center;gap:8px;width:100%;max-width:340px}
+  .tk-hp i{flex:1;height:10px;border-radius:999px;background:#1b2437;border:1px solid rgba(255,255,255,.09);overflow:hidden}
+  .tk-hp b{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7dfba8,#2dd4bf);transition:width .15s linear}
+  .tk-hp span{font-size:11px;color:#93a1bd;min-width:32px;text-align:right}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Tank Arena",
+  "description": "Play Tank Arena free online, a top down tank shooter. Your tank aims and fires at the nearest enemy by itself, so all you do is move, dodge and level up. Waves of tanks, rising difficulty, works on a phone. टैंक एरिना मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/tankarena/",
+  "image": "https://naukriq.me/games/tankarena/logo.svg",
+  "genre": [
+    "Arcade",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Tank Arena",
+      "item": "https://naukriq.me/games/tankarena/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/tankarena/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Tank Arena - Shoot, Dodge, Level Up</h1>
+      <p class="tagline">Your tank fires on its own. You just have to stay alive.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Kills</div><div class="v" id="kills">0</div></div>
+        <div class="stat"><div class="k">Level</div><div class="v" id="level">1</div></div>
+        <div class="stat"><div class="k">Best</div><div class="v" id="best">0</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="tk-wrap">
+            <canvas id="cv" width="340" height="340" aria-label="Tank arena"></canvas>
+            <div class="tk-hp"><i><b id="hpBar"></b></i><span id="hpTxt">100</span></div>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">New run</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Drag to move. Your tank fires at the nearest enemy automatically.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Tank Arena</h2>
+        <p>One tank, one arena, and an endless supply of enemy tanks coming in from the edges. Your tank aims and fires by itself, at whatever is closest, which means you never have to think about shooting. All your attention goes on movement: staying out of the line of fire while keeping the enemies where you want them.</p>
+        <p>Kills give experience and every three kills is a level. A level makes your tank tougher and your shells harder, so the early game is about surviving long enough to become dangerous, and the late game is about not getting surrounded by six tanks that all shoot at once.</p>
+        <ol>
+          <li>Drag anywhere on the arena to move.</li>
+          <li>Your tank fires at the nearest enemy automatically.</li>
+          <li>Dodge the enemy shells: they are slower than yours.</li>
+          <li>Kill three tanks to level up.</li>
+          <li>Stay alive as long as you can: the waves only get bigger.</li>
+        </ol>
+
+        <h3>How to last longer</h3>
+        <ul>
+          <li><strong>Keep moving.</strong> A still tank is an easy target. Circles and straights are both fine, stopping is not.</li>
+          <li><strong>Use the corners carefully.</strong> A corner protects your back and traps you at the same time. Do not stay in one.</li>
+          <li><strong>Let them come to you.</strong> Chasing an enemy puts you between two others. Move away and they line up.</li>
+          <li><strong>Level early.</strong> The first three kills matter most, because they make every later fight easier.</li>
+          <li><strong>Watch the shells, not the tanks.</strong> The tanks cannot hurt you. The shells can.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> drag anywhere.</li>
+          <li><strong>Desktop:</strong> drag, or WASD.</li>
+          <li><strong>Keys:</strong> WASD or arrows, R for a new run.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>Your score is the number of tanks you killed, and your best run is kept in this browser.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/cellarena/"><img src="/games/cellarena/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Cell Arena</strong><span>Steer your cell, swallow anything smaller, run from anything bigger.</span></span></a>
+          <a class="card-link" href="/games/tronarena/"><img src="/games/tronarena/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Tron Arena</strong><span>Four bikes, four trails, one grid. Do not hit anything.</span></span></a>
+          <a class="card-link" href="/games/boxing/"><img src="/games/boxing/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Boxing</strong><span>Read the wind up, block the punch, counter with your own.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var hpBar = document.getElementById('hpBar');
+  var hpTxt = document.getElementById('hpTxt');
+  var killsEl = document.getElementById('kills');
+  var levelEl = document.getElementById('level');
+  var bestEl = document.getElementById('best');
+  var BEST = 'tankarena.best';
+
+  var me, enemies, bullets, kills, level, over, last, raf, spawnT, keys, dragging, target, fireT, wave;
+
+  function rnd(n){ return Math.random() * n; }
+
+  function reset(){
+    me = { x: W / 2, y: H / 2, r: 12, hp: 100, maxHp: 100, dmg: 12, speed: 128 };
+    enemies = []; bullets = [];
+    kills = 0; level = 1; over = false; spawnT = 1.2; fireT = 0; wave = 1;
+    keys = {}; dragging = false; target = null;
+    killsEl.textContent = '0';
+    levelEl.textContent = '1';
+    bestEl.textContent = String(NQ.best(BEST));
+    paintHp();
+    NQ.hide();
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  function paintHp(){
+    var pct = Math.max(0, me.hp / me.maxHp * 100);
+    hpBar.style.width = pct + '%';
+    hpTxt.textContent = String(Math.max(0, Math.round(me.hp)));
+  }
+
+  function spawn(){
+    var side = Math.floor(rnd(4));
+    var x, y;
+    if (side === 0){ x = rnd(W); y = -16; }
+    else if (side === 1){ x = W + 16; y = rnd(H); }
+    else if (side === 2){ x = rnd(W); y = H + 16; }
+    else { x = -16; y = rnd(H); }
+    enemies.push({
+      x: x, y: y, r: 11, hp: 26 + wave * 8, maxHp: 26 + wave * 8,
+      speed: 42 + Math.min(40, wave * 4), fireT: 1 + rnd(1.4), dmg: 7 + wave
+    });
+  }
+
+  function nearest(){
+    var best = null, bd = 1e9;
+    enemies.forEach(function(e){
+      var d = Math.hypot(e.x - me.x, e.y - me.y);
+      if (d < bd){ bd = d; best = e; }
+    });
+    return best;
+  }
+
+  function shoot(fromX, fromY, tx, ty, speed, dmg, mine){
+    var dx = tx - fromX, dy = ty - fromY;
+    var d = Math.hypot(dx, dy) || 1;
+    bullets.push({ x: fromX, y: fromY, vx: dx / d * speed, vy: dy / d * speed, dmg: dmg, mine: mine, life: 2.4 });
+  }
+
+  function update(dt){
+    if (over) return;
+    var mx = 0, my = 0;
+    if (keys.a || keys.arrowleft) mx -= 1;
+    if (keys.d || keys.arrowright) mx += 1;
+    if (keys.w || keys.arrowup) my -= 1;
+    if (keys.s || keys.arrowdown) my += 1;
+    if (!mx && !my && dragging && target){
+      mx = target.x - me.x; my = target.y - me.y;
+      var len = Math.hypot(mx, my);
+      if (len > 4){ mx /= len; my /= len; } else { mx = 0; my = 0; }
+    }
+    me.x = Math.max(me.r, Math.min(W - me.r, me.x + mx * me.speed * dt));
+    me.y = Math.max(me.r, Math.min(H - me.r, me.y + my * me.speed * dt));
+
+    fireT -= dt;
+    if (fireT <= 0){
+      var t = nearest();
+      if (t){
+        shoot(me.x, me.y, t.x, t.y, 300, me.dmg, true);
+        fireT = 0.42;
+      } else fireT = 0.15;
+    }
+
+    spawnT -= dt;
+    if (spawnT <= 0 && enemies.length < 3 + wave){
+      spawn();
+      spawnT = Math.max(0.7, 2.2 - wave * 0.12);
+    }
+
+    enemies.forEach(function(e){
+      var dx = me.x - e.x, dy = me.y - e.y;
+      var d = Math.hypot(dx, dy) || 1;
+      e.x += dx / d * e.speed * dt;
+      e.y += dy / d * e.speed * dt;
+      e.fireT -= dt;
+      if (e.fireT <= 0 && d < 260){
+        shoot(e.x, e.y, me.x, me.y, 150, e.dmg, false);
+        e.fireT = 1.5 + rnd(1.2);
+      }
+      if (d < e.r + me.r){
+        me.hp -= 22 * dt;
+      }
+    });
+
+    bullets.forEach(function(b){
+      b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+    });
+
+    for (var i = bullets.length - 1; i >= 0; i--){
+      var b = bullets[i];
+      if (b.life <= 0 || b.x < -10 || b.y < -10 || b.x > W + 10 || b.y > H + 10){ bullets.splice(i, 1); continue; }
+      if (b.mine){
+        for (var j = enemies.length - 1; j >= 0; j--){
+          var e = enemies[j];
+          if (Math.hypot(e.x - b.x, e.y - b.y) < e.r + 3){
+            e.hp -= b.dmg;
+            bullets.splice(i, 1);
+            if (e.hp <= 0){
+              enemies.splice(j, 1);
+              kills++;
+              killsEl.textContent = String(kills);
+              if (kills % 3 === 0) levelUp();
+            }
+            break;
+          }
+        }
+      } else {
+        if (Math.hypot(me.x - b.x, me.y - b.y) < me.r + 3){
+          me.hp -= b.dmg;
+          bullets.splice(i, 1);
+          paintHp();
+        }
+      }
+    }
+
+    paintHp();
+    if (me.hp <= 0) end();
+  }
+
+  function levelUp(){
+    level++;
+    levelEl.textContent = String(level);
+    me.maxHp += 15;
+    me.hp = Math.min(me.maxHp, me.hp + 25);
+    me.dmg += 4;
+    me.speed += 4;
+    wave++;
+    NQ.say('Level ' + level);
+  }
+
+  function end(){
+    over = true;
+    if (kills > NQ.best(BEST)) NQ.save(BEST, kills);
+    bestEl.textContent = String(NQ.best(BEST));
+    NQ.show('Destroyed', kills + ' tanks and level ' + level + '.', 'New run', reset);
+  }
+
+  function draw(){
+    ctx.fillStyle = '#080b12';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(110,231,255,.07)';
+    for (var i = 0; i < W; i += 34){
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke();
+    }
+    bullets.forEach(function(b){
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 3, 0, 7);
+      ctx.fillStyle = b.mine ? '#6ee7ff' : '#e2566a';
+      ctx.fill();
+    });
+    enemies.forEach(function(e){
+      ctx.save();
+      ctx.translate(e.x, e.y);
+      ctx.rotate(Math.atan2(me.y - e.y, me.x - e.x));
+      ctx.fillStyle = '#e2566a';
+      ctx.fillRect(-e.r, -e.r * 0.8, e.r * 2, e.r * 1.6);
+      ctx.fillStyle = '#f6a1ac';
+      ctx.fillRect(e.r * 0.4, -2.5, e.r, 5);
+      ctx.restore();
+    });
+    ctx.save();
+    ctx.translate(me.x, me.y);
+    var t = nearest();
+    if (t) ctx.rotate(Math.atan2(t.y - me.y, t.x - me.x));
+    ctx.fillStyle = '#6ee7ff';
+    ctx.fillRect(-me.r, -me.r * 0.8, me.r * 2, me.r * 1.6);
+    ctx.fillStyle = '#bff4ff';
+    ctx.fillRect(me.r * 0.4, -3, me.r, 6);
+    ctx.restore();
+  }
+
+  function loop(t){
+    raf = requestAnimationFrame(loop);
+    if (!last) last = t;
+    var dt = Math.min(0.033, (t - last) / 1000);
+    last = t;
+    if (!NQ.isPaused()) update(dt);
+    draw();
+  }
+
+  function pos(e){
+    var r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+  }
+  cv.addEventListener('pointerdown', function(e){ dragging = true; target = pos(e); });
+  cv.addEventListener('pointermove', function(e){ if (dragging) target = pos(e); });
+  cv.addEventListener('pointerup', function(){ dragging = false; target = null; });
+  cv.addEventListener('pointerleave', function(){ dragging = false; target = null; });
+
+  document.addEventListener('keydown', function(e){
+    var k = e.key.toLowerCase();
+    keys[k] = true;
+    if (k === 'r') reset();
+  });
+  document.addEventListener('keyup', function(e){ keys[e.key.toLowerCase()] = false; });
+
+  NQ.onRestart(reset);
+  reset();
+})();
+</script>
+</body>
+</html>

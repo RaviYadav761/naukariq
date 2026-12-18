@@ -1,0 +1,52 @@
+{
+  "name": "Grave Digger",
+  "category": "Horror",
+  "title": "Grave Digger - Free Horror Risk and Reward Digging Game",
+  "h1": "Grave Digger - Dig for Gold, Wake the Dead",
+  "tagline": "Every grave has something in it. Every dig wakes something up.",
+  "metaDescription": "Play Grave Digger free online, a horror risk and reward game. Dig graves for gold, but every dig raises the wrath meter, and when it fills something wakes up. Buy salt to calm it. मुफ़्त डरावना गेम।",
+  "keywords": [
+    "horror game",
+    "risk reward game",
+    "digging game",
+    "scary game",
+    "clicker horror",
+    "free horror game",
+    "डरावना गेम",
+    "ग्रेव गेम"
+  ],
+  "related": [
+    "lastcandle",
+    "curseddolls",
+    "ghosthunt"
+  ],
+  "controls": {
+    "mobile": "Tap a grave to dig it. Tap Salt to calm the wrath.",
+    "desktop": "Click a grave, click Salt.",
+    "keyboard": "1 to 9 dig that grave, S buys salt, R restarts."
+  },
+  "howToPlay": [
+    "The graveyard has nine graves, and every one has something in it.",
+    "Tap a grave to dig it up for gold.",
+    "Every dig raises the wrath meter.",
+    "Wrath falls slowly on its own, and salt knocks it down fast.",
+    "If wrath fills up, something wakes and the run is over."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "gravedigger.best"
+  },
+  "features": [
+    "nine graves with hidden gold",
+    "a wrath meter that punishes fast digging",
+    "salt you can buy with gold",
+    "wrath that decays over time",
+    "best haul saved"
+  ],
+  "slug": "gravedigger",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

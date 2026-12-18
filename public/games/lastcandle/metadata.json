@@ -1,0 +1,52 @@
+{
+  "name": "Last Candle",
+  "category": "Horror",
+  "title": "Last Candle - Free Horror Survival Game, Keep the Light Alive",
+  "h1": "Last Candle - The Light Is All You Have",
+  "tagline": "The candle is burning down and the dark is coming closer.",
+  "metaDescription": "Play Last Candle free online, a horror survival game. Your candle is the only light in the room and it burns down as you watch. Grab matches to keep it alive and hold the dark back for sixty seconds. लास्ट कैंडल मुफ़्त खेलें।",
+  "keywords": [
+    "horror game",
+    "survival game",
+    "scary game",
+    "candle game",
+    "dark game",
+    "free horror game",
+    "डरावना गेम",
+    "कैंडल गेम"
+  ],
+  "related": [
+    "darkcorridor",
+    "nightwatch",
+    "gravedigger"
+  ],
+  "controls": {
+    "mobile": "Tap a glowing match to pick it up. That is the only control.",
+    "desktop": "Click the matches.",
+    "keyboard": "R restarts."
+  },
+  "howToPlay": [
+    "You are in a dark room with one candle.",
+    "The candle burns down, and the light gets smaller as it does.",
+    "Matches glow on the floor. Tap one to add wax and grow the light again.",
+    "The dark moves in from the edges. Light stops it.",
+    "Hold out for sixty seconds."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "lastcandle.best"
+  },
+  "features": [
+    "a light radius that shrinks as the candle burns",
+    "matches to collect with a tap",
+    "shadows that advance when the light is small",
+    "sixty second survival",
+    "best time saved"
+  ],
+  "slug": "lastcandle",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}
