@@ -40,7 +40,8 @@
   "filter": {
    "kind": "category",
    "value": "Puzzle"
-  }
+  },
+  "label": "Puzzle games"
  },
  {
   "slug": "arcade-games",
@@ -79,7 +80,8 @@
   "filter": {
    "kind": "category",
    "value": "Arcade"
-  }
+  },
+  "label": "Arcade games"
  },
  {
   "slug": "strategy-games",
@@ -118,7 +120,8 @@
   "filter": {
    "kind": "category",
    "value": "Strategy"
-  }
+  },
+  "label": "Strategy games"
  },
  {
   "slug": "card-games",
@@ -157,7 +160,8 @@
   "filter": {
    "kind": "category",
    "value": "Cards"
-  }
+  },
+  "label": "Card games"
  },
  {
   "slug": "sports-games",
@@ -196,7 +200,8 @@
   "filter": {
    "kind": "category",
    "value": "Sports"
-  }
+  },
+  "label": "Sports games"
  },
  {
   "slug": "logic-games",
@@ -235,7 +240,8 @@
   "filter": {
    "kind": "category",
    "value": "Logic"
-  }
+  },
+  "label": "Logic puzzles"
  },
  {
   "slug": "word-games",
@@ -274,7 +280,8 @@
   "filter": {
    "kind": "category",
    "value": "Word"
-  }
+  },
+  "label": "Word games"
  },
  {
   "slug": "reflex-games",
@@ -313,7 +320,8 @@
   "filter": {
    "kind": "category",
    "value": "Reflex"
-  }
+  },
+  "label": "Reflex games"
  },
  {
   "slug": "solitaire-games",
@@ -354,7 +362,8 @@
    "values": [
     "solitaire"
    ]
-  }
+  },
+  "label": "Solitaire"
  },
  {
   "slug": "dice-and-board-games",
@@ -411,7 +420,8 @@
     "nine mens",
     "morris"
    ]
-  }
+  },
+  "label": "Dice and board games"
  },
  {
   "slug": "classic-arcade-games",
@@ -459,7 +469,8 @@
     "pac",
     "maze"
    ]
-  }
+  },
+  "label": "Classic arcade"
  },
  {
   "slug": "number-puzzles",
@@ -510,7 +521,8 @@
     "numbrix",
     "picross"
    ]
-  }
+  },
+  "label": "Number puzzles"
  },
  {
   "slug": "word-puzzles",
@@ -563,7 +575,8 @@
     "word groups",
     "word connect"
    ]
-  }
+  },
+  "label": "Word puzzles"
  },
  {
   "slug": "brain-training-games",
@@ -626,7 +639,8 @@
     "spot",
     "match"
    ]
-  }
+  },
+  "label": "Brain training"
  },
  {
   "slug": "casino-card-games",
@@ -676,7 +690,8 @@
     "war",
     "casino"
    ]
-  }
+  },
+  "label": "Casino card games"
  },
  {
   "slug": "board-games",
@@ -727,7 +742,8 @@
     "dominoes",
     "go"
    ]
-  }
+  },
+  "label": "Board games"
  },
  {
   "slug": "aim-and-precision-games",
@@ -772,7 +788,8 @@
     "Timing",
     "Action"
    ]
-  }
+  },
+  "label": "Aim and precision"
  },
  {
   "slug": "kids-games",
@@ -817,7 +834,8 @@
     "Casual",
     "Knowledge"
    ]
-  }
+  },
+  "label": "Games for kids"
  },
  {
   "slug": "quick-games",
@@ -862,6 +880,7 @@
     "Action",
     "Dice"
    ]
-  }
+  },
+  "label": "Five-minute games"
  }
 ]

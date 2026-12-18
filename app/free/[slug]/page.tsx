@@ -1,62 +1,15 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Crumbs, Eyebrow, H1, Lede, Shell } from '@/components/ui';
+import { GAMES, SEO_PAGES, gamesFor } from '@/lib/seo-games';
 
-type SeoPage = {
-  slug: string;
-  title: string;
-  description: string;
-  h1: string;
-  lede: string;
-  sections: { h: string; p: string }[];
-  faq: { q: string; a: string }[];
-  filter:
-    | { kind: 'category'; value: string }
-    | { kind: 'terms'; values: string[] }
-    | { kind: 'categories'; values: string[] }
-    | { kind: 'categoryTerms'; categories: string[]; terms: string[] };
-};
-
-type Game = {
-  slug: string;
-  name: string;
-  category: string;
-  path: string;
-  logo: string;
-  tagline: string;
-  searchTerms?: string[];
-};
-
-function readJson<T>(file: string): T {
-  return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', file), 'utf8')) as T;
-}
-
-const PAGES = readJson<SeoPage[]>('seo-pages.json');
-const GAMES = (
-  JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'games', 'games.json'), 'utf8')) as { games: Game[] }
-).games;
-
-const bySlug = new Map(PAGES.map((p) => [p.slug, p]));
-
-function termsOf(g: Game): string {
-  return (g.searchTerms || []).join(' ').toLowerCase();
-}
-
-function gamesFor(page: SeoPage): Game[] {
-  const f = page.filter;
-  if (f.kind === 'category') return GAMES.filter((g) => g.category === f.value);
-  if (f.kind === 'terms') return GAMES.filter((g) => f.values.some((w) => termsOf(g).includes(w)));
-  if (f.kind === 'categories') return GAMES.filter((g) => f.values.includes(g.category));
-  return GAMES.filter((g) => f.categories.includes(g.category) && f.terms.some((w) => termsOf(g).includes(w)));
-}
+const bySlug = new Map(SEO_PAGES.map((p) => [p.slug, p]));
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return PAGES.map((p) => ({ slug: p.slug }));
+  return SEO_PAGES.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -77,7 +30,7 @@ export default async function FreeGamesPage({ params }: { params: Promise<{ slug
   if (!page) notFound();
 
   const games = gamesFor(page).slice(0, 15);
-  const others = PAGES.filter((p) => p.slug !== page.slug).slice(0, 12);
+  const others = SEO_PAGES.filter((p) => p.slug !== page.slug).slice(0, 12);
   const url = `https://naukriq.me/free/${page.slug}/`;
 
   const faqLd = {

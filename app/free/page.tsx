@@ -2,30 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CATNAME, FREE_CATS, FREE_ROWS, ROWS } from '@/lib/data';
 import { Crumbs, Eyebrow, H1, Lede, Note, RowList, Shell } from '@/components/ui';
+import { SEO_LISTS } from '@/lib/seo-games';
 
-// The 154 games are browsable by category; these are the lists that carry at least
-// eight real games, which is the bar for a page of its own.
-const GAME_LISTS: [string, string][] = [
-  ['/free/puzzle-games/', 'Puzzle games'],
-  ['/free/arcade-games/', 'Arcade games'],
-  ['/free/strategy-games/', 'Strategy games'],
-  ['/free/card-games/', 'Card games'],
-  ['/free/sports-games/', 'Sports games'],
-  ['/free/logic-games/', 'Logic puzzles'],
-  ['/free/word-games/', 'Word games'],
-  ['/free/reflex-games/', 'Reflex games'],
-  ['/free/solitaire-games/', 'Solitaire'],
-  ['/free/number-puzzles/', 'Number puzzles'],
-  ['/free/word-puzzles/', 'Word puzzles'],
-  ['/free/dice-and-board-games/', 'Dice and board'],
-  ['/free/board-games/', 'Board games'],
-  ['/free/casino-card-games/', 'Casino cards'],
-  ['/free/classic-arcade-games/', 'Classic arcade'],
-  ['/free/aim-and-precision-games/', 'Aim and precision'],
-  ['/free/brain-training-games/', 'Brain training'],
-  ['/free/kids-games/', 'For kids'],
-  ['/free/quick-games/', 'Five-minute games'],
-];
 import { JsonLd, listLd } from '@/components/JsonLd';
 
 export const metadata: Metadata = {
@@ -68,13 +46,14 @@ export default function FreePage() {
       <section className="mt-12 border-t border-line pt-6">
         <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-dim">Free browser games by category</h2>
         <ul className="mt-3 flex flex-wrap gap-1.5">
-          {GAME_LISTS.map(([href, label]) => (
+          {SEO_LISTS.map(({ href, label, count }) => (
             <li key={href}>
               <Link
                 href={href}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-line bg-surf2 px-3.5 text-[12px] text-mut hover:text-txt"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-line bg-surf2 px-3.5 text-[12px] text-mut hover:text-txt"
               >
                 {label}
+                <span className="num text-[11px] text-dim">({count})</span>
               </Link>
             </li>
           ))}
