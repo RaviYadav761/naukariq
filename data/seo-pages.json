@@ -1532,5 +1532,123 @@
     "cards"
    ]
   }
+ },
+ {
+  "slug": "cricket-games",
+  "label": "Cricket games",
+  "title": "Free cricket games online: batting, bowling and a World Cup chase",
+  "description": "Four free cricket games in the browser: Super Over, Gully Catch, Bowling Master and World Cup Chase. Bat, bowl and chase a target with no download.",
+  "h1": "Free cricket games in the browser",
+  "lede": "Four cricket games that cover the whole game in short rounds: a super over, a catching game, a bowling spell and a World Cup chase.",
+  "sections": [
+   {
+    "h": "Batting",
+    "p": "Super Over gives you one over to chase a target with three wickets in hand, so every ball is a decision about risk. World Cup Chase is the longer version: a target, a run rate to keep up with, and the middle overs where the game is usually won or lost."
+   },
+   {
+    "h": "Bowling and fielding",
+    "p": "Bowling Master is the bowling side: pick the line, vary the pace, and try to keep the runs down. Gully Catch is the fielding game - the ball comes at you and the catch has to be timed, which is the part of cricket that is easiest to make into a browser game."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Do these cricket games work on a phone?",
+    "a": "Yes, all four are tap or drag controlled and fit a phone screen."
+   },
+   {
+    "q": "Which one is the quickest?",
+    "a": "Gully Catch: one ball at a time, no innings to finish."
+   },
+   {
+    "q": "Is there anything to download?",
+    "a": "No, each game runs in the tab you open."
+   }
+  ],
+  "filter": {
+   "kind": "tags",
+   "values": [
+    "cricket"
+   ]
+  }
+ },
+ {
+  "slug": "twoplayer-games",
+  "label": "Two player games",
+  "title": "Free two player games on one phone, no download",
+  "description": "Five free two player games you can play on one phone: Air Hockey 2P, Pong 2P, Tic Tac Toe 2P, Dots and Boxes 2P and Tap Battle 2P.",
+  "h1": "Free two player games on one phone",
+  "lede": "Five games built for two people sharing one screen: one half each, no lobby, no account, no waiting for a server.",
+  "sections": [
+   {
+    "h": "One device, two players",
+    "p": "Air Hockey 2P gives each player half the table and their own paddle. Pong 2P is the same idea with a ball that speeds up. Tap Battle 2P is the fastest of the set - both thumbs on the same screen, and the score settles it."
+   },
+   {
+    "h": "Turn based",
+    "p": "Tic Tac Toe 2P is the five by five version where four in a row wins, played turn by turn on one phone. Dots and Boxes 2P is the classic line game: draw a line, close a box, and try not to hand the board over."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Do both players need a phone?",
+    "a": "No. All five are played on one device, one half each or turn by turn."
+   },
+   {
+    "q": "Can I play them alone?",
+    "a": "Yes, but they are designed for two people; the computer does not fill in."
+   },
+   {
+    "q": "Do they work on a tablet or laptop?",
+    "a": "Yes, touch and mouse both work."
+   }
+  ],
+  "filter": {
+   "kind": "tags",
+   "values": [
+    "twoplayer"
+   ]
+  }
+ },
+ {
+  "slug": "hindi-games",
+  "label": "Hindi games",
+  "title": "Free Hindi games online: shabd, muhavare, ginti aur antakshari",
+  "description": "Five free Hindi games in the browser: Hindi Shabd, Muhavare, Hindi Ginti, Antakshari and Hindi Typing. Devanagari me khelein, no download.",
+  "h1": "Free games in Hindi",
+  "lede": "Five games built around Hindi: word puzzles, idioms, numbers, a singing game and a typing test. All free, all in the browser.",
+  "sections": [
+   {
+    "h": "Words and idioms",
+    "p": "Hindi Shabd is the word game in Devanagari - form words from the letters given. Muhavare is the idiom game: the phrase is the clue and the meaning is the answer, which is the part of Hindi most people learn by hearing rather than reading."
+   },
+   {
+    "h": "Numbers and typing",
+    "p": "Hindi Ginti is the counting game, useful if the numbers above twenty still need thinking about. Hindi Typing gives you a Hindi sentence and asks for the Roman spelling, which is how most people actually type Hindi on a phone."
+   },
+   {
+    "h": "Antakshari",
+    "p": "Antakshari is the game everyone already knows: the next song starts with the last letter of the last one. The browser version keeps score and gives you a starting letter."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Are these games in Devanagari?",
+    "a": "Most of them are: Hindi Shabd, Muhavare and Ginti are written in Devanagari. Hindi Typing shows Devanagari and asks for the Roman spelling."
+   },
+   {
+    "q": "Do they need a Hindi keyboard?",
+    "a": "Only Hindi Typing, and it takes the Roman spelling, so a normal keyboard works."
+   },
+   {
+    "q": "Are they free?",
+    "a": "Yes, all five, with no account and no download."
+   }
+  ],
+  "filter": {
+   "kind": "tags",
+   "values": [
+    "hindi"
+   ]
+  }
  }
 ]

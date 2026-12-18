@@ -1,0 +1,52 @@
+{
+  "name": "World Cup Chase",
+  "category": "Sports",
+  "title": "World Cup Chase - Free 5 Over Cricket Run Chase Game",
+  "h1": "World Cup Chase - Five Overs, Ten Wickets, One Target",
+  "tagline": "Thirty balls to chase a total, and the bowling gets harder every over.",
+  "metaDescription": "Play World Cup Chase free online, a five over cricket chase. Thirty balls, ten wickets, a target on the board and a bowler who gets faster every over. वर्ल्ड कप चेज क्रिकेट गेम मुफ़्त खेलें।",
+  "keywords": [
+    "cricket game",
+    "world cup",
+    "run chase",
+    "cricket online",
+    "5 over game",
+    "free cricket game",
+    "क्रिकेट गेम",
+    "रन चेज"
+  ],
+  "related": [
+    "superover",
+    "gullycricket",
+    "gullycatch"
+  ],
+  "controls": {
+    "mobile": "Tap the screen to swing.",
+    "desktop": "Click or press space.",
+    "keyboard": "Space swings, R restarts."
+  },
+  "howToPlay": [
+    "Five overs, thirty balls.",
+    "A target is set before you bat.",
+    "Tap when the ball reaches the bat.",
+    "The bowler gets quicker every over.",
+    "Chase it down before you run out of balls or wickets."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "worldcupchase.best"
+  },
+  "features": [
+    "a five over chase",
+    "ten wickets",
+    "the bowling speeds up each over",
+    "a live run rate",
+    "best chase saved"
+  ],
+  "slug": "worldcupchase",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

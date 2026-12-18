@@ -1,0 +1,52 @@
+{
+  "name": "Hindi Shabd",
+  "category": "Word",
+  "title": "Hindi Shabd - Free Picture to Hindi Word Learning Game",
+  "h1": "Hindi Shabd - Look at the Picture, Pick the Word",
+  "tagline": "A picture, four Hindi words, and one right answer.",
+  "metaDescription": "Play Hindi Shabd free online, a picture to word Hindi learning game. Look at the picture and pick the correct Hindi word from four options. Twenty rounds. चित्र देखकर सही हिंदी शब्द चुनें।",
+  "keywords": [
+    "hindi game",
+    "hindi words",
+    "learn hindi",
+    "picture words",
+    "hindi vocabulary",
+    "free hindi game",
+    "हिंदी खेल",
+    "हिंदी शब्द"
+  ],
+  "related": [
+    "hindiginti",
+    "muhavare",
+    "hindityping"
+  ],
+  "controls": {
+    "mobile": "Tap the word that matches the picture.",
+    "desktop": "Click the word.",
+    "keyboard": "1-4 pick, R restarts."
+  },
+  "howToPlay": [
+    "A picture appears on screen.",
+    "Four Hindi words are shown below it.",
+    "Tap the one that names the picture.",
+    "A right answer scores a point.",
+    "Twenty rounds in a game."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "hindishabd.best"
+  },
+  "features": [
+    "thirty everyday Hindi words",
+    "pictures instead of translations",
+    "four options every round",
+    "a running score",
+    "best score saved"
+  ],
+  "slug": "hindishabd",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

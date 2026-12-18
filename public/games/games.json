@@ -2,8 +2,224 @@
   "section": "games",
   "basePath": "/games/",
   "updated": "2026-12-18",
-  "count": 222,
+  "count": 231,
   "games": [
+    {
+      "slug": "gullycatch",
+      "name": "Gully Catch",
+      "category": "Sports",
+      "path": "/games/gullycatch/",
+      "entry": "index.html",
+      "logo": "/games/gullycatch/logo.svg",
+      "screenshot": "/games/gullycatch/screenshot-1.webp",
+      "metaFile": "gullycatch/metadata.json",
+      "tagline": "Six fielders, one ball, and a gap you have to find.",
+      "searchTerms": [
+        "cricket game",
+        "gully cricket",
+        "batting game",
+        "fielding game",
+        "cricket online",
+        "free cricket game"
+      ],
+      "tags": [
+        "cricket",
+        "sports",
+        "timing"
+      ]
+    },
+    {
+      "slug": "bowlingmaster",
+      "name": "Bowling Master",
+      "category": "Sports",
+      "path": "/games/bowlingmaster/",
+      "entry": "index.html",
+      "logo": "/games/bowlingmaster/logo.svg",
+      "screenshot": "/games/bowlingmaster/screenshot-1.webp",
+      "metaFile": "bowlingmaster/metadata.json",
+      "tagline": "Pick the line, pick the length, and work out what the batsman cannot play.",
+      "searchTerms": [
+        "bowling game",
+        "cricket bowling",
+        "cricket game",
+        "bowler game",
+        "cricket online",
+        "free cricket game"
+      ],
+      "tags": [
+        "cricket",
+        "sports",
+        "bowling"
+      ]
+    },
+    {
+      "slug": "worldcupchase",
+      "name": "World Cup Chase",
+      "category": "Sports",
+      "path": "/games/worldcupchase/",
+      "entry": "index.html",
+      "logo": "/games/worldcupchase/logo.svg",
+      "screenshot": "/games/worldcupchase/screenshot-1.webp",
+      "metaFile": "worldcupchase/metadata.json",
+      "tagline": "Thirty balls to chase a total, and the bowling gets harder every over.",
+      "searchTerms": [
+        "cricket game",
+        "world cup",
+        "run chase",
+        "cricket online",
+        "5 over game",
+        "free cricket game"
+      ],
+      "tags": [
+        "cricket",
+        "sports",
+        "timing"
+      ]
+    },
+    {
+      "slug": "airhockey2p",
+      "name": "Air Hockey 2P",
+      "category": "Arcade",
+      "path": "/games/airhockey2p/",
+      "entry": "index.html",
+      "logo": "/games/airhockey2p/logo.svg",
+      "screenshot": "/games/airhockey2p/screenshot-1.webp",
+      "metaFile": "airhockey2p/metadata.json",
+      "tagline": "Top half, bottom half, and a puck that does not slow down.",
+      "searchTerms": [
+        "air hockey",
+        "2 player game",
+        "same phone game",
+        "arcade game",
+        "two player",
+        "free air hockey"
+      ],
+      "tags": [
+        "twoplayer",
+        "arcade",
+        "physics"
+      ]
+    },
+    {
+      "slug": "dotsboxes2p",
+      "name": "Dots and Boxes 2P",
+      "category": "Board",
+      "path": "/games/dotsboxes2p/",
+      "entry": "index.html",
+      "logo": "/games/dotsboxes2p/logo.svg",
+      "screenshot": "/games/dotsboxes2p/screenshot-1.webp",
+      "metaFile": "dotsboxes2p/metadata.json",
+      "tagline": "The paper game, on a phone, with two players and sixteen boxes.",
+      "searchTerms": [
+        "dots and boxes",
+        "2 player game",
+        "paper game",
+        "same phone game",
+        "board game",
+        "free two player"
+      ],
+      "tags": [
+        "twoplayer",
+        "board",
+        "strategy"
+      ]
+    },
+    {
+      "slug": "tapbattle2p",
+      "name": "Tap Battle 2P",
+      "category": "Arcade",
+      "path": "/games/tapbattle2p/",
+      "entry": "index.html",
+      "logo": "/games/tapbattle2p/logo.svg",
+      "screenshot": "/games/tapbattle2p/screenshot-1.webp",
+      "metaFile": "tapbattle2p/metadata.json",
+      "tagline": "Two thumbs, one rope, and the middle of the screen is the whole game.",
+      "searchTerms": [
+        "tap game",
+        "2 player game",
+        "same phone game",
+        "arm wrestling",
+        "tap battle",
+        "free two player"
+      ],
+      "tags": [
+        "twoplayer",
+        "arcade",
+        "reaction"
+      ]
+    },
+    {
+      "slug": "hindishabd",
+      "name": "Hindi Shabd",
+      "category": "Word",
+      "path": "/games/hindishabd/",
+      "entry": "index.html",
+      "logo": "/games/hindishabd/logo.svg",
+      "screenshot": "/games/hindishabd/screenshot-1.webp",
+      "metaFile": "hindishabd/metadata.json",
+      "tagline": "A picture, four Hindi words, and one right answer.",
+      "searchTerms": [
+        "hindi game",
+        "hindi words",
+        "learn hindi",
+        "picture words",
+        "hindi vocabulary",
+        "free hindi game"
+      ],
+      "tags": [
+        "hindi",
+        "word",
+        "vocabulary"
+      ]
+    },
+    {
+      "slug": "muhavare",
+      "name": "Muhavare",
+      "category": "Word",
+      "path": "/games/muhavare/",
+      "entry": "index.html",
+      "logo": "/games/muhavare/logo.svg",
+      "screenshot": "/games/muhavare/screenshot-1.webp",
+      "metaFile": "muhavare/metadata.json",
+      "tagline": "Twenty five Hindi idioms, and the meanings that go with them.",
+      "searchTerms": [
+        "muhavare",
+        "hindi idioms",
+        "hindi quiz",
+        "hindi phrases",
+        "learn hindi",
+        "free hindi game"
+      ],
+      "tags": [
+        "hindi",
+        "word",
+        "quiz"
+      ]
+    },
+    {
+      "slug": "hindiginti",
+      "name": "Hindi Ginti",
+      "category": "Word",
+      "path": "/games/hindiginti/",
+      "entry": "index.html",
+      "logo": "/games/hindiginti/logo.svg",
+      "screenshot": "/games/hindiginti/screenshot-1.webp",
+      "metaFile": "hindiginti/metadata.json",
+      "tagline": "A number, its dots, and the Hindi word for it.",
+      "searchTerms": [
+        "hindi numbers",
+        "hindi ginti",
+        "counting game",
+        "learn hindi",
+        "hindi 1 to 100",
+        "free hindi game"
+      ],
+      "tags": [
+        "hindi",
+        "numbers",
+        "learning"
+      ]
+    },
     {
       "slug": "superover",
       "name": "Super Over",

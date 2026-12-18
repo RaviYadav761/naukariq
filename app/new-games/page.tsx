@@ -36,7 +36,10 @@ function pretty(d: string) {
 export const metadata: Metadata = {
   title: `New games this week: ${fresh.length} added in the last 7 days | NaukriQ`,
   description: `${fresh.length} new browser games added to NaukriQ in the last seven days, newest first, with the date each one arrived. No download, no account.`,
-  alternates: { canonical: '/new-games/' },
+  alternates: {
+    canonical: '/new-games/',
+    types: { 'application/atom+xml': '/new-games/feed.xml' },
+  },
 };
 
 export default function NewGames() {

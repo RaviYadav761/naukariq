@@ -1,0 +1,52 @@
+{
+  "name": "Hindi Ginti",
+  "category": "Word",
+  "title": "Hindi Ginti - Free Hindi Numbers 1 to 100 Counting Game",
+  "h1": "Hindi Ginti - Count in Hindi from One to a Hundred",
+  "tagline": "A number, its dots, and the Hindi word for it.",
+  "metaDescription": "Play Hindi Ginti free online, a Hindi numbers game. See a number and its dots, then pick the correct Hindi word from four. Covers one to a hundred. हिंदी गिनती 1 से 100 तक मुफ़्त सीखें।",
+  "keywords": [
+    "hindi numbers",
+    "hindi ginti",
+    "counting game",
+    "learn hindi",
+    "hindi 1 to 100",
+    "free hindi game",
+    "हिंदी गिनती",
+    "गिनती खेल"
+  ],
+  "related": [
+    "hindishabd",
+    "muhavare",
+    "numbermemory"
+  ],
+  "controls": {
+    "mobile": "Tap the Hindi word for the number shown.",
+    "desktop": "Click the word.",
+    "keyboard": "1-4 pick, R restarts."
+  },
+  "howToPlay": [
+    "A number appears with dots to count.",
+    "Four Hindi words are given.",
+    "Pick the one that means that number.",
+    "Numbers go from one to a hundred.",
+    "Twenty rounds a game."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "hindiginti.best"
+  },
+  "features": [
+    "all the Hindi numbers from 1 to 100",
+    "dots to count for small numbers",
+    "four options each round",
+    "difficulty rises with the round",
+    "best score saved"
+  ],
+  "slug": "hindiginti",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

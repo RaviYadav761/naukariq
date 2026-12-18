@@ -1,0 +1,52 @@
+{
+  "name": "Dots and Boxes 2P",
+  "category": "Board",
+  "title": "Dots and Boxes 2 Player - Free Same Phone Paper Game",
+  "h1": "Dots and Boxes 2P - Draw the Line, Take the Box",
+  "tagline": "The paper game, on a phone, with two players and sixteen boxes.",
+  "metaDescription": "Play Dots and Boxes 2 Player free online. Two players on one phone take turns drawing lines between dots, and whoever closes a box takes it. डॉट्स एंड बॉक्सेस गेम दो खिलाड़ियों के लिए मुफ़्त खेलें।",
+  "keywords": [
+    "dots and boxes",
+    "2 player game",
+    "paper game",
+    "same phone game",
+    "board game",
+    "free two player",
+    "दो खिलाड़ी गेम",
+    "पेन्सिल गेम"
+  ],
+  "related": [
+    "dotsboxes",
+    "tictactoe2p",
+    "pong2p"
+  ],
+  "controls": {
+    "mobile": "Tap the gap between two dots.",
+    "desktop": "Click the gap between two dots.",
+    "keyboard": "R restarts."
+  },
+  "howToPlay": [
+    "A grid of dots with lines between them.",
+    "Players take turns drawing one line.",
+    "Close the fourth side of a box and you take it.",
+    "Taking a box gives you another turn.",
+    "Most boxes when the board is full wins."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "dotsboxes2p.best"
+  },
+  "features": [
+    "a 4x4 box grid",
+    "closing a box gives another turn",
+    "two players on one phone",
+    "live box count",
+    "results saved"
+  ],
+  "slug": "dotsboxes2p",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

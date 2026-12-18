@@ -1,0 +1,52 @@
+{
+  "name": "Air Hockey 2P",
+  "category": "Arcade",
+  "title": "Air Hockey 2 Player - Free Same Phone Air Hockey Game",
+  "h1": "Air Hockey 2P - One Phone, Two Paddles",
+  "tagline": "Top half, bottom half, and a puck that does not slow down.",
+  "metaDescription": "Play Air Hockey 2 Player free online. Two players on one phone, each dragging their own paddle on their own half of the table. First to seven goals. एयर हॉकी गेम दो खिलाड़ियों के लिए मुफ़्त खेलें।",
+  "keywords": [
+    "air hockey",
+    "2 player game",
+    "same phone game",
+    "arcade game",
+    "two player",
+    "free air hockey",
+    "दो खिलाड़ी गेम",
+    "एयर हॉकी"
+  ],
+  "related": [
+    "airhockey",
+    "pong2p",
+    "foosball"
+  ],
+  "controls": {
+    "mobile": "Each player drags on their own half.",
+    "desktop": "Mouse for the bottom paddle, W/A/S/D for the top.",
+    "keyboard": "R restarts."
+  },
+  "howToPlay": [
+    "The table is split in two.",
+    "The top player defends the top goal.",
+    "The bottom player defends the bottom goal.",
+    "Drag your paddle into the puck to hit it.",
+    "First to seven goals wins."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "airhockey2p.best"
+  },
+  "features": [
+    "real puck physics with wall bounces",
+    "separate touch zones per player",
+    "goals counted live",
+    "first to seven",
+    "results saved"
+  ],
+  "slug": "airhockey2p",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

@@ -17,6 +17,15 @@ Newest game is first in the hub, in `games.json` and in the table below.
 
 | Game | Slug | Category | Hook |
 |---|---|---|---|
+| Gully Catch | `gullycatch` | Sports | Six fielders, one ball, and a gap you have to find. |
+| Bowling Master | `bowlingmaster` | Sports | Pick the line, pick the length, and work out what the batsman cannot play. |
+| World Cup Chase | `worldcupchase` | Sports | Thirty balls to chase a total, and the bowling gets harder every over. |
+| Air Hockey 2P | `airhockey2p` | Arcade | Top half, bottom half, and a puck that does not slow down. |
+| Dots and Boxes 2P | `dotsboxes2p` | Board | The paper game, on a phone, with two players and sixteen boxes. |
+| Tap Battle 2P | `tapbattle2p` | Arcade | Two thumbs, one rope, and the middle of the screen is the whole game. |
+| Hindi Shabd | `hindishabd` | Word | A picture, four Hindi words, and one right answer. |
+| Muhavare | `muhavare` | Word | Twenty five Hindi idioms, and the meanings that go with them. |
+| Hindi Ginti | `hindiginti` | Word | A number, its dots, and the Hindi word for it. |
 | Gully Cricket | `gullycricket` | Sports | Two overs, three wickets, and a bat that only works if you time it. |
 | Super Over | `superover` | Sports | One over, a target on the board, and no second innings. |
 | Ludo Board | `ludoboard` | Board | The full board, four tokens each, and bots that take your pieces when they can. |

@@ -1,0 +1,52 @@
+{
+  "name": "Muhavare",
+  "category": "Word",
+  "title": "Muhavare - Free Hindi Idioms and Meanings Quiz Game",
+  "h1": "Muhavare - Match the Hindi Idiom to its Meaning",
+  "tagline": "Twenty five Hindi idioms, and the meanings that go with them.",
+  "metaDescription": "Play Muhavare free online, a Hindi idioms quiz. A muhavara is shown and you pick the correct meaning from four options. Twenty five idioms with real meanings. हिंदी मुहावरे और उनके अर्थ - मुफ़्त खेलें।",
+  "keywords": [
+    "muhavare",
+    "hindi idioms",
+    "hindi quiz",
+    "hindi phrases",
+    "learn hindi",
+    "free hindi game",
+    "मुहावरे",
+    "हिंदी क्विज़"
+  ],
+  "related": [
+    "hindishabd",
+    "hindiginti",
+    "gkquiz"
+  ],
+  "controls": {
+    "mobile": "Tap the meaning that matches the idiom.",
+    "desktop": "Click the meaning.",
+    "keyboard": "1-4 pick, R restarts."
+  },
+  "howToPlay": [
+    "A Hindi muhavara is shown.",
+    "Four meanings are given.",
+    "Pick the one that is correct.",
+    "A right answer scores a point.",
+    "Twenty five idioms in the pool."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "muhavare.best"
+  },
+  "features": [
+    "twenty five real Hindi idioms",
+    "four meanings per round",
+    "the idiom written in Devanagari",
+    "a running score",
+    "best score saved"
+  ],
+  "slug": "muhavare",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

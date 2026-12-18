@@ -1,0 +1,52 @@
+{
+  "name": "Tap Battle 2P",
+  "category": "Arcade",
+  "title": "Tap Battle 2 Player - Free Arm Wrestling Tap Game",
+  "h1": "Tap Battle 2P - Fastest Thumb Wins",
+  "tagline": "Two thumbs, one rope, and the middle of the screen is the whole game.",
+  "metaDescription": "Play Tap Battle 2 Player free online. An arm wrestling match decided by tapping: each player taps their own half as fast as they can and the rope moves their way. दो खिलाड़ियों का टैप बैटल मुफ़्त खेलें।",
+  "keywords": [
+    "tap game",
+    "2 player game",
+    "same phone game",
+    "arm wrestling",
+    "tap battle",
+    "free two player",
+    "दो खिलाड़ी गेम",
+    "टैप गेम"
+  ],
+  "related": [
+    "pong2p",
+    "reactiontap",
+    "airhockey2p"
+  ],
+  "controls": {
+    "mobile": "Tap your own half of the screen.",
+    "desktop": "Top player taps W, bottom player taps the down arrow.",
+    "keyboard": "W for top, down arrow for bottom, R restarts."
+  },
+  "howToPlay": [
+    "The screen is split in two.",
+    "Each player taps their own half.",
+    "Every tap pulls the rope towards you.",
+    "Pull it all the way to your side to win the round.",
+    "Best of five rounds."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "tapbattle2p.best"
+  },
+  "features": [
+    "split screen for two players",
+    "the rope moves with every tap",
+    "best of five rounds",
+    "a round timer so nobody can stall",
+    "results saved"
+  ],
+  "slug": "tapbattle2p",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

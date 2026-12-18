@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Bowling Master - Free Cricket Bowling Game, Pick Line and Length</title>
+<meta name="description" content="Play Bowling Master free online, a cricket bowling game where you are the bowler. Choose line and length, release at the right moment, and work out the bot batsman&#x27;s weakness before the overs run out. क्रिकेट बॉलिंग गेम मुफ़्त खेलें।" />
+<meta name="keywords" content="bowling game, cricket bowling, cricket game, bowler game, cricket online, free cricket game, बॉलिंग गेम, क्रिकेट गेम" />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="canonical" href="https://naukriq.me/games/bowlingmaster/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Bowling Master - Free Cricket Bowling Game, Pick Line and Length" />
+<meta property="og:description" content="Play Bowling Master free online, a cricket bowling game where you are the bowler. Choose line and length, release at the right moment, and work out the bot batsman&#x27;s weakness before the overs run out. क्रिकेट बॉलिंग गेम मुफ़्त खेलें।" />
+<meta property="og:url" content="https://naukriq.me/games/bowlingmaster/" />
+<meta property="og:image" content="https://naukriq.me/games/bowlingmaster/logo.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/games/bowlingmaster/logo.svg" type="image/svg+xml" />
+<style>
+  :root{ --bg:#0b0f1a; --panel:#141c2e; --panel2:#1b2437; --ink:#e9eefb; --muted:#93a1bd;
+    --accent:#6ee7ff; --line:rgba(255,255,255,.09); --red:#e2566a; --good:#7dfba8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6; min-height:100vh; padding:16px 14px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px;color:var(--accent);text-decoration:none;font-size:15px}
+  .brand img{width:24px;height:24px;display:block}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+  h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:6px 0 2px;letter-spacing:-.02em}
+  .tagline{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;overflow:hidden}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .board-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;justify-content:center;touch-action:manipulation}
+  .playfield{width:100%;display:flex;justify-content:center}
+  canvas{display:block;touch-action:none;border-radius:12px;max-width:100%}
+  .overlay{position:absolute;inset:8px;border-radius:12px;background:rgba(8,12,22,.9);backdrop-filter:blur(3px);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:5}
+  .overlay.show{display:flex}
+  .ov-title{font-size:22px;font-weight:700;margin:0}
+  .ov-sub{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:600;font-size:16px;min-height:48px;min-width:44px;padding:12px 20px;border-radius:12px;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#2dd4bf,#0ea5b7);border-color:transparent;color:#04222a}
+  .actions{display:flex;gap:10px;margin:12px 0 6px}
+  .actions .btn{flex:1}
+  .hint{color:var(--muted);font-size:13px;margin:8px 0 22px;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{display:block}
+  @media (min-width: 900px){
+    .wrap{max-width:1040px}
+    .hero{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:28px;align-items:start}
+    .play{position:sticky;top:14px}
+  }
+  main{max-width:560px;margin:0 auto}
+  @media (min-width: 900px){ main{max-width:1040px} }
+  h2{font-size:20px;margin:26px 0 6px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px;color:#cfd8ea}
+  ul,ol{padding-left:20px}
+  footer{margin:30px 0 0;color:var(--muted);font-size:13px;text-align:center}
+  .games{display:grid;gap:8px;margin:10px 0}
+  .games .card-link{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-decoration:none;color:var(--ink)}
+  .games .card-link img{width:30px;height:30px;border-radius:8px;flex:none}
+  .games .txt{display:flex;flex-direction:column;line-height:1.35}
+  .games .txt strong{font-size:14px}
+  .games .txt span{font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+    .btn:active{transform:none}
+  }
+  .bm-wrap{display:flex;flex-direction:column;align-items:center;gap:7px;width:100%}
+  canvas#cv{width:100%;max-width:360px;border-radius:12px;display:block;touch-action:manipulation}
+  .bm-pick{display:flex;flex-direction:column;gap:6px;width:100%;max-width:360px}
+  .bm-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+  .bm-row:first-child{grid-template-columns:repeat(3,1fr)}
+  .bm-btn{appearance:none;font:inherit;font-size:12px;font-weight:700;height:38px;border-radius:9px;background:#1b2437;
+    border:1px solid rgba(255,255,255,.12);color:#c9d3e6;cursor:pointer}
+  .bm-btn.on{border-color:#6ee7ff;background:#14283a;color:#e9eefb}
+  .bm-release{appearance:none;font:inherit;font-size:15px;font-weight:900;width:100%;max-width:360px;height:48px;border-radius:11px;
+    background:#1d3a34;border:1px solid rgba(45,212,191,.5);color:#9ff3e4;cursor:pointer}
+  .bm-msg{margin:0;min-height:18px;font-size:12px;color:#93a1bd;text-align:center}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Bowling Master",
+  "description": "Play Bowling Master free online, a cricket bowling game where you are the bowler. Choose line and length, release at the right moment, and work out the bot batsman's weakness before the overs run out. क्रिकेट बॉलिंग गेम मुफ़्त खेलें।",
+  "url": "https://naukriq.me/games/bowlingmaster/",
+  "image": "https://naukriq.me/games/bowlingmaster/logo.svg",
+  "genre": [
+    "Sports",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser",
+    "Mobile web browser",
+    "Desktop web browser"
+  ],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any device with a modern web browser",
+  "inLanguage": [
+    "en",
+    "hi"
+  ],
+  "playMode": "SinglePlayer",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+    "availability": "https://schema.org/InStock"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "naukriq",
+    "url": "https://naukriq.me/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://naukriq.me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Games",
+      "item": "https://naukriq.me/games/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Bowling Master",
+      "item": "https://naukriq.me/games/bowlingmaster/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/games/"><img src="/games/bowlingmaster/logo.svg" alt="" width="24" height="24" />naukriq games</a>
+    <a class="back" href="/games/">All games</a>
+  </div>
+
+  <div class="hero">
+    <div class="play">
+      <h1>Bowling Master - You Are the Bowler</h1>
+      <p class="tagline">Pick the line, pick the length, and work out what the batsman cannot play.</p>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Wickets</div><div class="v" id="wickets">0</div></div>
+        <div class="stat"><div class="k">Runs given</div><div class="v" id="given">0</div></div>
+        <div class="stat"><div class="k">Balls</div><div class="v" id="balls">12</div></div>
+      </div>
+
+      <div class="board-shell">
+        <div class="playfield">
+          <div class="bm-wrap">
+            <canvas id="cv" width="360" height="250" aria-label="Bowling view"></canvas>
+            <div class="bm-pick">
+              <div class="bm-row" id="lines">
+                <button class="bm-btn on" type="button" data-line="0">Off</button>
+                <button class="bm-btn" type="button" data-line="1">Middle</button>
+                <button class="bm-btn" type="button" data-line="2">Leg</button>
+              </div>
+              <div class="bm-row" id="lens">
+                <button class="bm-btn on" type="button" data-len="0">Full</button>
+                <button class="bm-btn" type="button" data-len="1">Good</button>
+                <button class="bm-btn" type="button" data-len="2">Short</button>
+                <button class="bm-btn" type="button" data-len="3">Yorker</button>
+              </div>
+            </div>
+            <button class="bm-release" type="button" id="release">Bowl it</button>
+            <p class="bm-msg" id="msg">Pick a line and a length, then bowl.</p>
+          </div>
+        </div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="restart" type="button">New spell</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+      </div>
+      <p class="hint">Pick a line and length, then tap when the marker is in the green.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section>
+        <h2>How to play Bowling Master</h2>
+        <p>The other half of cricket, and the half nobody builds games about. You are the bowler. Twelve deliveries, three lines and four lengths, and a batsman in front of you who is good at some of them and hopeless at others.</p>
+        <p>The game does not tell you his weakness. It tells you what happened: a defensive push, a swing and a miss, a ball that beat him outside off. Read those, and by the sixth ball you should know where to put it.</p>
+        <ol>
+          <li>Pick a line: off, middle or leg.</li>
+          <li>Pick a length: full, good, short or yorker.</li>
+          <li>Tap Bowl it.</li>
+          <li>Tap again when the marker is in the green band.</li>
+          <li>Twelve balls to take wickets and give away as few as you can.</li>
+        </ol>
+
+        <h3>How to take wickets</h3>
+        <ul>
+          <li><strong>Start on a good length, middle line.</strong> It is the delivery that tells you the most about what he can and cannot play.</li>
+          <li><strong>Watch the reaction, not the result.</strong> A ball he leaves is a ball he does not like. A ball he smashes is a length to avoid.</li>
+          <li><strong>A yorker is a surprise, not a plan.</strong> Bowled twice in a row it gets worked away. Bowled once every five balls it takes wickets.</li>
+          <li><strong>Change the line after a boundary.</strong> Batsmen score in arcs. Move the ball a line over and the same shot becomes a catch.</li>
+          <li><strong>Release timing matters.</strong> A badly released ball loses its length, and a lost length is a bad ball whatever you picked.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul>
+          <li><strong>Mobile:</strong> tap the buttons, then tap Bowl it.</li>
+          <li><strong>Desktop:</strong> click the buttons, click to release.</li>
+          <li><strong>Keys:</strong> 1-3 line, Q/W/E/R length, space releases.</li>
+        </ul>
+
+        <h3>Score</h3>
+        <p>Your best figures are kept in this browser.</p>
+
+        <h3>More free games</h3>
+        <div class="games">
+          <a class="card-link" href="/games/gullycatch/"><img src="/games/gullycatch/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Gully Catch</strong><span>Six fielders, one ball, and a gap you have to find.</span></span></a>
+          <a class="card-link" href="/games/gullycricket/"><img src="/games/gullycricket/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Gully Cricket</strong><span>Two overs, three wickets, and a bat that only works if you time it.</span></span></a>
+          <a class="card-link" href="/games/superover/"><img src="/games/superover/logo.svg" alt="" width="30" height="30" /><span class="txt"><strong>Super Over</strong><span>One over, a target on the board, and no second innings.</span></span></a>
+        </div>
+        <p>Every game here runs fully in your browser: no install, no account, no ads inside the game. Your best score is saved on your own device.</p>
+      </section>
+      <footer>Made for naukriq games &middot; free to play, forever</footer>
+    <!-- nq-more -->
+<section class="nq-more"><style>.nq-more{margin:2rem 0 1rem;padding-top:1rem;border-top:1px solid rgba(128,128,128,.3)}.nq-more h3{margin:0 0 .6rem;font-size:1rem}.nq-more ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.5rem}.nq-more a{display:inline-block;padding:.5rem .8rem;border:1px solid rgba(128,128,128,.35);border-radius:999px;text-decoration:none;font-size:.85rem}</style><h3>More free games like this</h3><ul><li><a href="/free/sports-games/">Sports games (17)</a></li><li><a href="/free/cricket-games/">Cricket games (4)</a></li><li><a href="/games/">All 231 browser games</a></li></ul></section>
+<!-- /nq-more -->
+</main>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var overlay = document.getElementById('overlay');
+  var liveEl = document.getElementById('live');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var restartBtn = document.getElementById('restart');
+  var paused = false, hooks = [];
+  var NQ = {};
+
+  NQ.show = function(title, sub, label, cb){
+    overlay.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'ov-title'; t.textContent = title; overlay.appendChild(t);
+    if (sub){ var s = document.createElement('p'); s.className = 'ov-sub'; s.textContent = sub; overlay.appendChild(s); }
+    if (label){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.textContent = label;
+      b.addEventListener('click', function(){ overlay.classList.remove('show'); if (cb) cb(); });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add('show');
+  };
+  NQ.hide = function(){ overlay.classList.remove('show'); overlay.innerHTML = ''; };
+  NQ.best = function(key){
+    try { var v = localStorage.getItem(key); if (v === null) return 0; v = parseFloat(v); return isNaN(v) ? 0 : v; }
+    catch(e){ return 0; }
+  };
+  NQ.save = function(key, v){ try { localStorage.setItem(key, String(v)); } catch(e){} };
+  NQ.fmt = function(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
+  NQ.say = function(t){ if (liveEl) liveEl.textContent = t; };
+  NQ.isPaused = function(){ return paused; };
+  NQ.onPause = function(fn){ hooks.push(fn); };
+  NQ.setPaused = function(p){
+    if (p === paused) return;
+    paused = p;
+    if (pauseBtn) pauseBtn.textContent = p ? 'Resume' : 'Pause';
+    if (p) NQ.show('Paused', 'Tap Resume to carry on.', 'Resume', function(){ NQ.setPaused(false); });
+    else NQ.hide();
+    for (var i = 0; i < hooks.length; i++){ try { hooks[i](p); } catch(e){} }
+  };
+  NQ.onRestart = function(fn){ if (restartBtn) restartBtn.addEventListener('click', fn); };
+  if (pauseBtn) pauseBtn.addEventListener('click', function(){ NQ.setPaused(!paused); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) NQ.setPaused(true); });
+
+  window.NQ = NQ;
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var msgEl = document.getElementById('msg');
+  var wktEl = document.getElementById('wickets');
+  var givenEl = document.getElementById('given');
+  var ballsEl = document.getElementById('balls');
+  var releaseBtn = document.getElementById('release');
+  var BEST = 'bowlingmaster.best';
+
+  var LINES = ['off', 'middle', 'leg'];
+  var LENGTHS = ['full', 'good', 'short', 'yorker'];
+
+  var wickets, given, ballsLeft, line, len, phase, marker, dir, over, raf, last, resultText, resultT, weakness, strength;
+
+  function reset(){
+    wickets = 0; given = 0; ballsLeft = 12;
+    line = 0; len = 1;
+    phase = 'pick'; marker = 0; dir = 1; over = false;
+    resultText = ''; resultT = 0;
+    weakness = Math.floor(Math.random() * 12);
+    strength = Math.floor(Math.random() * 12);
+    wktEl.textContent = '0'; givenEl.textContent = '0'; ballsEl.textContent = '12';
+    msgEl.textContent = 'Pick a line and a length, then bowl.';
+    NQ.hide();
+    document.querySelectorAll('.bm-btn').forEach(function(b){
+      var isLine = b.dataset.line !== undefined;
+      var v = isLine ? +b.dataset.line : +b.dataset.len;
+      var on = isLine ? v === line : v === len;
+      b.classList.toggle('on', on);
+    });
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  function combo(){ return len * 3 + line; }
+
+  function release(){
+    if (over) return;
+    if (phase === 'pick'){
+      phase = 'run';
+      marker = 0; dir = 1;
+      msgEl.textContent = 'Tap when the marker is in the green.';
+      return;
+    }
+    if (phase === 'run'){
+      var acc = Math.abs(marker - 50);
+      var quality = acc < 9 ? 3 : acc < 20 ? 2 : acc < 32 ? 1 : 0;
+      var c = combo();
+      var outcome;
+      if (quality === 0){
+        outcome = { text: 'Wide called', runs: 1, wkt: false };
+      } else if (c === weakness){
+        outcome = { text: 'BOWLED HIM!', runs: 0, wkt: true };
+      } else if (c === strength){
+        outcome = { text: 'Smacked for four', runs: 4, wkt: false };
+      } else {
+        var r = quality === 3 ? (Math.random() < 0.35 ? 0 : 1) : quality === 2 ? (Math.random() < 0.5 ? 1 : 0) : 2;
+        outcome = { text: r === 0 ? 'Dot ball' : r === 1 ? 'Single' : 'Two runs', runs: r, wkt: false };
+      }
+      given += outcome.runs;
+      givenEl.textContent = String(given);
+      if (outcome.wkt){
+        wickets++;
+        wktEl.textContent = String(wickets);
+        weakness = Math.floor(Math.random() * 12);
+      }
+      resultText = outcome.text;
+      msgEl.textContent = outcome.text + ' (' + LINES[line] + ', ' + LENGTHS[len] + ')';
+      resultT = 1.1;
+      phase = 'result';
+    }
+  }
+
+  function endBall(){
+    if (over) return;
+    ballsLeft--;
+    ballsEl.textContent = String(ballsLeft);
+    if (ballsLeft <= 0){
+      over = true;
+      var figs = wickets + '/' + given;
+      if (wickets > (NQ.best(BEST) || 0)) NQ.save(BEST, wickets);
+      NQ.show('Spell over', 'Figures ' + figs + ' from 12 balls.', 'New spell', reset);
+      return;
+    }
+    phase = 'pick';
+    resultText = '';
+    msgEl.textContent = 'Pick a line and a length, then bowl.';
+  }
+
+  function update(dt){
+    if (over) return;
+    if (resultT > 0){
+      resultT -= dt;
+      if (resultT <= 0){
+        if (phase === 'result') endBall();
+        return;
+      }
+    }
+    if (phase === 'run'){
+      marker += dir * 110 * dt;
+      if (marker > 100){ marker = 100; dir = -1; }
+      if (marker < 0){ marker = 0; dir = 1; }
+    }
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0f1d14';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#c2a878';
+    ctx.fillRect(40, H - 90, W - 80, 90);
+    ctx.fillStyle = '#e9eefb';
+    [0, 1, 2].forEach(function(i){
+      ctx.fillRect(W / 2 - 20 + i * 16, H - 150, 4, 30);
+    });
+    ctx.fillStyle = '#1d3a24';
+    ctx.fillRect(0, H - 40, W, 40);
+
+    if (phase === 'run'){
+      var bw = W - 80;
+      ctx.fillStyle = '#1b2437';
+      ctx.fillRect(40, 24, bw, 16);
+      ctx.fillStyle = 'rgba(125,251,168,.5)';
+      ctx.fillRect(40 + bw * 0.41, 24, bw * 0.18, 16);
+      var mx = 40 + bw * (marker / 100);
+      ctx.fillStyle = '#e9eefb';
+      ctx.fillRect(mx - 2, 18, 4, 28);
+    }
+
+    ctx.fillStyle = 'rgba(233,238,251,.9)';
+    ctx.font = 'bold 15px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(LINES[line].toUpperCase() + ' / ' + LENGTHS[len], W / 2, 64);
+    if (resultText && resultT > 0){
+      ctx.font = 'bold 20px system-ui, sans-serif';
+      ctx.fillText(resultText, W / 2, 96);
+    }
+    ctx.textAlign = 'start';
+  }
+
+  function loop(t){
+    raf = requestAnimationFrame(loop);
+    if (!last) last = t;
+    var dt = Math.min(0.05, (t - last) / 1000);
+    last = t;
+    if (!NQ.isPaused()) update(dt);
+    draw();
+  }
+
+  document.querySelectorAll('.bm-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      if (phase !== 'pick' || over) return;
+      if (b.dataset.line !== undefined) line = +b.dataset.line;
+      else len = +b.dataset.len;
+      document.querySelectorAll('.bm-btn').forEach(function(x){ x.classList.remove('on'); });
+      document.querySelectorAll('[data-line="' + line + '"]')[0].classList.add('on');
+      document.querySelectorAll('[data-len="' + len + '"]')[0].classList.add('on');
+    });
+  });
+  releaseBtn.addEventListener('click', release);
+  cv.addEventListener('pointerdown', release);
+  document.addEventListener('keydown', function(e){
+    if (e.key === ' '){ e.preventDefault(); release(); }
+    var map = { '1': 0, '2': 1, '3': 2 };
+    if (map[e.key] !== undefined && phase === 'pick'){ line = map[e.key]; }
+    var lmap = { q: 0, w: 1, e: 2, r: 3 };
+    if (lmap[e.key.toLowerCase()] !== undefined && phase === 'pick'){ len = lmap[e.key.toLowerCase()]; }
+    if (e.key === 'r' || e.key === 'R') reset();
+  });
+
+  NQ.onRestart(reset);
+  reset();
+})();
+</script>
+</body>
+</html>

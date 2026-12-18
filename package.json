@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/fetch-news.mjs && node scripts/fetch-cricket.mjs && next build && node scripts/games-chrome.mjs && node scripts/postbuild.mjs",
+    "build": "node scripts/fetch-news.mjs && node scripts/fetch-cricket.mjs && next build && node scripts/games-chrome.mjs && node scripts/postbuild.mjs && node scripts/gen-new-games-feed.mjs",
     "start": "next start",
     "lint": "next lint",
     "prebuild": "node scripts/gen-clips-route.mjs && node scripts/clips-refresh.mjs && node scripts/ensure-clips-hook.mjs && node scripts/auto-launch.mjs --write || true && node scripts/make-shot-variants.mjs && node scripts/inject-game-links.mjs && node scripts/delist-games.mjs && node scripts/track-new-games.mjs"

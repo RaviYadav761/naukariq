@@ -1,0 +1,52 @@
+{
+  "name": "Bowling Master",
+  "category": "Sports",
+  "title": "Bowling Master - Free Cricket Bowling Game, Pick Line and Length",
+  "h1": "Bowling Master - You Are the Bowler",
+  "tagline": "Pick the line, pick the length, and work out what the batsman cannot play.",
+  "metaDescription": "Play Bowling Master free online, a cricket bowling game where you are the bowler. Choose line and length, release at the right moment, and work out the bot batsman's weakness before the overs run out. क्रिकेट बॉलिंग गेम मुफ़्त खेलें।",
+  "keywords": [
+    "bowling game",
+    "cricket bowling",
+    "cricket game",
+    "bowler game",
+    "cricket online",
+    "free cricket game",
+    "बॉलिंग गेम",
+    "क्रिकेट गेम"
+  ],
+  "related": [
+    "gullycatch",
+    "gullycricket",
+    "superover"
+  ],
+  "controls": {
+    "mobile": "Tap a line, tap a length, then tap to release.",
+    "desktop": "Click the buttons, click to release.",
+    "keyboard": "1-3 line, Q/W/E/R length, space releases."
+  },
+  "howToPlay": [
+    "You are the bowler for twelve balls.",
+    "Pick a line: off, middle or leg.",
+    "Pick a length: full, good, short or yorker.",
+    "Tap when the release marker is in the green.",
+    "The batsman has weaknesses. Find them."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "bowlingmaster.best"
+  },
+  "features": [
+    "twelve deliveries to bowl",
+    "three lines and four lengths",
+    "a release timing bar",
+    "a batsman with hidden weaknesses",
+    "best figures saved"
+  ],
+  "slug": "bowlingmaster",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}

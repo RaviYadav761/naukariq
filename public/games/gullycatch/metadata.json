@@ -1,0 +1,52 @@
+{
+  "name": "Gully Catch",
+  "category": "Sports",
+  "title": "Gully Catch - Free Cricket Batting Game with Fielders",
+  "h1": "Gully Catch - Time the Shot, Then Pick the Gap",
+  "tagline": "Six fielders, one ball, and a gap you have to find.",
+  "metaDescription": "Play Gully Catch free online, a cricket batting game with fielders. Time the swing, then aim the shot into a gap. Hit it straight at a fielder and you are caught. फील्डर वाला क्रिकेट गेम मुफ़्त खेलें।",
+  "keywords": [
+    "cricket game",
+    "gully cricket",
+    "batting game",
+    "fielding game",
+    "cricket online",
+    "free cricket game",
+    "क्रिकेट गेम",
+    "बैटिंग गेम"
+  ],
+  "related": [
+    "gullycricket",
+    "superover",
+    "bowlingmaster"
+  ],
+  "controls": {
+    "mobile": "Tap once to swing, then tap a third of the field to aim.",
+    "desktop": "Click to swing, then click a zone.",
+    "keyboard": "Space swings, 1-3 aim, R restarts."
+  },
+  "howToPlay": [
+    "Tap when the ball reaches the bat.",
+    "Then pick where to hit it.",
+    "Fielders are marked on the field.",
+    "Hit it at a fielder and you are caught.",
+    "Find the gap and the shot goes for runs."
+  ],
+  "scores": {
+    "type": "localStorage",
+    "key": "gullycatch.best"
+  },
+  "features": [
+    "timing first, aim second",
+    "six fielders on the field",
+    "catches if you hit it at them",
+    "twelve balls an innings",
+    "best score saved"
+  ],
+  "slug": "gullycatch",
+  "entry": "index.html",
+  "logo": "logo.svg",
+  "screenshot": "screenshot-1.webp",
+  "dependencies": [],
+  "offline": true
+}
