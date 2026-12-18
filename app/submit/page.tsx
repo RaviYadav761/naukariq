@@ -2,6 +2,9 @@ import Link from 'next/link';
 import { BottomNav, Crumbs, Eyebrow, Foot, H1, Lede, Nav } from '@/components/ui';
 import SubmitForm from '@/components/SubmitForm';
 
+// Set this to the inbox approved for publishing on the launch submission page.
+const submissionEmail: string = 'raviyadavxyz93@gmail.com';
+
 export const metadata = {
   title: 'Submit your launch | NaukriQ',
   description: 'Send a newly launched website or tool to NaukriQ for review. Free, read by a person, and listed with the score its own platform reported.',
@@ -23,7 +26,14 @@ export default function Submit() {
 
         <div className="mt-6 grid gap-5 md:grid-cols-[minmax(0,1fr)_260px]">
           <div>
-            <SubmitForm />
+            {submissionEmail ? (
+              <SubmitForm recipient={submissionEmail} />
+            ) : (
+              <p className="rounded-2xl border border-line bg-surf p-4 text-[13.5px] leading-relaxed text-mut">
+                Direct submissions are temporarily unavailable. In the meantime, see the launch sources under
+                &quot;Faster route&quot; or on the <Link href="/about/" className="underline decoration-line underline-offset-2">about page</Link>.
+              </p>
+            )}
           </div>
           <aside className="space-y-3 text-[12.5px] leading-relaxed text-mut">
             <div className="rounded-2xl border border-line bg-surf p-4">

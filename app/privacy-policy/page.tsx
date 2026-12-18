@@ -36,7 +36,7 @@ const SITE: [string, string][] = [
   ],
   [
     'If you submit a launch',
-    'The form asks for a launch name, URL, one line about it, a category, an optional email and an optional launch link. It is used to review the submission and to reply to you if needed, and your email is never published. Submissions are not stored on this site: they are emailed to the site owner through Formsubmit, a form-to-email service, so Formsubmit processes the details on the way through.',
+    'The form prepares an email on your device. The site does not upload or store the form entries. If you send the email, your email provider delivers it to NaukriQ. We use the details to review the launch and reply if needed. We do not publish your email address.',
   ],
 ];
 
@@ -74,7 +74,6 @@ const EXTENSION: [string, string][] = [
 const THIRD_PARTIES: [string, string, string][] = [
   ['Vercel', 'Hosting and page-view analytics', 'vercel.com/legal/privacy-policy'],
   ['Google AdSense', 'Advertising, including cookies for ad personalisation', 'policies.google.com/technologies/ads'],
-  ['Formsubmit', 'Delivers launch submissions as email', 'formsubmit.co'],
   ['Abacus', 'The anonymous visit counter', 'abacus.jasoncameron.net'],
 ];
 
@@ -140,7 +139,7 @@ export default function PrivacyPolicy() {
       <p className="text-[13.5px] leading-relaxed text-mut">
         There is no account to delete, so there is no profile held about you. If you sent a launch submission and want it
         removed, or you want a listing taken down, use the{' '}
-        <Link href="/submit/" className="text-txt underline decoration-line underline-offset-2">submit form</Link> and say
+        <Link href="/submit/" className="text-txt underline decoration-line underline-offset-2">email option on the submission page</Link> and say
         what should be removed, or write on the thread where the launch was announced. Requests are acted on, and the
         listing or the submission is deleted without argument.
       </p>

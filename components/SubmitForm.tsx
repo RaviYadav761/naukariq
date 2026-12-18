@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const CATS = [
   ['ai', 'AI'],
@@ -15,109 +15,123 @@ const CATS = [
 const field =
   'mt-1 w-full rounded-xl border border-line bg-surf px-3 py-2 text-[13.5px] text-txt outline-none focus:border-ink';
 
-export default function SubmitForm() {
-  const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
-  const [error, setError] = useState('');
-  const [openedAt] = useState(() => Date.now());
+const subject = 'NaukriQ launch submission';
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+export default function SubmitForm({ recipient }: { recipient: string }) {
+  const [ready, setReady] = useState(false);
+  const [draft, setDraft] = useState<{ body: string; href: string } | null>(null);
+  const [copyStatus, setCopyStatus] = useState('');
+  const draftText = useRef<HTMLTextAreaElement>(null);
+  const mailto = `mailto:${recipient}?subject=${encodeURIComponent(subject)}`;
+
+  useEffect(() => setReady(true), []);
+
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
-    const body = {
-      name: String(data.get('name') || '').trim(),
-      url: String(data.get('url') || '').trim(),
-      tagline: String(data.get('tagline') || '').trim(),
-      category: String(data.get('category') || 'other'),
-      email: String(data.get('email') || '').trim(),
-      thread: String(data.get('thread') || '').trim(),
-      trap: String(data.get('company_website') || ''),
-      elapsed_ms: Date.now() - openedAt,
-    };
-    setState('sending');
-    setError('');
+    const data = new FormData(e.currentTarget);
+    const value = (key: string) => String(data.get(key) ?? '').trim();
+    const category = CATS.find(([key]) => key === value('category'))?.[1] ?? 'Other';
+    const items = [
+      `Launch name: ${value('name')}`,
+      `Website URL: ${value('url')}`,
+      `Description: ${value('tagline')}`,
+      `Category: ${category}`,
+    ];
+    if (value('email')) items.push(`Reply email: ${value('email')}`);
+    if (value('thread')) items.push(`Launch link: ${value('thread')}`);
+    const body = items.join('\r\n').replace(/[\uD800-\uDFFF]/gu, '\uFFFD');
+    const href = `${mailto}&body=${encodeURIComponent(body)}`;
+    setDraft({ body, href });
+    setCopyStatus('');
+    window.location.href = href;
+  }
+
+  async function copyDetails() {
+    if (!draft) return;
     try {
-      const res = await fetch('/api/submit', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
-      setState('done');
-      form.reset();
-    } catch (err) {
-      setState('error');
-      setError(err instanceof Error ? err.message : 'Something went wrong.');
+      await navigator.clipboard.writeText(draft.body);
+      setCopyStatus('Details copied. Paste them into your email and press Send.');
+    } catch {
+      draftText.current?.focus();
+      draftText.current?.select();
+      setCopyStatus('Details selected. Copy them and paste them into your email.');
     }
   }
 
-  if (state === 'done') {
-    return (
-      <div className="rounded-2xl border border-line bg-surf p-5">
-        <p className="text-[14px] font-semibold text-txt">Got it.</p>
-        <p className="mt-1.5 text-[13.5px] leading-relaxed text-mut">
-          A person reads every submission. If your launch fits the directory, it gets added with the score its own
-          platform reported - we do not estimate or invent one. Listing is free, and there is no guarantee of inclusion.
-        </p>
-        <p className="mt-3 text-[12.5px] text-dim">
-          <a href="/latest/" className="underline decoration-line underline-offset-2">See what is already listed</a>
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <form onSubmit={onSubmit} className="space-y-3">
-      <div>
-        <label htmlFor="name" className="text-[12.5px] font-semibold text-txt">Launch name *</label>
-        <input id="name" name="name" required maxLength={90} className={field} placeholder="Haraka" />
-      </div>
-      <div>
-        <label htmlFor="url" className="text-[12.5px] font-semibold text-txt">Website URL *</label>
-        <input id="url" name="url" required type="url" maxLength={300} className={field} placeholder="https://example.com" />
-      </div>
-      <div>
-        <label htmlFor="tagline" className="text-[12.5px] font-semibold text-txt">One line about it *</label>
-        <input id="tagline" name="tagline" required maxLength={80} className={field} placeholder="A mail server in TypeScript you can run in one command." />
-        <p className="mt-1 text-[11px] text-dim">80 characters. What it is, not what it will change the world into.</p>
-      </div>
-      <div>
-        <label htmlFor="category" className="text-[12.5px] font-semibold text-txt">Category *</label>
-        <select id="category" name="category" required className={field} defaultValue="dev">
-          {CATS.map(([v, l]) => (
-            <option key={v} value={v}>{l}</option>
-          ))}
-        </select>
-      </div>
-      <div>
-        <label htmlFor="email" className="text-[12.5px] font-semibold text-txt">Your email</label>
-        <input id="email" name="email" type="email" maxLength={200} className={field} placeholder="you@example.com" />
-        <p className="mt-1 text-[11px] text-dim">Optional. Only used to reply about this submission, never published.</p>
-      </div>
-      <div>
-        <label htmlFor="thread" className="text-[12.5px] font-semibold text-txt">Where it launched</label>
-        <input id="thread" name="thread" type="url" maxLength={300} className={field} placeholder="https://news.ycombinator.com/item?id=..." />
-        <p className="mt-1 text-[11px] text-dim">Optional. A Show HN, Launch HN, Lobsters or Product Hunt link helps us place it.</p>
-      </div>
-
-      {/* honeypot: real people never fill this */}
-      <div className="hidden" aria-hidden="true">
-        <label htmlFor="company_website">Company website</label>
-        <input id="company_website" name="company_website" tabIndex={-1} autoComplete="off" />
-      </div>
-
-      <button
-        type="submit"
-        disabled={state === 'sending'}
-        className="rounded-xl bg-ink px-4 py-2.5 text-[12.5px] font-semibold text-onink hover:opacity-90 disabled:opacity-60"
-      >
-        {state === 'sending' ? 'Sending...' : 'Submit for review'}
-      </button>
-      {state === 'error' ? <p className="text-[12.5px] text-red-600">{error}</p> : null}
-      <p className="text-[11px] text-dim">
-        Free, one person reviews it. We do not sell placement and we do not publish estimates.
+    <div className="space-y-3">
+      <p className="text-[13.5px] leading-relaxed text-mut">
+        This form prepares an email. It does not send it. You will need to press Send in your email app.
       </p>
-    </form>
+      <form onSubmit={onSubmit}>
+        <fieldset disabled={!ready} className="min-w-0 space-y-3">
+          <div>
+            <label htmlFor="name" className="text-[12.5px] font-semibold text-txt">Launch name *</label>
+            <input id="name" name="name" required pattern={'.*\\S.*'} maxLength={90} className={field} placeholder="Haraka" />
+          </div>
+          <div>
+            <label htmlFor="url" className="text-[12.5px] font-semibold text-txt">Website URL *</label>
+            <input id="url" name="url" required type="url" maxLength={300} className={field} placeholder="https://example.com" />
+          </div>
+          <div>
+            <label htmlFor="tagline" className="text-[12.5px] font-semibold text-txt">One line about it *</label>
+            <input id="tagline" name="tagline" required pattern={'.*\\S.*'} maxLength={80} className={field} placeholder="A mail server in TypeScript you can run in one command." />
+            <p className="mt-1 text-[11px] text-dim">80 characters. What it is, not what it will change the world into.</p>
+          </div>
+          <div>
+            <label htmlFor="category" className="text-[12.5px] font-semibold text-txt">Category *</label>
+            <select id="category" name="category" required className={field} defaultValue="dev">
+              {CATS.map(([v, l]) => (
+                <option key={v} value={v}>{l}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="email" className="text-[12.5px] font-semibold text-txt">Your email</label>
+            <input id="email" name="email" type="email" maxLength={200} className={field} placeholder="you@example.com" />
+            <p className="mt-1 text-[11px] text-dim">Optional, if you want a reply at a different email address. Never published.</p>
+          </div>
+          <div>
+            <label htmlFor="thread" className="text-[12.5px] font-semibold text-txt">Where it launched</label>
+            <input id="thread" name="thread" type="url" maxLength={300} className={field} placeholder="https://news.ycombinator.com/item?id=..." />
+            <p className="mt-1 text-[11px] text-dim">Optional. A Show HN, Launch HN, Lobsters or Product Hunt link helps us place it.</p>
+          </div>
+
+          <button
+            type="submit"
+            className="rounded-xl bg-ink px-4 py-2.5 text-[12.5px] font-semibold text-onink hover:opacity-90 disabled:opacity-60"
+          >
+            Open email draft
+          </button>
+        </fieldset>
+      </form>
+      <noscript>
+        <p className="text-[13.5px] leading-relaxed text-mut">
+          To submit without JavaScript, email the launch name, website URL, a one-line description and category.
+          Include a launch link if you have one.
+        </p>
+      </noscript>
+      {draft && (
+        <div className="space-y-2 rounded-2xl border border-line bg-surf p-4">
+          <p role="status" className="text-[13.5px] leading-relaxed text-mut">
+            Nothing has been sent. Press Send in your email app, or copy the details into your own email if the app did not open.
+          </p>
+          <p className="text-[12.5px] text-mut">Subject: {subject}</p>
+          <label htmlFor="submission-details" className="text-[12.5px] font-semibold text-txt">Email details</label>
+          <textarea id="submission-details" ref={draftText} readOnly value={draft.body} rows={6} className={field} />
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={copyDetails} className="rounded-xl border border-line px-3 py-2 text-[12.5px] font-semibold text-txt">
+              Copy details
+            </button>
+            <a href={draft.href} className="text-[12.5px] text-txt underline decoration-line underline-offset-2">Try opening the draft again</a>
+          </div>
+          <p role="status" className="text-[12.5px] text-mut">{copyStatus}</p>
+        </div>
+      )}
+      <p className="text-[12.5px] leading-relaxed text-mut">
+        You can also email us directly at{' '}
+        <a href={mailto} className="break-all text-txt underline decoration-line underline-offset-2">{recipient}</a>.
+      </p>
+    </div>
   );
 }
