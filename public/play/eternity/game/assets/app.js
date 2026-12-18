@@ -1,4 +1,4 @@
-/* Project Eternity v0.44.0 build batch-43-44 */
+/* Project Eternity v0.46.0 build batch-45-46 */
 /* ===== util.js ===== */
 /* Project Eternity - util.js
  * Small deterministic helpers, clock formatting, storage adapter.
@@ -3735,11 +3735,11 @@ window.PE = window.PE || {};
       });
       this.agents.push(a);
       if (!quiet && PE.Drift) {
-        PE.Drift.add('Naya aadmi kasbe me aaya: ' + def.short + ' (' + def.job + ') - ' + def.arrivalLine, 'aagantuk', a.id, 9 * 60 + 40);
+        PE.Drift.add('Naya aadmi kasbe me aaya: ' + def.name + ' - ' + def.job + ' ka kaam karega', 'aagantuk', a.id, 9 * 60 + 40);
       }
       if (!quiet && PE.UI) {
-        if (PE.UI.showBanner) PE.UI.showBanner('Naya aadmi: ' + def.name + ' · ' + def.job, 'good');
-        if (PE.UI.toast) PE.UI.toast('Bus se naya aadmi aaya: ' + def.name, 4200);
+        // Din 45 fix: aane ki ek hi khabar - Drift wali (jo log sunate hain). Banner hata diya,
+        // warna wahi baat do jagah dikhti thi.
       }
       return a;
     },
@@ -3863,7 +3863,7 @@ window.PE = window.PE || {};
       else if (a.activity === 'so raha') moodDrift = 0.02;
       else if (a.activity === 'khana') moodDrift = 0.03;
       else if (a.activity === 'ghoom raha' || a.activity === 'baith raha') moodDrift = a.traits.introvert > 0.6 ? 0.005 : 0.02;
-      if (a.activity === 'so raha') a.energy = U.clamp(a.energy + 0.06 * dtSim, 0, 100);
+      if (a.activity === 'so raha') a.energy = U.clamp(a.energy + 0.06 * dtSim + ((PE.Kasba && PE.Kasba.bonus) ? PE.Kasba.bonus().energy * 0.002 : 0), 0, 100);
       else a.energy = U.clamp(a.energy - 0.004 * dtSim, 0, 100);
       a.mood = U.clamp(a.mood + moodDrift * dtSim + (a.energy < 25 ? -0.01 * dtSim : 0), 0, 100);
       // Din 29: mazduri mood ko apne level ki taraf khichti hai (kam mazduri = udaas, zyada = khush)
@@ -9373,6 +9373,7 @@ window.PE = window.PE || {};
         used[a.id] = true;
         var mood = (a.mood === undefined) ? 50 : a.mood;
         var delta = mood < 30 ? -2 : 3;
+        if (PE.Kasba && PE.Kasba.bonus) delta += PE.Kasba.bonus().rel;   // chabutra: log milte hain
         if (a.relShift) a.relShift('player', delta);
         var txt = mood < 30
           ? (a.short + ' aaj udaas tha - baat adhoori chhod kar chala gaya')
@@ -9549,6 +9550,16 @@ window.PE = window.PE || {};
       PE.World.scene.add(g);
       this._props[id] = g;
       return g;
+    },
+
+    // Din 46: banaye hue kaam ka roz ka asar - player ko dikhta hai
+    bonus: function () {
+      var b = { speed: 1, rel: 0, energy: 0, note: [] };
+      var built = this.state.built || [];
+      if (built.indexOf('path') >= 0) { b.speed = 1.15; b.note.push('path: chalne me 15% tez'); }
+      if (built.indexOf('chabutra') >= 0) { b.rel = 1; b.note.push('chabutra: shaam ko log milte hain (rishta +1 roz)'); }
+      if (built.indexOf('kuan') >= 0) { b.energy = 6; b.note.push('kuan: aaram se energy jaldi bharti hai'); }
+      return b;
     },
 
     line: function () {
@@ -9767,7 +9778,7 @@ window.PE = window.PE || {};
 
   var U = PE.util;
   var D = PE.DATA;
-  var VERSION = '0.44.0';
+  var VERSION = '0.46.0';
 
   var Save = {
     KEY: 'slot1',
@@ -11520,7 +11531,8 @@ window.PE = window.PE || {};
         kc.innerHTML = '<div class="brand" style="font-size:10px">KASBA BAN RAHA HAI</div>' +
           '<b>' + U.esc(KB ? KB.line() : '') + '</b>' +
           '<div class="muted" style="font-size:11px;margin-top:4px">Tumne diya ₹' + (KB ? KB.state.gave : 0) + ' · logon ne diya ₹' + (KB ? KB.state.citizenGave : 0) + '</div>' +
-          ((KB && KB.state.built.length) ? '<div class="muted" style="font-size:11px;margin-top:4px">Ban chuke: ' + KB.state.built.join(', ') + '</div>' : '');
+          ((KB && KB.state.built.length) ? '<div class="muted" style="font-size:11px;margin-top:4px">Ban chuke: ' + KB.state.built.join(', ') + '</div>' : '') +
+          ((KB && KB.bonus().note.length) ? '<div class="muted" style="font-size:11px;margin-top:4px">' + KB.bonus().note.map(U.esc).join('<br>') + '</div>' : '');
         body.appendChild(kc);
         if (nx) {
           var bc = el('div', 'card');
@@ -12685,7 +12697,8 @@ window.PE = window.PE || {};
         var dz = (fz * -iy + rz * ix);
         var len = Math.hypot(dx, dz) || 1;
         dx /= len; dz /= len;
-        var sp = p.speed * (mag > 1 ? 1 : mag);
+        var spBonus = (PE.Kasba && PE.Kasba.bonus) ? PE.Kasba.bonus().speed : 1;
+        var sp = p.speed * spBonus * (mag > 1 ? 1 : mag);
         var nx = p.pos.x + dx * sp * dt;
         var nz = p.pos.z + dz * sp * dt;
         if (!PE.World.isBlocked(nx, p.pos.z)) p.pos.x = nx;
@@ -12702,7 +12715,7 @@ window.PE = window.PE || {};
             p.pathIdx++;
             if (p.pathIdx >= p.path.length) p.path = null;
           } else {
-            var step = p.speed * dt;
+            var step = p.speed * ((PE.Kasba && PE.Kasba.bonus) ? PE.Kasba.bonus().speed : 1) * dt;
             p.pos.x += (ddx / dd) * Math.min(step, dd);
             p.pos.z += (ddz / dd) * Math.min(step, dd);
             p.facing = Math.atan2(ddx, ddz);
@@ -14687,6 +14700,16 @@ window.PE = window.PE || {};
       check('save me khazana jata hai', !!ser41.kasba && typeof ser41.kasba.fund === 'number');
       KB.apply(null);
       check('purane save par khazana khaali', KB.state.fund === 0 && KB.state.stage === 0);
+      // Din 46: banaye hue kaam ka roz ka asar
+      KB.reset();
+      var b0 = KB.bonus();
+      check('bina kaam ke koi bonus nahi', b0.speed === 1 && b0.rel === 0 && b0.energy === 0, JSON.stringify(b0));
+      KB.state.built = ['chabutra', 'path'];
+      var b1 = KB.bonus();
+      check('path se chalna tez hota hai', b1.speed > 1, b1.speed);
+      check('chabutra se roz rishta badhta hai', b1.rel > 0, b1.rel);
+      KB.state.built = ['chabutra', 'path', 'kuan'];
+      check('kuan se energy jaldi bharti hai', KB.bonus().energy > 0, KB.bonus().energy);
       KB.state = JSON.parse(JSON.stringify(kbSnap));
 
       // Din 42: PURANE AKHBAAR (kasba ka itihaas)
