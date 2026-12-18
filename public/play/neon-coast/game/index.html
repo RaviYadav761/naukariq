@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#39e0ff;font:13px system-ui,sans-serif;letter-spacing:3px;z-index:40">BUILDING THE CITY</div>
-<script>window.NC_VERSION="v525";</script>
+<script>window.NC_VERSION="v526";</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -25645,8 +25645,17 @@ class Game {
 
   updateRetention() {
     const r = this.loadRank();
+    if (this.streak === undefined) {
+      try { this.streak = +(localStorage.getItem('nc-streak') || 0) || 0; } catch (e) { this.streak = 0; }
+    }
     const today = new Date().toISOString().slice(0, 10);
     if (r.day !== today) {
+      /* streak: lagataar kitne din khela - ek din chhoota to dobara 1 se shuru */
+      const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      let st = 0;
+      try { st = +(localStorage.getItem('nc-streak') || 0) || 0; } catch (e) {}
+      this.streak = (r.day === yest) ? (st + 1) : 1;
+      try { localStorage.setItem('nc-streak', String(this.streak)); } catch (e) {}
       r.day = today;
       try { localStorage.setItem('nc-day', today); } catch (e) {}
       if (this.player) {
@@ -25699,8 +25708,9 @@ class Game {
     const rank = this.rankOf ? this.rankOf() : 1;
     const lg = this.longGoalNow;
     const longLine = lg ? ('\nLAKSHYA: ' + lg.text + '   (' + lg.cur + '/' + lg.target + ')') : '';
-    const txt = (cur ? ('KAAM: ' + cur.text + '   (' + done + '/' + this.goals.length + ')   ·  Rank ' + rank)
-      : ('Aaj ka kaam poora   ·  Rank ' + rank)) + longLine;
+    const streakTxt = (this.streak > 1) ? ('   ·  ' + this.streak + 'd streak') : '';
+    const txt = (cur ? ('KAAM: ' + cur.text + '   (' + done + '/' + this.goals.length + ')   ·  Rank ' + rank + streakTxt)
+      : ('Aaj ka kaam poora   ·  Rank ' + rank + streakTxt)) + longLine;
     if (this.goalBox && this.goalBox.textContent !== txt) this.goalBox.textContent = txt;
     if (this.goalBox) this.goalBox.style.display = this.offlineRendering ? 'none' : 'block';
   }
